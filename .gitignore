@@ -1,0 +1,18 @@
+# build output
+/build/
+/blite
+/blite.exe
+/dist/
+*.o
+*.d
+*.obj
+*.pdb
+
+# editor files
+*.bak
+.blite-session
+
+# tests
+__pycache__/
+/tests/regex/cs/bin/
+/tests/regex/cs/obj/

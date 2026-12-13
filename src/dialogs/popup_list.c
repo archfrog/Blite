@@ -1,0 +1,202 @@
+#include "popup_list.h"
+
+#include <stdlib.h>
+
+#include "characters/character_class.h"
+#include "characters/display_width.h"
+#include "foundation/memory.h"
+#include "foundation/string_builder.h"
+#include "rendering/color_attributes.h"
+#include "rendering/editor_renderer.h"
+
+/* The usual width; wider lists (long routine declarations) get up to the screen width. */
+#define MAX_WIDTH 76
+
+PopupResponse popup_response(int close, int selection)
+{
+    PopupResponse response;
+    response.close = close;
+    response.selection = selection;
+    return response;
+}
+
+PopupList *popup_list_new(Editor *editor)
+{
+    PopupList *popup = mem_zalloc(sizeof(PopupList));
+    popup->editor = editor;
+    return popup;
+}
+
+void popup_list_free(PopupList *popup)
+{
+    free(popup);
+}
+
+static int widest_item(const StringList *list)
+{
+    int widest = 0;
+    for (int i = 0; i < list->length; i++)
+    {
+        int width = display_width_of_text(list->data[i]);
+        if (width > widest)
+        {
+            widest = width;
+        }
+    }
+    return widest;
+}
+
+static void draw_items(Screen *screen, const StringList *list, int x, int y, int width, int rows, int top, int selection,
+                       const PopupColoring *coloring)
+{
+    for (int row = 0; row < rows && top + row < list->length; row++)
+    {
+        int index = top + row;
+        if (index == selection)
+        {
+            screen_fill(screen, x + 1, y + 1 + row, width - 2, ' ', COLOR_POPUP_SELECTION);
+            screen_text(screen, x + 2, y + 1 + row, list->data[index], COLOR_POPUP_SELECTION, width - 4);
+        }
+        else if (coloring != NULL)
+        {
+            const unsigned char *colors;
+            int count;
+            coloring->colors_of(coloring->context, index, &colors, &count);
+            screen_colored_text(screen, x + 2, y + 1 + row, list->data[index], colors, count,
+                                coloring->background_attribute, width - 4);
+        }
+        else
+        {
+            screen_text(screen, x + 2, y + 1 + row, list->data[index], COLOR_POPUP, width - 4);
+        }
+    }
+}
+
+static void draw_frame(Screen *screen, int x, int y, int width, int height, const char *title, const PopupColoring *coloring)
+{
+    unsigned char fill = coloring != NULL ? coloring->background_attribute : COLOR_POPUP;
+    unsigned char frame = coloring != NULL ? coloring->frame_attribute : COLOR_POPUP;
+    for (int row = 0; row < height; row++)
+    {
+        screen_fill(screen, x, y + row, width, ' ', fill);
+    }
+    screen_set(screen, x, y, 0x2554, frame);                          /* ╔ */
+    screen_set(screen, x + width - 1, y, 0x2557, frame);              /* ╗ */
+    screen_set(screen, x, y + height - 1, 0x255A, frame);             /* ╚ */
+    screen_set(screen, x + width - 1, y + height - 1, 0x255D, frame); /* ╝ */
+    for (int column = 1; column < width - 1; column++)
+    {
+        screen_set(screen, x + column, y, 0x2550, frame);              /* ═ */
+        screen_set(screen, x + column, y + height - 1, 0x2550, frame);
+    }
+    for (int row = 1; row < height - 1; row++)
+    {
+        screen_set(screen, x, y + row, 0x2551, frame);                 /* ║ */
+        screen_set(screen, x + width - 1, y + row, 0x2551, frame);
+    }
+    if (title[0] != '\0')
+    {
+        StringBuilder label;
+        sb_init(&label);
+        sb_append_char(&label, ' ');
+        sb_append(&label, title);
+        sb_append_char(&label, ' ');
+        screen_text(screen, x + (width - display_width_of_text(sb_text(&label))) / 2, y, sb_text(&label), frame, width - 2);
+        sb_free(&label);
+    }
+}
+
+void popup_list_show(PopupList *popup, const char *title, PopupItems items, int selection, const char *hint,
+                     PopupHandler handler, void *context, const PopupColoring *coloring)
+{
+    Editor *editor = popup->editor;
+    Screen *screen = editor->screen;
+    int top = 0;
+    StringList list;
+    strlist_init(&list);
+    for (;;)
+    {
+        strlist_clear(&list);
+        items(context, &list);
+        if (list.length == 0)
+        {
+            break;
+        }
+        selection = clamp(selection, 0, list.length - 1);
+        editor_renderer_draw_all(editor->renderer);
+        int screen_w = screen_width(screen);
+        int screen_h = screen_height(screen);
+        int wanted = widest_item(&list) + 4;
+        int width = screen_w - 4;
+        if ((wanted > MAX_WIDTH ? wanted : MAX_WIDTH) < width)
+        {
+            width = wanted > MAX_WIDTH ? wanted : MAX_WIDTH;
+        }
+        int height = (list.length < screen_h - 6 ? list.length : screen_h - 6) + 2;
+        if (height < 3 || width < 10)
+        {
+            break;
+        }
+        int x = (screen_w - width) / 2;
+        int y = (screen_h - 1 - height) / 2;
+        int rows = height - 2;
+        if (selection < top)
+        {
+            top = selection;
+        }
+        if (selection >= top + rows)
+        {
+            top = selection - rows + 1;
+        }
+        draw_frame(screen, x, y, width, height, title, coloring);
+        draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
+        screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
+        screen_text(screen, 1, screen_h - 1, hint, COLOR_STATUS, screen_w - 2);
+        screen_set_cursor_visible(screen, 0);
+        screen_flush(screen, editor->terminal);
+
+        InputEvent input = input_queue_next(&editor->input);
+        if (!input_event_is_key(&input))
+        {
+            input_event_dispose(&input);
+            continue;
+        }
+        int done = 0;
+        switch (input.key)
+        {
+            case KEY_UP:
+                selection--;
+                break;
+            case KEY_DOWN:
+                selection++;
+                break;
+            case KEY_PAGE_UP:
+                selection -= rows;
+                break;
+            case KEY_PAGE_DOWN:
+                selection += rows;
+                break;
+            case KEY_HOME:
+                selection = 0;
+                break;
+            case KEY_END:
+                selection = list.length - 1;
+                break;
+            case KEY_ESCAPE:
+                done = 1;
+                break;
+            default:
+            {
+                PopupResponse response = handler(context, &input, selection);
+                selection = response.selection;
+                done = response.close;
+                break;
+            }
+        }
+        if (done)
+        {
+            break;
+        }
+    }
+    strlist_free(&list);
+}

@@ -1,0 +1,45 @@
+name: Release
+
+# Push a tag such as v1.6.1 to build the release archives and publish them.
+# The tag must match EDITOR_VERSION in src/core/editor.h, and CHANGELOG.md
+# should have a "## 1.6.1" section: it becomes the release text.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the version
+        run: |
+          version="$(tools/version.sh)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+              echo "Tag $GITHUB_REF_NAME does not match EDITOR_VERSION $version in src/core/editor.h"
+              exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install zig and pyte
+        run: pip install ziglang==0.17.1 pyte
+      - name: Test
+        run: make test
+      - name: Build
+        run: |
+          make release
+          rm -f dist/*.pdb
+      - name: Package
+        run: tools/package.sh "$VERSION"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tools/release_notes.sh "$VERSION" > /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" dist/packages/*.tar.gz dist/packages/*.zip \
+              --title "blite $VERSION" --notes-file /tmp/notes.md

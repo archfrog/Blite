@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    name: Linux (${{ matrix.cc }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (warnings are errors)
+        run: make -j2 CC="${{ matrix.cc }} -Werror"
+      - name: Smoke test
+        run: |
+          ./blite -v
+          ./blite --check-syntax
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pyte
+        run: pip install pyte
+      - name: Regression tests
+        run: make test
+      - name: Regex engine against .NET results
+        run: tests/regex/run.sh .
+      - name: Brace style
+        run: make style
+      - name: Show test differences
+        if: failure()
+        run: cat /tmp/t_*.diff || true
+
+  sanitizers:
+    name: Address and undefined-behavior sanitizers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with sanitizers
+        run: make -j2 CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pyte
+        run: pip install pyte
+      - name: Regression tests
+        env:
+          ASAN_OPTIONS: log_path=/tmp/asan:detect_leaks=1
+          UBSAN_OPTIONS: log_path=/tmp/asan:print_stacktrace=1
+        run: make test
+      - name: Sanitizer reports
+        if: always()
+        run: |
+          if ls /tmp/asan.* >/dev/null 2>&1; then cat /tmp/asan.*; exit 1; fi
+          echo "No sanitizer reports."
+
+  cross:
+    name: Cross-compile release builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install zig
+        run: pip install ziglang==0.17.1
+      - name: Build Linux x64/ARM64 and Windows x64/ARM64
+        run: |
+          make release
+          rm -f dist/*.pdb
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blite-builds
+          path: dist/
+
+  linux-arm64:
+    name: Linux ARM64 test
+    needs: cross
+    # GitHub's ARM runners are free for public repositories only.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blite-builds
+          path: dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pyte
+        run: pip install pyte
+      - name: Regression tests with the static ARM64 build
+        run: |
+          chmod +x dist/blite-linux-arm64
+          dist/blite-linux-arm64 -v
+          tests/run_suites.sh "$PWD/dist/blite-linux-arm64"
+
+  windows-x64:
+    name: Windows x64 smoke test
+    needs: cross
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blite-builds
+          path: dist
+      - name: Run blite.exe
+        shell: pwsh
+        run: |
+          Copy-Item dist/blite-win-x64.exe blite.exe
+          ./blite.exe -v
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./blite.exe --check-syntax
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  windows-arm64:
+    name: Windows ARM64 smoke test
+    needs: cross
+    # GitHub's ARM runners are free for public repositories only.
+    if: ${{ !github.event.repository.private }}
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: blite-builds
+          path: dist
+      - name: Run blite.exe
+        shell: pwsh
+        run: |
+          Copy-Item dist/blite-win-arm64.exe blite.exe
+          ./blite.exe -v
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          ./blite.exe --check-syntax
+          if ($LASTEXITCODE -ne 0) { exit 1 }

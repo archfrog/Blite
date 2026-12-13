@@ -1,0 +1,66 @@
+# blite tests
+
+These tests drive the real editor in a pseudo-terminal, send it keys, and
+read the screen with [pyte](https://github.com/selectel/pyte), a terminal
+emulator written in Python. They run on Linux and other Unix systems, not on
+Windows (they need `pty`).
+
+## Setup
+
+Python 3 and pyte. On Arch-based systems such as CachyOS, where pip won't
+install into the system Python, use a virtual environment:
+
+    python -m venv ~/.venvs/blite-tests
+    ~/.venvs/blite-tests/bin/pip install pyte
+    source ~/.venvs/blite-tests/bin/activate      # then python3 finds pyte
+
+Then, from the top of the repository:
+
+    make test          # build ./blite and run the regression suites
+    make style         # check the brace style of the C source
+
+Every test chooses the editor through the `BL_BIN` environment variable
+(default: `blite` from PATH). Test files are written under `/tmp`.
+
+## What's here
+
+| File | What it does |
+|---|---|
+| `run_suites.sh [blite]` | Runs the four regression suites and compares their output with `expected/`. Prints `ok`, or where the diff is. |
+| `t_edit.py` | Virtual space, line paste, undo, indentation, scrap |
+| `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
+| `t_search.py` | Search, regex, translate with y/n/global, search again, case |
+| `t_win.py` | Splitting, resizing, deleting and moving between windows |
+| `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
+| `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()` |
+| `fixtures/` | Files used by `t_compare.py` |
+| `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 965 patterns (the syntax files of nano 7.2 and 9.2, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |
+| `regex/extract.py` | Collects the patterns of syntax files into `patterns.txt` |
+| `regex/cs/` | The .NET program that produced `expected.out`, using the `PosixRegex` class of blite's earlier C# version (`dotnet run -p:BliteSource=path/to/csharp-source -- ../patterns.txt ../samples.txt out.txt`) |
+| `extra/cellcmp.py` | One screen with a theme and color depth, dumped cell by cell |
+| `extra/sesscmp.py` | Wildcard opening, a session save, and restoring it |
+| `extra/bench.py` | Start-up time, memory, and an 18 MB / 200,000-line file |
+| `extra/cstyle.py [src]` | Checks that every `if`/`else`/loop body is on its own lines in braces |
+
+## Examples
+
+    tests/run_suites.sh /usr/local/bin/blite
+
+    # the installed blite against a new build, before installing it
+    OLD_BIN=/usr/local/bin/blite NEW_BIN=$PWD/blite python3 tests/t_compare.py
+
+    tests/regex/run.sh .
+    python3 tests/extra/bench.py ./blite
+
+## When a change is intended
+
+If you change what blite shows (a message, the status line), the suites
+report the difference. Check that the diff in `/tmp/<suite>.diff` is what
+you meant, then record the new output with `make expected`.
+
+## Notes
+
+The suites use short waits between keys. On a slow or busy machine a rare
+spurious difference can come from reading the screen before blite finished
+drawing; run it again before suspecting a bug. The expected outputs come from
+a 100×30 terminal with `TERM=xterm-256color`, which the harness sets itself.

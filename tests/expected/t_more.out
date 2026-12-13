@@ -1,0 +1,14 @@
+join: ''
+['>æøå line one', '>    indented: 日本', '>    nextthird', '']
+repeat -> (3, 0)
+paste: ['  pasted', '    more', '', '']
+C-k: 'å line one'
+M-Bksp: 'line one'
+EEE (5, 8) UTF-8 CRLF  Line: 5     Col: 9
+HHH (1, 0)
+b'line one\r\n>    indented: \xe6\x97\xa5\xe6\x9c\xac\r\n>    nextthird\r\n  pasted\r\n    more\r\n'
+b'caf\xe9 latin1!\n'
+ File: /tmp/t5/l1.txt  (1 lines, LF, Latin-1, syntax: default)    Latin-1 LF  Line: 1     Col: 13
+     ║   End  / End End  / End End End       Line end / end of window / end of buffer        ║
+complete: File: u.txt
+exit True

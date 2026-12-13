@@ -1,0 +1,131 @@
+import os, pty, time, select, struct, fcntl, termios, signal
+import pyte
+
+K = {
+    'up': '\x1b[A', 'down': '\x1b[B', 'right': '\x1b[C', 'left': '\x1b[D',
+    'home': '\x1b[H', 'end': '\x1b[F', 'pgup': '\x1b[5~', 'pgdn': '\x1b[6~',
+    'ins': '\x1b[2~', 'del': '\x1b[3~', 'enter': '\r', 'tab': '\t', 'stab': '\x1b[Z',
+    'bksp': '\x7f', 'esc': '\x1b',
+    'f1': '\x1bOP', 'f2': '\x1bOQ', 'f3': '\x1bOR', 'f4': '\x1bOS',
+    'f5': '\x1b[15~', 'f6': '\x1b[17~', 'f7': '\x1b[18~', 'f8': '\x1b[19~', 'f10': '\x1b[21~',
+    'sf5': '\x1b[15;2~', 'sf6': '\x1b[17;2~', 'af5': '\x1b[15;3~', 'af6': '\x1b[17;3~',
+    'cf5': '\x1b[15;5~', 'cf6': '\x1b[17;5~', 'af2': '\x1b[1;3Q', 'sf7': '\x1b[18;2~',
+    'kp+': '\x1bOk', 'kp-': '\x1bOm', 'kp*': '\x1bOj',
+    'cleft': '\x1b[1;5D', 'cright': '\x1b[1;5C', 'chome': '\x1b[1;5H', 'cend': '\x1b[1;5F',
+    'cpgup': '\x1b[5;5~', 'cpgdn': '\x1b[6;5~', 'center': '\x1b[27;5;13~',
+    'sup': '\x1b[1;2A', 'sdown': '\x1b[1;2B', 'sleft': '\x1b[1;2D', 'sright': '\x1b[1;2C',
+    'cbksp': '\x08', 'abksp': '\x1b\x7f', 'cminus': '\x1f',
+}
+
+def alt(c): return '\x1b' + c
+def ctrl(c): return chr(ord(c.lower()) - 96)
+
+class Ed:
+    def __init__(self, args, cols=100, rows=30, cwd=None, env=None):
+        self.cols, self.rows = cols, rows
+        self.screen = pyte.Screen(cols, rows)
+        self.stream = pyte.ByteStream(self.screen)
+        pid, fd = pty.fork()
+        if pid == 0:
+            if cwd: os.chdir(cwd)
+            e = dict(os.environ, TERM='xterm-256color')
+            if env: e.update(env)
+            os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)
+        self.pid, self.fd = pid, fd
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
+        os.kill(pid, signal.SIGWINCH)
+        self.pump(0.4)
+
+    def pump(self, t=0.15):
+        end = time.time() + t
+        while True:
+            r, _, _ = select.select([self.fd], [], [], max(0, end - time.time()))
+            if not r:
+                if time.time() >= end: break
+                continue
+            try:
+                data = os.read(self.fd, 65536)
+            except OSError:
+                break
+            if not data: break
+            self.stream.feed(data)
+
+    def send(self, *keys, wait=0.12):
+        for k in keys:
+            s = K.get(k, k)
+            os.write(self.fd, s.encode())
+            self.pump(wait)
+
+    def type(self, text, wait=0.12):
+        os.write(self.fd, text.encode())
+        self.pump(wait)
+
+    def text(self):
+        return '\n'.join(l.rstrip() for l in self.screen.display)
+
+    def line(self, n): return self.screen.display[n].rstrip()
+    def status(self): return self.screen.display[-1].rstrip()
+    def cursor(self): return (self.screen.cursor.y, self.screen.cursor.x)
+
+    def show(self, title=''):
+        print('-----', title, 'cursor', self.cursor())
+        print(self.text())
+
+    def resize(self, cols, rows):
+        self.cols, self.rows = cols, rows
+        self.screen.resize(rows, cols)
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
+        os.kill(self.pid, signal.SIGWINCH)
+        self.pump(0.3)
+
+    def close(self):
+        try:
+            os.kill(self.pid, signal.SIGKILL)
+            os.waitpid(self.pid, 0)
+        except Exception:
+            pass
+
+    def wait_exit(self, t=2):
+        end = time.time() + t
+        while time.time() < end:
+            self.pump(0.1)
+            p, st = os.waitpid(self.pid, os.WNOHANG)
+            if p: return True
+        return False
+
+VGA = {'black':(0,0,0),'red':(170,0,0),'green':(0,170,0),'brown':(170,85,0),'blue':(0,0,170),
+       'magenta':(170,0,170),'cyan':(0,170,170),'white':(170,170,170),'default':(170,170,170)}
+VGAB = {'black':(85,85,85),'red':(255,85,85),'green':(85,255,85),'brown':(255,255,85),'blue':(85,85,255),
+        'magenta':(255,85,255),'cyan':(85,255,255),'white':(255,255,255),'default':(255,255,255)}
+
+def color(name, bold, default):
+    import re as _re
+    if _re.fullmatch(r'[0-9a-fA-F]{6}', name or ''):
+        return tuple(int(name[i:i+2],16) for i in (0,2,4))
+    if name.startswith('bright'):
+        n = name[6:]
+        return VGAB.get(n, VGAB.get('brown') if n=='yellow' else default)
+    if name == 'default':
+        return VGAB['white'] if bold and default != (0,0,0) else default
+    if name not in VGA: return default
+    return (VGAB if bold else VGA)[name]
+
+def screenshot(ed, path):
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', 15)
+    cw, ch = 9, 18
+    img = Image.new('RGB', (ed.cols*cw, ed.rows*ch), (0,0,0))
+    d = ImageDraw.Draw(img)
+    for y in range(ed.rows):
+        row = ed.screen.buffer[y]
+        for x in range(ed.cols):
+            c = row[x]
+            fg = color(c.fg, c.bold, (170,170,170))
+            bg = color(c.bg, False, (0,0,0))
+            if c.reverse: fg, bg = bg, fg
+            d.rectangle([x*cw, y*ch, x*cw+cw-1, y*ch+ch-1], fill=bg)
+            if c.data.strip():
+                d.text((x*cw, y*ch), c.data, font=font, fill=fg)
+    cy, cx = ed.screen.cursor.y, ed.screen.cursor.x
+    d.rectangle([cx*cw, cy*ch+ch-5, cx*cw+cw-1, cy*ch+ch-1], fill=(255,255,255))
+    img.save(path)

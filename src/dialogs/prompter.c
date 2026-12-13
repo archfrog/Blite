@@ -1,0 +1,267 @@
+#include "prompter.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "characters/display_width.h"
+#include "characters/unicode.h"
+#include "file_name_completer.h"
+#include "foundation/memory.h"
+#include "foundation/utf8.h"
+#include "prompt_answer.h"
+#include "rendering/color_attributes.h"
+#include "rendering/editor_renderer.h"
+
+Prompter *prompter_new(Editor *editor)
+{
+    Prompter *prompter = mem_zalloc(sizeof(Prompter));
+    prompter->editor = editor;
+    prompt_history_init(&prompter->history);
+    return prompter;
+}
+
+void prompter_free(Prompter *prompter)
+{
+    if (prompter == NULL)
+    {
+        return;
+    }
+    prompt_history_free(&prompter->history);
+    free(prompter);
+}
+
+static int width_of(const int *text, int start, int end)
+{
+    int width = 0;
+    for (int i = start; i < end; i++)
+    {
+        width += display_width_of(text[i]);
+    }
+    return width;
+}
+
+void prompter_draw_prompt_line(Prompter *prompter, const char *label, const int *answer, int length, int cursor)
+{
+    Screen *screen = prompter->editor->screen;
+    int y = screen_height(screen) - 1;
+    int width = screen_width(screen);
+    screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
+    int label_width = screen_text(screen, 0, y, label, COLOR_STATUS, width);
+    int available = width - label_width - 1;
+    if (available < 1)
+    {
+        available = 1;
+    }
+    int start = 0;
+    while (start < cursor && width_of(answer, start, cursor) >= available)
+    {
+        start++; /* scroll so the cursor stays visible */
+    }
+    char *visible = utf8_from_code_points(answer + start, length - start);
+    screen_text(screen, label_width, y, visible, COLOR_STATUS, available);
+    free(visible);
+    screen_set_cursor(screen, label_width + width_of(answer, start, cursor), y);
+    screen_set_cursor_visible(screen, 1);
+    screen_set_overstrike_cursor(screen, 0);
+}
+
+static void insert_quoted_key(Prompter *prompter, PromptAnswer *answer)
+{
+    InputEvent quoted = input_queue_next(&prompter->editor->input);
+    int character = quoted.key == KEY_TAB ? '\t' : quoted.character;
+    if (input_event_is_key(&quoted) && character != 0)
+    {
+        prompt_answer_insert(answer, &character, 1);
+    }
+    prompt_answer_keep_editing(answer);
+    input_event_dispose(&quoted);
+}
+
+char *prompter_ask(Prompter *prompter, const char *label, const char *default_answer, const char *history_kind,
+                   int complete_file_names)
+{
+    Editor *editor = prompter->editor;
+    Screen *screen = editor->screen;
+    PromptAnswer answer;
+    prompt_answer_init(&answer, default_answer);
+    StringList *history = prompt_history_for(&prompter->history, history_kind);
+    int history_index = history->length;
+    char *note = mem_strdup("");
+    char *result = NULL;
+    for (;;)
+    {
+        editor_renderer_draw_all(editor->renderer);
+        if (note[0] != '\0')
+        {
+            StringBuilder text;
+            sb_init(&text);
+            sb_append_char(&text, ' ');
+            sb_append(&text, note);
+            sb_append_char(&text, ' ');
+            screen_text(screen, 0, screen_height(screen) - 2, sb_text(&text), COLOR_POPUP, screen_width(screen));
+            sb_free(&text);
+        }
+        prompter_draw_prompt_line(prompter, label, answer.text.data, answer.text.length, answer.cursor);
+        screen_flush(screen, editor->terminal);
+        InputEvent input = input_queue_next(&editor->input);
+        note[0] = '\0';
+        if (input.kind == INPUT_REDRAW)
+        {
+            continue;
+        }
+        if (input.kind == INPUT_PASTE)
+        {
+            const char *text = input.pasted_text;
+            const char *newline = strchr(text, '\n');
+            char *first = newline != NULL ? mem_strndup(text, (size_t)(newline - text)) : mem_strdup(text);
+            int count;
+            int *characters = utf8_code_points(first, &count);
+            prompt_answer_type(&answer, characters, count);
+            free(characters);
+            free(first);
+            input_event_dispose(&input);
+            continue;
+        }
+        int handled = 1;
+        switch (input.key)
+        {
+            case KEY_ESCAPE:
+                goto done;
+            case KEY_ENTER:
+                result = prompt_answer_text(&answer);
+                prompt_history_add(&prompter->history, history_kind, result);
+                goto done;
+            case KEY_UP:
+                if (history_index > 0)
+                {
+                    history_index--;
+                    prompt_answer_replace(&answer, history->data[history_index]);
+                }
+                prompt_answer_keep_editing(&answer);
+                break;
+            case KEY_DOWN:
+                if (history_index < history->length - 1)
+                {
+                    history_index++;
+                    prompt_answer_replace(&answer, history->data[history_index]);
+                }
+                else
+                {
+                    history_index = history->length;
+                    prompt_answer_replace(&answer, "");
+                }
+                prompt_answer_keep_editing(&answer);
+                break;
+            case KEY_TAB:
+                if (complete_file_names)
+                {
+                    char *typed = prompt_answer_text(&answer);
+                    CompletionResult completion = file_name_complete(typed);
+                    free(typed);
+                    free(note);
+                    note = mem_strdup(completion.note);
+                    prompt_answer_replace(&answer, completion.text);
+                    prompt_answer_keep_editing(&answer);
+                    completion_result_free(&completion);
+                }
+                break;
+            case KEY_INSERT:
+                if (editor->scrap != NULL)
+                {
+                    const int *line;
+                    int length;
+                    scrap_first_line(editor->scrap, &line, &length);
+                    prompt_answer_insert(&answer, line, length);
+                }
+                prompt_answer_keep_editing(&answer);
+                break;
+            default:
+                handled = 0;
+                break;
+        }
+        if (handled)
+        {
+            continue;
+        }
+        char name[48];
+        input_event_name(&input, name, sizeof(name));
+        if (strcmp(name, "M-q") == 0)
+        {
+            insert_quoted_key(prompter, &answer);
+            continue;
+        }
+        prompt_answer_edit(&answer, &input);
+    }
+done:
+    free(note);
+    prompt_answer_free(&answer);
+    return result;
+}
+
+int prompter_ask_letter(Prompter *prompter, const char *question, const char *allowed)
+{
+    Editor *editor = prompter->editor;
+    for (;;)
+    {
+        editor_renderer_prepare_frame(editor->renderer);
+        prompter_draw_prompt_line(prompter, question, NULL, 0, 0);
+        screen_flush(editor->screen, editor->terminal);
+        InputEvent input = input_queue_next(&editor->input);
+        if (!input_event_is_key(&input))
+        {
+            input_event_dispose(&input);
+            continue;
+        }
+        if (input.key == KEY_ESCAPE)
+        {
+            return 0;
+        }
+        if (input.key == KEY_ENTER && strchr(allowed, 'n') != NULL)
+        {
+            return 'n';
+        }
+        if (input_event_is_plain_character(&input) && input.character < 0x10000)
+        {
+            int letter = unicode_to_lower(input.character);
+            if (letter < 0x80 && letter != 0 && strchr(allowed, letter) != NULL)
+            {
+                return letter;
+            }
+        }
+    }
+}
+
+int prompter_ask_direction(Prompter *prompter, const char *question, Direction *direction)
+{
+    Editor *editor = prompter->editor;
+    for (;;)
+    {
+        editor_renderer_prepare_frame(editor->renderer);
+        prompter_draw_prompt_line(prompter, question, NULL, 0, 0);
+        screen_set_cursor_visible(editor->screen, 0);
+        screen_flush(editor->screen, editor->terminal);
+        InputEvent input = input_queue_next(&editor->input);
+        if (!input_event_is_key(&input))
+        {
+            input_event_dispose(&input);
+            continue;
+        }
+        switch (input.key)
+        {
+            case KEY_UP:
+                *direction = DIRECTION_UP;
+                return 1;
+            case KEY_DOWN:
+                *direction = DIRECTION_DOWN;
+                return 1;
+            case KEY_LEFT:
+                *direction = DIRECTION_LEFT;
+                return 1;
+            case KEY_RIGHT:
+                *direction = DIRECTION_RIGHT;
+                return 1;
+            default:
+                return 0;
+        }
+    }
+}

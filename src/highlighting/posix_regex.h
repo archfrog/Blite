@@ -1,0 +1,13 @@
+#ifndef BLITE_POSIX_REGEX_H
+#define BLITE_POSIX_REGEX_H
+
+#include "regex/regex.h"
+
+/* Converts the POSIX extended regular expressions used by nano to blite's regex syntax. */
+
+/* Compiles a nano pattern; returns NULL if it cannot be used. */
+Regex *posix_regex_compile(const char *pattern, int ignore_case);
+/* The converted pattern (malloc'd). */
+char *posix_regex_convert(const char *pattern);
+
+#endif

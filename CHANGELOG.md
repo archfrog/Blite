@@ -1,0 +1,97 @@
+# Changelog
+
+## Blite 1.6.1 (2026.12.12) C99
+- The status line shows an asterisk when the current buffer is modified, so
+  it is visible even with window borders turned off (Alt+F1).
+- The buffer list (Alt+B) lines up its columns for any number of buffers
+  and any length of file name: the number and name columns are as wide as
+  their widest entry.
+- The built-in C syntax recognizes Emacs mode lines such as `-*- C++ -*-` and
+  `-*- mode: c; tab-width: 4 -*-`.
+- The bundled syntax files are now those of GNU nano 9.2 (from 7.2), which
+  includes a syntax for apt's `sources.list` files.
+- Added `make test` (Unix only), `make expected`, `make style`,
+  `make generate` and `make unicode`.
+
+## Blite 1.6.0 (2026.12.12) C99
+- The status line shows the current buffer's encoding (`UTF-8`, `UTF-8 BOM`
+  or `Latin-1`) and line endings (`LF` or `CRLF`) instead of a clock.
+- The `-c` (24-hour clock) option is gone as the clock was removed.
+- `Blite` no longer wakes up every minute to update the clock; it waits for
+  input.
+- Alt+F says `Latin-1` instead of `8-bit`.
+
+## Blite 1.5.3 (2026.12.12) C99
+- The project itself was renamed from `blite` to `Blite` to make it a name
+  instead of a command: The executables remain `blite` and `blite.exe`.
+- US English spelling throughout.
+
+## blite 1.5.2 (2026.12.11) C99 ported from C# by Claude
+- Mikael asked Claude to port the OOP C# version to C99 because C# has a
+  hefty toll in either the size of the runtime or the size of the binary.
+- blite is now written in C99: a port of the C# version 1.5.2 that behaves
+  the same, with its own regular-expression engine. The executable is about
+  330 KB and needs no runtime.
+- The Go to routine list (Ctrl+G) is colored with the buffer's syntax colors.
+- The C99 version worked so well that I told Claude that it was the new main
+  version so that the Go and C# versions were abandoned permanently.
+
+## blite 1.5.1 (2026.12.11) C#
+- The Go to routine list shows declarations without their indentation, and
+  is as wide as the screen allows.
+
+## blite 1.5 (2026.12.11) C#
+- 256-color support on Linux and Windows.
+- Themes: `brief` (the default), `dark`, `light` and `mono`, chosen with
+  `--theme` or F10 `theme`; `--colors 16|256` and F10 `colors`.
+- A built-in PHP syntax for color coding.
+- nano's syntax files are bundled in `nano-syntax/`.
+
+## blite 1.4 (2026.12.11) C#
+- A bit of confusion about the version number, this version should be 1.6.
+- Renamed from `bl` to `blite` (BRIEF Lite) to get a short, unique name.
+- Wildcards in file names on the command line and in Alt+E.
+- Go to routine (Ctrl+G) supported in all languages that `blite` supports.
+- Sessions: the buffers of a folder are restored when blite starts there
+  without file names (WORK IN PROGRESS AS MIKAEL HASN'T FINALIZED IT YET).
+
+## bl 1.5 (2026.12.11) C#
+- Rewritten in object-oriented C# from scratch by Claude because Mikael did
+  not like the many Go-isms that existed in the directly ported C# code.
+- Claude was specifically instructed to not use tuples, LINQ, and implicit
+  usings. Furthermore, Claude was told to use one source file per type.
+- Claude was happy to have v1.4 to compare against when rewriting everything.
+
+## bl 1.4 (2026.12.11) C# (a direct port to C# from Go)
+- Still named `bl` but ported from Go to C# by Claude because Mikael does
+  not use Go himself, but he is fairly competent in vanilla C# (no LINQ).
+- Slightly slower than the Go version just as expected.
+
+## bl 1.3 (2026.12.11) Go
+- Color highlighting aka color coding was added.  A number of languages were
+  built-in (C#, C/C++, Go, Python, shell, Makefile, Markdown, JSON, XML/XHTML,
+  Windows batch files, and PowerShell - the rest were borrowed from the
+  [GNU Nano editor](https://www.nano-editor.org) so as to save time and not
+  be stupid about this fairly complex feature. The GNU Nano syntax files can 
+  be copied from any updated system that has GNU Nano installed or taken from
+  the source distribution available on GNU Nano's website.
+
+## bl 1.2 (2026.12.11) Go
+- Fixed a problem with cursor and functions keys over SSH (which Claude
+  could not test): The timeout was too small so it was increased to 250
+  ms over SSH and 60 ms locally.
+
+## bl 1.1 (2026.12.11) Go
+- Renamed from `b` to `bl` (for *BRIEF light*) and still written in Go.
+- The `-c` option was added to display a 24-hour clock instead of the
+  default 12-hour clock.
+
+## b 1.0 (2026.12.11) Go
+- The very first version made by Claude Opus 5.5 in perhaps 20 minutes.
+- This version was named `b` and was written in Go.
+- This version was made primarily to test if Claude Opus 5.5 could code well.
+- This version was written in Go because Mikael forgot to specify the target
+  language and Claude simply picked the best one for the job.
+- This version supported the BRIEF keymap, multiple buffers, tiled windows,
+  UTF-8, and the BRIEF virtual cursor.
+

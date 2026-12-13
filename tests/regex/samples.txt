@@ -1,0 +1,3245 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using BriefLite.Application;
+using BriefLite.Characters;
+using BriefLite.Commands;
+using BriefLite.Dialogs;
+using BriefLite.Documents;
+using BriefLite.Editing;
+using BriefLite.Highlighting;
+using BriefLite.Input;
+using BriefLite.Rendering;
+using BriefLite.Searching;
+using BriefLite.Sessions;
+using BriefLite.Terminals;
+using BriefLite.Tiling;
+
+namespace BriefLite.Core
+{
+    /// <summary>
+    /// The editor: owns the documents, windows, screen and input, and runs the
+    /// main loop that turns key presses into commands.
+    /// </summary>
+    public sealed class Editor : IDocumentHost
+    {
+        public const string Version = "1.5.2";
+
+        /// <summary>The name used for typing a character, so typed characters can be undone as words.</summary>
+        public const string SelfInsertCommand = "self";
+
+        private const string PasteCommand = "paste";
+
+        private WindowManager? windows;
+        private string currentCommand = "";
+        private Session? session;
+
+        public Editor(ITerminal terminal, EditorSettings settings)
+        {
+            Terminal = terminal;
+            Settings = settings;
+            Theme = Themes.Find(settings.ThemeName) ?? Themes.Brief;
+            ColorDepth = settings.ColorDepth ?? ColorDepthDetector.Detect();
+            Screen = new Screen(Theme.Sequences(ColorDepth));
+            Screen.BrightCursorCell = terminal.NeedsBrightCursorCell;
+            Screen.CursorCellCodes = Theme.LinuxConsoleCursorCodes;
+            terminal.SetCursorColor(Theme.CursorColor);
+            Highlighter = new SyntaxHighlighter(SyntaxLibrary.Load(), Screen, new SyntaxColorMapper(Theme, ColorDepth), settings.SyntaxColoring);
+            Documents = new DocumentList(this, Highlighter, settings);
+            Input = new InputQueue(terminal);
+            Status = new StatusBar(settings);
+            Renderer = new EditorRenderer(this);
+            Prompter = new Prompter(this);
+            Popup = new PopupList(this);
+
+            Cursor = new CursorCommands(this);
+            Editing = new EditingCommands(this);
+            Blocks = new BlockCommands(this);
+            Search = new SearchCommands(this);
+            Files = new FileCommands(this);
+            WindowCommands = new WindowCommands(this);
+            Macros = new MacroCommands(this);
+            BookmarkCommands = new BookmarkCommands(this);
+            General = new GeneralCommands(this);
+            Extended = new ExtendedCommands(this);
+            Navigation = new NavigationCommands(this);
+            var groups = new List<CommandGroup>
+            {
+                Cursor, Editing, Blocks, Search, Files, WindowCommands, Macros, BookmarkCommands, General, Extended, Navigation,
+            };
+            foreach (CommandGroup group in groups)
+            {
+                group.Register(Keymap);
+            }
+        }
+
+        public ITerminal Terminal { get; }
+
+        public EditorSettings Settings { get; }
+
+        public Screen Screen { get; }
+
+        /// <summary>The colour theme (--theme, or F10 "theme").</summary>
+        public Theme Theme { get; private set; }
+
+        /// <summary>16 or 256 colours (--colors, or F10 "colors").</summary>
+        public ColorDepth ColorDepth { get; private set; }
+
+        public SyntaxHighlighter Highlighter { get; }
+
+        public DocumentList Documents { get; }
+
+        public InputQueue Input { get; }
+
+        public StatusBar Status { get; }
+
+        public EditorRenderer Renderer { get; }
+
+        public Prompter Prompter { get; }
+
+        public PopupList Popup { get; }
+
+        public Keymap Keymap { get; } = new Keymap();
+
+        public BookmarkTable Bookmarks { get; } = new BookmarkTable();
+
+        public DocumentSearcher Searcher { get; } = new DocumentSearcher();
+
+        public WindowManager Windows => windows ?? throw new InvalidOperationException("the editor has not been started");
+
+        public CursorCommands Cursor { get; }
+
+        public EditingCommands Editing { get; }
+
+        public BlockCommands Blocks { get; }
+
+        public SearchCommands Search { get; }
+
+        public FileCommands Files { get; }
+
+        public WindowCommands WindowCommands { get; }
+
+        public MacroCommands Macros { get; }
+
+        public BookmarkCommands BookmarkCommands { get; }
+
+        public GeneralCommands General { get; }
+
+        public ExtendedCommands Extended { get; }
+
+        public NavigationCommands Navigation { get; }
+
+        public EditorWindow CurrentWindow => Windows.Current;
+
+        public Document CurrentDocument => Windows.Current.Document;
+
+        /// <summary>Insert mode (true) or overstrike mode (false); Alt+I toggles.</summary>
+        public bool InsertMode { get; set; } = true;
+
+        public Scrap? Scrap { get; set; }
+
+        /// <summary>The match found by the last search, highlighted until the next key.</summary>
+        public MatchHighlight? Highlight { get; set; }
+
+        /// <summary>The keymap name of the previous command (Home Home, End End and typing groups use it).</summary>
+        public string LastCommand { get; private set; } = "";
+
+        public bool QuitRequested { get; private set; }
+
+        public int CommandSequence { get; private set; }
+
+        public CursorPosition CommandStartCursor { get; private set; }
+
+        /// <summary>
+        /// Opens the files from the command line (wildcards allowed) and creates
+        /// the first window. Without files, the buffers of the last session in
+        /// this folder are restored.
+        /// </summary>
+        public void Start(List<string> fileSpecifications, int startLine)
+        {
+            var messages = new List<string>();
+            if (Settings.UseSession)
+            {
+                session = Session.Load(Directory.GetCurrentDirectory());
+                Documents.Session = session;
+            }
+            Document? first = null;
+            if (fileSpecifications.Count == 0 && session != null)
+            {
+                first = RestoreSessionBuffers(messages);
+            }
+            foreach (string specification in fileSpecifications)
+            {
+                try
+                {
+                    List<Document> opened = Documents.OpenMatching(specification, messages);
+                    if (first == null && opened.Count > 0)
+                    {
+                        first = opened[0];
+                    }
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+                {
+                    messages.Add(ex.Message);
+                }
+            }
+            if (first == null)
+            {
+                first = Documents.Count > 0 ? Documents[0] : Documents.CreateEmpty();
+            }
+            var window = new EditorWindow(first);
+            window.RestorePosition();
+            windows = new WindowManager(window);
+            if (startLine > 0)
+            {
+                window.CursorLine = Numbers.Clamp(startLine - 1, 0, window.Document.LineCount - 1);
+                window.CursorColumn = 0;
+            }
+            if (messages.Count > 0)
+            {
+                Status.Show(string.Join("  ", messages));
+            }
+            else
+            {
+                Status.Show("blite " + Version + " — BRIEF Lite.  Alt+H for help.");
+            }
+        }
+
+        /// <summary>Opens the buffers of the last session that still exist; returns the one that was current.</summary>
+        private Document? RestoreSessionBuffers(List<string> messages)
+        {
+            if (session == null)
+            {
+                return null;
+            }
+            Document? current = null;
+            string folder = Directory.GetCurrentDirectory();
+            foreach (SessionEntry entry in session.Buffers)
+            {
+                if (!File.Exists(entry.FullPath))
+                {
+                    continue;
+                }
+                bool newFile;
+                Document document = Documents.Open(Path.GetRelativePath(folder, entry.FullPath), out newFile);
+                if (current == null || FileNames.SamePath(entry.FullPath, session.CurrentPath))
+                {
+                    current = document;
+                }
+            }
+            if (Documents.Count > 0)
+            {
+                messages.Add("Session restored: " + Documents.Count + (Documents.Count == 1 ? " buffer." : " buffers."));
+            }
+            return current;
+        }
+
+        /// <summary>Remembers the open buffers and cursor positions in this folder's session file.</summary>
+        /// <summary>Switches to another theme or colour depth while editing.</summary>
+        public void ChangeColors(Theme theme, ColorDepth depth)
+        {
+            Theme = theme;
+            ColorDepth = depth;
+            Screen.SetColors(theme.Sequences(depth));
+            Screen.CursorCellCodes = theme.LinuxConsoleCursorCodes;
+            Terminal.SetCursorColor(theme.CursorColor);
+            Highlighter.Recolor(new SyntaxColorMapper(theme, depth));
+        }
+
+        public void SaveSession()
+        {
+            if (session == null)
+            {
+                return;
+            }
+            foreach (EditorWindow window in Windows.ListWindows())
+            {
+                if (window != CurrentWindow)
+                {
+                    window.RememberPosition();
+                }
+            }
+            CurrentWindow.RememberPosition();
+            session.Update(Documents.All, CurrentDocument);
+            session.Save();
+        }
+
+        public void Run()
+        {
+            while (!QuitRequested)
+            {
+                Renderer.Render();
+                Dispatch(Input.Next());
+            }
+        }
+
+        public void RequestQuit()
+        {
+            QuitRequested = true;
+        }
+
+        /// <summary>Runs the command for one input event.</summary>
+        public void Dispatch(InputEvent input)
+        {
+            if (input.Kind == InputEventKind.Redraw)
+            {
+                return;
+            }
+            Status.Clear();
+            Highlight = null;
+            if (!ContinuesTyping(input))
+            {
+                CommandSequence++;
+                CommandStartCursor = CurrentWindow.Cursor;
+            }
+            if (input.Kind == InputEventKind.Paste)
+            {
+                currentCommand = PasteCommand;
+                Editing.InsertText(CodePoints.FromText(input.PastedText));
+                LastCommand = currentCommand;
+                return;
+            }
+            currentCommand = input.Name;
+            Action command;
+            if (Keymap.TryGetCommand(currentCommand, out command))
+            {
+                command();
+            }
+            else if (input.IsPlainCharacter)
+            {
+                currentCommand = SelfInsertCommand;
+                Editing.SelfInsert(input.Character);
+            }
+            // A repeated command (Ctrl+R) dispatches again, so the innermost name is remembered.
+            LastCommand = currentCommand;
+        }
+
+        /// <summary>Typed characters join the previous undo step until a blank is typed.</summary>
+        private bool ContinuesTyping(InputEvent input)
+        {
+            return input.IsPlainCharacter && LastCommand == SelfInsertCommand && !CharacterClass.IsWhiteSpace(input.Character);
+        }
+
+        /// <summary>Keeps other windows, the mark, remembered positions and bookmarks on the same text when lines move.</summary>
+        public void OnLinesChanged(Document document, int line, int delta)
+        {
+            foreach (EditorWindow window in Windows.ListWindows())
+            {
+                if (window.Document == document && window != CurrentWindow)
+                {
+                    window.CursorLine = LineShift.Apply(window.CursorLine, line, delta);
+                    window.TopLine = LineShift.Apply(window.TopLine, line, delta);
+                }
+            }
+            if (document.Mark != null)
+            {
+                document.Mark.Line = LineShift.Apply(document.Mark.Line, line, delta);
+            }
+            document.SavedCursor = document.SavedCursor.WithLine(LineShift.Apply(document.SavedCursor.Line, line, delta));
+            Bookmarks.AdjustLines(document, line, delta);
+        }
+    }
+}
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.RegularExpressions;
+using BriefLite.Characters;
+
+namespace BriefLite.Highlighting
+{
+    /// <summary>
+    /// All known languages, read from nanorc-format definitions: the user's
+    /// folder first, then the built-in set, then (on Linux) the installed nano's
+    /// own files, then the copy of nano's files that comes with blite
+    /// ("nano-syntax" next to the executable). The first definition of a name wins.
+    /// </summary>
+    public sealed class SyntaxLibrary
+    {
+        private static readonly string[] NanoFolders =
+        {
+            "/usr/share/nano",
+            "/usr/share/nano/extra",
+            "/usr/local/share/nano",
+            "/usr/local/share/nano/extra",
+        };
+
+        private readonly List<SyntaxDefinition> definitions = new List<SyntaxDefinition>();
+        private readonly Dictionary<string, SyntaxDefinition> byName = new Dictionary<string, SyntaxDefinition>();
+
+        /// <summary>"extendsyntax" lines, applied once every file is read (they may extend a later definition).</summary>
+        private readonly List<List<string>> pendingExtensions = new List<List<string>>();
+
+        public static SyntaxLibrary Load()
+        {
+            var library = new SyntaxLibrary();
+            foreach (string folder in UserFolders())
+            {
+                library.ReadFolder(folder);
+            }
+            library.Read(new StringReader(BuiltinSyntaxes.Text), "built-in");
+            if (!OperatingSystem.IsWindows())
+            {
+                foreach (string folder in NanoFolders)
+                {
+                    library.ReadFolder(folder);
+                }
+            }
+            foreach (string folder in BundledFolders())
+            {
+                library.ReadFolder(folder);
+                library.ReadFolder(Path.Combine(folder, "extra"));
+            }
+            foreach (List<string> extension in library.pendingExtensions)
+            {
+                library.ExtendDefinition(extension);
+            }
+            return library;
+        }
+
+        /// <summary>
+        /// Where the nano syntax files shipped with blite may be: "nano-syntax" next
+        /// to the executable, or in ../share/blite (for /usr/local/bin/blite).
+        /// </summary>
+        private static List<string> BundledFolders()
+        {
+            string baseFolder = AppContext.BaseDirectory;
+            var folders = new List<string>();
+            folders.Add(Path.Combine(baseFolder, "nano-syntax"));
+            folders.Add(Path.GetFullPath(Path.Combine(baseFolder, "..", "share", "blite", "nano-syntax")));
+            return folders;
+        }
+
+        private static List<string> UserFolders()
+        {
+            var folders = new List<string>();
+            if (OperatingSystem.IsWindows())
+            {
+                folders.Add(Path.Combine(AppContext.BaseDirectory, "syntax"));
+                string? appData = Environment.GetEnvironmentVariable("APPDATA");
+                if (!string.IsNullOrEmpty(appData))
+                {
+                    folders.Add(Path.Combine(appData, "blite", "syntax"));
+                }
+            }
+            else
+            {
+                string? config = Environment.GetEnvironmentVariable("XDG_CONFIG_HOME");
+                if (string.IsNullOrEmpty(config))
+                {
+                    config = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+                }
+                folders.Add(Path.Combine(config, "blite", "syntax"));
+            }
+            return folders;
+        }
+
+        /// <summary>Drops the compiled rules of every language, so they are compiled again with new colours.</summary>
+        public void ForgetCompiledRules()
+        {
+            foreach (SyntaxDefinition definition in definitions)
+            {
+                definition.CompiledRules = null;
+            }
+        }
+
+        public SyntaxDefinition? Find(string name)
+        {
+            SyntaxDefinition? definition;
+            if (byName.TryGetValue(name, out definition))
+            {
+                return definition;
+            }
+            return null;
+        }
+
+        public List<string> Names()
+        {
+            var names = new List<string>();
+            foreach (SyntaxDefinition definition in definitions)
+            {
+                names.Add(definition.Name);
+            }
+            return names;
+        }
+
+        /// <summary>Picks the language for a file by its name, then by its first line; "default" if nothing matches.</summary>
+        public SyntaxDefinition? Detect(string fileName, int[] firstLine)
+        {
+            string fullPath = fileName;
+            try
+            {
+                fullPath = Path.GetFullPath(fileName);
+            }
+            catch (Exception)
+            {
+                // keep the name as given
+            }
+            string slashed = fullPath.Replace('\\', '/');
+            string baseName = Path.GetFileName(fullPath);
+            foreach (SyntaxDefinition definition in definitions)
+            {
+                if (definition.Name == "default")
+                {
+                    continue;
+                }
+                foreach (Regex pattern in definition.FilePatterns)
+                {
+                    if (SafeIsMatch(pattern, slashed) || SafeIsMatch(pattern, baseName))
+                    {
+                        return definition;
+                    }
+                }
+            }
+            if (firstLine.Length > 0)
+            {
+                string header = CodePoints.ToText(firstLine);
+                foreach (SyntaxDefinition definition in definitions)
+                {
+                    foreach (Regex pattern in definition.HeaderPatterns)
+                    {
+                        if (SafeIsMatch(pattern, header))
+                        {
+                            return definition;
+                        }
+                    }
+                }
+            }
+            return Find("default");
+        }
+
+        private static bool SafeIsMatch(Regex pattern, string text)
+        {
+            try
+            {
+                return pattern.IsMatch(text);
+            }
+            catch (RegexMatchTimeoutException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Reports every pattern that cannot be used (bl --check-syntax). Returns the exit code.</summary>
+        public int Check(TextWriter output)
+        {
+            int total = 0;
+            int unusable = 0;
+            foreach (SyntaxDefinition definition in definitions)
+            {
+                foreach (SyntaxRuleDefinition rule in definition.RuleDefinitions)
+                {
+                    var patterns = new List<string>();
+                    if (rule.IsMultiLine)
+                    {
+                        patterns.Add(rule.StartPattern);
+                        patterns.Add(rule.EndPattern);
+                    }
+                    else
+                    {
+                        patterns.Add(rule.Pattern);
+                    }
+                    foreach (string pattern in patterns)
+                    {
+                        total++;
+                        if (PosixRegex.Compile(pattern, rule.IgnoreCase) == null)
+                        {
+                            unusable++;
+                            output.WriteLine(definition.Source + ": syntax " + definition.Name + ": cannot use \"" + pattern + "\"");
+                        }
+                    }
+                }
+            }
+            output.WriteLine(definitions.Count + " syntaxes, " + total + " patterns, " + unusable + " unusable");
+            return unusable == 0 ? 0 : 1;
+        }
+
+        // ---- reading nanorc files ----
+
+        private void ReadFolder(string folder)
+        {
+            if (!Directory.Exists(folder))
+            {
+                return;
+            }
+            string[] files = Directory.GetFiles(folder, "*.nanorc");
+            Array.Sort(files, StringComparer.Ordinal);
+            foreach (string file in files)
+            {
+                try
+                {
+                    using (var reader = new StreamReader(file, Encoding.UTF8))
+                    {
+                        Read(reader, file);
+                    }
+                }
+                catch (IOException)
+                {
+                    // unreadable files are skipped
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    // unreadable files are skipped
+                }
+            }
+        }
+
+        private void Read(TextReader reader, string source)
+        {
+            SyntaxDefinition? current = null;
+            string? line;
+            while ((line = reader.ReadLine()) != null)
+            {
+                string trimmed = line.Trim();
+                if (trimmed == "" || trimmed[0] == '#')
+                {
+                    continue;
+                }
+                List<string> words = NanorcLine.Split(trimmed);
+                if (words.Count == 0)
+                {
+                    continue;
+                }
+                switch (words[0])
+                {
+                    case "syntax":
+                        current = StartDefinition(words, source);
+                        break;
+                    case "extendsyntax":
+                        current = null;
+                        pendingExtensions.Add(words);
+                        break;
+                    case "header":
+                        if (current != null)
+                        {
+                            AddPatterns(current.HeaderPatterns, words, 1);
+                        }
+                        break;
+                    case "color":
+                    case "icolor":
+                        if (current != null)
+                        {
+                            AddRule(current, words, 0);
+                        }
+                        break;
+                    case "routine":
+                        if (current != null)
+                        {
+                            AddPatterns(current.RoutinePatterns, words, 1);
+                        }
+                        break;
+                }
+            }
+        }
+
+        private SyntaxDefinition? StartDefinition(List<string> words, string source)
+        {
+            if (words.Count < 2 || words[1] == "none" || byName.ContainsKey(words[1]))
+            {
+                return null; // an earlier definition of the same name wins
+            }
+            var definition = new SyntaxDefinition(words[1], source);
+            AddPatterns(definition.FilePatterns, words, 2);
+            byName[definition.Name] = definition;
+            definitions.Add(definition);
+            return definition;
+        }
+
+        /// <summary>"extendsyntax NAME color ..." adds a rule to an existing definition.</summary>
+        private void ExtendDefinition(List<string> words)
+        {
+            if (words.Count < 3)
+            {
+                return;
+            }
+            SyntaxDefinition? definition = Find(words[1]);
+            if (definition == null)
+            {
+                return;
+            }
+            if (words[2] == "routine")
+            {
+                AddPatterns(definition.ExtraRoutinePatterns, words, 3);
+            }
+            else
+            {
+                AddRule(definition, words, 2);
+            }
+        }
+
+        private static void AddPatterns(List<Regex> patterns, List<string> words, int first)
+        {
+            for (int i = first; i < words.Count; i++)
+            {
+                Regex? pattern = PosixRegex.Compile(words[i], false);
+                if (pattern != null)
+                {
+                    patterns.Add(pattern);
+                }
+            }
+        }
+
+        /// <summary>Adds "color COLOR pattern..." or "color COLOR start=... end=..." starting at word <paramref name="first"/>.</summary>
+        private static void AddRule(SyntaxDefinition definition, List<string> words, int first)
+        {
+            if (words.Count - first < 3)
+            {
+                return;
+            }
+            string keyword = words[first];
+            if (keyword != "color" && keyword != "icolor")
+            {
+                return;
+            }
+            SyntaxColor color = SyntaxColor.Parse(words[first + 1]);
+            bool ignoreCase = keyword == "icolor";
+            int patternStart = first + 2;
+            bool isMultiLine = words.Count - patternStart >= 2 &&
+                words[patternStart].StartsWith("start=") && words[patternStart + 1].StartsWith("end=");
+            if (isMultiLine)
+            {
+                string start = words[patternStart].Substring("start=".Length);
+                string end = words[patternStart + 1].Substring("end=".Length);
+                definition.AddRule(SyntaxRuleDefinition.MultiLine(color, ignoreCase, start, end));
+                return;
+            }
+            for (int i = patternStart; i < words.Count; i++)
+            {
+                definition.AddRule(SyntaxRuleDefinition.SingleLine(color, ignoreCase, words[i]));
+            }
+        }
+    }
+}
+# BRIEF Lite (blite), a BRIEF-style console editor (C# / .NET 11)
+
+`blite` is a small console editor for Linux and Windows. It uses the keymap of
+BRIEF 3.1 and supports multiple buffers, arbitrarily tiled windows, BRIEF's
+virtual cursor, UTF-8, syntax colouring and 256-colour themes. There is no
+macro language.
+
+
+## Running
+
+    blite [options] [+line] [file ...]
+
+    -t          insert spaces instead of tab characters (as in BRIEF)
+    -b          toggle automatic backup (.bak) files (default on)
+    -T N        tab width (default 8: stops at 9, 17, 25 ...)
+    -n          no autoindent
+    -n          no autoindent
+    -y          toggle syntax colouring (default on)
+    --theme NAME  colour theme: brief (the default), dark, light or mono
+    --colors N  16 or 256 colours (default: worked out from TERM; 256 on Windows)
+    --mono      same as --theme mono
+
+    --no-session  don't restore or save the buffers of this folder
+    --check-syntax  report syntax-file patterns that cannot be used
+
+Options can also be placed in the `BFLAGS` environment variable.
+Press **Alt+H** in the editor for the key summary.
+
+* **Linux:** any xterm-compatible terminal (GNOME Terminal, Konsole, xterm,
+  kitty, Alacritty, Windows Terminal over ssh, the Linux console…). Alt must
+  send ESC (the default almost everywhere; in xterm set `metaSendsEscape`).
+* **Windows:** Windows 10 or later, in Windows Terminal or the classic
+  console. Keys are read through the Win32 console API, so Alt, the keypad
+  keys and AltGr characters (e.g. `@ { [ $` on a Danish keyboard) all work.
+
+Files may be wildcard patterns: `*.cs`, `A*/*.cs`, `file?.txt`,
+`[a-c]*.md`, and `src/**/*.cs` for every folder below `src`. Quote them on
+Linux if you want blite rather than the shell to expand them (the result is
+the same); in CMD.EXE blite always expands them itself. Names starting with
+`.` only match patterns that start with `.`. Alt+E accepts wildcards too.
+
+## Themes and colours
+
+`--theme` picks one of three colour themes (or mono):
+
+| Theme | Look |
+|---|---|
+| `brief` (default) | Light grey text on BRIEF blue, white window titles, a cyan status line |
+| `dark` | nano's default look: light grey on black, with reverse-video status line and selection |
+| `light` | Dark text on white, as in most Linux desktop editors; nano's colours are darkened to suit |
+| `mono` | The terminal's own text and background colours, with reverse video for the bars (old `--mono`) |
+
+To make a theme your default, put it in `BFLAGS`, e.g. `export BFLAGS="--theme dark"`
+in `~/.bashrc`, or `set BFLAGS=--theme dark` on Windows (System Properties →
+Environment Variables to make it permanent). **F10** `theme dark` switches
+theme while editing, and `theme` alone shows the current one.
+
+**256 colours.** Each theme has a 256-colour version and a 16-colour version.
+The 256-colour themes use the fixed part of the xterm palette, so they look the
+same in every terminal regardless of its colour settings, and syntax colours
+that would be hard to read on the theme's background are automatically
+lightened (on dark themes) or darkened (on the light theme). nano's named
+shades (`orange`, `pink`, `lagoon`, `sky` …) and `#rgb` colours get their
+real colours instead of the nearest of the basic 16.
+
+blite picks the colour depth like this:
+
+* **Windows:** always 256 colours (both the classic console and Windows Terminal
+  support them on Windows 10 and later).
+* **Linux:** 256 colours if `TERM` contains `256color` (e.g. `xterm-256color`,
+  `tmux-256color`) or `COLORTERM` is `truecolor`/`24bit`; otherwise 16. The
+  Linux text console (`TERM=linux`) has only 16.
+* `--colors 16` or `--colors 256` overrides the guess, and **F10** `colors 256`
+  changes it while editing.
+
+**Over SSH** the colours are produced by the terminal on your own computer;
+the server only sends escape sequences. ssh forwards your terminal's `TERM`,
+so it works automatically from Windows Terminal, GNOME Terminal, macOS
+Terminal and others that report `xterm-256color`. PuTTY reports plain
+`xterm` unless you change *Connection → Data → Terminal-type string* to
+`xterm-256color`; alternatively put `--colors 256` in `BFLAGS` on the server.
+Inside tmux or screen, make sure their `TERM` is a `256color` variant.
+
+## Sessions
+
+When you exit, blite writes `.blite-session` in the folder you started it
+from. It lists the open buffers, which one was current, and the cursor
+position in every file you have edited there (up to 200). Start `blite`
+without file names to get the same buffers back. Files you name on the
+command line open where you left them; `+N` still wins. Each project folder
+has its own session. Paths are stored relative to the folder, so a project
+can be moved. `--no-session` neither reads nor writes the file.
+
+## Go to routine (Ctrl+G)
+
+Ctrl+G lists the routines of the current buffer (functions, methods,
+constructors, classes; headings in Markdown; labels in batch files; targets
+in Makefiles), with the routine containing the cursor selected. Enter jumps
+to it; typing a letter selects the next routine whose name starts with it.
+Lines inside block comments and multi-line strings are skipped, using the
+syntax colouring's view of the file.
+
+Each built-in language has its own patterns. Languages from nano's syntax
+files use general patterns that recognise `def`, `function`, `func`, `fn`,
+`sub`, `proc`, `class` and similar keywords, and C-style declarations
+(Java, JavaScript, Rust, Lua, Perl ...). You can add patterns for any
+language in your own `.nanorc` files with a BRIEF Lite extension:
+
+    routine "^[[:blank:]]*(?:public[[:blank:]]+)?function[[:blank:]]+(?P<name>[[:word:]]+)"
+    extendsyntax rust routine "^[[:blank:]]*macro_rules![[:blank:]]+(?P<name>[[:word:]]+)"
+
+The group named `name` is the routine's name. Patterns added with
+`extendsyntax` are used in addition to the language's own (or the general) ones.
+
+## Building
+
+Needs the .NET 11 SDK.
+
+    dotnet build -c Release                  # quick build; run bin/Release/net11.0/blite
+
+**Native AOT** (recommended): a single small executable (about 3.5 MB) that
+starts instantly and doesn't need .NET installed. It must be built on the OS
+it's for: on Linux you need `clang` (`sudo apt install clang zlib1g-dev`), and
+on Windows the Visual Studio "Desktop development with C++" tools.
+
+    dotnet publish -c Release -r linux-x64 -p:PublishAot=true -o out    # on Linux
+    dotnet publish -c Release -r win-x64   -p:PublishAot=true -o out    # on Windows
+
+**Self-contained single file:** builds for any OS from any OS, but the file is
+bigger (about 12 MB) and unpacks itself on first start:
+
+    dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:PublishTrimmed=true -p:EnableCompressionInSingleFile=true -o out
+
+`blite --check-syntax` reports any pattern in the syntax files it can't use,
+which is handy when you write your own `.nanorc` files.
+
+## Source map
+
+The code is organised by area; each file holds exactly one type, named
+after the file. Namespaces follow the folders (`BriefLite.Documents`,
+`BriefLite.Commands`, ...).
+
+| Folder | What lives there |
+|---|---|
+| `Program.cs` | Entry point: parses the command line, opens the terminal, runs the editor |
+| `Application/` | `CommandLine` (options and BFLAGS), `EditorSettings`, `StartAction` |
+| `Core/` | `Editor` (owns everything, main loop, key dispatch), `DocumentList` (the buffer list), `Wildcards`, `FileNames` |
+| `Documents/` | `Document` (text as lines of code points, editing helpers, load/save), `UndoHistory`, `FileCodec`, positions and marks |
+| `Tiling/` | `EditorWindow`, `TileNode` (the split tree), `WindowManager` (current window, zoom, neighbours) |
+| `Rendering/` | `Screen` (double-buffered cells), `EditorRenderer`, `WindowPainter`, `StatusBar`; colours: `Themes` and `Theme`, `UiColor`, `Xterm256Palette`, `RgbColor` (contrast), `ColorDepthDetector` |
+| `Editing/` | `MarkedBlock`, `Scrap`, `BookmarkTable`, `Keymap` |
+| `Searching/` | `BriefPatternTranslator` (BRIEF regex to .NET), `CompiledPattern`, `DocumentSearcher`, `ReplacementBuilder` |
+| `Highlighting/` | `SyntaxLibrary` (reads nanorc files), `PosixRegex` (nano's regex to .NET), `SyntaxHighlighter`, `BuiltinSyntaxes`, `SyntaxColorMapper` and `NanoColorNames` (nano colours to the theme) |
+| `Dialogs/` | `Prompter` (status-line questions), `PopupList` (help, buffer list), `FileNameCompleter`, `HelpText` |
+| `Navigation/` | `RoutineFinder` and `Routine`, for Go to routine |
+| `Sessions/` | `Session` and `SessionEntry`: the per-folder `.blite-session` file |
+| `Input/` | `InputQueue` (terminal input plus played-back keys), `KeystrokeRecorder` (F7/F8) |
+| `Terminals/` | `ITerminal` and key events; `Unix/` (termios via libc, escape-sequence parser) and `Windows/` (console API, key decoding) |
+
+Conventions: no tuples, no LINQ, every `if` body on its own line in braces,
+and implicit `using` directives are switched off so each file lists what it
+uses.
+
+## What works like BRIEF
+
+* **Virtual cursor.** The cursor moves freely past the end of a line and into
+  tab space. Up and down keep the column. Typing in virtual space fills the
+  gap with tabs and spaces (or spaces only with `-t`). Over virtual space the
+  cursor changes shape where the terminal supports it.
+* **Buffers.** You can load any number of files. Alt+E edits a file (Tab completes
+  the name), Alt+B opens the buffer list, Alt+N / Alt+Minus switch buffers,
+  Ctrl+Minus deletes a buffer, Alt+R reads a file in and Alt+O renames the
+  output file. Each buffer remembers its last position.
+* **Windows.** F3+arrow splits the current window toward the arrow. Any window can be
+  split again, either way, as often as you like. F1+arrow (or Shift+arrow)
+  changes window. F2+arrow picks an edge, the arrows move it and Enter
+  finishes. F4+arrow deletes the window across that edge. Alt+F2 or Ctrl+Z
+  zooms, and Alt+F1 toggles borders.
+* **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C
+  (column) marks. Keypad +, Keypad − and Ins copy, cut and paste, and without
+  a mark they act on the current line. Del deletes the block, Alt+W writes it
+  to a file, Tab and Shift+Tab indent and outdent it.
+* **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $
+  { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as in BRIEF, and
+  `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks
+  `Change [Yes|No|Global|One]?` and works only inside a marked block if there
+  is one. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular
+  expressions.
+* **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9,
+  Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke remember and playback,
+  Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and
+  Alt+Z for a shell.
+* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `autoindent`,
+  `toupper`, `tolower`, `swap_anchor`, `goto_line`, `edit_file`, `cd`,
+  `del`, `crlf`, `write_buffer`, `exit`, plus `syntax`, `theme` and `colors`.
+
+## Syntax colouring
+
+Files are coloured according to nano-style syntax definitions (`.nanorc`).
+
+* **Built in** (identical on Windows and Linux): C#, PHP, C/C++, Go, Python,
+  shell, Makefile, Markdown, JSON, XML/HTML (including .csproj, .xaml,
+  .config), Windows batch files and PowerShell. These use white keywords,
+  green types, yellow strings, magenta numbers, cyan comments and red
+  preprocessor lines and attributes (shown in each theme's own shades). In
+  C#, PHP, C/C++, Go, Python and PowerShell, `//` or `#` inside a string is
+  not mistaken for a comment.
+* **PHP** covers PHP 8: attributes (`#[...]`), `match`, enums, readonly,
+  named arguments, heredoc/nowdoc strings, `//`, `#` and `/* */` comments, and
+  variables in their own colour. Ctrl+G lists classes, interfaces, traits,
+  enums, functions and methods.
+* **nano's syntax files** (about 40 more languages: Java, JavaScript, Rust,
+  Ruby, Perl, Lua, SQL, CSS, YAML, TeX …) come with blite in the
+  `nano-syntax` folder. Keep that folder next to `blite` / `blite.exe`
+  (or, on Linux, in `/usr/local/share/blite/nano-syntax` when blite is in
+  `/usr/local/bin`). On Linux the installed nano's own files in
+  `/usr/share/nano` are used first, so they match your system's nano.
+* **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (Linux), or
+  in a `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`
+  (Windows), take priority over everything else. To replace a built-in
+  definition, give your file the same syntax name (e.g. `syntax csharp
+  "\.cs$"`). `extendsyntax` is supported too.
+
+The language is chosen by file name, or by the first line (e.g. `#!/bin/sh`).
+Alt+F shows which syntax is active. **F10** `syntax off`, `syntax on` or
+`syntax NAME` (e.g. `syntax csharp`) switches it for the current buffer, and
+`-y` starts with colouring off.
+
+The colours nano's files ask for are adjusted to the theme so they stay
+readable (see Themes and colours above).
+
+## Files and Unicode
+
+Files are read as UTF-8, including combining marks, and double-width CJK and
+emoji are laid out correctly. A file that is not valid UTF-8 is treated as
+8-bit (Latin-1) and written back byte for byte. Line endings (LF or CRLF), a
+UTF-8 BOM and a missing final newline are all preserved.
+
+## Cursor
+
+The insert cursor is a thick DOS-style underline and the overstrike cursor a
+half block. Both are bright white. In virtual space the shape stays the same.
+
+* **Windows console (conhost / CMD.EXE windows):** the height is set through
+  the console API: 25% of the cell in insert mode, 50% in overstrike.
+* **Linux console (Ubuntu Server without a desktop):** the console's own cursor
+  sizes are used: lower third in insert mode, lower half in overstrike.
+* **Terminal emulators (ssh from another machine, Windows Terminal, GNOME
+  Terminal…):** the editor can only ask for "underline" or "block". The
+  terminal decides how thick the underline is, and most draw it thin.
+
+## Terminal notes
+
+* Not every terminal sends distinct codes for **Keypad + − \***. When it
+  doesn't, use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins (paste).
+* **Ctrl+Enter** needs a terminal that reports it. Most do, using xterm's
+  modifyOtherKeys mode, which `blite` turns on. Ctrl+J also works.
+* **Arrow and function keys** reach the editor as short Esc sequences. Over
+  ssh the editor waits up to 250 ms for the rest of a sequence (60 ms
+  locally) before it treats Esc as a key press. On a slow link you can set
+  `BLITE_ESCDELAY` to a value in milliseconds.
+* **Ctrl+Backspace** is recognised wherever the terminal sends ^H for it.
+  Alt+Backspace works everywhere.
+
+## Not included
+
+BRIEF's macro language and the commands built on it: compile, language
+templates, paragraph reformat, word wrap, printing, block search, restore
+and keystroke macro files. The mouse is not supported either.
+
+## Credits: GNU nano
+
+blite's syntax colouring is built on the work of the **GNU nano** project
+(<https://nano-editor.org/>). blite reads nano's `.nanorc` syntax format, its
+colour names and its 256-colour shade numbers. The `dark` theme copies nano's
+default look.
+
+The `nano-syntax` folder in the release package holds the syntax files of
+**GNU nano 7.2**, unchanged, as shipped by Ubuntu (`/usr/share/nano`). They are
+
+    Copyright © 1999-2011, 2013-2016 Free Software Foundation, Inc.
+    Copyright © 2014-2023 The contributors to GNU nano
+
+and are distributed under the **GNU General Public License, version 3 or
+later**. The full licence text is in `nano-syntax/COPYING`, and some files
+name their original authors in their headers. You can get nano's source,
+including these files, from <https://nano-editor.org/dist/>. The files are
+read by blite as data. A few of blite's built-in syntax definitions reuse
+individual patterns from nano's files (file-name and header patterns, and the
+trailing-whitespace rule).
+
+Thanks to Chris Allegretta, David Lawrence Ramsey, Benno Schulenberg and all
+nano contributors.
+<?php
+declare(strict_types=1);
+
+namespace App\Models;
+
+use DateTimeImmutable;
+
+/**
+ * A customer record. TODO: add validation
+ */
+#[Entity(table: "customers")]
+final class Customer extends Model implements JsonSerializable
+{
+    private const MAX_NAME = 0x40;
+    public static int $count = 0;
+
+    public function __construct(private string $name, protected ?int $age = null)
+    {
+        self::$count++;  // keep track # of instances
+    }
+
+    public function greet(string $greeting = "Hello"): string
+    {
+        $url = "https://example.com/#top"; // not a comment inside
+        return sprintf('%s, %s! It\'s %d.', $greeting, $this->name, 42);
+    }
+
+    public static function &registry(): array
+    {
+        $sql = <<<SQL
+            SELECT * FROM customers
+            WHERE name = 'O''Brien' -- don't stop here
+            SQL;
+        return [$sql, __CLASS__, PHP_EOL, true, NULL];
+    }
+}
+
+function helper(callable $fn, mixed ...$args): mixed
+{
+    # shell-style comment
+    return match (true) {
+        $fn instanceof Closure => $fn(...$args),
+        default => null,
+    };
+}
+?>
+<p><?= htmlspecialchars($title) ?></p>
+## Syntax highlighting for C and C++ files.
+
+syntax c "\.([ch](pp|xx)?|C|cc|c\+\+|cu|H|hh|ii?)$"
+header "-\*-.*\<C(\+\+)?((;|[[:blank:]]).*)?-\*-"
+magic "^(C|C\+\+) (source|program)"
+comment "//"
+
+# Constants.
+color brightred "\<[A-Z_][0-9A-Z_]*\>"
+# Labels.
+color brightmagenta "^[[:blank:]]*[A-Z_a-z][0-9A-Z_a-z]*:[[:blank:]]*$"
+color normal ":[[:blank:]]*$"
+
+# Types and related keywords.
+color green "\<(auto|bool|char|const|double|enum|extern|float|inline|int|long|restrict|short|signed|sizeof|static|struct|typedef|union|unsigned|void)\>"
+color green "\<([[:lower:]][[:lower:]_]*|(u_?)?int(8|16|32|64))_t\>"
+color green "\<(_(Alignas|Alignof|Atomic|Bool|Complex|Generic|Imaginary|Noreturn|Static_assert|Thread_local))\>"
+color green "\<(class|explicit|friend|mutable|namespace|override|private|protected|public|register|template|this|typename|using|virtual|volatile)\>"
+
+# Flow control.
+color brightyellow "\<(if|else|for|while|do|switch|case|default)\>"
+color brightyellow "\<(try|throw|catch|operator|new|delete)\>"
+color magenta "\<(break|continue|goto|return)\>"
+
+# Single-quoted stuff (characters, backslash escapes, hex and octal byte codes).
+color brightmagenta "'([^'\]|\\(["'\abfnrtv]|x[[:xdigit:]]{1,2}|[0-3]?[0-7]{1,2}))'"
+
+# GCC builtins.
+color cyan "__attribute__[[:blank:]]*\(\([^)]*\)\)|__(aligned|asm|builtin|hidden|inline|packed|restrict|section|typeof|weak)__"
+
+# Strings and names of included files.
+color brightyellow ""([^"]|\\")*"|#[[:blank:]]*include[[:blank:]]*<[^>]+>"
+
+# Preprocessor directives.
+color brightcyan start="^[[:blank:]]*#[[:blank:]]*(if(n?def)?|elif|warning|error|pragma)\>" end="(\`|[^\])$"
+color brightcyan "^[[:blank:]]*#[[:blank:]]*((define|else|endif|include(_next)?|line|undef)\>|$)"
+
+# Comments.
+color brightblue "//.*"
+color brightblue start="/\*" end="\*/"
+
+# Reminders.
+color brightwhite,yellow "\<(FIXME|TODO|XXX)\>"
+
+# Trailing whitespace.
+color ,green "[[:space:]]+$"
+#include "regex.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "characters/unicode.h"
+#include "foundation/memory.h"
+#include "foundation/utf8.h"
+#include "regex_parser.h"
+#include "regex_program.h"
+
+/* Roughly what .NET's 250 ms match timeout allows, but deterministic. */
+#define STEP_LIMIT 4000000L
+
+struct Regex
+{
+    RegexNode *root;
+    RegexProgram program;
+    int group_count;
+    StringList names;
+    int options;
+    int anchored_at_start;  /* begins with \G */
+    int first_character;    /* a literal every match starts with, or -1 */
+};
+
+typedef struct BacktrackEntry
+{
+    int is_restore;
+    int a; /* branch: pc; restore: slot */
+    int b; /* branch: position; restore: old value */
+} BacktrackEntry;
+
+typedef struct Machine
+{
+    const Regex *regex;
+    const int *text;
+    int begin;
+    int end;
+    int search_start;
+    int *slots;
+    BacktrackEntry *stack;
+    int stack_length;
+    int stack_capacity;
+    long steps;
+    int timed_out;
+} Machine;
+
+static int analyse_first(const Regex *regex, int *anchored)
+{
+    const RegexProgram *program = &regex->program;
+    *anchored = 0;
+    int pc = 1; /* after SAVE 0 */
+    while (pc < program->length && program->code[pc].op == OP_SAVE)
+    {
+        pc++;
+    }
+    if (pc >= program->length)
+    {
+        return -1;
+    }
+    const Instruction *instruction = &program->code[pc];
+    if (instruction->op == OP_ASSERT && instruction->a == ASSERT_SEARCH_START)
+    {
+        *anchored = 1;
+    }
+    if (instruction->op == OP_CHAR && !instruction->flag)
+    {
+        return instruction->a;
+    }
+    return -1;
+}
+
+Regex *regex_compile(const char *pattern, int options, const char **error)
+{
+    int length;
+    int *code_points = utf8_code_points(pattern, &length);
+    RegexParseResult parsed;
+    regex_parse(code_points, length, (options & REGEX_IGNORE_CASE) != 0, &parsed);
+    free(code_points);
+    if (parsed.root == NULL)
+    {
+        if (error != NULL)
+        {
+            *error = "invalid pattern";
+        }
+        strlist_free(&parsed.names);
+        return NULL;
+    }
+    Regex *regex = mem_zalloc(sizeof(Regex));
+    regex->root = parsed.root;
+    regex->group_count = parsed.group_count;
+    regex->names = parsed.names;
+    regex->options = options;
+    if (!regex_program_compile(&regex->program, regex->root, regex->group_count))
+    {
+        if (error != NULL)
+        {
+            *error = "pattern too large";
+        }
+        regex_free(regex);
+        return NULL;
+    }
+    regex->first_character = analyse_first(regex, &regex->anchored_at_start);
+    return regex;
+}
+
+void regex_free(Regex *regex)
+{
+    if (regex == NULL)
+    {
+        return;
+    }
+    regex_program_free(&regex->program);
+    regex_node_free(regex->root);
+    strlist_free(&regex->names);
+    free(regex);
+}
+
+int regex_group_count(const Regex *regex)
+{
+    return regex->group_count;
+}
+
+int regex_group_number(const Regex *regex, const char *name)
+{
+    for (int i = 0; i < regex->names.length; i++)
+    {
+        if (strcmp(regex->names.data[i], name) == 0)
+        {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+
+void regex_match_init(RegexMatch *match, const Regex *regex)
+{
+    match->success = 0;
+    match->timed_out = 0;
+    match->group_count = regex->group_count + 1;
+    match->spans = mem_alloc(sizeof(int) * 2 * (size_t)match->group_count);
+    for (int i = 0; i < 2 * match->group_count; i++)
+    {
+        match->spans[i] = -1;
+    }
+}
+
+void regex_match_free(RegexMatch *match)
+{
+    free(match->spans);
+    match->spans = NULL;
+}
+
+int regex_match_start(const RegexMatch *match, int group)
+{
+    if (group < 0 || group >= match->group_count)
+    {
+        return -1;
+    }
+    return match->spans[2 * group];
+}
+
+int regex_match_end(const RegexMatch *match, int group)
+{
+    if (group < 0 || group >= match->group_count)
+    {
+        return -1;
+    }
+    return match->spans[2 * group + 1];
+}
+
+int regex_match_found(const RegexMatch *match, int group)
+{
+    return match->success && regex_match_start(match, group) >= 0 && regex_match_end(match, group) >= 0;
+}
+
+/* ---- matching ---- */
+
+static void push(Machine *machine, int is_restore, int a, int b)
+{
+    if (machine->stack_length >= machine->stack_capacity)
+    {
+        machine->stack_capacity = mem_grow(machine->stack_capacity, machine->stack_length + 1);
+        machine->stack = mem_realloc(machine->stack, sizeof(BacktrackEntry) * (size_t)machine->stack_capacity);
+    }
+    BacktrackEntry *entry = &machine->stack[machine->stack_length++];
+    entry->is_restore = is_restore;
+    entry->a = a;
+    entry->b = b;
+}
+
+static int same_character(int a, int b, int ignore_case)
+{
+    if (a == b)
+    {
+        return 1;
+    }
+    return ignore_case && unicode_to_lower(a) == unicode_to_lower(b);
+}
+
+static int is_word_at(const Machine *machine, int position)
+{
+    return position >= machine->begin && position < machine->end && char_set_is_word(machine->text[position]);
+}
+
+static int check_assertion(const Machine *machine, int assertion, int position)
+{
+    int multiline = (machine->regex->options & REGEX_MULTILINE) != 0;
+    switch (assertion)
+    {
+        case ASSERT_LINE_START:
+            return position == machine->begin || (multiline && machine->text[position - 1] == '\n');
+        case ASSERT_LINE_END:
+            if (position == machine->end)
+            {
+                return 1;
+            }
+            if (multiline)
+            {
+                return machine->text[position] == '\n';
+            }
+            return position == machine->end - 1 && machine->text[position] == '\n';
+        case ASSERT_TEXT_START:
+            return position == machine->begin;
+        case ASSERT_TEXT_END:
+            return position == machine->end;
+        case ASSERT_TEXT_END_NEWLINE:
+            return position == machine->end || (position == machine->end - 1 && machine->text[position] == '\n');
+        case ASSERT_SEARCH_START:
+            return position == machine->search_start;
+        case ASSERT_WORD_BOUNDARY:
+            return is_word_at(machine, position - 1) != is_word_at(machine, position);
+        case ASSERT_NOT_WORD_BOUNDARY:
+            return is_word_at(machine, position - 1) == is_word_at(machine, position);
+        default:
+            return 0;
+    }
+}
+
+static int execute(Machine *machine, int pc, int position, int required_end);
+
+/* Runs a look-around sub-program; keeps the captures of a successful positive one. */
+static int look_around(Machine *machine, const Instruction *instruction, int position)
+{
+    int behind = (instruction->flag & 1) != 0;
+    int negate = (instruction->flag & 2) != 0;
+    int slot_count = machine->regex->program.slot_count;
+    int *saved = mem_intdup(machine->slots, slot_count);
+    int found = 0;
+    if (behind)
+    {
+        for (int start = position; start >= machine->begin && !found && !machine->timed_out; start--)
+        {
+            found = execute(machine, instruction->a, start, position);
+        }
+    }
+    else
+    {
+        found = execute(machine, instruction->a, position, -1);
+    }
+    if (found && !negate)
+    {
+        for (int i = 0; i < slot_count; i++)
+        {
+            if (machine->slots[i] != saved[i])
+            {
+                push(machine, 1, i, saved[i]);
+            }
+        }
+    }
+    else
+    {
+        memcpy(machine->slots, saved, sizeof(int) * (size_t)slot_count);
+    }
+    free(saved);
+    if (machine->timed_out)
+    {
+        return 0;
+    }
+    return negate ? !found : found;
+}
+
+static int backreference(Machine *machine, const Instruction *instruction, int *position)
+{
+    int start = machine->slots[2 * instruction->a];
+    int end = machine->slots[2 * instruction->a + 1];
+    if (instruction->a >= machine->regex->group_count + 1 || start < 0 || end < 0)
+    {
+        return 0;
+    }
+    int length = end - start;
+    if (*position + length > machine->end)
+    {
+        return 0;
+    }
+    for (int i = 0; i < length; i++)
+    {
+        if (!same_character(machine->text[start + i], machine->text[*position + i], instruction->flag))
+        {
+            return 0;
+        }
+    }
+    *position += length;
+    return 1;
+}
+
+/*
+ * Runs the program from `pc` at `position` until a MATCH (which must be at
+ * `required_end` unless that is -1). Backtracking state above the current
+ * stack length belongs to this call and is removed when it returns.
+ */
+static int execute(Machine *machine, int pc, int position, int required_end)
+{
+    const Instruction *code = machine->regex->program.code;
+    int base = machine->stack_length;
+    for (;;)
+    {
+        const Instruction *instruction = &code[pc];
+        int ok = 1;
+        if (++machine->steps > STEP_LIMIT)
+        {
+            machine->timed_out = 1;
+            machine->stack_length = base;
+            return 0;
+        }
+        switch (instruction->op)
+        {
+            case OP_CHAR:
+                ok = position < machine->end && same_character(machine->text[position], instruction->a, instruction->flag);
+                if (ok)
+                {
+                    position++;
+                    pc++;
+                }
+                break;
+            case OP_ANY:
+                ok = position < machine->end && machine->text[position] != '\n';
+                if (ok)
+                {
+                    position++;
+                    pc++;
+                }
+                break;
+            case OP_SET:
+                ok = position < machine->end && char_set_contains(instruction->set, machine->text[position], instruction->flag);
+                if (ok)
+                {
+                    position++;
+                    pc++;
+                }
+                break;
+            case OP_ASSERT:
+                ok = check_assertion(machine, instruction->a, position);
+                pc++;
+                break;
+            case OP_SPLIT:
+                push(machine, 0, instruction->b, position);
+                pc = instruction->a;
+                break;
+            case OP_JUMP:
+                pc = instruction->a;
+                break;
+            case OP_SAVE:
+            case OP_MARK:
+                push(machine, 1, instruction->a, machine->slots[instruction->a]);
+                machine->slots[instruction->a] = position;
+                pc++;
+                break;
+            case OP_CHECK:
+                ok = machine->slots[instruction->a] != position;
+                pc++;
+                break;
+            case OP_BACKREF:
+                ok = backreference(machine, instruction, &position);
+                pc++;
+                break;
+            case OP_LOOK:
+                ok = look_around(machine, instruction, position);
+                pc = instruction->b;
+                break;
+            case OP_MATCH:
+                if (required_end < 0 || position == required_end)
+                {
+                    machine->stack_length = base;
+                    return 1;
+                }
+                ok = 0;
+                break;
+        }
+        if (ok)
+        {
+            continue;
+        }
+        if (machine->timed_out)
+        {
+            machine->stack_length = base;
+            return 0;
+        }
+        for (;;)
+        {
+            if (machine->stack_length <= base)
+            {
+                return 0;
+            }
+            BacktrackEntry entry = machine->stack[--machine->stack_length];
+            if (entry.is_restore)
+            {
+                machine->slots[entry.a] = entry.b;
+            }
+            else
+            {
+                pc = entry.a;
+                position = entry.b;
+                break;
+            }
+        }
+    }
+}
+
+int regex_search(const Regex *regex, const int *text, int begin, int end, int start, RegexMatch *match)
+{
+    Machine machine;
+    memset(&machine, 0, sizeof(machine));
+    machine.regex = regex;
+    machine.text = text;
+    machine.begin = begin;
+    machine.end = end;
+    machine.search_start = start;
+    int slot_count = regex->program.slot_count;
+    machine.slots = mem_alloc(sizeof(int) * (size_t)slot_count);
+    match->success = 0;
+    match->timed_out = 0;
+    int last = regex->anchored_at_start ? start : end;
+    for (int position = start; position <= last && position >= begin; position++)
+    {
+        if (regex->first_character >= 0 && (position >= end || text[position] != regex->first_character))
+        {
+            continue;
+        }
+        for (int i = 0; i < slot_count; i++)
+        {
+            machine.slots[i] = -1;
+        }
+        if (execute(&machine, 0, position, -1))
+        {
+            match->success = 1;
+            memcpy(match->spans, machine.slots, sizeof(int) * 2 * (size_t)match->group_count);
+            break;
+        }
+        if (machine.timed_out)
+        {
+            match->timed_out = 1;
+            break;
+        }
+    }
+    free(machine.slots);
+    free(machine.stack);
+    return match->success;
+}
+
+int regex_match(const Regex *regex, const int *text, int length, int start, RegexMatch *match)
+{
+    return regex_search(regex, text, 0, length, start, match);
+}
+#include "regex_parser.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "characters/unicode.h"
+
+typedef struct RegexParser
+{
+    const int *pattern;
+    int length;
+    int position;
+    int ignore_case;
+    RegexParseResult *result;
+    int failed;
+} RegexParser;
+
+static RegexNode *parse_alternation(RegexParser *parser);
+
+static void fail(RegexParser *parser, const char *message)
+{
+    if (!parser->failed)
+    {
+        parser->failed = 1;
+        snprintf(parser->result->error, sizeof(parser->result->error), "%s", message);
+    }
+}
+
+static int at_end(const RegexParser *parser)
+{
+    return parser->position >= parser->length;
+}
+
+static int peek(const RegexParser *parser, int offset)
+{
+    int index = parser->position + offset;
+    if (index < parser->length)
+    {
+        return parser->pattern[index];
+    }
+    return -1;
+}
+
+static int is_hex(int c)
+{
+    return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
+static int hex_value(int c)
+{
+    if (c >= '0' && c <= '9')
+    {
+        return c - '0';
+    }
+    if (c >= 'a' && c <= 'f')
+    {
+        return c - 'a' + 10;
+    }
+    return c - 'A' + 10;
+}
+
+/* Reads exactly `count` hex digits (or 1..count when `flexible`); -1 if none. */
+static int read_hex(RegexParser *parser, int count, int flexible)
+{
+    int value = 0;
+    int digits = 0;
+    while (digits < count && is_hex(peek(parser, 0)))
+    {
+        value = value * 16 + hex_value(peek(parser, 0));
+        parser->position++;
+        digits++;
+    }
+    if (digits == 0 || (!flexible && digits < count))
+    {
+        return -1;
+    }
+    return value;
+}
+
+static RegexNode *char_node(RegexParser *parser, int c)
+{
+    RegexNode *node = regex_node_new(NODE_CHAR);
+    node->value = c;
+    node->ignore_case = parser->ignore_case;
+    return node;
+}
+
+static RegexNode *assert_node(RegexAssertion assertion)
+{
+    RegexNode *node = regex_node_new(NODE_ASSERT);
+    node->value = (int)assertion;
+    return node;
+}
+
+/* Reads "{Name}" after \p or \P; returns 0 on error. */
+static int read_category(RegexParser *parser, char *name, size_t size)
+{
+    if (peek(parser, 0) != '{')
+    {
+        return 0;
+    }
+    parser->position++;
+    size_t used = 0;
+    while (!at_end(parser) && peek(parser, 0) != '}')
+    {
+        if (used + 1 < size)
+        {
+            name[used++] = (char)peek(parser, 0);
+        }
+        parser->position++;
+    }
+    name[used] = '\0';
+    if (at_end(parser))
+    {
+        return 0;
+    }
+    parser->position++;
+    return unicode_in_category('a', name) >= 0;
+}
+
+/*
+ * A simple escape (shared by sets and the main pattern): returns the character,
+ * or -1 if the escape is a class (added to `classes` when not NULL) or invalid.
+ */
+static int parse_simple_escape(RegexParser *parser, int c, CharSet *classes, int in_set)
+{
+    switch (c)
+    {
+        case 't':
+            return '\t';
+        case 'n':
+            return '\n';
+        case 'r':
+            return '\r';
+        case 'f':
+            return '\f';
+        case 'v':
+            return '\v';
+        case 'e':
+            return 0x1B;
+        case 'a':
+            return 0x07;
+        case 'b':
+            if (in_set)
+            {
+                return 0x08;
+            }
+            break;
+        case '0':
+            return 0;
+        case 'x':
+        {
+            int value;
+            if (peek(parser, 0) == '{')
+            {
+                parser->position++;
+                value = read_hex(parser, 6, 1);
+                if (peek(parser, 0) != '}')
+                {
+                    value = -1;
+                }
+                else
+                {
+                    parser->position++;
+                }
+            }
+            else
+            {
+                value = read_hex(parser, 2, 0);
+            }
+            if (value < 0)
+            {
+                fail(parser, "bad \\x escape");
+                return 0;
+            }
+            return value;
+        }
+        case 'u':
+        {
+            int value = read_hex(parser, 4, 0);
+            if (value < 0)
+            {
+                fail(parser, "bad \\u escape");
+                return 0;
+            }
+            return value;
+        }
+        case 'd':
+        case 'D':
+        case 'w':
+        case 'W':
+        case 's':
+        case 'S':
+        {
+            if (classes != NULL)
+            {
+                CharClassKind kind = CHAR_CLASS_DIGIT;
+                if (c == 'w' || c == 'W')
+                {
+                    kind = CHAR_CLASS_WORD;
+                }
+                else if (c == 's' || c == 'S')
+                {
+                    kind = CHAR_CLASS_SPACE;
+                }
+                char_set_add_class(classes, kind, NULL, c == 'D' || c == 'W' || c == 'S');
+            }
+            return -1;
+        }
+        case 'p':
+        case 'P':
+        {
+            char name[8];
+            if (!read_category(parser, name, sizeof(name)))
+            {
+                fail(parser, "unknown \\p category");
+                return 0;
+            }
+            if (classes != NULL)
+            {
+                char_set_add_class(classes, CHAR_CLASS_CATEGORY, name, c == 'P');
+            }
+            return -1;
+        }
+        default:
+            break;
+    }
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+    {
+        fail(parser, "unrecognized escape");
+        return 0;
+    }
+    return c;
+}
+
+static RegexNode *parse_set(RegexParser *parser)
+{
+    RegexNode *node = regex_node_new(NODE_SET);
+    node->ignore_case = parser->ignore_case;
+    node->set = char_set_new();
+    int negate = 0;
+    if (peek(parser, 0) == '^')
+    {
+        negate = 1;
+        parser->position++;
+    }
+    int first = 1;
+    while (!parser->failed)
+    {
+        if (at_end(parser))
+        {
+            fail(parser, "missing ]");
+            break;
+        }
+        int c = peek(parser, 0);
+        parser->position++;
+        if (c == ']' && !first)
+        {
+            break;
+        }
+        first = 0;
+        int low;
+        if (c == '\\')
+        {
+            if (at_end(parser))
+            {
+                fail(parser, "trailing \\");
+                break;
+            }
+            int escaped = peek(parser, 0);
+            parser->position++;
+            low = parse_simple_escape(parser, escaped, node->set, 1);
+            if (low < 0)
+            {
+                continue;
+            }
+        }
+        else
+        {
+            low = c;
+        }
+        if (peek(parser, 0) == '-' && peek(parser, 1) != ']' && peek(parser, 1) != -1)
+        {
+            parser->position++;
+            int high = peek(parser, 0);
+            parser->position++;
+            if (high == '\\')
+            {
+                int escaped = peek(parser, 0);
+                parser->position++;
+                high = parse_simple_escape(parser, escaped, NULL, 1);
+                if (high < 0)
+                {
+                    fail(parser, "bad range");
+                    break;
+                }
+            }
+            if (high < low)
+            {
+                fail(parser, "range in reverse order");
+                break;
+            }
+            char_set_add_range(node->set, low, high);
+        }
+        else
+        {
+            char_set_add_range(node->set, low, low);
+        }
+    }
+    if (negate)
+    {
+        char_set_negate(node->set);
+    }
+    return node;
+}
+
+static int find_group_by_name(RegexParser *parser, const char *name)
+{
+    for (int i = 0; i < parser->result->names.length; i++)
+    {
+        if (strcmp(parser->result->names.data[i], name) == 0)
+        {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+
+/* Reads a group name up to `terminator`. */
+static int read_name(RegexParser *parser, int terminator, char *name, size_t size)
+{
+    size_t used = 0;
+    while (!at_end(parser) && peek(parser, 0) != terminator)
+    {
+        int c = peek(parser, 0);
+        if (!(c == '_' || (c >= '0' && c <= '9') || unicode_is_letter(c)))
+        {
+            return 0;
+        }
+        if (used + 4 < size)
+        {
+            if (c < 0x80)
+            {
+                name[used++] = (char)c;
+            }
+        }
+        parser->position++;
+    }
+    name[used] = '\0';
+    if (at_end(parser) || used == 0)
+    {
+        return 0;
+    }
+    parser->position++;
+    return 1;
+}
+
+static RegexNode *parse_escape(RegexParser *parser)
+{
+    int c = peek(parser, 0);
+    parser->position++;
+    switch (c)
+    {
+        case 'b':
+            return assert_node(ASSERT_WORD_BOUNDARY);
+        case 'B':
+            return assert_node(ASSERT_NOT_WORD_BOUNDARY);
+        case 'A':
+            return assert_node(ASSERT_TEXT_START);
+        case 'z':
+            return assert_node(ASSERT_TEXT_END);
+        case 'Z':
+            return assert_node(ASSERT_TEXT_END_NEWLINE);
+        case 'G':
+            return assert_node(ASSERT_SEARCH_START);
+        case 'k':
+        {
+            char name[64];
+            if (peek(parser, 0) != '<')
+            {
+                fail(parser, "bad \\k");
+                return regex_node_new(NODE_EMPTY);
+            }
+            parser->position++;
+            int group = read_name(parser, '>', name, sizeof(name)) ? find_group_by_name(parser, name) : -1;
+            if (group < 0)
+            {
+                fail(parser, "unknown group name");
+                return regex_node_new(NODE_EMPTY);
+            }
+            RegexNode *node = regex_node_new(NODE_BACKREF);
+            node->value = group;
+            node->ignore_case = parser->ignore_case;
+            return node;
+        }
+        default:
+            break;
+    }
+    if (c >= '1' && c <= '9')
+    {
+        int group = c - '0';
+        while (peek(parser, 0) >= '0' && peek(parser, 0) <= '9' && group * 10 + (peek(parser, 0) - '0') <= parser->result->group_count)
+        {
+            group = group * 10 + (peek(parser, 0) - '0');
+            parser->position++;
+        }
+        RegexNode *node = regex_node_new(NODE_BACKREF);
+        node->value = group;
+        node->ignore_case = parser->ignore_case;
+        return node;
+    }
+    CharSet *classes = char_set_new();
+    int value = parse_simple_escape(parser, c, classes, 0);
+    if (value >= 0)
+    {
+        char_set_free(classes);
+        return char_node(parser, value);
+    }
+    RegexNode *node = regex_node_new(NODE_SET);
+    node->set = classes;
+    node->ignore_case = parser->ignore_case;
+    return node;
+}
+
+/* Parses "i", "-i", "i:" option letters after "(?"; returns 1 if it was an option group. */
+static int parse_options(RegexParser *parser, int *scoped, int *new_ignore_case)
+{
+    int position = parser->position;
+    int on = 1;
+    int value = parser->ignore_case;
+    int any = 0;
+    while (position < parser->length)
+    {
+        int c = parser->pattern[position];
+        if (c == '-')
+        {
+            on = 0;
+        }
+        else if (c == 'i')
+        {
+            value = on;
+            any = 1;
+        }
+        else if (c == 'm' || c == 's' || c == 'x' || c == 'n')
+        {
+            any = 1; /* accepted, not supported */
+        }
+        else if (c == ')' || c == ':')
+        {
+            break;
+        }
+        else
+        {
+            return 0;
+        }
+        position++;
+    }
+    if (!any || position >= parser->length)
+    {
+        return 0;
+    }
+    *scoped = parser->pattern[position] == ':';
+    *new_ignore_case = value;
+    parser->position = position + 1;
+    return 1;
+}
+
+static RegexNode *parse_group(RegexParser *parser)
+{
+    RegexNode *node = regex_node_new(NODE_GROUP);
+    int saved_ignore_case = parser->ignore_case;
+    if (peek(parser, 0) == '?')
+    {
+        parser->position++;
+        int c = peek(parser, 0);
+        if (c == ':' || c == '>')
+        {
+            parser->position++;
+        }
+        else if (c == '#')
+        {
+            while (!at_end(parser) && peek(parser, 0) != ')')
+            {
+                parser->position++;
+            }
+            parser->position++;
+            node->kind = NODE_EMPTY;
+            return node;
+        }
+        else if (c == '=' || c == '!')
+        {
+            parser->position++;
+            node->kind = NODE_LOOK;
+            node->negate = c == '!';
+        }
+        else if (c == '<' && (peek(parser, 1) == '=' || peek(parser, 1) == '!'))
+        {
+            node->kind = NODE_LOOK;
+            node->behind = 1;
+            node->negate = peek(parser, 1) == '!';
+            parser->position += 2;
+        }
+        else if (c == '<' || c == '\'' || (c == 'P' && peek(parser, 1) == '<'))
+        {
+            if (c == 'P')
+            {
+                parser->position++;
+            }
+            int terminator = peek(parser, 0) == '\'' ? '\'' : '>';
+            parser->position++;
+            char name[64];
+            if (!read_name(parser, terminator, name, sizeof(name)))
+            {
+                fail(parser, "bad group name");
+                return node;
+            }
+            node->value = ++parser->result->group_count;
+            strlist_add(&parser->result->names, name);
+        }
+        else
+        {
+            int scoped;
+            int new_ignore_case;
+            if (!parse_options(parser, &scoped, &new_ignore_case))
+            {
+                fail(parser, "unrecognized group");
+                return node;
+            }
+            if (!scoped)
+            {
+                parser->ignore_case = new_ignore_case;
+                node->kind = NODE_EMPTY;
+                return node;
+            }
+            parser->ignore_case = new_ignore_case;
+        }
+    }
+    else
+    {
+        node->value = ++parser->result->group_count;
+        strlist_add(&parser->result->names, "");
+    }
+    regex_node_add_child(node, parse_alternation(parser));
+    if (peek(parser, 0) != ')')
+    {
+        fail(parser, "missing )");
+    }
+    else
+    {
+        parser->position++;
+    }
+    parser->ignore_case = saved_ignore_case;
+    return node;
+}
+
+static RegexNode *parse_atom(RegexParser *parser)
+{
+    int c = peek(parser, 0);
+    parser->position++;
+    switch (c)
+    {
+        case '.':
+            return regex_node_new(NODE_ANY);
+        case '^':
+            return assert_node(ASSERT_LINE_START);
+        case '$':
+            return assert_node(ASSERT_LINE_END);
+        case '[':
+            return parse_set(parser);
+        case '(':
+            return parse_group(parser);
+        case '\\':
+            if (at_end(parser))
+            {
+                fail(parser, "trailing \\");
+                return regex_node_new(NODE_EMPTY);
+            }
+            return parse_escape(parser);
+        case '*':
+        case '+':
+        case '?':
+            fail(parser, "nothing to repeat");
+            return regex_node_new(NODE_EMPTY);
+        default:
+            return char_node(parser, c);
+    }
+}
+
+/* Reads a {n}, {n,} or {n,m} quantifier; returns 0 (and leaves the position) if it is not one. */
+static int parse_braces(RegexParser *parser, int *min, int *max)
+{
+    int position = parser->position + 1;
+    int low = 0;
+    int digits = 0;
+    while (position < parser->length && parser->pattern[position] >= '0' && parser->pattern[position] <= '9')
+    {
+        low = low * 10 + parser->pattern[position] - '0';
+        position++;
+        digits++;
+    }
+    if (digits == 0 || position >= parser->length)
+    {
+        return 0;
+    }
+    int high = low;
+    if (parser->pattern[position] == ',')
+    {
+        position++;
+        high = REPEAT_UNLIMITED;
+        if (position < parser->length && parser->pattern[position] >= '0' && parser->pattern[position] <= '9')
+        {
+            high = 0;
+            while (position < parser->length && parser->pattern[position] >= '0' && parser->pattern[position] <= '9')
+            {
+                high = high * 10 + parser->pattern[position] - '0';
+                position++;
+            }
+        }
+    }
+    if (position >= parser->length || parser->pattern[position] != '}')
+    {
+        return 0;
+    }
+    parser->position = position + 1;
+    *min = low;
+    *max = high;
+    return 1;
+}
+
+static RegexNode *parse_quantified(RegexParser *parser)
+{
+    RegexNode *atom = parse_atom(parser);
+    while (!parser->failed && !at_end(parser))
+    {
+        int c = peek(parser, 0);
+        int min;
+        int max;
+        if (c == '*')
+        {
+            min = 0;
+            max = REPEAT_UNLIMITED;
+            parser->position++;
+        }
+        else if (c == '+')
+        {
+            min = 1;
+            max = REPEAT_UNLIMITED;
+            parser->position++;
+        }
+        else if (c == '?')
+        {
+            min = 0;
+            max = 1;
+            parser->position++;
+        }
+        else if (c == '{' && parse_braces(parser, &min, &max))
+        {
+            if (max != REPEAT_UNLIMITED && max < min)
+            {
+                fail(parser, "bad {n,m}");
+            }
+        }
+        else
+        {
+            break;
+        }
+        if (atom->kind == NODE_ASSERT || atom->kind == NODE_LOOK || atom->kind == NODE_EMPTY)
+        {
+            if (atom->kind == NODE_EMPTY)
+            {
+                fail(parser, "nothing to repeat");
+            }
+        }
+        RegexNode *repeat = regex_node_new(NODE_REPEAT);
+        repeat->min = min;
+        repeat->max = max;
+        if (peek(parser, 0) == '?')
+        {
+            repeat->lazy = 1;
+            parser->position++;
+        }
+        else if (peek(parser, 0) == '+')
+        {
+            parser->position++; /* possessive: treated as greedy */
+        }
+        regex_node_add_child(repeat, atom);
+        atom = repeat;
+    }
+    return atom;
+}
+
+static RegexNode *parse_concatenation(RegexParser *parser)
+{
+    RegexNode *node = regex_node_new(NODE_CONCAT);
+    while (!parser->failed && !at_end(parser) && peek(parser, 0) != '|' && peek(parser, 0) != ')')
+    {
+        regex_node_add_child(node, parse_quantified(parser));
+    }
+    return node;
+}
+
+static RegexNode *parse_alternation(RegexParser *parser)
+{
+    RegexNode *first = parse_concatenation(parser);
+    if (peek(parser, 0) != '|')
+    {
+        return first;
+    }
+    RegexNode *node = regex_node_new(NODE_ALTERNATION);
+    regex_node_add_child(node, first);
+    while (!parser->failed && peek(parser, 0) == '|')
+    {
+        parser->position++;
+        regex_node_add_child(node, parse_concatenation(parser));
+    }
+    return node;
+}
+
+void regex_parse(const int *pattern, int length, int ignore_case, RegexParseResult *result)
+{
+    RegexParser parser;
+    parser.pattern = pattern;
+    parser.length = length;
+    parser.position = 0;
+    parser.ignore_case = ignore_case;
+    parser.result = result;
+    parser.failed = 0;
+    result->group_count = 0;
+    result->error[0] = '\0';
+    strlist_init(&result->names);
+    RegexNode *root = parse_alternation(&parser);
+    if (!parser.failed && !at_end(&parser))
+    {
+        fail(&parser, "unmatched )");
+    }
+    if (parser.failed)
+    {
+        regex_node_free(root);
+        root = NULL;
+    }
+    result->root = root;
+}
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>blite</AssemblyName>
+    <RootNamespace>BriefLite</RootNamespace>
+    <Nullable>enable</Nullable>
+    <!-- Every file lists its own using directives. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>1.5.2</Version>
+  </PropertyGroup>
+
+</Project>
+import os, pty, time, select, struct, fcntl, termios, signal
+import pyte
+
+K = {
+    'up': '\x1b[A', 'down': '\x1b[B', 'right': '\x1b[C', 'left': '\x1b[D',
+    'home': '\x1b[H', 'end': '\x1b[F', 'pgup': '\x1b[5~', 'pgdn': '\x1b[6~',
+    'ins': '\x1b[2~', 'del': '\x1b[3~', 'enter': '\r', 'tab': '\t', 'stab': '\x1b[Z',
+    'bksp': '\x7f', 'esc': '\x1b',
+    'f1': '\x1bOP', 'f2': '\x1bOQ', 'f3': '\x1bOR', 'f4': '\x1bOS',
+    'f5': '\x1b[15~', 'f6': '\x1b[17~', 'f7': '\x1b[18~', 'f8': '\x1b[19~', 'f10': '\x1b[21~',
+    'sf5': '\x1b[15;2~', 'sf6': '\x1b[17;2~', 'af5': '\x1b[15;3~', 'af6': '\x1b[17;3~',
+    'cf5': '\x1b[15;5~', 'cf6': '\x1b[17;5~', 'af2': '\x1b[1;3Q', 'sf7': '\x1b[18;2~',
+    'kp+': '\x1bOk', 'kp-': '\x1bOm', 'kp*': '\x1bOj',
+    'cleft': '\x1b[1;5D', 'cright': '\x1b[1;5C', 'chome': '\x1b[1;5H', 'cend': '\x1b[1;5F',
+    'cpgup': '\x1b[5;5~', 'cpgdn': '\x1b[6;5~', 'center': '\x1b[27;5;13~',
+    'sup': '\x1b[1;2A', 'sdown': '\x1b[1;2B', 'sleft': '\x1b[1;2D', 'sright': '\x1b[1;2C',
+    'cbksp': '\x08', 'abksp': '\x1b\x7f', 'cminus': '\x1f',
+}
+
+def alt(c): return '\x1b' + c
+def ctrl(c): return chr(ord(c.lower()) - 96)
+
+class Ed:
+    def __init__(self, args, cols=100, rows=30, cwd=None, env=None):
+        self.cols, self.rows = cols, rows
+        self.screen = pyte.Screen(cols, rows)
+        self.stream = pyte.ByteStream(self.screen)
+        pid, fd = pty.fork()
+        if pid == 0:
+            if cwd: os.chdir(cwd)
+            e = dict(os.environ, TERM='xterm-256color')
+            if env: e.update(env)
+            os.execvpe(os.environ.get('BL_BIN','/home/claude/b/b'), ['bl'] + args, e)
+        self.pid, self.fd = pid, fd
+        fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
+        os.kill(pid, signal.SIGWINCH)
+        self.pump(0.4)
+
+    def pump(self, t=0.15):
+        end = time.time() + t
+        while True:
+            r, _, _ = select.select([self.fd], [], [], max(0, end - time.time()))
+            if not r:
+                if time.time() >= end: break
+                continue
+            try:
+                data = os.read(self.fd, 65536)
+            except OSError:
+                break
+            if not data: break
+            self.stream.feed(data)
+
+    def send(self, *keys, wait=0.12):
+        for k in keys:
+            s = K.get(k, k)
+            os.write(self.fd, s.encode())
+            self.pump(wait)
+
+    def type(self, text, wait=0.12):
+        os.write(self.fd, text.encode())
+        self.pump(wait)
+
+    def text(self):
+        return '\n'.join(l.rstrip() for l in self.screen.display)
+
+    def line(self, n): return self.screen.display[n].rstrip()
+    def status(self): return self.screen.display[-1].rstrip()
+    def cursor(self): return (self.screen.cursor.y, self.screen.cursor.x)
+
+    def show(self, title=''):
+        print('-----', title, 'cursor', self.cursor())
+        print(self.text())
+
+    def resize(self, cols, rows):
+        self.cols, self.rows = cols, rows
+        self.screen.resize(rows, cols)
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
+        os.kill(self.pid, signal.SIGWINCH)
+        self.pump(0.3)
+
+    def close(self):
+        try:
+            os.kill(self.pid, signal.SIGKILL)
+            os.waitpid(self.pid, 0)
+        except Exception:
+            pass
+
+    def wait_exit(self, t=2):
+        end = time.time() + t
+        while time.time() < end:
+            self.pump(0.1)
+            p, st = os.waitpid(self.pid, os.WNOHANG)
+            if p: return True
+        return False
+
+VGA = {'black':(0,0,0),'red':(170,0,0),'green':(0,170,0),'brown':(170,85,0),'blue':(0,0,170),
+       'magenta':(170,0,170),'cyan':(0,170,170),'white':(170,170,170),'default':(170,170,170)}
+VGAB = {'black':(85,85,85),'red':(255,85,85),'green':(85,255,85),'brown':(255,255,85),'blue':(85,85,255),
+        'magenta':(255,85,255),'cyan':(85,255,255),'white':(255,255,255),'default':(255,255,255)}
+
+def colour(name, bold, default):
+    import re as _re
+    if _re.fullmatch(r'[0-9a-fA-F]{6}', name or ''):
+        return tuple(int(name[i:i+2],16) for i in (0,2,4))
+    if name.startswith('bright'):
+        n = name[6:]
+        return VGAB.get(n, VGAB.get('brown') if n=='yellow' else default)
+    if name == 'default':
+        return VGAB['white'] if bold and default != (0,0,0) else default
+    if name not in VGA: return default
+    return (VGAB if bold else VGA)[name]
+
+def screenshot(ed, path):
+    from PIL import Image, ImageDraw, ImageFont
+    font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf', 15)
+    cw, ch = 9, 18
+    img = Image.new('RGB', (ed.cols*cw, ed.rows*ch), (0,0,0))
+    d = ImageDraw.Draw(img)
+    for y in range(ed.rows):
+        row = ed.screen.buffer[y]
+        for x in range(ed.cols):
+            c = row[x]
+            fg = colour(c.fg, c.bold, (170,170,170))
+            bg = colour(c.bg, False, (0,0,0))
+            if c.reverse: fg, bg = bg, fg
+            d.rectangle([x*cw, y*ch, x*cw+cw-1, y*ch+ch-1], fill=bg)
+            if c.data.strip():
+                d.text((x*cw, y*ch), c.data, font=font, fill=fg)
+    cy, cx = ed.screen.cursor.y, ed.screen.cursor.x
+    d.rectangle([cx*cw, cy*ch+ch-5, cx*cw+cw-1, cy*ch+ch-1], fill=(255,255,255))
+    img.save(path)
+r"""JSON (JavaScript Object Notation) <https://json.org> is a subset of
+JavaScript syntax (ECMA-262 3rd edition) used as a lightweight data
+interchange format.
+
+:mod:`json` exposes an API familiar to users of the standard library
+:mod:`marshal` and :mod:`pickle` modules.  It is derived from a
+version of the externally maintained simplejson library.
+
+Encoding basic Python object hierarchies::
+
+    >>> import json
+    >>> json.dumps(['foo', {'bar': ('baz', None, 1.0, 2)}])
+    '["foo", {"bar": ["baz", null, 1.0, 2]}]'
+    >>> print(json.dumps("\"foo\bar"))
+    "\"foo\bar"
+    >>> print(json.dumps('\u1234'))
+    "\u1234"
+    >>> print(json.dumps('\\'))
+    "\\"
+    >>> print(json.dumps({"c": 0, "b": 0, "a": 0}, sort_keys=True))
+    {"a": 0, "b": 0, "c": 0}
+    >>> from io import StringIO
+    >>> io = StringIO()
+    >>> json.dump(['streaming API'], io)
+    >>> io.getvalue()
+    '["streaming API"]'
+
+Compact encoding::
+
+    >>> import json
+    >>> mydict = {'4': 5, '6': 7}
+    >>> json.dumps([1,2,3,mydict], separators=(',', ':'))
+    '[1,2,3,{"4":5,"6":7}]'
+
+Pretty printing::
+
+    >>> import json
+    >>> print(json.dumps({'4': 5, '6': 7}, sort_keys=True, indent=4))
+    {
+        "4": 5,
+        "6": 7
+    }
+
+Decoding JSON::
+
+    >>> import json
+    >>> obj = ['foo', {'bar': ['baz', None, 1.0, 2]}]
+    >>> json.loads('["foo", {"bar":["baz", null, 1.0, 2]}]') == obj
+    True
+    >>> json.loads('"\\"foo\\bar"') == '"foo\x08ar'
+    True
+    >>> from io import StringIO
+    >>> io = StringIO('["streaming API"]')
+    >>> json.load(io)[0] == 'streaming API'
+    True
+
+Specializing JSON object decoding::
+
+    >>> import json
+    >>> def as_complex(dct):
+    ...     if '__complex__' in dct:
+    ...         return complex(dct['real'], dct['imag'])
+    ...     return dct
+    ...
+    >>> json.loads('{"__complex__": true, "real": 1, "imag": 2}',
+    ...     object_hook=as_complex)
+    (1+2j)
+    >>> from decimal import Decimal
+    >>> json.loads('1.1', parse_float=Decimal) == Decimal('1.1')
+    True
+
+Specializing JSON object encoding::
+
+    >>> import json
+    >>> def encode_complex(obj):
+    ...     if isinstance(obj, complex):
+    ...         return [obj.real, obj.imag]
+    ...     raise TypeError(f'Object of type {obj.__class__.__name__} '
+    ...                     f'is not JSON serializable')
+    ...
+    >>> json.dumps(2 + 1j, default=encode_complex)
+    '[2.0, 1.0]'
+    >>> json.JSONEncoder(default=encode_complex).encode(2 + 1j)
+    '[2.0, 1.0]'
+    >>> ''.join(json.JSONEncoder(default=encode_complex).iterencode(2 + 1j))
+    '[2.0, 1.0]'
+
+
+Using json.tool from the shell to validate and pretty-print::
+
+    $ echo '{"json":"obj"}' | python -m json.tool
+    {
+        "json": "obj"
+    }
+    $ echo '{ 1.2:3.4}' | python -m json.tool
+    Expecting property name enclosed in double quotes: line 1 column 3 (char 2)
+"""
+__version__ = '2.0.9'
+__all__ = [
+    'dump', 'dumps', 'load', 'loads',
+    'JSONDecoder', 'JSONDecodeError', 'JSONEncoder',
+]
+
+__author__ = 'Bob Ippolito <bob@redivi.com>'
+
+from .decoder import JSONDecoder, JSONDecodeError
+from .encoder import JSONEncoder
+import codecs
+
+_default_encoder = JSONEncoder(
+    skipkeys=False,
+    ensure_ascii=True,
+    check_circular=True,
+    allow_nan=True,
+    indent=None,
+    separators=None,
+    default=None,
+)
+
+def dump(obj, fp, *, skipkeys=False, ensure_ascii=True, check_circular=True,
+        allow_nan=True, cls=None, indent=None, separators=None,
+        default=None, sort_keys=False, **kw):
+    """Serialize ``obj`` as a JSON formatted stream to ``fp`` (a
+    ``.write()``-supporting file-like object).
+
+    If ``skipkeys`` is true then ``dict`` keys that are not basic types
+    (``str``, ``int``, ``float``, ``bool``, ``None``) will be skipped
+    instead of raising a ``TypeError``.
+
+    If ``ensure_ascii`` is false, then the strings written to ``fp`` can
+    contain non-ASCII characters if they appear in strings contained in
+    ``obj``. Otherwise, all such characters are escaped in JSON strings.
+
+    If ``check_circular`` is false, then the circular reference check
+    for container types will be skipped and a circular reference will
+    result in an ``RecursionError`` (or worse).
+
+    If ``allow_nan`` is false, then it will be a ``ValueError`` to
+    serialize out of range ``float`` values (``nan``, ``inf``, ``-inf``)
+    in strict compliance of the JSON specification, instead of using the
+    JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``).
+
+    If ``indent`` is a non-negative integer, then JSON array elements and
+    object members will be pretty-printed with that indent level. An indent
+    level of 0 will only insert newlines. ``None`` is the most compact
+    representation.
+
+    If specified, ``separators`` should be an ``(item_separator, key_separator)``
+    tuple.  The default is ``(', ', ': ')`` if *indent* is ``None`` and
+    ``(',', ': ')`` otherwise.  To get the most compact JSON representation,
+    you should specify ``(',', ':')`` to eliminate whitespace.
+
+    ``default(obj)`` is a function that should return a serializable version
+    of obj or raise TypeError. The default simply raises TypeError.
+
+    If *sort_keys* is true (default: ``False``), then the output of
+    dictionaries will be sorted by key.
+
+    To use a custom ``JSONEncoder`` subclass (e.g. one that overrides the
+    ``.default()`` method to serialize additional types), specify it with
+    the ``cls`` kwarg; otherwise ``JSONEncoder`` is used.
+
+    """
+    # cached encoder
+    if (not skipkeys and ensure_ascii and
+        check_circular and allow_nan and
+        cls is None and indent is None and separators is None and
+        default is None and not sort_keys and not kw):
+        iterable = _default_encoder.iterencode(obj)
+    else:
+        if cls is None:
+            cls = JSONEncoder
+        iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
+            check_circular=check_circular, allow_nan=allow_nan, indent=indent,
+            separators=separators,
+            default=default, sort_keys=sort_keys, **kw).iterencode(obj)
+    # could accelerate with writelines in some versions of Python, at
+    # a debuggability cost
+    for chunk in iterable:
+        fp.write(chunk)
+
+
+def dumps(obj, *, skipkeys=False, ensure_ascii=True, check_circular=True,
+        allow_nan=True, cls=None, indent=None, separators=None,
+        default=None, sort_keys=False, **kw):
+    """Serialize ``obj`` to a JSON formatted ``str``.
+
+    If ``skipkeys`` is true then ``dict`` keys that are not basic types
+    (``str``, ``int``, ``float``, ``bool``, ``None``) will be skipped
+    instead of raising a ``TypeError``.
+
+    If ``ensure_ascii`` is false, then the return value can contain non-ASCII
+    characters if they appear in strings contained in ``obj``. Otherwise, all
+    such characters are escaped in JSON strings.
+
+    If ``check_circular`` is false, then the circular reference check
+    for container types will be skipped and a circular reference will
+    result in an ``RecursionError`` (or worse).
+
+    If ``allow_nan`` is false, then it will be a ``ValueError`` to
+    serialize out of range ``float`` values (``nan``, ``inf``, ``-inf``) in
+    strict compliance of the JSON specification, instead of using the
+    JavaScript equivalents (``NaN``, ``Infinity``, ``-Infinity``).
+
+    If ``indent`` is a non-negative integer, then JSON array elements and
+    object members will be pretty-printed with that indent level. An indent
+    level of 0 will only insert newlines. ``None`` is the most compact
+    representation.
+
+    If specified, ``separators`` should be an ``(item_separator, key_separator)``
+    tuple.  The default is ``(', ', ': ')`` if *indent* is ``None`` and
+    ``(',', ': ')`` otherwise.  To get the most compact JSON representation,
+    you should specify ``(',', ':')`` to eliminate whitespace.
+
+    ``default(obj)`` is a function that should return a serializable version
+    of obj or raise TypeError. The default simply raises TypeError.
+
+    If *sort_keys* is true (default: ``False``), then the output of
+    dictionaries will be sorted by key.
+
+    To use a custom ``JSONEncoder`` subclass (e.g. one that overrides the
+    ``.default()`` method to serialize additional types), specify it with
+    the ``cls`` kwarg; otherwise ``JSONEncoder`` is used.
+
+    """
+    # cached encoder
+    if (not skipkeys and ensure_ascii and
+        check_circular and allow_nan and
+        cls is None and indent is None and separators is None and
+        default is None and not sort_keys and not kw):
+        return _default_encoder.encode(obj)
+    if cls is None:
+        cls = JSONEncoder
+    return cls(
+        skipkeys=skipkeys, ensure_ascii=ensure_ascii,
+        check_circular=check_circular, allow_nan=allow_nan, indent=indent,
+        separators=separators, default=default, sort_keys=sort_keys,
+        **kw).encode(obj)
+
+
+_default_decoder = JSONDecoder(object_hook=None, object_pairs_hook=None)
+
+
+def detect_encoding(b):
+    bstartswith = b.startswith
+    if bstartswith((codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE)):
+        return 'utf-32'
+    if bstartswith((codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE)):
+        return 'utf-16'
+    if bstartswith(codecs.BOM_UTF8):
+        return 'utf-8-sig'
+
+    if len(b) >= 4:
+        if not b[0]:
+            # 00 00 -- -- - utf-32-be
+            # 00 XX -- -- - utf-16-be
+            return 'utf-16-be' if b[1] else 'utf-32-be'
+        if not b[1]:
+            # XX 00 00 00 - utf-32-le
+            # XX 00 00 XX - utf-16-le
+            # XX 00 XX -- - utf-16-le
+            return 'utf-16-le' if b[2] or b[3] else 'utf-32-le'
+    elif len(b) == 2:
+        if not b[0]:
+            # 00 XX - utf-16-be
+            return 'utf-16-be'
+        if not b[1]:
+            # XX 00 - utf-16-le
+            return 'utf-16-le'
+    # default
+    return 'utf-8'
+
+
+def load(fp, *, cls=None, object_hook=None, parse_float=None,
+        parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+    """Deserialize ``fp`` (a ``.read()``-supporting file-like object containing
+    a JSON document) to a Python object.
+
+    ``object_hook`` is an optional function that will be called with the
+    result of any object literal decode (a ``dict``). The return value of
+    ``object_hook`` will be used instead of the ``dict``. This feature
+    can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+
+    ``object_pairs_hook`` is an optional function that will be called with the
+    result of any object literal decoded with an ordered list of pairs.  The
+    return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+    This feature can be used to implement custom decoders.  If ``object_hook``
+    is also defined, the ``object_pairs_hook`` takes priority.
+
+    To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+    kwarg; otherwise ``JSONDecoder`` is used.
+    """
+    return loads(fp.read(),
+        cls=cls, object_hook=object_hook,
+        parse_float=parse_float, parse_int=parse_int,
+        parse_constant=parse_constant, object_pairs_hook=object_pairs_hook, **kw)
+
+
+def loads(s, *, cls=None, object_hook=None, parse_float=None,
+        parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+    """Deserialize ``s`` (a ``str``, ``bytes`` or ``bytearray`` instance
+    containing a JSON document) to a Python object.
+
+    ``object_hook`` is an optional function that will be called with the
+    result of any object literal decode (a ``dict``). The return value of
+    ``object_hook`` will be used instead of the ``dict``. This feature
+    can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+
+    ``object_pairs_hook`` is an optional function that will be called with the
+    result of any object literal decoded with an ordered list of pairs.  The
+    return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+    This feature can be used to implement custom decoders.  If ``object_hook``
+    is also defined, the ``object_pairs_hook`` takes priority.
+
+    ``parse_float``, if specified, will be called with the string
+    of every JSON float to be decoded. By default this is equivalent to
+    float(num_str). This can be used to use another datatype or parser
+    for JSON floats (e.g. decimal.Decimal).
+
+    ``parse_int``, if specified, will be called with the string
+    of every JSON int to be decoded. By default this is equivalent to
+    int(num_str). This can be used to use another datatype or parser
+    for JSON integers (e.g. float).
+
+    ``parse_constant``, if specified, will be called with one of the
+    following strings: -Infinity, Infinity, NaN.
+    This can be used to raise an exception if invalid JSON numbers
+    are encountered.
+
+    To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+    kwarg; otherwise ``JSONDecoder`` is used.
+    """
+    if isinstance(s, str):
+        if s.startswith('\ufeff'):
+            raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                  s, 0)
+    else:
+        if not isinstance(s, (bytes, bytearray)):
+            raise TypeError(f'the JSON object must be str, bytes or bytearray, '
+                            f'not {s.__class__.__name__}')
+        s = s.decode(detect_encoding(s), 'surrogatepass')
+
+    if (cls is None and object_hook is None and
+            parse_int is None and parse_float is None and
+            parse_constant is None and object_pairs_hook is None and not kw):
+        return _default_decoder.decode(s)
+    if cls is None:
+        cls = JSONDecoder
+    if object_hook is not None:
+        kw['object_hook'] = object_hook
+    if object_pairs_hook is not None:
+        kw['object_pairs_hook'] = object_pairs_hook
+    if parse_float is not None:
+        kw['parse_float'] = parse_float
+    if parse_int is not None:
+        kw['parse_int'] = parse_int
+    if parse_constant is not None:
+        kw['parse_constant'] = parse_constant
+    return cls(**kw).decode(s)
+"""Implementation of JSONDecoder
+"""
+import re
+
+from json import scanner
+try:
+    from _json import scanstring as c_scanstring
+except ImportError:
+    c_scanstring = None
+
+__all__ = ['JSONDecoder', 'JSONDecodeError']
+
+FLAGS = re.VERBOSE | re.MULTILINE | re.DOTALL
+
+NaN = float('nan')
+PosInf = float('inf')
+NegInf = float('-inf')
+
+
+class JSONDecodeError(ValueError):
+    """Subclass of ValueError with the following additional properties:
+
+    msg: The unformatted error message
+    doc: The JSON document being parsed
+    pos: The start index of doc where parsing failed
+    lineno: The line corresponding to pos
+    colno: The column corresponding to pos
+
+    """
+    # Note that this exception is used from _json
+    def __init__(self, msg, doc, pos):
+        lineno = doc.count('\n', 0, pos) + 1
+        colno = pos - doc.rfind('\n', 0, pos)
+        errmsg = '%s: line %d column %d (char %d)' % (msg, lineno, colno, pos)
+        ValueError.__init__(self, errmsg)
+        self.msg = msg
+        self.doc = doc
+        self.pos = pos
+        self.lineno = lineno
+        self.colno = colno
+
+    def __reduce__(self):
+        return self.__class__, (self.msg, self.doc, self.pos)
+
+
+_CONSTANTS = {
+    '-Infinity': NegInf,
+    'Infinity': PosInf,
+    'NaN': NaN,
+}
+
+
+STRINGCHUNK = re.compile(r'(.*?)(["\\\x00-\x1f])', FLAGS)
+BACKSLASH = {
+    '"': '"', '\\': '\\', '/': '/',
+    'b': '\b', 'f': '\f', 'n': '\n', 'r': '\r', 't': '\t',
+}
+
+def _decode_uXXXX(s, pos):
+    esc = s[pos + 1:pos + 5]
+    if len(esc) == 4 and esc[1] not in 'xX':
+        try:
+            return int(esc, 16)
+        except ValueError:
+            pass
+    msg = "Invalid \\uXXXX escape"
+    raise JSONDecodeError(msg, s, pos)
+
+def py_scanstring(s, end, strict=True,
+        _b=BACKSLASH, _m=STRINGCHUNK.match):
+    """Scan the string s for a JSON string. End is the index of the
+    character in s after the quote that started the JSON string.
+    Unescapes all valid JSON string escape sequences and raises ValueError
+    on attempt to decode an invalid string. If strict is False then literal
+    control characters are allowed in the string.
+
+    Returns a tuple of the decoded string and the index of the character in s
+    after the end quote."""
+    chunks = []
+    _append = chunks.append
+    begin = end - 1
+    while 1:
+        chunk = _m(s, end)
+        if chunk is None:
+            raise JSONDecodeError("Unterminated string starting at", s, begin)
+        end = chunk.end()
+        content, terminator = chunk.groups()
+        # Content is contains zero or more unescaped string characters
+        if content:
+            _append(content)
+        # Terminator is the end of string, a literal control character,
+        # or a backslash denoting that an escape sequence follows
+        if terminator == '"':
+            break
+        elif terminator != '\\':
+            if strict:
+                #msg = "Invalid control character %r at" % (terminator,)
+                msg = "Invalid control character {0!r} at".format(terminator)
+                raise JSONDecodeError(msg, s, end)
+            else:
+                _append(terminator)
+                continue
+        try:
+            esc = s[end]
+        except IndexError:
+            raise JSONDecodeError("Unterminated string starting at",
+                                  s, begin) from None
+        # If not a unicode escape sequence, must be in the lookup table
+        if esc != 'u':
+            try:
+                char = _b[esc]
+            except KeyError:
+                msg = "Invalid \\escape: {0!r}".format(esc)
+                raise JSONDecodeError(msg, s, end)
+            end += 1
+        else:
+            uni = _decode_uXXXX(s, end)
+            end += 5
+            if 0xd800 <= uni <= 0xdbff and s[end:end + 2] == '\\u':
+                uni2 = _decode_uXXXX(s, end + 1)
+                if 0xdc00 <= uni2 <= 0xdfff:
+                    uni = 0x10000 + (((uni - 0xd800) << 10) | (uni2 - 0xdc00))
+                    end += 6
+            char = chr(uni)
+        _append(char)
+    return ''.join(chunks), end
+
+
+# Use speedup if available
+scanstring = c_scanstring or py_scanstring
+
+WHITESPACE = re.compile(r'[ \t\n\r]*', FLAGS)
+WHITESPACE_STR = ' \t\n\r'
+
+
+def JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
+               memo=None, _w=WHITESPACE.match, _ws=WHITESPACE_STR):
+    s, end = s_and_end
+    pairs = []
+    pairs_append = pairs.append
+    # Backwards compatibility
+    if memo is None:
+        memo = {}
+    memo_get = memo.setdefault
+    # Use a slice to prevent IndexError from being raised, the following
+    # check will raise a more specific ValueError if the string is empty
+    nextchar = s[end:end + 1]
+    # Normally we expect nextchar == '"'
+    if nextchar != '"':
+        if nextchar in _ws:
+            end = _w(s, end).end()
+            nextchar = s[end:end + 1]
+        # Trivial empty object
+        if nextchar == '}':
+            if object_pairs_hook is not None:
+                result = object_pairs_hook(pairs)
+                return result, end + 1
+            pairs = {}
+            if object_hook is not None:
+                pairs = object_hook(pairs)
+            return pairs, end + 1
+        elif nextchar != '"':
+            raise JSONDecodeError(
+                "Expecting property name enclosed in double quotes", s, end)
+    end += 1
+    while True:
+        key, end = scanstring(s, end, strict)
+        key = memo_get(key, key)
+        # To skip some function call overhead we optimize the fast paths where
+        # the JSON key separator is ": " or just ":".
+        if s[end:end + 1] != ':':
+            end = _w(s, end).end()
+            if s[end:end + 1] != ':':
+                raise JSONDecodeError("Expecting ':' delimiter", s, end)
+        end += 1
+
+        try:
+            if s[end] in _ws:
+                end += 1
+                if s[end] in _ws:
+                    end = _w(s, end + 1).end()
+        except IndexError:
+            pass
+
+        try:
+            value, end = scan_once(s, end)
+        except StopIteration as err:
+            raise JSONDecodeError("Expecting value", s, err.value) from None
+        pairs_append((key, value))
+        try:
+            nextchar = s[end]
+            if nextchar in _ws:
+                end = _w(s, end + 1).end()
+                nextchar = s[end]
+        except IndexError:
+            nextchar = ''
+        end += 1
+
+        if nextchar == '}':
+            break
+        elif nextchar != ',':
+            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+        end = _w(s, end).end()
+        nextchar = s[end:end + 1]
+        end += 1
+        if nextchar != '"':
+            raise JSONDecodeError(
+                "Expecting property name enclosed in double quotes", s, end - 1)
+    if object_pairs_hook is not None:
+        result = object_pairs_hook(pairs)
+        return result, end
+    pairs = dict(pairs)
+    if object_hook is not None:
+        pairs = object_hook(pairs)
+    return pairs, end
+
+def JSONArray(s_and_end, scan_once, _w=WHITESPACE.match, _ws=WHITESPACE_STR):
+    s, end = s_and_end
+    values = []
+    nextchar = s[end:end + 1]
+    if nextchar in _ws:
+        end = _w(s, end + 1).end()
+        nextchar = s[end:end + 1]
+    # Look-ahead for trivial empty array
+    if nextchar == ']':
+        return values, end + 1
+    _append = values.append
+    while True:
+        try:
+            value, end = scan_once(s, end)
+        except StopIteration as err:
+            raise JSONDecodeError("Expecting value", s, err.value) from None
+        _append(value)
+        nextchar = s[end:end + 1]
+        if nextchar in _ws:
+            end = _w(s, end + 1).end()
+            nextchar = s[end:end + 1]
+        end += 1
+        if nextchar == ']':
+            break
+        elif nextchar != ',':
+            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+        try:
+            if s[end] in _ws:
+                end += 1
+                if s[end] in _ws:
+                    end = _w(s, end + 1).end()
+        except IndexError:
+            pass
+
+    return values, end
+
+
+class JSONDecoder(object):
+    """Simple JSON <https://json.org> decoder
+
+    Performs the following translations in decoding by default:
+
+    +---------------+-------------------+
+    | JSON          | Python            |
+    +===============+===================+
+    | object        | dict              |
+    +---------------+-------------------+
+    | array         | list              |
+    +---------------+-------------------+
+    | string        | str               |
+    +---------------+-------------------+
+    | number (int)  | int               |
+    +---------------+-------------------+
+    | number (real) | float             |
+    +---------------+-------------------+
+    | true          | True              |
+    +---------------+-------------------+
+    | false         | False             |
+    +---------------+-------------------+
+    | null          | None              |
+    +---------------+-------------------+
+
+    It also understands ``NaN``, ``Infinity``, and ``-Infinity`` as
+    their corresponding ``float`` values, which is outside the JSON spec.
+
+    """
+
+    def __init__(self, *, object_hook=None, parse_float=None,
+            parse_int=None, parse_constant=None, strict=True,
+            object_pairs_hook=None):
+        """``object_hook``, if specified, will be called with the result
+        of every JSON object decoded and its return value will be used in
+        place of the given ``dict``.  This can be used to provide custom
+        deserializations (e.g. to support JSON-RPC class hinting).
+
+        ``object_pairs_hook``, if specified will be called with the result of
+        every JSON object decoded with an ordered list of pairs.  The return
+        value of ``object_pairs_hook`` will be used instead of the ``dict``.
+        This feature can be used to implement custom decoders.
+        If ``object_hook`` is also defined, the ``object_pairs_hook`` takes
+        priority.
+
+        ``parse_float``, if specified, will be called with the string
+        of every JSON float to be decoded. By default this is equivalent to
+        float(num_str). This can be used to use another datatype or parser
+        for JSON floats (e.g. decimal.Decimal).
+
+        ``parse_int``, if specified, will be called with the string
+        of every JSON int to be decoded. By default this is equivalent to
+        int(num_str). This can be used to use another datatype or parser
+        for JSON integers (e.g. float).
+
+        ``parse_constant``, if specified, will be called with one of the
+        following strings: -Infinity, Infinity, NaN.
+        This can be used to raise an exception if invalid JSON numbers
+        are encountered.
+
+        If ``strict`` is false (true is the default), then control
+        characters will be allowed inside strings.  Control characters in
+        this context are those with character codes in the 0-31 range,
+        including ``'\\t'`` (tab), ``'\\n'``, ``'\\r'`` and ``'\\0'``.
+        """
+        self.object_hook = object_hook
+        self.parse_float = parse_float or float
+        self.parse_int = parse_int or int
+        self.parse_constant = parse_constant or _CONSTANTS.__getitem__
+        self.strict = strict
+        self.object_pairs_hook = object_pairs_hook
+        self.parse_object = JSONObject
+        self.parse_array = JSONArray
+        self.parse_string = scanstring
+        self.memo = {}
+        self.scan_once = scanner.make_scanner(self)
+
+
+    def decode(self, s, _w=WHITESPACE.match):
+        """Return the Python representation of ``s`` (a ``str`` instance
+        containing a JSON document).
+
+        """
+        obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+        end = _w(s, end).end()
+        if end != len(s):
+            raise JSONDecodeError("Extra data", s, end)
+        return obj
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+            raise JSONDecodeError("Expecting value", s, err.value) from None
+        return obj, end
+
+# Nix
+if [ -e '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh' ]; then
+    . '/nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh'
+fi
+# End Nix
+
+        
+# System-wide .bashrc file for interactive bash(1) shells.
+
+# To enable the settings / commands in this file for login shells as well,
+# this file has to be sourced in /etc/profile.
+
+# If not running interactively, don't do anything
+[ -z "$PS1" ] && return
+
+# check the window size after each command and, if necessary,
+# update the values of LINES and COLUMNS.
+shopt -s checkwinsize
+
+# set variable identifying the chroot you work in (used in the prompt below)
+if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
+    debian_chroot=$(cat /etc/debian_chroot)
+fi
+
+# set a fancy prompt (non-color, overwrite the one in /etc/profile)
+# but only if not SUDOing and have SUDO_PS1 set; then assume smart user.
+if ! [ -n "${SUDO_USER}" -a -n "${SUDO_PS1}" ]; then
+  PS1='${debian_chroot:+($debian_chroot)}\u@\h:\w\$ '
+fi
+
+# Commented out, don't overwrite xterm -T "title" -n "icontitle" by default.
+# If this is an xterm set the title to user@host:dir
+#case "$TERM" in
+#xterm*|rxvt*)
+#    PROMPT_COMMAND='echo -ne "\033]0;${USER}@${HOSTNAME}: ${PWD}\007"'
+#    ;;
+#*)
+#    ;;
+#esac
+
+# enable bash completion in interactive shells
+#if ! shopt -oq posix; then
+#  if [ -f /usr/share/bash-completion/bash_completion ]; then
+#    . /usr/share/bash-completion/bash_completion
+#  elif [ -f /etc/bash_completion ]; then
+#    . /etc/bash_completion
+#  fi
+#fi
+
+# sudo hint
+if [ ! -e "$HOME/.sudo_as_admin_successful" ] && [ ! -e "$HOME/.hushlogin" ] ; then
+    case " $(groups) " in *\ admin\ *|*\ sudo\ *)
+    if [ -x /usr/bin/sudo ]; then
+	cat <<-EOF
+	To run a command as administrator (user "root"), use "sudo <command>".
+	See "man sudo_root" for details.
+	
+	EOF
+    fi
+    esac
+fi
+
+# if the command-not-found package is installed, use it
+if [ -x /usr/lib/command-not-found -o -x /usr/share/command-not-found/command-not-found ]; then
+	function command_not_found_handle {
+	        # check because c-n-f could've been removed in the meantime
+                if [ -x /usr/lib/command-not-found ]; then
+		   /usr/lib/command-not-found -- "$1"
+                   return $?
+                elif [ -x /usr/share/command-not-found/command-not-found ]; then
+		   /usr/share/command-not-found/command-not-found -- "$1"
+                   return $?
+		else
+		   printf "%s: command not found\n" "$1" >&2
+		   return 127
+		fi
+	}
+fi

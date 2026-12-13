@@ -1,0 +1,49 @@
+#ifndef BLITE_POPUP_LIST_H
+#define BLITE_POPUP_LIST_H
+
+#include "core/editor.h"
+#include "foundation/string_list.h"
+
+/* What a popup's key handler decides: close the list or not, and the new selection. */
+typedef struct PopupResponse
+{
+    int close;
+    int selection;
+} PopupResponse;
+
+PopupResponse popup_response(int close, int selection);
+
+/* Fills `items` with the lines to show; called again after each key. */
+typedef void (*PopupItems)(void *context, StringList *items);
+/* Handles a key that is not a list navigation key. */
+typedef PopupResponse (*PopupHandler)(void *context, const InputEvent *input, int selection);
+
+/*
+ * Lets a popup show its items in their own colors (the routine list uses
+ * the buffer's syntax colors) instead of the popup colors (an interface).
+ */
+typedef struct PopupColoring
+{
+    void *context;
+    unsigned char background_attribute;
+    unsigned char frame_attribute;
+    /* The color of each character of an item (0 = background); *colors is owned by the coloring. */
+    void (*colors_of)(void *context, int index, const unsigned char **colors, int *count);
+} PopupColoring;
+
+/* A framed list in the middle of the screen (help, buffer list, routines) scrolled with the arrow keys. */
+typedef struct PopupList
+{
+    Editor *editor;
+} PopupList;
+
+PopupList *popup_list_new(Editor *editor);
+void popup_list_free(PopupList *popup);
+/*
+ * Shows the list until Esc or until the handler closes it. Navigation keys
+ * move the selection; other keys go to the handler. `coloring` may be NULL.
+ */
+void popup_list_show(PopupList *popup, const char *title, PopupItems items, int selection, const char *hint,
+                     PopupHandler handler, void *context, const PopupColoring *coloring);
+
+#endif

@@ -1,0 +1,54 @@
+#ifndef BLITE_TERMINAL_H
+#define BLITE_TERMINAL_H
+
+#include <stddef.h>
+
+#include "input_event.h"
+
+typedef struct TerminalSize
+{
+    int width;
+    int height;
+} TerminalSize;
+
+typedef struct Terminal Terminal;
+
+/* The operations of a terminal (the ITerminal interface). */
+typedef struct TerminalOperations
+{
+    void (*close)(Terminal *terminal);
+    void (*suspend)(Terminal *terminal);
+    void (*resume)(Terminal *terminal);
+    TerminalSize (*get_size)(Terminal *terminal);
+    void (*write)(Terminal *terminal, const char *text, size_t length);
+    void (*set_cursor_color)(Terminal *terminal, const char *color);
+    void (*set_cursor_shape)(Terminal *terminal, int overstrike);
+    /* Waits up to timeout_ms (-1: forever) for an event; returns 0 on timeout. */
+    int (*read_event)(Terminal *terminal, int timeout_ms, InputEvent *event);
+    void (*destroy)(Terminal *terminal);
+} TerminalOperations;
+
+/* Common part of every terminal; implementations embed it first. */
+struct Terminal
+{
+    const TerminalOperations *operations;
+    /* The Linux console draws its cursor in the cell's color: the cell is redrawn brightly. */
+    int needs_bright_cursor_cell;
+    /* The shell for Alt+Z. */
+    const char *shell_path;
+};
+
+/* Opens the terminal of this platform; NULL (with *error) if standard input is not a terminal. */
+Terminal *terminal_open(const char **error);
+void terminal_close(Terminal *terminal);
+void terminal_suspend(Terminal *terminal);
+void terminal_resume(Terminal *terminal);
+TerminalSize terminal_get_size(Terminal *terminal);
+void terminal_write(Terminal *terminal, const char *text, size_t length);
+void terminal_write_text(Terminal *terminal, const char *text);
+void terminal_set_cursor_color(Terminal *terminal, const char *color);
+void terminal_set_cursor_shape(Terminal *terminal, int overstrike);
+int terminal_read_event(Terminal *terminal, int timeout_ms, InputEvent *event);
+void terminal_destroy(Terminal *terminal);
+
+#endif

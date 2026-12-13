@@ -1,0 +1,86 @@
+/*
+ * blite - BRIEF Lite, a BRIEF-style console editor for Linux and Windows.
+ * This is the C99 version of the C# program of the same name.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "application/command_line.h"
+#include "core/editor.h"
+#include "foundation/string_list.h"
+#include "highlighting/syntax_library.h"
+#include "platform/arguments.h"
+#include "terminals/terminal.h"
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+static void print_line(FILE *stream, const char *text)
+{
+#ifdef _WIN32
+    /* The console shows UTF-8 correctly only with the UTF-8 code page. */
+    UINT previous = GetConsoleOutputCP();
+    SetConsoleOutputCP(65001);
+    fprintf(stream, "%s\n", text);
+    fflush(stream);
+    SetConsoleOutputCP(previous);
+#else
+    fprintf(stream, "%s\n", text);
+#endif
+}
+
+static int edit(CommandLine *command_line)
+{
+    const char *error = NULL;
+    Terminal *terminal = terminal_open(&error);
+    if (terminal == NULL)
+    {
+        fprintf(stderr, "blite: %s\n", error);
+        return 1;
+    }
+    Editor *editor = editor_new(terminal, &command_line->settings);
+    editor_start(editor, &command_line->files, command_line->start_line);
+    editor_run(editor);
+    editor_save_session(editor);
+    terminal_close(terminal);
+    editor_free(editor);
+    terminal_destroy(terminal);
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    StringList arguments;
+    strlist_init(&arguments);
+    platform_arguments(argc, argv, &arguments);
+    CommandLine command_line;
+    command_line_parse(&command_line, &arguments);
+    strlist_free(&arguments);
+    int result = 0;
+    switch (command_line.action)
+    {
+        case START_SHOW_HELP:
+            print_line(stdout, command_line_usage);
+            break;
+        case START_SHOW_VERSION:
+            print_line(stdout, "blite " EDITOR_VERSION);
+            break;
+        case START_CHECK_SYNTAX:
+        {
+            SyntaxLibrary *library = syntax_library_load();
+            result = syntax_library_check(library, stdout);
+            syntax_library_free(library);
+            break;
+        }
+        case START_REPORT_ERROR:
+            fprintf(stderr, "blite: %s\n", command_line.error_message);
+            result = 2;
+            break;
+        default:
+            result = edit(&command_line);
+            break;
+    }
+    command_line_free(&command_line);
+    return result;
+}

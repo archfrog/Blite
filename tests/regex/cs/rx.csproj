@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><BliteSource Condition="'$(BliteSource)' == ''">../../../blite-source</BliteSource><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>disable</ImplicitUsings><InvariantGlobalization>true</InvariantGlobalization></PropertyGroup>
+  <ItemGroup><Compile Include="$(BliteSource)/Highlighting/PosixRegex.cs" /><Compile Include="$(BliteSource)/Characters/CodePoints.cs" /></ItemGroup>
+</Project>

@@ -1,0 +1,385 @@
+# BRIEF Lite (blite), a BRIEF-style console editor (C99)
+
+`blite` is a small console editor for Linux and Windows. It uses the keymap of
+BRIEF 3.1 and supports multiple buffers, arbitrarily tiled windows, BRIEF's
+virtual cursor, UTF-8, syntax coloring and 256-color themes. There is no
+macro language.
+
+blite is written in C99. It needs no runtime and no libraries beyond the C
+library, and the executable is about 330 KB.
+
+Ready-made executables for Linux (x64 and ARM64, static, for any
+distribution) and Windows (x64 and ARM64) are on the Releases page. Each
+archive also holds the `nano-syntax` folder; keep it next to the executable.
+
+
+## Running
+
+    blite [options] [+line] [file ...]
+
+    -t          insert spaces instead of tab characters (as in BRIEF)
+    -b          toggle automatic backup (.bak) files (default on)
+    -T N        tab width (default 8: stops at 9, 17, 25 ...)
+    -n          no autoindent
+    -y          toggle syntax coloring (default on)
+    --theme NAME  color theme: brief (the default), dark, light or mono
+    --colors N  16 or 256 colors (default: worked out from TERM; 256 on Windows)
+    --mono      same as --theme mono
+
+    --no-session  don't restore or save the buffers of this folder
+    --check-syntax  report syntax-file patterns that cannot be used
+
+Options can also be placed in the `BFLAGS` environment variable.
+Press **Alt+H** in the editor for the key summary.
+
+* **Linux:** any xterm-compatible terminal (GNOME Terminal, Konsole, xterm,
+  kitty, Alacritty, Windows Terminal over ssh, the Linux console…). Alt must
+  send ESC (the default almost everywhere; in xterm set `metaSendsEscape`).
+* **Windows:** Windows 10 or later, in Windows Terminal or the classic
+  console. Keys are read through the Win32 console API, so Alt, the keypad
+  keys and AltGr characters (e.g. `@ { [ $` on a Danish keyboard) all work.
+
+Files may be wildcard patterns: `*.cs`, `A*/*.cs`, `file?.txt`,
+`[a-c]*.md`, and `src/**/*.cs` for every folder below `src`. Quote them on
+Linux if you want blite rather than the shell to expand them (the result is
+the same); in CMD.EXE blite always expands them itself. Names starting with
+`.` only match patterns that start with `.`. Alt+E accepts wildcards too.
+
+## Themes and colors
+
+`--theme` picks one of three color themes (or mono):
+
+| Theme | Look |
+|---|---|
+| `brief` (default) | Light gray text on BRIEF blue, white window titles, a cyan status line |
+| `dark` | nano's default look: light gray on black, with reverse-video status line and selection |
+| `light` | Dark text on white, as in most Linux desktop editors; nano's colors are darkened to suit |
+| `mono` | The terminal's own text and background colors, with reverse video for the bars (old `--mono`) |
+
+To make a theme your default, put it in `BFLAGS`, e.g. `export BFLAGS="--theme dark"`
+in `~/.bashrc`, or `set BFLAGS=--theme dark` on Windows (System Properties →
+Environment Variables to make it permanent). **F10** `theme dark` switches
+theme while editing, and `theme` alone shows the current one.
+
+**256 colors.** Each theme has a 256-color version and a 16-color version.
+The 256-color themes use the fixed part of the xterm palette, so they look the
+same in every terminal regardless of its color settings, and syntax colors
+that would be hard to read on the theme's background are automatically
+lightened (on dark themes) or darkened (on the light theme). nano's named
+shades (`orange`, `pink`, `lagoon`, `sky` …) and `#rgb` colors get their
+real colors instead of the nearest of the basic 16.
+
+blite picks the color depth like this:
+
+* **Windows:** always 256 colors (both the classic console and Windows Terminal
+  support them on Windows 10 and later).
+* **Linux:** 256 colors if `TERM` contains `256color` (e.g. `xterm-256color`,
+  `tmux-256color`) or `COLORTERM` is `truecolor`/`24bit`; otherwise 16. The
+  Linux text console (`TERM=linux`) has only 16.
+* `--colors 16` or `--colors 256` overrides the guess, and **F10** `colors 256`
+  changes it while editing.
+
+**Over SSH** the colors are produced by the terminal on your own computer;
+the server only sends escape sequences. ssh forward your terminal's `TERM`,
+so it works automatically from Windows Terminal, GNOME Terminal, macOS
+Terminal and others that report `xterm-256color`. PuTTY reports plain
+`xterm` unless you change *Connection → Data → Terminal-type string* to
+`xterm-256color`; alternatively put `--colors 256` in `BFLAGS` on the server.
+Inside tmux or screen, make sure their `TERM` is a `256color` variant.
+
+## Sessions
+
+When you exit, blite writes `.blite-session` in the folder you started it
+from. It lists the open buffers, which one was current, and the cursor
+position in every file you have edited there (up to 200). Start `blite`
+without file names to get the same buffers back. Files you name on the
+command line open where you left them; `+N` still wins. Each project folder
+has its own session. Paths are stored relative to the folder, so a project
+can be moved. `--no-session` neither reads nor writes the file.
+
+## Go to routine (Ctrl+G)
+
+Ctrl+G lists the routines of the current buffer (functions, methods,
+constructors, classes; headings in Markdown; labels in batch files; targets
+in Makefiles), with the routine containing the cursor selected. Enter jumps
+to it; typing a letter selects the next routine whose name starts with it.
+Lines inside block comments and multi-line strings are skipped, using the
+syntax coloring's view of the file.
+
+Each built-in language has its own patterns. Languages from nano's syntax
+files use general patterns that recognize `def`, `function`, `func`, `fn`,
+`sub`, `proc`, `class` and similar keywords, and C-style declarations
+(Java, JavaScript, Rust, Lua, Perl ...). You can add patterns for any
+language in your own `.nanorc` files with a BRIEF Lite extension:
+
+    routine "^[[:blank:]]*(?:public[[:blank:]]+)?function[[:blank:]]+(?P<name>[[:word:]]+)"
+    extendsyntax rust routine "^[[:blank:]]*macro_rules![[:blank:]]+(?P<name>[[:word:]]+)"
+
+The group named `name` is the routine's name. Patterns added with
+`extendsyntax` are used in addition to the language's own (or the general) ones.
+
+## Building
+
+Any C99 compiler and `make`. On Arch-based systems such as CachyOS:
+`sudo pacman -S base-devel git`.
+
+    git clone <this repository's URL> blite
+    cd blite
+    make                     # builds ./blite
+    sudo make install        # /usr/local/bin/blite + /usr/local/share/blite/nano-syntax
+    make install PREFIX=~/.local     # or just for you
+
+blite finds the bundled nano syntax files next to the executable
+(`nano-syntax/`) or in `../share/blite/nano-syntax`, so both a plain copy and
+`make install` work.
+
+**Cross-compiling** uses `zig cc` (`pip install ziglang`, or a zig from your
+package manager: `make ZIG="zig cc" ...`):
+
+    make linux-x64           # static, runs on any x64 Linux distribution
+    make linux-arm64         # static, e.g. Raspberry Pi 4/5 with a 64-bit OS
+    make windows             # dist/blite-win-x64.exe and dist/blite-win-arm64.exe
+    make release             # all four
+
+On Windows itself it also builds with MinGW-w64 or clang
+(`cc -std=c99 -O2 -Isrc -o blite.exe <all .c files under src> -lshell32`).
+
+`blite --check-syntax` reports any pattern in the syntax files it can't use,
+which is handy when you write your own `.nanorc` files.
+
+## Development
+
+    make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
+    make expected    # record the tests' new expected output after an intended change
+    make style       # every if/else/loop body on its own lines, in braces
+    make generate    # after editing src/highlighting/builtin_syntaxes.nanorc
+
+`tests/README.md` describes the tests, including a check of the regex engine
+against 159,000 results from .NET's regex engine. GitHub Actions builds all
+four targets and runs the tests on every push; pushing a tag such as
+`v1.6.1` builds the release archives and publishes them as a GitHub release.
+
+## C compared with C#
+
+blite was first written in C# for .NET, then ported to C. The C version
+behaves the same: the same keys, screens, colors, syntax files and
+`.blite-session` format.
+
+Measured on the same Linux machine (x64), C# as Native AOT:
+
+| | C# 1.5.2 (AOT) | C |
+|---|---|---|
+| Linux x64 executable | 3.5 MB | 0.33 MB (static) |
+| Windows x64 executable | 12 MB (single file) | 0.33 MB |
+| Memory, small file open | 9.3 MB | 1.6 MB |
+| Start-up to first screen | 12 ms | 8 ms |
+| 18 MB, 200,000-line file: open | 0.23 s | 0.20 s |
+| ... jump to the end (Ctrl+PgDn) | 1.70 s | 1.18 s |
+| ... regex search to the last line | 0.20 s | 0.07 s |
+| ... peak memory | 490 MB | 270 MB |
+| Source lines | 13,200 in 124 files | 20,800 in 228 files* |
+
+\* Each "class" is a `.c`/`.h` pair, and the C version includes things .NET
+provides: its own regular-expression engine (1,800 lines), lists, maps and
+string builders (1,100), Unicode tables and widths, and the terminal code.
+Generated files (Unicode tables, built-in syntaxes, help text) are not
+counted.
+
+## Source map
+
+The code follows the C# version's structure: one "class" per `.c`/`.h` pair,
+in folders by area. A class is a struct plus functions prefixed with its
+name (`document_insert_text(document, ...)`); structs whose state is private
+are opaque (declared in the `.h`, defined in the `.c`). Interfaces are
+structs of function pointers (`Terminal`, `DocumentHost`, `PopupColoring`),
+and commands are `void command(void *context)` functions bound in the
+`Keymap`.
+
+| Folder | What lives there |
+|---|---|
+| `src/main.c` | Entry point: parses the command line, opens the terminal, runs the editor |
+| `application/` | `command_line` (options and BFLAGS), `editor_settings` |
+| `core/` | `editor` (owns everything, main loop, key dispatch), `document_list`, `wildcards`, `file_names` |
+| `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands`, `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
+| `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, positions and marks |
+| `tiling/` | `editor_window`, `tile_node` (the split tree), `window_manager` |
+| `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
+| `editing/` | `marked_block`, `scrap`, `bookmark_table`, `keymap` |
+| `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
+| `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
+| `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
+| `dialogs/` | `prompter`, `popup_list`, `file_name_completer`, `help_text` |
+| `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
+| `sessions/` | `session`, `session_entry` |
+| `input/` | `input_queue`, `keystroke_recorder` |
+| `terminals/` | `terminal` (the interface) and key events; `unix/` (termios, poll, escape-sequence parser) and `windows/` (console API, key decoding) |
+| `characters/` | Unicode categories, case mapping and display widths (`unicode_tables.c` is generated by `tools/gen_unicode.py`) |
+| `foundation/` | `string_builder`, `int_list`, `pointer_list`, `string_list`, `string_map`, `line_list`, `utf8`, `memory` |
+| `platform/` | `file_system`, `process`, `clock`, `arguments` (POSIX and Windows) |
+
+Conventions: C99, `-Wall -Wextra -pedantic` with no warnings, no global
+state outside the editor, and every `if`/`else`/loop body on its own lines in
+braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanorc` into C.
+
+## What works like BRIEF
+
+* **Virtual cursor.** The cursor moves freely past the end of a line and into
+  tab space. Up and down keep the column. Typing in virtual space fills the
+  gap with tabs and spaces (or spaces only with `-t`). Over virtual space the
+  cursor changes shape where the terminal supports it.
+* **Buffers.** You can load any number of files. Alt+E edits a file (Tab completes
+  the name), Alt+B opens the buffer list, Alt+N / Alt+Minus switch buffers,
+  Ctrl+Minus deletes a buffer, Alt+R reads a file in and Alt+O renames the
+  output file. Each buffer remembers its last position.
+* **Windows.** F3+arrow splits the current window toward the arrow. Any window can be
+  split again, either way, as often as you like. F1+arrow (or Shift+arrow)
+  changes window. F2+arrow picks an edge, the arrows move it and Enter
+  finishes. F4+arrow deletes the window across that edge. Alt+F2 or Ctrl+Z
+  zooms, and Alt+F1 toggles borders.
+* **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C
+  (column) marks. Keypad +, Keypad − and Ins copy, cut and paste, and without
+  a mark they act on the current line. Del deletes the block, Alt+W writes it
+  to a file, Tab and Shift+Tab indent and outdent it.
+* **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $
+  { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as in BRIEF, and
+  `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks
+  `Change [Yes|No|Global|One]?` and works only inside a marked block if there
+  is one. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular
+  expressions.
+* **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9,
+  Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke remember and playback,
+  Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and
+  Alt+Z for a shell.
+* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `autoindent`,
+  `toupper`, `tolower`, `swap_anchor`, `goto_line`, `edit_file`, `cd`,
+  `del`, `crlf`, `write_buffer`, `exit`, plus `syntax`, `theme` and `colors`.
+
+## Syntax coloring
+
+Files are colored according to nano-style syntax definitions (`.nanorc`).
+
+* **Built in** (identical on Windows and Linux): C#, PHP, C/C++, Go, Python,
+  shell, Makefile, Markdown, JSON, XML/HTML (including .csproj, .xaml,
+  .config), Windows batch files and PowerShell. These use white keywords,
+  green types, yellow strings, magenta numbers, cyan comments and red
+  preprocessor lines and attributes (shown in each theme's own shades). In
+  C#, PHP, C/C++, Go, Python and PowerShell, `//` or `#` inside a string is
+  not mistaken for a comment.
+* **PHP** covers PHP 8: attributes (`#[...]`), `match`, enums, readonly,
+  named arguments, heredoc/nowdoc strings, `//`, `#` and `/* */` comments, and
+  variables in their own color. Ctrl+G lists classes, interfaces, traits,
+  enums, functions and methods.
+* **nano's syntax files** (about 40 more languages: Java, JavaScript, Rust,
+  Ruby, Perl, Lua, SQL, CSS, YAML, TeX …) come with blite in the
+  `nano-syntax` folder. Keep that folder next to `blite` / `blite.exe`
+  (or, on Linux, in `/usr/local/share/blite/nano-syntax` when blite is in
+  `/usr/local/bin`). On Linux the installed nano's own files in
+  `/usr/share/nano` are used first, so they match your system's nano.
+* **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (Linux), or
+  in a `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`
+  (Windows), take priority over everything else. To replace a built-in
+  definition, give your file the same syntax name (e.g. `syntax csharp
+  "\.cs$"`). `extendsyntax` is supported too.
+
+The language is chosen by file name, or by the first line (e.g. `#!/bin/sh`).
+Alt+F shows which syntax is active. **F10** `syntax off`, `syntax on` or
+`syntax NAME` (e.g. `syntax csharp`) switches it for the current buffer, and
+`-y` starts with coloring off.
+
+The colors nano's files ask for are adjusted to the theme so they stay
+readable (see Themes and colors above).
+
+## Files and Unicode
+
+Files are read as UTF-8, including combining marks, and double-width CJK and
+emoji are laid out correctly. A file that is not valid UTF-8 is treated as
+8-bit (Latin-1) and written back byte for byte. Line endings (LF or CRLF), a
+UTF-8 BOM and a missing final newline are all preserved.
+
+Next to the cursor position, the status line shows an asterisk when the
+current buffer is modified, its encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`)
+and its line endings (`LF` or `CRLF`). F10 `crlf on` or `crlf off` changes
+the line endings of the current buffer.
+
+## Cursor
+
+The insert cursor is a thick DOS-style underline and the overstrike cursor a
+half block. Both are bright white. In virtual space the shape stays the same.
+
+* **Windows console (conhost / CMD.EXE windows):** the height is set through
+  the console API: 25% of the cell in insert mode, 50% in overstrike.
+* **Linux console (Ubuntu Server without a desktop):** the console's own cursor
+  sizes are used: lower third in insert mode, lower half in overstrike.
+* **Terminal emulators (ssh from another machine, Windows Terminal, GNOME
+  Terminal…):** the editor can only ask for "underline" or "block". The
+  terminal decides how thick the underline is, and most draw it thin.
+
+## Terminal notes
+
+* Not every terminal sends distinct codes for **Keypad + − \***. When it
+  doesn't, use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins (paste).
+* **Ctrl+Enter** needs a terminal that reports it. Most do, using xterm's
+  modifyOtherKeys mode, which `blite` turns on. Ctrl+J also works.
+* **Arrow and function keys** reach the editor as short Esc sequences. Over
+  ssh the editor waits up to 250 ms for the rest of a sequence (60 ms
+  locally) before it treats Esc as a key press. On a slow link you can set
+  `BLITE_ESCDELAY` to a value in milliseconds.
+* **Ctrl+Backspace** is recognized wherever the terminal sends ^H for it.
+  Alt+Backspace works everywhere.
+
+## Not included
+
+BRIEF's macro language and the commands built on it: compile, language
+templates, paragraph reformat, word wrap, printing, block search, restore
+and keystroke macro files. The mouse is not supported either.
+
+## License
+
+blite is released under the BSD 3-Clause License; see `LICENSE`.
+
+The `nano-syntax` folder is not part of that: it holds GNU nano's syntax
+files, which are licensed under the GNU General Public License, version 3 or
+later (see below). They are separate data files that blite reads when it
+runs; they are not compiled into it.
+
+## Credits
+
+blite was designed by Mikael Egevig and written by Claude, an AI model made
+by Anthropic, in a long conversation: first in Go, then in C#, and finally
+in C99.
+
+To those who dislike "AI slop": Try out a capable model like Claude Opus 5.5!
+I scorned AI for a long time because I only tried ChatGPT and Claude Sonnet
+5.5.  v1.6.1 of this editor is the result of perhaps 10-15 hours of work by
+Claude, with a small number of corrections and lots of enhancement requests
+from me.  Claude wrote roughly 50,000 lines of code in Go, C#, and C99
+without breaking a sweat, and my testing of the Linux (x64/ARM64) and
+Windows (x64/ARM64) binaries turned up only a handful of bugs, mostly in
+situations Claude couldn't try itself: a real Windows console, an SSH
+session, and a buffer list with over a hundred files.
+
+### GNU nano
+
+blite's syntax coloring is built on the work of the **GNU nano** project
+(<https://nano-editor.org/>). blite reads nano's `.nanorc` syntax format, its
+color names and its 256-color shade numbers. The `dark` theme copies nano's
+default look.
+
+The `nano-syntax` folder in the release package holds the syntax files of
+**GNU nano 9.2**, unchanged, as shipped by Ubuntu 26.10 (`/usr/share/nano`).
+They are
+
+    Copyright © 1999-2011, 2013-2016 Free Software Foundation, Inc.
+    Copyright © 2014-2026 The contributors to GNU nano
+
+and are distributed under the **GNU General Public License, version 3 or
+later**. The full license text is in `nano-syntax/COPYING`, and some files
+name their original authors in their headers. You can get nano's source,
+including these files, from <https://nano-editor.org/dist/>. The files are
+read by blite as data. blite's built-in syntax definitions use nano's format
+and share some short, generic patterns with nano's files, such as a
+language's keyword list, the quoted-string pattern and the
+trailing-whitespace rule.
+
+Thanks to Chris Allegretta, David Lawrence Ramsey, Benno Schulenberg and all
+nano contributors.

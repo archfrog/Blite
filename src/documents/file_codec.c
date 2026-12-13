@@ -1,0 +1,66 @@
+#include "file_codec.h"
+
+#include "foundation/memory.h"
+#include "foundation/utf8.h"
+
+DecodedText file_codec_decode(const char *data, size_t length)
+{
+    DecodedText decoded;
+    const unsigned char *bytes = (const unsigned char *)data;
+    decoded.has_byte_order_mark = length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
+    size_t start = decoded.has_byte_order_mark ? 3 : 0;
+    IntList code_points;
+    intlist_init(&code_points);
+    intlist_reserve(&code_points, (int)(length - start));
+    if (utf8_is_valid(data + start, length - start))
+    {
+        decoded.is_latin1 = 0;
+        size_t position = start;
+        while (position < length)
+        {
+            int code_point;
+            position += (size_t)utf8_decode(data + position, length - position, &code_point, NULL);
+            intlist_add(&code_points, code_point);
+        }
+    }
+    else
+    {
+        decoded.is_latin1 = 1;
+        for (size_t i = start; i < length; i++)
+        {
+            intlist_add(&code_points, bytes[i]);
+        }
+    }
+    decoded.length = code_points.length;
+    decoded.code_points = intlist_take(&code_points);
+    return decoded;
+}
+
+void file_codec_encode(const IntList *lines, int line_count, int final_line_ending, int crlf, int latin1,
+                       int byte_order_mark, StringBuilder *output)
+{
+    if (byte_order_mark)
+    {
+        sb_append(output, "\xEF\xBB\xBF");
+    }
+    for (int i = 0; i < line_count; i++)
+    {
+        const IntList *line = &lines[i];
+        if (latin1)
+        {
+            for (int j = 0; j < line->length; j++)
+            {
+                int c = line->data[j];
+                sb_append_char(output, (char)(c > 255 ? '?' : c));
+            }
+        }
+        else
+        {
+            sb_append_code_points(output, line->data, line->length);
+        }
+        if (i < line_count - 1 || final_line_ending)
+        {
+            sb_append(output, crlf ? "\r\n" : "\n");
+        }
+    }
+}

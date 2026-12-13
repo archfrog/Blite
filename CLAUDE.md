@@ -1,0 +1,197 @@
+# CLAUDE.md: working on blite
+
+This file is for Claude (and other coding agents) working in this repository.
+It records how the project is built and tested, the conventions the code
+follows, and the decisions already made, so that a new session doesn't have
+to rediscover them. Read it fully before changing anything.
+
+## The project and its owner
+
+blite (BRIEF Lite) is a small console text editor for Linux and Windows that
+uses the keymap and behavior of **BRIEF 3.1**, the DOS programmer's editor.
+It has multiple buffers, tiled windows, BRIEF's virtual cursor, UTF-8,
+nano-compatible syntax coloring, 256-color themes, Go to routine (Ctrl+G) and
+per-folder sessions. It has no macro language, on purpose.
+
+The owner is **Mikael Egevig**, a Danish developer who used BRIEF for years.
+He knows C well (6-8 years professionally) and C# well, and wants:
+
+- **US English** in everything: code, comments, messages, docs ("color",
+  "gray", "recognize", "canceled", "neighbor").
+- Faithfulness to BRIEF. When BRIEF did something a particular way, that is
+  the default answer. He is the authority on how BRIEF behaved; ask him.
+- Thorough testing before something is called done, and honest reports:
+  say what was tested, what wasn't, and what can't be tested here.
+- Short, direct answers. He tests on real machines (CachyOS and Ubuntu
+  Server on x64, Windows on x64/ARM64) and reports back with screenshots.
+
+The project history: blite was written first in Go, then in C# (.NET), and
+is now C99. The C version started as a line-by-line port of C# 1.5.2 and
+behaved identically, cell for cell. The C version is the only one now.
+
+## Build, test, check
+
+    make                 # ./blite (gcc or clang; about 330 KB)
+    make test            # regression tests (needs Python 3 + pyte, see below)
+    make style           # brace-style check of src/
+    make expected        # record new expected test output (only for intended changes)
+    tests/regex/run.sh . # regex engine against .NET's results (159,000 lines)
+    make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
+    make generate        # after editing src/highlighting/builtin_syntaxes.nanorc
+    ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
+
+**Before calling any change done**, run at least `make` (zero warnings),
+`make test` and `make style`. For changes to the regex engine, syntax
+loading or `posix_regex.c`, also run `tests/regex/run.sh .` and
+`./blite --check-syntax`. CI (`.github/workflows/ci.yml`) builds with gcc
+and clang with `-Werror`, runs everything above, runs the tests under
+AddressSanitizer and UBSan, cross-compiles, and runs the static ARM64 build
+and both Windows .exe files on real runners.
+
+Sanitizer build, as CI does it:
+
+    make clean && make CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+    ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan make test
+    ls /tmp/asan.*       # nothing = no reports
+
+**Gotcha:** `make CFLAGS=...` on the command line replaces the Makefile's
+`CFLAGS += -std=c99 -Isrc ...` entirely and the build breaks. Pass extra
+flags through `CC` instead: `make CC="gcc -Werror"`.
+
+**Cross-compiling** uses `zig cc`. The Makefile's default is the pip package
+(`python3 -m ziglang cc`, CI pins `ziglang==0.17.1`); with a system zig use
+`make release ZIG="zig cc"`. Release builds are stripped (`-s`).
+
+### The tests
+
+`tests/` drives the real editor in a pseudo-terminal and reads the screen
+with pyte. On Arch/CachyOS pip refuses the system Python, so use a venv:
+
+    python -m venv ~/.venvs/blite-tests && ~/.venvs/blite-tests/bin/pip install pyte
+    source ~/.venvs/blite-tests/bin/activate
+
+- `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`,
+  `t_win` and diffs their output against `tests/expected/`. Diffs land in
+  `/tmp/<suite>.diff`.
+- When a change is intended to alter what blite shows (a message, the
+  status line, a list's layout), check the diff is exactly that, then run
+  `make expected`. Never run `make expected` to make a failure go away.
+- `tests/t_compare.py` compares every screen cell (text and colors) of two
+  builds over 10 scenarios: `OLD_BIN=... NEW_BIN=... python3 tests/t_compare.py`.
+  Use it to prove a refactoring changes nothing.
+- `tests/harness.py` has the `Ed` class for ad-hoc checks: start blite with
+  arguments, `send()` keys (`ctrl('g')`, `alt('b')`, raw escape sequences),
+  `pump()`, then read `screen.display`. Writing a short script with it is the
+  best way to look at what a change does on screen.
+- Tests use short waits; a rare spurious diff on a busy machine can be a
+  screen read before drawing finished. Rerun before suspecting a bug.
+- The tests can't run on Windows (they need `pty`). Windows behavior
+  (console input, AltGr, keypad, Windows paths) can only be checked by
+  Mikael on a real Windows machine: say so when a change touches
+  `src/terminals/windows/`, `src/platform/` or anything `#ifdef _WIN32`.
+
+## Code conventions (C99)
+
+These are Mikael's rules; follow them exactly.
+
+- **One "class" per `.c`/`.h` pair**, named after the type in snake_case
+  (`StatusBar` lives in `status_bar.c`/`status_bar.h`), in folders by area
+  (see the source map in README.md). Functions are prefixed with the class
+  name: `status_bar_draw(StatusBar *status, ...)`.
+- **Opaque structs** when state is private: `typedef struct Document Document;`
+  in the header, the struct defined in the `.c`, with `x_new`/`x_free`.
+  Small value types or structs other code reads directly (EditorWindow,
+  StringBuilder, InputEvent) are public with `x_init`/`x_free`.
+- **Interfaces** are structs of function pointers: `Terminal` +
+  `TerminalOperations`, `DocumentHost`, `PopupColoring`. Callbacks take a
+  `void *context`.
+- **Every `if`, `else`, `for`, `while` and `do` body goes on its own lines,
+  inside braces**, even a single statement. Allman braces (`{` on its own
+  line) for functions and statements. `make style` checks this.
+- **No tuples in spirit**: don't return several values through ad-hoc
+  out-parameters when a small named struct says what they are.
+- Comments are `/* ... */` only, never `//`. Headers say what a function
+  does and who owns what it returns; don't narrate the obvious.
+- Header guards: `BLITE_<FILE>_H`. Includes: the file's own header first,
+  then `<system>` headers, then project headers (`"folder/file.h"`, relative
+  to `src/`), each group sorted.
+- **No global mutable state.** Everything hangs off the `Editor`. The one
+  exception is the SIGWINCH self-pipe in `unix_terminal.c`.
+- **Memory:** `mem_alloc`, `mem_zalloc`, `mem_realloc` and `mem_strdup`
+  (`foundation/memory.h`) never return NULL; use them, not raw `malloc`.
+  Document ownership in comments: "malloc'd" for returned strings the caller
+  frees, "owned" on struct fields. Every `x_new` has an `x_free`.
+- **Text:** strings are UTF-8 `char *`. Lines are `IntList`s of Unicode
+  code points. Screen widths come from `characters/display_width.h`
+  (double-width CJK and emoji, zero-width combining marks); never use byte
+  or code-point counts for alignment on screen.
+- `document_line()` returns a pointer that is valid only until the document
+  changes. `sb_text()` likewise until the builder changes.
+- Zero warnings with `-std=c99 -Wall -Wextra -pedantic` on gcc and clang,
+  and through zig for Windows. POSIX code goes behind `#ifndef _WIN32` and
+  Windows code behind `#ifdef _WIN32`; the Windows-only files compile to an
+  empty unit elsewhere.
+
+### Generated files: don't edit by hand
+
+- `src/characters/unicode_tables.c`, from `tools/gen_unicode.py`
+  (`make unicode`; the result depends on the Python's Unicode version).
+- `src/highlighting/builtin_syntaxes.c`, from `builtin_syntaxes.nanorc`
+  (`make generate`). Edit the `.nanorc`, then regenerate.
+
+`make generate` is deliberately not an automatic dependency: git doesn't
+keep file times, so a fresh clone must build without Python.
+
+Adding or changing a command or key: see `.claude/rules/commands.md`
+(loads when you work in `src/commands/`). Always update the Alt+H help text
+and README.md with it.
+
+## Decisions already made (don't undo without asking)
+
+- **Status line**, right side: mode flags (`Ovr`, `Rec`/`Paused`), then `*`
+  if the buffer is modified (a fixed two-column slot so nothing shifts),
+  then the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and line endings
+  (`LF`/`CRLF`), then `Line:` and `Col:`. There is **no clock**: it was
+  removed in 1.6.0 together with the `-c` option, and blite now sleeps until
+  input instead of waking every minute. Don't bring either back.
+- Files that aren't valid UTF-8 are read and written as Latin-1, byte for
+  byte. The UI calls this "Latin-1" (not "8-bit").
+- **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`,
+  `mono`. `--colors 16|256`; 256 colors by default on Windows.
+- **The buffer list** (Alt+B): number and name columns as wide as their
+  widest entry (names capped at 40 columns).
+- **Sessions:** the `.blite-session` file format must stay compatible.
+- **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by blite itself, on
+  the command line and in Alt+E, identically on Linux and Windows.
+
+## Syntax files and the regex engine
+
+Details are in `.claude/rules/syntax-and-nano.md` and
+`.claude/rules/regex-engine.md`, which load when you work on the matching
+files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.2's
+syntax files (GPL-3) and must stay that way, with no local additions; the
+built-in syntaxes are blite's own; and `src/regex/` is blite's own engine,
+whose results must stay identical to .NET's (`tests/regex/run.sh .`).
+
+## Releases
+
+1. Add a `## x.y.z` section at the top of `CHANGELOG.md`.
+2. Set `EDITOR_VERSION` in `src/core/editor.h` (`tools/version.sh` prints it).
+3. Commit, then tag `vx.y.z` and push the tag. `.github/workflows/release.yml`
+   checks that the tag matches `EDITOR_VERSION`, tests, builds, packages
+   (`tools/package.sh`) and publishes a GitHub release with the CHANGELOG
+   section as its text (`tools/release_notes.sh`).
+
+Don't push, tag or publish without Mikael asking for it.
+
+## Licensing
+
+blite's own files are BSD 3-Clause (`LICENSE`, copyright Mikael Egevig).
+`nano-syntax/` is GPL-3 (GNU nano's), distributed alongside as data that
+blite reads at run time, never compiled in. README.md credits nano and its
+authors; keep that section accurate when nano-syntax changes.
+
+## Where things are
+
+README.md has a full source map, the key summary and the feature list.
+CHANGELOG.md has the history. `tests/README.md` describes every test.

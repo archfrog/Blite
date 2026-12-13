@@ -1,0 +1,55 @@
+#ifndef BLITE_FILE_SYSTEM_H
+#define BLITE_FILE_SYSTEM_H
+
+#include <stddef.h>
+
+#include "foundation/string_list.h"
+
+/*
+ * File and folder access with UTF-8 names on every platform (Windows names
+ * are converted to and from UTF-16).
+ */
+
+int fs_file_exists(const char *path);
+int fs_directory_exists(const char *path);
+/* Reads a whole file; returns a malloc'd buffer (NUL-terminated) or NULL. */
+char *fs_read_all(const char *path, size_t *length);
+/* Writes a whole file; an existing file keeps its permissions. Returns 0 on success, else an errno-style code. */
+int fs_write_all(const char *path, const char *data, size_t length);
+int fs_copy_file(const char *from, const char *to);
+/* A message for the last error of the functions above. */
+const char *fs_last_error(void);
+
+/* The absolute form of a path (does not need to exist); malloc'd. */
+char *fs_full_path(const char *path);
+/* Changes the current folder; returns 0 or -1 (see fs_last_error). */
+int fs_change_directory(const char *path);
+/* Deletes a file; returns 0 or -1 (see fs_last_error). */
+int fs_delete_file(const char *path);
+/* The current folder; malloc'd. */
+char *fs_current_directory(void);
+/* The folder of the running executable; malloc'd. */
+char *fs_executable_directory(void);
+
+/*
+ * Lists the names in a folder (without "." and ".."). `folders` selects
+ * folders (1) or other entries (0). Returns 0 if the folder cannot be read.
+ */
+int fs_list_directory(const char *path, int folders, StringList *names);
+
+/* The path separator of the platform: '\\' on Windows, '/' elsewhere. */
+char fs_separator(void);
+int fs_is_separator(char c);
+/* Joins two path parts with the platform separator; malloc'd. */
+char *fs_join(const char *folder, const char *name);
+/* The last part of a path; points into `path`. */
+const char *fs_file_name(const char *path);
+/* The folder part of a path, without the trailing separator; malloc'd ("" if none). */
+char *fs_directory_name(const char *path);
+int fs_is_rooted(const char *path);
+/* `path` relative to `folder` if it is inside it, otherwise a copy of `path`; malloc'd. */
+char *fs_relative_path(const char *folder, const char *path);
+/* True if file names ignore case here (Windows). */
+int fs_ignores_case(void);
+
+#endif

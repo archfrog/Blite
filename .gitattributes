@@ -1,0 +1,4 @@
+# Keep LF line endings on every platform: the tests compare exact output,
+# and the generated C files and syntax files are line-oriented data.
+* text=auto eol=lf
+*.exe binary

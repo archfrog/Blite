@@ -1,0 +1,35 @@
+#ifndef BLITE_SYNTAX_HIGHLIGHTER_H
+#define BLITE_SYNTAX_HIGHLIGHTER_H
+
+#include "documents/document.h"
+#include "rendering/screen.h"
+#include "syntax_color_mapper.h"
+#include "syntax_library.h"
+
+/*
+ * Colors document lines with their language's rules. Single-line rules
+ * color every match; multi-line rules (block comments, strings) keep a state
+ * per line so that coloring line N does not need to scan the whole file again.
+ */
+typedef struct SyntaxHighlighter SyntaxHighlighter;
+
+SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, int enabled);
+void syntax_highlighter_free(SyntaxHighlighter *highlighter);
+SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *highlighter);
+int syntax_highlighter_enabled(const SyntaxHighlighter *highlighter);
+void syntax_highlighter_set_enabled(SyntaxHighlighter *highlighter, int enabled);
+/* Uses other colors from now on (after the screen's colors were replaced). */
+void syntax_highlighter_recolor(SyntaxHighlighter *highlighter, SyntaxColorMapper mapper);
+/* Chooses the document's language from its file name or first line. */
+void syntax_highlighter_attach(SyntaxHighlighter *highlighter, Document *document);
+/* The name of the document's language, or "none". */
+const char *syntax_highlighter_name_for(const SyntaxHighlighter *highlighter, Document *document);
+/*
+ * The color of each character of a line (0 = normal text), malloc'd with the
+ * line's length (at least 1 element); NULL if the document is not colored.
+ */
+unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter, Document *document, int line);
+/* True if the line starts inside a block comment, multi-line string or the like. */
+int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *highlighter, Document *document, int line);
+
+#endif
