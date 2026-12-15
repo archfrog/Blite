@@ -7,12 +7,12 @@ Windows (they need `pty`).
 
 ## Setup
 
-Python 3 and pyte. On Arch-based systems such as CachyOS, where pip won't
-install into the system Python, use a virtual environment:
+Python 3 and pyte, in a virtual environment in the repository's `.venv`,
+made with [uv](https://docs.astral.sh/uv/):
 
-    python -m venv ~/.venvs/blite-tests
-    ~/.venvs/blite-tests/bin/pip install pyte
-    source ~/.venvs/blite-tests/bin/activate      # then python3 finds pyte
+    uv venv
+    uv pip install pyte
+    source .venv/bin/activate      # then python3 finds pyte
 
 Then, from the top of the repository:
 

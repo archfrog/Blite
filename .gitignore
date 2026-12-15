@@ -12,9 +12,6 @@
 *.bak
 .blite-session
 
-# uv files
-/.python-version
-
 # tests
 __pycache__/
 /tests/regex/cs/bin/

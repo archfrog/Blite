@@ -65,10 +65,11 @@ flags through `CC` instead: `make CC="gcc -Werror"`.
 ### The tests
 
 `tests/` drives the real editor in a pseudo-terminal and reads the screen
-with pyte. On Arch/CachyOS pip refuses the system Python, so use a venv:
+with pyte. Mikael uses uv, with the venv in the repository's `.venv` (never
+a global folder, never plain pip):
 
-    python -m venv ~/.venvs/blite-tests && ~/.venvs/blite-tests/bin/pip install pyte
-    source ~/.venvs/blite-tests/bin/activate
+    uv venv && uv pip install pyte
+    source .venv/bin/activate
 
 - `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`,
   `t_win` and diffs their output against `tests/expected/`. Diffs land in
