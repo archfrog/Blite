@@ -22,6 +22,6 @@ paths:
   `tests/regex/cs/` if .NET and the C# source are available, and run `tests/regex/run.sh .`. Check `./blite --check-syntax` with
   the system's `/usr/share/nano` out of the way, since it is loaded first and can hide problems in the bundled files.
 - The built-in syntaxes (`builtin_syntaxes.nanorc`: C#, PHP, C/C++, Go, Python, sh, Makefile, Markdown, JSON, XML/HTML, batch,
-  PowerShell) are blite's own. Don't copy distinctive patterns from nano's files into them (licensing, see below); short generic
-  ones (a keyword list, a quoted string, trailing whitespace) are fine.
+  PowerShell) are blite's own. Don't copy distinctive patterns from nano's files into them (licensing, see "Licensing" in
+  CLAUDE.md); short generic ones (a keyword list, a quoted string, trailing whitespace) are fine.
 - `routine` lines in the syntax files feed Ctrl+G; the routine list is colored with the buffer's syntax colors.
