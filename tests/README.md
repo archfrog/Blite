@@ -1,14 +1,12 @@
 # blite tests
 
-These tests drive the real editor in a pseudo-terminal, send it keys, and
-read the screen with [pyte](https://github.com/selectel/pyte), a terminal
-emulator written in Python. They run on Linux and other Unix systems, not on
+These tests drive the real editor in a pseudo-terminal, send it keys, and read the screen with
+[pyte](https://github.com/selectel/pyte), a terminal emulator written in Python. They run on Linux and other Unix systems, not on
 Windows (they need `pty`).
 
 ## Setup
 
-Python 3 and pyte, in a virtual environment in the repository's `.venv`,
-made with [uv](https://docs.astral.sh/uv/):
+Python 3 and pyte, in a virtual environment in the repository's `.venv`, made with [uv](https://docs.astral.sh/uv/):
 
     uv venv
     uv pip install pyte
@@ -19,8 +17,8 @@ Then, from the top of the repository:
     make test          # build ./blite and run the regression suites
     make style         # check the brace style of the C source
 
-Every test chooses the editor through the `BL_BIN` environment variable
-(default: `blite` from PATH). Test files are written under `/tmp`.
+Every test chooses the editor through the `BL_BIN` environment variable (default: `blite` from PATH). Test files are written under
+`/tmp`.
 
 ## What's here
 
@@ -54,13 +52,11 @@ Every test chooses the editor through the `BL_BIN` environment variable
 
 ## When a change is intended
 
-If you change what blite shows (a message, the status line), the suites
-report the difference. Check that the diff in `/tmp/<suite>.diff` is what
-you meant, then record the new output with `make expected`.
+If you change what blite shows (a message, the status line), the suites report the difference. Check that the diff in
+`/tmp/<suite>.diff` is what you meant, then record the new output with `make expected`.
 
 ## Notes
 
-The suites use short waits between keys. On a slow or busy machine a rare
-spurious difference can come from reading the screen before blite finished
-drawing; run it again before suspecting a bug. The expected outputs come from
-a 100×30 terminal with `TERM=xterm-256color`, which the harness sets itself.
+The suites use short waits between keys. On a slow or busy machine a rare spurious difference can come from reading the screen
+before blite finished drawing; run it again before suspecting a bug. The expected outputs come from a 100×30 terminal with
+`TERM=xterm-256color`, which the harness sets itself.
