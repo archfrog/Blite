@@ -36,22 +36,29 @@ windows: dist/blite-win-x64.exe dist/blite-win-arm64.exe
 dist/blite-win-x64.exe: $(SOURCES)
 	@mkdir -p dist
 	$(ZIG) $(ZFLAGS) -target x86_64-windows-gnu -o $@ $(SOURCES) -lshell32
+	llvm-strip $@
+	upx -9 $@
 
 dist/blite-win-arm64.exe: $(SOURCES)
 	@mkdir -p dist
 	$(ZIG) $(ZFLAGS) -target aarch64-windows-gnu -o $@ $(SOURCES) -lshell32
+	llvm-strip $@
 
 linux-x64: dist/blite-linux-x64
 
 dist/blite-linux-x64: $(SOURCES)
 	@mkdir -p dist
 	$(ZIG) $(ZFLAGS) -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -target x86_64-linux-musl -static -o $@ $(SOURCES) -lm
+	llvm-strip $@
+	upx -9 $@
 
 linux-arm64: dist/blite-linux-arm64
 
 dist/blite-linux-arm64: $(SOURCES)
 	@mkdir -p dist
 	$(ZIG) $(ZFLAGS) -D_POSIX_C_SOURCE=200809L -D_DEFAULT_SOURCE -target aarch64-linux-musl -static -o $@ $(SOURCES) -lm
+	llvm-strip $@
+	upx -9 $@
 
 release: linux-x64 linux-arm64 windows
 
