@@ -280,10 +280,10 @@ blite was designed by Mikael Egevig and written by Claude, an AI model made by A
 in C#, and finally in C99.
 
 To those who dislike "AI slop": Try out a capable model like Claude Opus 5.5! I scorned AI for a long time because I only tried
-ChatGPT and Claude Sonnet 5.5. v1.6.1 of this editor is the result of perhaps 10-15 hours of work by Claude, with a small number of
-corrections and lots of enhancement requests from me. Claude wrote roughly 50,000 lines of code in Go, C#, and C99 without breaking
-a sweat, and my testing of the Linux (x64/ARM64) and Windows (x64/ARM64) binaries turned up only a handful of bugs, mostly in
-situations Claude couldn't try itself: a real Windows console, an SSH session, and a buffer list with over a hundred files.
+ChatGPT and Claude Sonnet 5.5.  v1.6.1 of this editor is the result of perhaps 10-15 hours of work by Claude, with a small number
+of corrections and lots of enhancement requests from me.  Claude wrote roughly 50,000 lines of code in Go, C#, and C99 without
+breaking a sweat, and my testing of the Linux (x64/ARM64) and Windows (x64/ARM64) binaries turned up only a handful of bugs, mostly
+in situations Claude couldn't try itself: a real Windows console, an SSH session, and a buffer list with over a hundred files.
 
 ### GNU nano
 
