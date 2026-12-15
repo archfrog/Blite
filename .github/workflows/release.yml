@@ -2,7 +2,7 @@ name: Release
 
 # Push a tag such as v1.6.1 to build the release archives and publish them.
 # The tag must match EDITOR_VERSION in src/core/editor.h, and CHANGELOG.md
-# should have a "## 1.6.1" section: it becomes the release text.
+# should have a section with a heading such as "## Blite 1.6.1 (2026.12.12) C99": it becomes the release text.
 on:
   push:
     tags: ['v*']

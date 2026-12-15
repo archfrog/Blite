@@ -142,7 +142,8 @@ additions; the built-in syntaxes are blite's own; and `src/regex/` is blite's ow
 
 ## Releases
 
-1. Add a `## x.y.z` section at the top of `CHANGELOG.md`.
+1. Add a section at the top of `CHANGELOG.md` with a heading such as `## Blite 1.6.1 (2026.12.12) C99`: "Blite", the version, the
+   date and the language. `tools/release_notes.sh` finds the section by the version alone.
 2. Set `EDITOR_VERSION` in `src/core/editor.h` (`tools/version.sh` prints it).
 3. Commit, then tag `vx.y.z` and push the tag. `.github/workflows/release.yml` checks that the tag matches `EDITOR_VERSION`, tests,
    builds, packages (`tools/package.sh`) and publishes a GitHub release with the CHANGELOG section as its text
