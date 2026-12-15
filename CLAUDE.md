@@ -111,6 +111,7 @@ These are Mikael's rules; follow them exactly.
   line) for functions and statements. `make style` checks this.
 - **No tuples in spirit**: don't return several values through ad-hoc
   out-parameters when a small named struct says what they are.
+- **Maximum line width is 131 characters**, in code, comments and docs (not 78, 79 or 80): don't wrap earlier than that.
 - Comments are `/* ... */` only, never `//`. Headers say what a function
   does and who owns what it returns; don't narrate the obvious.
 - Header guards: `BLITE_<FILE>_H`. Includes: the file's own header first,
