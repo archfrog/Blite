@@ -98,7 +98,8 @@ void editor_run(Editor *editor);
 void editor_dispatch(Editor *editor, InputEvent *input);
 void editor_request_quit(Editor *editor);
 void editor_change_colors(Editor *editor, const Theme *theme, ColorDepth depth);
-void editor_save_session(Editor *editor);
+/* Writes the session file (if sessions are on). Returns 0, or -1 with a message in *error (malloc'd). */
+int editor_save_session(Editor *editor, char **error);
 EditorWindow *editor_current_window(const Editor *editor);
 Document *editor_current_document(const Editor *editor);
 /* Replaces the scrap (takes ownership). */

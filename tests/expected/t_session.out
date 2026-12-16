@@ -1,0 +1,90 @@
+1 exit True
+# BRIEF Lite session: buffers, windows, bookmarks and cursor positions for this folder.
+# Written by blite at exit; lines and columns count from 1.
+
+[session]
+version = 2
+current = "sub dir/other file.c"
+zoomed = yes
+
+[buffer]
+path = "my file.txt"
+line = 8
+column = 3
+top = 1
+
+[buffer]
+path = "sub dir/other file.c"
+line = 3
+column = 1
+top = 1
+
+[buffer]
+path = "tab\there \"quoted\" back\\slash.txt"
+line = 1
+column = 1
+top = 1
+
+[split]
+direction = side-by-side
+ratio = 0.5000
+
+[window]
+path = "my file.txt"
+line = 8
+column = 3
+top = 1
+left = 1
+
+[window]
+path = "sub dir/other file.c"
+line = 3
+column = 1
+top = 1
+left = 1
+current = yes
+
+[bookmark]
+number = 3
+path = "my file.txt"
+line = 8
+column = 3
+
+[file]
+path = "closed.txt"
+line = 3
+column = 2
+top = 1
+leftover files: []
+2  Session restored: 3 buffers.                   UTF-8 LF  Line: 3     Col: 1 | ═════════════════════════════ sub dir/other file.c ═════════════════════════════
+2 unzoomed: ───────────── my file.txt ──────────────│════════ sub dir/other file.c ═════════
+2 bookmark 3 -> -8 LF  Line: 8     Col: 3
+2 buffers: ['my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
+3 closed.txt at -8 LF  Line: 3     Col: 2
+4 blite 1.6.1 — BRIEF Lite.  Alt+H for hel | ══════════════════════════════════ [No file] ═══════════════════════════════════
+4 rewritten: ['[session]', 'version = 2']
+5  Session restored: 2 buffers.                   UTF-8 LF  Line: 1     Col: 1 | ═════════════════════════════ sub dir/other file.c ═════════════════════════════
+5 buffers: ['other file.c', 'my file.txt']
+5 my file.txt at -8 LF  Line: 12    Col: 1
+5 sections now: ['[session]', '[buffer]', '[buffer]']
+6 reported: True
+6 old session kept: True
+# BRIEF Lite session: buffers, windows, bookmarks and cursor positions for this folder.
+# Written by blite at exit; lines and columns count from 1.
+
+[session]
+version = 2
+current = "my file.txt"
+
+[buffer]
+path = "my file.txt"
+line = 12
+column = 1
+top = 1
+
+[buffer]
+path = "sub dir/other file.c"
+line = 1
+column = 1
+top = 1
+leftover files: []

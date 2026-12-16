@@ -60,8 +60,8 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`, `t_win` and diffs their output against `tests/expected/`.
-  Diffs land in `/tmp/<suite>.diff`.
+- `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`, `t_win`, `t_session` and diffs their output against
+  `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
 - `tests/t_compare.py` compares every screen cell (text and colors) of two builds over 10 scenarios:
@@ -132,7 +132,10 @@ Alt+H help text and README.md with it.
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns).
-- **Sessions:** the `.blite-session` file format must stay compatible.
+- **Sessions:** `.blite-session` is a key = value file, format version 2, described in `src/sessions/session.h` and
+  `key_value_file.h`. Files without `version = 2` (such as blite 1.6's tab-separated ones) are ignored and replaced at exit.
+  Every edited file that still exists is recorded, with no count limit, wherever its cursor is. A later change must keep
+  reading version 2 files, or raise the version.
 - **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by blite itself, on the command line and in Alt+E, identically on Linux and
   Windows.
 

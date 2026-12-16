@@ -14,6 +14,17 @@ WindowManager *window_manager_new(EditorWindow *first_window)
     return manager;
 }
 
+WindowManager *window_manager_new_from_tree(TileNode *root, EditorWindow *current, int is_zoomed)
+{
+    WindowManager *manager = mem_zalloc(sizeof(WindowManager));
+    root->parent = NULL;
+    tile_node_attach_windows(root);
+    manager->root = root;
+    manager->current = current;
+    manager->is_zoomed = is_zoomed && !tile_node_is_leaf(root);
+    return manager;
+}
+
 void window_manager_free(WindowManager *manager)
 {
     if (manager == NULL)

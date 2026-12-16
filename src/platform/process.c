@@ -64,3 +64,12 @@ int process_run_shell(const char *shell, char *error, size_t error_size)
     return 0;
 #endif
 }
+
+unsigned long process_id(void)
+{
+#ifdef _WIN32
+    return (unsigned long)GetCurrentProcessId();
+#else
+    return (unsigned long)getpid();
+#endif
+}

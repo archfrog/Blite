@@ -42,10 +42,17 @@ static int edit(CommandLine *command_line)
     Editor *editor = editor_new(terminal, &command_line->settings);
     editor_start(editor, &command_line->files, command_line->start_line);
     editor_run(editor);
-    editor_save_session(editor);
+    char *session_error = NULL;
+    int session_result = editor_save_session(editor, &session_error);
     terminal_close(terminal);
     editor_free(editor);
     terminal_destroy(terminal);
+    if (session_result != 0)
+    {
+        /* Reported once the terminal is back to normal, so the message stays visible. */
+        fprintf(stderr, "blite: the session was not saved: %s\n", session_error);
+        free(session_error);
+    }
     return 0;
 }
 

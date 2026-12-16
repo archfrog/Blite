@@ -17,6 +17,11 @@ char *fs_read_all(const char *path, size_t *length);
 /* Writes a whole file; an existing file keeps its permissions. Returns 0 on success, else an errno-style code. */
 int fs_write_all(const char *path, const char *data, size_t length);
 int fs_copy_file(const char *from, const char *to);
+/*
+ * Renames `from` to `to`, replacing `to` if it exists, in one step: `to` is either the old file or the new one, never a mix.
+ * Both must be in the same folder. Returns 0, or -1 (see fs_last_error).
+ */
+int fs_replace_file(const char *from, const char *to);
 /* A message for the last error of the functions above. */
 const char *fs_last_error(void);
 

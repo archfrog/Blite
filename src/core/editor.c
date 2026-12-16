@@ -192,7 +192,10 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
         int new_file;
         char *error = NULL;
         Document *document = document_list_open(editor->documents, relative, &new_file, &error);
-        free(error);
+        if (error != NULL)
+        {
+            strlist_add_owned(messages, error);
+        }
         free(relative);
         if (document != NULL && (current == NULL || file_names_same_path(entry->full_path, session_current_path(session))))
         {
@@ -211,6 +214,78 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
     return current;
 }
 
+/* A window for a remembered one: its file at its position if that file is open, otherwise `fallback` where it was left. */
+static EditorWindow *restore_window(Editor *editor, const SessionLayoutNode *node, Document *fallback)
+{
+    Document *document = node->full_path[0] != '\0' ? document_list_find(editor->documents, node->full_path) : NULL;
+    if (document == NULL)
+    {
+        EditorWindow *window = editor_window_new(fallback);
+        editor_window_restore_position(window);
+        return window;
+    }
+    EditorWindow *window = editor_window_new(document);
+    window->cursor_line = node->line;
+    window->cursor_column = node->column;
+    window->top_line = node->top_line;
+    window->left_column = node->left_column;
+    return window;
+}
+
+/* The tiles and windows of a remembered layout; *current is set to the first window marked current. */
+static TileNode *restore_tiles(Editor *editor, const SessionLayoutNode *node, Document *fallback, EditorWindow **current)
+{
+    if (!node->is_split)
+    {
+        EditorWindow *window = restore_window(editor, node, fallback);
+        if (node->is_current && *current == NULL)
+        {
+            *current = window;
+        }
+        return tile_node_new(window);
+    }
+    TileNode *first = restore_tiles(editor, node->first, fallback, current);
+    TileNode *second = restore_tiles(editor, node->second, fallback, current);
+    return tile_node_new_split(node->side_by_side, node->ratio, first, second);
+}
+
+/* The windows of the session's layout, or of a single window showing `first` if it has none. */
+static WindowManager *restore_windows(Editor *editor, Document *first)
+{
+    const SessionLayoutNode *layout = session_layout(editor->session);
+    if (layout == NULL)
+    {
+        EditorWindow *window = editor_window_new(first);
+        editor_window_restore_position(window);
+        return window_manager_new(window);
+    }
+    EditorWindow *current = NULL;
+    TileNode *root = restore_tiles(editor, layout, first, &current);
+    if (current == NULL)
+    {
+        PointerList windows;
+        ptrlist_init(&windows);
+        tile_node_collect_windows(root, &windows);
+        current = windows.data[0];
+        ptrlist_free(&windows);
+    }
+    return window_manager_new_from_tree(root, current, session_is_zoomed(editor->session));
+}
+
+/* Sets the remembered bookmarks whose files are open. */
+static void restore_bookmarks(Editor *editor)
+{
+    for (int number = 1; number <= BOOKMARK_COUNT; number++)
+    {
+        const SessionBookmark *bookmark = session_bookmark(editor->session, number);
+        Document *document = bookmark != NULL ? document_list_find(editor->documents, bookmark->full_path) : NULL;
+        if (document != NULL)
+        {
+            bookmark_table_set(&editor->bookmarks, number, document, bookmark->line, bookmark->column);
+        }
+    }
+}
+
 void editor_start(Editor *editor, const StringList *file_specifications, int start_line)
 {
     StringList messages;
@@ -223,7 +298,8 @@ void editor_start(Editor *editor, const StringList *file_specifications, int sta
         editor->documents->session = editor->session;
     }
     Document *first = NULL;
-    if (file_specifications->length == 0 && editor->session != NULL)
+    int restores_session = file_specifications->length == 0 && editor->session != NULL;
+    if (restores_session)
     {
         first = restore_session_buffers(editor, &messages);
     }
@@ -247,9 +323,18 @@ void editor_start(Editor *editor, const StringList *file_specifications, int sta
         first = document_list_count(editor->documents) > 0 ? document_list_get(editor->documents, 0)
                                                            : document_list_create_empty(editor->documents);
     }
-    EditorWindow *window = editor_window_new(first);
-    editor_window_restore_position(window);
-    editor->windows = window_manager_new(window);
+    if (restores_session)
+    {
+        editor->windows = restore_windows(editor, first);
+        restore_bookmarks(editor);
+    }
+    else
+    {
+        EditorWindow *first_window = editor_window_new(first);
+        editor_window_restore_position(first_window);
+        editor->windows = window_manager_new(first_window);
+    }
+    EditorWindow *window = editor->windows->current;
     if (start_line > 0)
     {
         window->cursor_line = clamp(start_line - 1, 0, document_line_count(window->document) - 1);
@@ -291,11 +376,12 @@ void editor_change_colors(Editor *editor, const Theme *theme, ColorDepth depth)
     syntax_highlighter_recolor(editor->highlighter, syntax_color_mapper(theme, depth));
 }
 
-void editor_save_session(Editor *editor)
+int editor_save_session(Editor *editor, char **error)
 {
+    *error = NULL;
     if (editor->session == NULL)
     {
-        return;
+        return 0;
     }
     PointerList windows;
     ptrlist_init(&windows);
@@ -309,8 +395,9 @@ void editor_save_session(Editor *editor)
     }
     ptrlist_free(&windows);
     editor_window_remember_position(editor_current_window(editor));
-    session_update(editor->session, &editor->documents->documents, editor_current_document(editor));
-    session_save(editor->session);
+    session_update(editor->session, &editor->documents->documents, editor_current_document(editor), editor->windows,
+                   &editor->bookmarks);
+    return session_save(editor->session, error);
 }
 
 void editor_run(Editor *editor)

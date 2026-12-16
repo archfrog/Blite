@@ -15,6 +15,11 @@ typedef struct WindowManager
 } WindowManager;
 
 WindowManager *window_manager_new(EditorWindow *first_window);
+/*
+ * A window manager for a whole layout tree (taking ownership of it and its windows); `current` must be one of its windows.
+ * Zooming is ignored when there is only one window.
+ */
+WindowManager *window_manager_new_from_tree(TileNode *root, EditorWindow *current, int is_zoomed);
 void window_manager_free(WindowManager *manager);
 int window_manager_has_single_window(const WindowManager *manager);
 /* Fills `windows` (EditorWindow*) in screen order. */

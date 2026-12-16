@@ -28,12 +28,19 @@ typedef struct TileNode
 } TileNode;
 
 TileNode *tile_node_new(EditorWindow *window);
+/*
+ * A split with two children (taking ownership of them): side by side or one above the other, `ratio` (between 0 and 1) being
+ * the first child's share.
+ */
+TileNode *tile_node_new_split(int side_by_side, double ratio, TileNode *first, TileNode *second);
 /* Frees the node and its children (not the windows). */
 void tile_node_free(TileNode *node);
 int tile_node_is_leaf(const TileNode *node);
 int tile_node_minimum_width(const TileNode *node);
 int tile_node_minimum_height(const TileNode *node);
 void tile_node_layout(TileNode *node, int x, int y, int width, int height);
+/* Points every window of the tree at its leaf (EditorWindow.node). */
+void tile_node_attach_windows(TileNode *node);
 /* Adds the windows (EditorWindow*) in screen order. */
 void tile_node_collect_windows(const TileNode *node, PointerList *windows);
 /* Adds the separators (malloc'd Separator*). */

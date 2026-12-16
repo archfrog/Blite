@@ -15,6 +15,18 @@ TileNode *tile_node_new(EditorWindow *window)
     return node;
 }
 
+TileNode *tile_node_new_split(int side_by_side, double ratio, TileNode *first, TileNode *second)
+{
+    TileNode *node = mem_zalloc(sizeof(TileNode));
+    node->side_by_side = side_by_side;
+    node->ratio = ratio;
+    node->first = first;
+    node->second = second;
+    first->parent = node;
+    second->parent = node;
+    return node;
+}
+
 void tile_node_free(TileNode *node)
 {
     if (node == NULL)
@@ -99,6 +111,17 @@ void tile_node_layout(TileNode *node, int x, int y, int width, int height)
         tile_node_layout(node->first, x, y, width, first_height);
         tile_node_layout(node->second, x, y + first_height, width, height - first_height);
     }
+}
+
+void tile_node_attach_windows(TileNode *node)
+{
+    if (node->window != NULL)
+    {
+        node->window->node = node;
+        return;
+    }
+    tile_node_attach_windows(node->first);
+    tile_node_attach_windows(node->second);
 }
 
 void tile_node_collect_windows(const TileNode *node, PointerList *windows)

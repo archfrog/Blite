@@ -24,11 +24,12 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 
 | File | What it does |
 |---|---|
-| `run_suites.sh [blite]` | Runs the four regression suites and compares their output with `expected/`. Prints `ok`, or where the diff is. |
+| `run_suites.sh [blite]` | Runs the five regression suites and compares their output with `expected/`. Prints `ok`, or where the diff is. |
 | `t_edit.py` | Virtual space, line paste, undo, indentation, scrap |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
+| `t_session.py` | The session file: what it records, what is restored (buffers, windows, zoom, bookmarks, positions of closed files), odd file names, old, damaged and hand-edited files, and a folder it cannot write to |
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
 | `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()` |
 | `fixtures/` | Files used by `t_compare.py` |

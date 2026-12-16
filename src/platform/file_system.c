@@ -392,6 +392,30 @@ int fs_change_directory(const char *path)
 #endif
 }
 
+int fs_replace_file(const char *from, const char *to)
+{
+#ifdef _WIN32
+    wchar_t *wide_from = wide(from);
+    wchar_t *wide_to = wide(to);
+    BOOL ok = MoveFileExW(wide_from, wide_to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    free(wide_from);
+    free(wide_to);
+    if (!ok)
+    {
+        snprintf(last_error, sizeof(last_error), "cannot replace %s (error %lu)", to, (unsigned long)GetLastError());
+        return -1;
+    }
+    return 0;
+#else
+    if (rename(from, to) != 0)
+    {
+        remember_error(errno);
+        return -1;
+    }
+    return 0;
+#endif
+}
+
 int fs_delete_file(const char *path)
 {
 #ifdef _WIN32
