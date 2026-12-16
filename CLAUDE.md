@@ -46,6 +46,8 @@ Sanitizer build, as CI does it:
     ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan make test
     ls /tmp/asan.*       # nothing = no reports
 
+`compile_flags.txt` gives clangd (the editor plugin) the Makefile's `CFLAGS`; keep the two in step.
+
 **Gotcha:** `make CFLAGS=...` on the command line replaces the Makefile's `CFLAGS += -std=c99 -Isrc ...` entirely and the build
 breaks. Pass extra flags through `CC` instead: `make CC="gcc -Werror"`.
 
