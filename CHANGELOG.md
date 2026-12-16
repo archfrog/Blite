@@ -1,5 +1,20 @@
 # Changelog
 
+## Blite 1.7.0 (2026.12.16) C99
+- A vertical ruler: `-r N` (also in `BFLAGS`) draws column N in a color of its own on every row, like nano's guide stripe, so you
+  can see where to break long lines.  F10 `ruler N`, `ruler off` and `ruler` change and show it while editing.  In 256 colors the
+  text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
+- A new `.blite-session` format: a plain key = value file with quoted paths, so any file name works, including names with tabs,
+  quotes or backslashes.  Session files from 1.6 and earlier are not read; they are replaced at the first exit.
+- The session also restores the window layout (splits, sizes, each window's file and position, the current window and zoom) and
+  the bookmarks.
+- The session remembers the cursor position of every file edited in the folder that still exists, with no limit of 200, including
+  buffers deleted with Ctrl+Minus before exit.
+- The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder)
+  leaves the old session intact; the failure is reported when blite exits.  Buffers of the session that can no longer be read
+  are reported at start.
+- Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
+
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off
   (Alt+F1).
