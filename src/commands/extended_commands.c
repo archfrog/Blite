@@ -57,25 +57,49 @@ static void split_words(const char *line, StringList *words)
     }
 }
 
-static int on_off(const char *argument, int current)
+/* Copies `argument` in lowercase into `lowered`; returns 0 if it does not fit (no on/off word is that long). */
+static int lowercase_word(const char *argument, char *lowered, size_t size)
 {
-    char lowered[8];
     size_t i = 0;
-    while (argument[i] != '\0' && i + 1 < sizeof(lowered))
+    while (argument[i] != '\0' && i + 1 < size)
     {
         lowered[i] = (char)tolower((unsigned char)argument[i]);
         i++;
     }
     lowered[i] = '\0';
-    if (argument[i] != '\0')
+    return argument[i] == '\0';
+}
+
+/* True for "on", "yes", "y" and "1", in any case. */
+static int is_on_word(const char *argument)
+{
+    char lowered[8];
+    if (!lowercase_word(argument, lowered, sizeof(lowered)))
     {
-        return !current;
+        return 0;
     }
-    if (strcmp(lowered, "on") == 0 || strcmp(lowered, "y") == 0 || strcmp(lowered, "yes") == 0 || strcmp(lowered, "1") == 0)
+    return strcmp(lowered, "on") == 0 || strcmp(lowered, "y") == 0 || strcmp(lowered, "yes") == 0 || strcmp(lowered, "1") == 0;
+}
+
+/* True for "off", "no", "n" and "0", in any case. */
+static int is_off_word(const char *argument)
+{
+    char lowered[8];
+    if (!lowercase_word(argument, lowered, sizeof(lowered)))
+    {
+        return 0;
+    }
+    return strcmp(lowered, "off") == 0 || strcmp(lowered, "n") == 0 || strcmp(lowered, "no") == 0 || strcmp(lowered, "0") == 0;
+}
+
+/* The new state of an on/off setting: on or off as `argument` says, toggled for anything else (such as nothing). */
+static int on_off(const char *argument, int current)
+{
+    if (is_on_word(argument))
     {
         return 1;
     }
-    if (strcmp(lowered, "off") == 0 || strcmp(lowered, "n") == 0 || strcmp(lowered, "no") == 0 || strcmp(lowered, "0") == 0)
+    if (is_off_word(argument))
     {
         return 0;
     }
@@ -282,8 +306,7 @@ static void set_ruler(Editor *editor, const char *argument)
     if (argument[0] != '\0')
     {
         int column;
-        /* on_off returns 0 from both states only for "off", "no", "n" (any case) and "0". */
-        if (on_off(argument, 0) == 0 && on_off(argument, 1) == 0)
+        if (is_off_word(argument))
         {
             column = 0;
         }
@@ -388,7 +411,7 @@ static void run(Editor *editor, const char *command, const char *argument)
     {
         set_theme(editor, argument);
     }
-    else if (strcmp(command, "colors") == 0 || strcmp(command, "colors") == 0)
+    else if (strcmp(command, "colors") == 0)
     {
         set_color_depth(editor, argument);
     }
