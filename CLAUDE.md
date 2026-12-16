@@ -79,6 +79,9 @@ repository's `.venv` (never a global folder, never plain pip):
 
 These are Mikael's rules; follow them exactly.
 
+- **Write production code, as a senior developer would.** Clear and maintainable over clever: no tricks or shortcuts, inputs
+  validated, errors and edge cases (bad, empty, huge or overflowing values; platform differences) handled on purpose, and new
+  behavior covered by tests.  If something is knowingly left "good enough for now", say so.
 - **One "class" per `.c`/`.h` pair**, named after the type in snake_case (`StatusBar` lives in `status_bar.c`/`status_bar.h`), in
   folders by area (see the source map in README.md). Functions are prefixed with the class name:
   `status_bar_draw(StatusBar *status, ...)`.
