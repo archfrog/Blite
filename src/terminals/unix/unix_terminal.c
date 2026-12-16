@@ -17,8 +17,15 @@
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
 
-static const char *enter_sequence = "\x1b[?1049h\x1b=\x1b[?2004h\x1b[>4;1m\x1b[?7l\x1b[0m\x1b[H\x1b[2J";
-static const char *leave_sequence = "\x1b[0m\x1b[?7h\x1b[>4m\x1b[?2004l\x1b>\x1b[?25h\x1b[?1049l";
+/*
+ * Entering: the alternate screen, keypad application mode, bracketed paste, xterm modifyOtherKeys, the kitty keyboard
+ * protocol's "disambiguate" level (pushed after switching to the alternate screen, which keeps its own stack of flags), no
+ * autowrap. Without the kitty protocol, terminals such as Alacritty send the keypad's *, - and + as plain characters, so
+ * they can't be told from the main keyboard's. Terminals that don't know a sequence ignore it. Leaving undoes it all, in
+ * reverse order.
+ */
+static const char *enter_sequence = "\x1b[?1049h\x1b=\x1b[?2004h\x1b[>4;1m\x1b[>1u\x1b[?7l\x1b[0m\x1b[H\x1b[2J";
+static const char *leave_sequence = "\x1b[0m\x1b[?7h\x1b[<u\x1b[>4m\x1b[?2004l\x1b>\x1b[?25h\x1b[?1049l";
 
 typedef struct UnixTerminal
 {

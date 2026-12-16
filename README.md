@@ -342,8 +342,9 @@ the shape stays the same.
 
 ## Terminal notes
 
-* Not every terminal sends distinct codes for **Keypad + − \***. When it doesn't, use Ctrl+Ins (copy), Shift+Del (cut) and
-  Shift+Ins (paste).
+* **Keypad + − \*** need a terminal that sends them differently from the main keyboard's + − \*. `blite` turns on both keypad
+  application mode and the kitty keyboard protocol (which Alacritty needs), so most do; some send plain characters while Num Lock
+  is on. When yours doesn't, use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins (paste).
 * **Ctrl+Enter** needs a terminal that reports it. Most do, using xterm's modifyOtherKeys mode, which `blite` turns on. Ctrl+J also
   works.
 * **Arrow and function keys** reach the editor as short Esc sequences. Over ssh the editor waits up to 250 ms for the rest of a

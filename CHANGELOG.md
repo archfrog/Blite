@@ -34,6 +34,8 @@
   the old session intact; the failure is reported when Blite exits.  Buffers of the session that can no longer be read are reported
   at start.
 - Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
+- Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
+  (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off

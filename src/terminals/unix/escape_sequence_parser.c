@@ -261,8 +261,112 @@ static void replay_as_text(EscapeSequenceParser *parser, const CsiSequence *sequ
     }
 }
 
+/* The kitty keyboard protocol's key codes for the keypad (and the first of its other functional keys). */
+enum
+{
+    KITTY_FUNCTIONAL_FIRST = 57344, /* start of the Private Use Area, where the protocol puts its functional keys */
+    KITTY_FUNCTIONAL_LAST = 63743,
+    KITTY_KEYPAD_0 = 57399,
+    KITTY_KEYPAD_9 = 57408,
+    KITTY_KEYPAD_DECIMAL = 57409,
+    KITTY_KEYPAD_DIVIDE = 57410,
+    KITTY_KEYPAD_MULTIPLY = 57411,
+    KITTY_KEYPAD_SUBTRACT = 57412,
+    KITTY_KEYPAD_ADD = 57413,
+    KITTY_KEYPAD_ENTER = 57414,
+    KITTY_KEYPAD_EQUAL = 57415,
+    KITTY_KEYPAD_SEPARATOR = 57416,
+    KITTY_KEYPAD_LEFT = 57417,
+    KITTY_KEYPAD_RIGHT = 57418,
+    KITTY_KEYPAD_UP = 57419,
+    KITTY_KEYPAD_DOWN = 57420,
+    KITTY_KEYPAD_PAGE_UP = 57421,
+    KITTY_KEYPAD_PAGE_DOWN = 57422,
+    KITTY_KEYPAD_HOME = 57423,
+    KITTY_KEYPAD_END = 57424,
+    KITTY_KEYPAD_INSERT = 57425,
+    KITTY_KEYPAD_DELETE = 57426,
+};
+
+/*
+ * Emits the key a kitty-protocol functional key code (CSI code u) stands for: the keypad's keys as the same events the
+ * keypad application mode sequences give, the other functional keys (F13 and up, media and modifier keys) not at all.
+ */
+static void emit_from_kitty_functional_code(EscapeSequenceParser *parser, int code, int modifiers)
+{
+    if (code >= KITTY_KEYPAD_0 && code <= KITTY_KEYPAD_9)
+    {
+        emit_character(parser, '0' + (code - KITTY_KEYPAD_0), modifiers);
+        return;
+    }
+    switch (code)
+    {
+        case KITTY_KEYPAD_DECIMAL:
+            emit_character(parser, '.', modifiers);
+            return;
+        case KITTY_KEYPAD_DIVIDE:
+            emit_character(parser, '/', modifiers);
+            return;
+        case KITTY_KEYPAD_MULTIPLY:
+            emit_key(parser, KEY_KEYPAD_STAR, modifiers);
+            return;
+        case KITTY_KEYPAD_SUBTRACT:
+            emit_key(parser, KEY_KEYPAD_MINUS, modifiers);
+            return;
+        case KITTY_KEYPAD_ADD:
+            emit_key(parser, KEY_KEYPAD_PLUS, modifiers);
+            return;
+        case KITTY_KEYPAD_ENTER:
+            emit_key(parser, KEY_ENTER, modifiers);
+            return;
+        case KITTY_KEYPAD_EQUAL:
+            emit_character(parser, '=', modifiers);
+            return;
+        case KITTY_KEYPAD_SEPARATOR:
+            emit_character(parser, ',', modifiers);
+            return;
+        case KITTY_KEYPAD_LEFT:
+            emit_key(parser, KEY_LEFT, modifiers);
+            return;
+        case KITTY_KEYPAD_RIGHT:
+            emit_key(parser, KEY_RIGHT, modifiers);
+            return;
+        case KITTY_KEYPAD_UP:
+            emit_key(parser, KEY_UP, modifiers);
+            return;
+        case KITTY_KEYPAD_DOWN:
+            emit_key(parser, KEY_DOWN, modifiers);
+            return;
+        case KITTY_KEYPAD_PAGE_UP:
+            emit_key(parser, KEY_PAGE_UP, modifiers);
+            return;
+        case KITTY_KEYPAD_PAGE_DOWN:
+            emit_key(parser, KEY_PAGE_DOWN, modifiers);
+            return;
+        case KITTY_KEYPAD_HOME:
+            emit_key(parser, KEY_HOME, modifiers);
+            return;
+        case KITTY_KEYPAD_END:
+            emit_key(parser, KEY_END, modifiers);
+            return;
+        case KITTY_KEYPAD_INSERT:
+            emit_key(parser, KEY_INSERT, modifiers);
+            return;
+        case KITTY_KEYPAD_DELETE:
+            emit_key(parser, KEY_DELETE, modifiers);
+            return;
+        default:
+            return; /* keypad 5 (Begin) and the protocol's other functional keys have no use here */
+    }
+}
+
 static void emit_from_key_code(EscapeSequenceParser *parser, int code, int modifiers)
 {
+    if (code >= KITTY_FUNCTIONAL_FIRST && code <= KITTY_FUNCTIONAL_LAST)
+    {
+        emit_from_kitty_functional_code(parser, code, modifiers);
+        return;
+    }
     switch (code)
     {
         case 0:
