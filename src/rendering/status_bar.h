@@ -6,9 +6,9 @@
 #include "tiling/editor_window.h"
 
 /*
- * The bottom line: a message on the left; on the right the mode flags, an
- * asterisk if the current buffer is modified, its encoding and line endings,
- * and the cursor position.
+ * The bottom line: a message on the left; on the right the mode flags, the
+ * size of the marked block, an asterisk if the current buffer is modified,
+ * its encoding and line endings, and the cursor position.
  */
 typedef struct StatusBar
 {

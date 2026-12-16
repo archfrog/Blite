@@ -37,8 +37,10 @@ assert e.line(1) == '1./one', repr(e.line(1))
 e.send('\x1b[57411u'); assert e.line(1) == 'one', repr(e.line(1))  # keypad * undoes the typing
 e.send('\x1b[117;5u'); assert e.line(1) == '1./one', repr(e.line(1))  # Ctrl+U redoes
 e.send('\x1b[57376u'); assert e.line(1) == '1./one', repr(e.line(1))  # F13: ignored, not typed
-e.send('\x1b[57423u', '\x1b[57414u'); assert e.line(1) == '' and e.line(2) == '1./one', (e.line(1), e.line(2))  # keypad Home, Enter
-e.send('\x1b[57419u', '\x1b[57420u', alt('l'), '\x1b[57413u'); assert 'copied' in e.status() and 'Line: 2 ' in e.status(), e.status()  # keypad Up, Down, Alt+L, keypad +
+e.send('\x1b[57423u', '\x1b[57414u')  # keypad Home, Enter
+assert e.line(1) == '' and e.line(2) == '1./one', (e.line(1), e.line(2))
+e.send('\x1b[57419u', '\x1b[57420u', alt('l'), '\x1b[57413u')  # keypad Up, Down, Alt+L, keypad +
+assert 'copied' in e.status() and 'Line: 2 ' in e.status(), e.status()
 e.send(alt('l'), '\x1b[57412u'); assert e.line(2) == 'two', repr(e.line(2))  # keypad - cuts the line
 e.send('\x1b[57425u'); assert e.line(2) == '1./one' and e.line(3) == 'two', (e.line(2), e.line(3))  # keypad Ins pastes
 e.send('\x1b[100;3u'); assert e.line(2) == '1./one' and e.line(3) == '', (e.line(2), e.line(3))  # Alt+D deletes 'two'
@@ -47,3 +49,25 @@ assert 'save' in e.status().lower(), e.status()
 e.send('\x1b[27u'); assert 'save' not in e.status().lower(), e.status()  # Esc cancels
 e.close()
 print("ok kitty keyboard protocol")
+
+# The size of the marked block on the status line: characters for Alt+M and Alt+A (a line ending counts as one), lines for
+# Alt+L, lines x columns for Alt+C.
+open(d+'/m.txt','w').write('abcdef\nghijkl\nmnop\n')
+def block_size(keys):
+    e = Ed(['-b','m.txt'], cwd=d)
+    e.send(*keys)
+    status = e.status()
+    e.close()
+    return status
+assert ' 1 char  ' in block_size(['right', alt('m')])
+assert ' 4 chars  ' in block_size(['right', alt('m'), 'right', 'right', 'right'])
+assert ' 3 chars  ' in block_size(['right', alt('a'), 'right', 'right', 'right'])
+assert ' 6 chars  ' in block_size(['right', alt('a'), 'down', 'home'])
+assert ' 5 chars  ' in block_size(['right', 'right', alt('m'), 'end'])
+assert ' 1 line  ' in block_size([alt('l')])
+assert ' 3 lines  ' in block_size([alt('l'), 'down', 'down'])
+assert ' 2 x 3  ' in block_size([alt('c'), 'right', 'right', 'down'])
+assert ' 3 x 1  ' in block_size(['down', 'down', alt('c'), 'up', 'up'])
+assert 'Ovr  2 chars    UTF-8 LF  Line: 1 ' in block_size([alt('i'), alt('m'), 'right'])
+status = block_size([alt('m'), 'right', alt('m')]); assert 'char' not in status, status
+print("ok block size")

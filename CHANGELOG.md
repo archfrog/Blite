@@ -38,6 +38,8 @@
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
 - Markdown files show trailing whitespace on a green background, like the other built-in syntaxes, since two trailing spaces are
   a line break in Markdown.
+- While a block is marked, the status line shows its size: characters for Alt+M and Alt+A blocks, lines for Alt+L blocks and
+  lines x columns for Alt+C blocks.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off

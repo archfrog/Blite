@@ -328,6 +328,9 @@ Next to the cursor position, the status line shows an asterisk when the current 
 `UTF-8 BOM` or `Latin-1`) and its line endings (`LF` or `CRLF`). F10 `crlf on` or `crlf off` changes the line endings of the
 current buffer.
 
+While a block is marked, the status line also shows its size: the number of characters for an Alt+M or Alt+A block (a line ending
+counts as one), the number of lines for an Alt+L block, and lines x columns for an Alt+C block (`5 x 12`).
+
 ## Cursor
 
 The insert cursor is a thick DOS-style underline and the overstrike cursor a half block. Both are bright white. In virtual space

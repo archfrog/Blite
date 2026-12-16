@@ -98,3 +98,17 @@ int marked_block_contains_character(const MarkedBlock *block, int line, int inde
 {
     return marked_block_is_character_block(block) && text_range_contains(block->start, block->end, line, index);
 }
+
+long long marked_block_character_count(const MarkedBlock *block, const Document *document)
+{
+    if (block->start.line == block->end.line)
+    {
+        return block->end.index - block->start.index;
+    }
+    long long count = document_line(document, block->start.line)->length - block->start.index + 1;
+    for (int line = block->start.line + 1; line < block->end.line; line++)
+    {
+        count += document_line(document, line)->length + 1;
+    }
+    return count + block->end.index;
+}

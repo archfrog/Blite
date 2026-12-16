@@ -4,6 +4,7 @@
 
 #include "characters/display_width.h"
 #include "color_attributes.h"
+#include "editing/marked_block.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 
@@ -61,6 +62,34 @@ static void append_file_format(const Document *document, StringBuilder *output)
     sb_append(output, document_uses_crlf(document) ? " CRLF" : " LF");
 }
 
+/*
+ * The size of the marked block, if there is one, followed by two spaces: "lines x columns" for a column block, "N lines"
+ * for a line block, "N chars" for the others. Nothing if nothing is marked.
+ */
+static void append_block_size(const EditorWindow *window, StringBuilder *output)
+{
+    MarkedBlock block;
+    if (!marked_block_of(window, &block))
+    {
+        return;
+    }
+    int lines = marked_block_last_line(&block) - marked_block_first_line(&block) + 1;
+    if (block.kind == MARK_COLUMN)
+    {
+        sb_append_format(output, "%d x %d", lines, block.last_column - block.first_column + 1);
+    }
+    else if (block.kind == MARK_LINE)
+    {
+        sb_append_format(output, "%d %s", lines, lines == 1 ? "line" : "lines");
+    }
+    else
+    {
+        long long count = marked_block_character_count(&block, window->document);
+        sb_append_format(output, "%lld %s", count, count == 1 ? "char" : "chars");
+    }
+    sb_append(output, "  ");
+}
+
 void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow *window, int insert_mode,
                      const KeystrokeRecorder *recorder)
 {
@@ -88,6 +117,7 @@ void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow
         sb_append_char(&right, ' ');
     }
     sb_append_char(&right, ' ');
+    append_block_size(window, &right);
     sb_append(&right, document_is_modified(window->document) ? "* " : "  ");
     append_file_format(window->document, &right);
     sb_append_format(&right, "  Line: %-5d Col: %-4d ", window->cursor_line + 1, window->cursor_column + 1);
