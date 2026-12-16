@@ -136,8 +136,9 @@ Alt+H help text and README.md with it.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns).
 - **Sessions:** `.blite-session` is a key = value file, format version 2, described in `src/sessions/session.h` and
   `key_value_file.h`. Files without `version = 2` (such as blite 1.6's tab-separated ones) are ignored and replaced at exit.
-  Every edited file that still exists is recorded, with no count limit, wherever its cursor is. A later change must keep
-  reading version 2 files, or raise the version.
+  Every edited file that still exists is recorded, with no count limit, wherever its cursor is, but only files inside the
+  session's folder tree: paths leading outside it are neither written nor read. A later change must keep reading version 2
+  files, or raise the version.
 - **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by blite itself, on the command line and in Alt+E, identically on Linux and
   Windows.
 

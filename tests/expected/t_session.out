@@ -88,3 +88,8 @@ line = 1
 column = 1
 top = 1
 leftover files: []
+7 Session restored: 1 buffer.    | windows: ['my file.txt', 'my file.txt']
+7 buffers: ['my file.txt']
+7 bookmark 1 -> No such bookmark.             
+7 paths now: ['path = "my file.txt"']
+7 outside named: False

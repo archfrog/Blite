@@ -15,8 +15,9 @@
 /*
  * What blite remembers about one folder, kept in ".blite-session" there (the folder blite was started in): the open buffers
  * and the current one, the window layout (splits, sizes, zoom, and each window's file and position), the bookmarks, and the
- * cursor position of every file edited there that still exists. Paths are stored relative to the folder with "/"
- * separators, so a project can be moved.
+ * cursor position of every file edited there that still exists. Only files inside the folder or its subfolders are recorded,
+ * and a path in the file that leads outside them is ignored, so a session cannot open files elsewhere. Paths are stored
+ * relative to the folder with "/" separators, so a project can be moved.
  *
  * The file is a key = value file (see key_value_file.h) whose first section is [session] with "version = 2"; a file without
  * it (such as one from blite 1.6 and earlier) is ignored and replaced at exit. A damaged [buffer], [file] or [bookmark]

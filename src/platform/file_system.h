@@ -52,8 +52,17 @@ const char *fs_file_name(const char *path);
 /* The folder part of a path, without the trailing separator; malloc'd ("" if none). */
 char *fs_directory_name(const char *path);
 int fs_is_rooted(const char *path);
-/* `path` relative to `folder` if it is inside it, otherwise a copy of `path`; malloc'd. */
+/*
+ * `path` relative to `folder`, with ".." parts if it is outside it; a copy of `path` if they have nothing in common (another
+ * drive on Windows). malloc'd.
+ */
 char *fs_relative_path(const char *folder, const char *path);
+/*
+ * True if `path` is inside `folder` or one of its subfolders (not `folder` itself). Both must be full paths without "." or
+ * ".." parts, as fs_full_path makes them; names are compared as the platform does (ignoring case on Windows). Symbolic links
+ * are not followed.
+ */
+int fs_is_inside(const char *folder, const char *path);
 /* True if file names ignore case here (Windows). */
 int fs_ignores_case(void);
 

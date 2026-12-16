@@ -6,6 +6,8 @@
   text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
 - A new `.blite-session` format: a plain key = value file with quoted paths, so any file name works, including names with tabs,
   quotes or backslashes.  Session files from 1.6 and earlier are not read; they are replaced at the first exit.
+- A session only records files inside its folder and subfolders, and ignores paths in the file that lead outside them, so a
+  session file that came with someone else's project cannot open other files.
 - The session also restores the window layout (splits, sizes, each window's file and position, the current window and zoom) and
   the bookmarks.
 - The session remembers the cursor position of every file edited in the folder that still exists, with no limit of 200, including

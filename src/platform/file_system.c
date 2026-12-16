@@ -586,6 +586,52 @@ static int split_parts(const char *path, int *starts, int *lengths, int capacity
     return count;
 }
 
+/* Finds the next part of a path at *cursor, skipping separators; returns 0 at the end of the path. */
+static int next_part(const char **cursor, const char **start, size_t *length)
+{
+    const char *p = *cursor;
+    while (fs_is_separator(*p))
+    {
+        p++;
+    }
+    if (*p == '\0')
+    {
+        *cursor = p;
+        return 0;
+    }
+    *start = p;
+    while (*p != '\0' && !fs_is_separator(*p))
+    {
+        p++;
+    }
+    *length = (size_t)(p - *start);
+    *cursor = p;
+    return 1;
+}
+
+int fs_is_inside(const char *folder, const char *path)
+{
+    if (!fs_is_rooted(folder) || !fs_is_rooted(path))
+    {
+        return 0;
+    }
+    const char *folder_cursor = folder;
+    const char *path_cursor = path;
+    const char *folder_part;
+    const char *path_part;
+    size_t folder_length;
+    size_t path_length;
+    while (next_part(&folder_cursor, &folder_part, &folder_length))
+    {
+        if (!next_part(&path_cursor, &path_part, &path_length) ||
+            !same_part(folder_part, folder_length, path_part, path_length))
+        {
+            return 0;
+        }
+    }
+    return next_part(&path_cursor, &path_part, &path_length);
+}
+
 char *fs_relative_path(const char *folder, const char *path)
 {
     enum { MAX_PARTS = 256 };

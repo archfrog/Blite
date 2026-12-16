@@ -104,15 +104,30 @@ static int read_position(const KeyValueSection *section, const char *key, int ma
     return 1;
 }
 
-/* Reads a non-empty "path" as a full path (malloc'd); NULL if it is missing or empty. */
-static char *read_path(const Session *session, const KeyValueSection *section)
+/* True for a file the session may name: one inside its folder or a subfolder of it. */
+static int is_in_folder_tree(const Session *session, const char *full_path)
 {
-    const char *stored = key_value_section_get(section, "path");
+    return fs_is_inside(session->folder, full_path);
+}
+
+/*
+ * Reads the path in `key` as a full path (malloc'd); NULL if it is missing or empty, or outside the folder tree (a session
+ * from elsewhere must not open files outside the project it belongs to).
+ */
+static char *read_path(const Session *session, const KeyValueSection *section, const char *key)
+{
+    const char *stored = key_value_section_get(section, key);
     if (stored == NULL || stored[0] == '\0')
     {
         return NULL;
     }
-    return full_path_of(session, stored);
+    char *full_path = full_path_of(session, stored);
+    if (!is_in_folder_tree(session, full_path))
+    {
+        free(full_path);
+        return NULL;
+    }
+    return full_path;
 }
 
 /* A [buffer] or [file] section: the file and its cursor and scroll position. Returns 0 (and adds nothing) if it is damaged. */
@@ -126,7 +141,7 @@ static int read_entry(Session *session, const KeyValueSection *section, int is_b
     {
         return 0;
     }
-    char *path = read_path(session, section);
+    char *path = read_path(session, section, "path");
     if (path == NULL)
     {
         return 0;
@@ -150,7 +165,7 @@ static int read_bookmark(Session *session, const KeyValueSection *section)
     {
         return 0;
     }
-    char *path = read_path(session, section);
+    char *path = read_path(session, section, "path");
     if (path == NULL)
     {
         return 0;
@@ -234,7 +249,7 @@ static SessionLayoutNode *read_window(const Session *session, const KeyValueSect
     {
         return NULL;
     }
-    char *path = read_path(session, section);
+    char *path = read_path(session, section, "path");
     SessionLayoutNode *node = session_layout_node_new_window(path != NULL ? path : "", line, column, top_line, left_column,
                                                              is_current);
     free(path);
@@ -296,11 +311,11 @@ static void read_file(Session *session, const KeyValueFile *file)
         return;
     }
     const KeyValueSection *first = key_value_file_section(file, 0);
-    const char *current = key_value_section_get(first, "current");
-    if (current != NULL && current[0] != '\0')
+    char *current = read_path(session, first, "current");
+    if (current != NULL)
     {
         free(session->current_path);
-        session->current_path = full_path_of(session, current);
+        session->current_path = current;
     }
     int is_zoomed;
     if (key_value_section_get_yes_no(first, "zoomed", &is_zoomed) == KEY_VALUE_VALID)
@@ -425,11 +440,14 @@ void session_restore_position(const Session *session, Document *document)
 
 /* ---- updating ---- */
 
-/* True if the document is a file that exists on disk (unnamed buffers and files never saved are not remembered). */
-static int is_saved_file(const Document *document)
+/*
+ * True if the session remembers the document: a file that exists on disk (not an unnamed buffer or a file never saved), inside
+ * the session's folder tree.
+ */
+static int is_remembered(const Session *session, const Document *document)
 {
     const char *path = document_full_path(document);
-    return path[0] != '\0' && fs_file_exists(path);
+    return path[0] != '\0' && is_in_folder_tree(session, path) && fs_file_exists(path);
 }
 
 static int list_contains(const SessionEntryList *list, const char *full_path)
@@ -444,22 +462,22 @@ static int list_contains(const SessionEntryList *list, const char *full_path)
     return 0;
 }
 
-static SessionLayoutNode *layout_of(const TileNode *node, const EditorWindow *current)
+static SessionLayoutNode *layout_of(const Session *session, const TileNode *node, const EditorWindow *current)
 {
     if (tile_node_is_leaf(node))
     {
         const EditorWindow *window = node->window;
-        const char *path = is_saved_file(window->document) ? document_full_path(window->document) : "";
+        const char *path = is_remembered(session, window->document) ? document_full_path(window->document) : "";
         return session_layout_node_new_window(path, window->cursor_line, window->cursor_column, window->top_line,
                                               window->left_column, window == current);
     }
-    return session_layout_node_new_split(node->side_by_side, node->ratio, layout_of(node->first, current),
-                                         layout_of(node->second, current));
+    return session_layout_node_new_split(node->side_by_side, node->ratio, layout_of(session, node->first, current),
+                                         layout_of(session, node->second, current));
 }
 
 void session_remember(Session *session, const Document *document)
 {
-    if (!is_saved_file(document))
+    if (!is_remembered(session, document))
     {
         return;
     }
@@ -486,7 +504,7 @@ void session_update(Session *session, const PointerList *documents, const Docume
     for (int i = 0; i < documents->length; i++)
     {
         Document *document = documents->data[i];
-        if (!is_saved_file(document))
+        if (!is_remembered(session, document))
         {
             continue;
         }
@@ -505,7 +523,8 @@ void session_update(Session *session, const PointerList *documents, const Docume
     for (int i = 0; i < session->positions.length; i++)
     {
         const SessionEntry *old = &session->positions.data[i];
-        if (!list_contains(&updated, old->full_path) && fs_file_exists(old->full_path))
+        if (!list_contains(&updated, old->full_path) && is_in_folder_tree(session, old->full_path) &&
+            fs_file_exists(old->full_path))
         {
             session_entry_list_add(&updated, old->full_path, old->line, old->column, old->top_line);
         }
@@ -514,14 +533,14 @@ void session_update(Session *session, const PointerList *documents, const Docume
     session->positions = updated;
 
     session_layout_node_free(session->layout);
-    session->layout = window_manager_has_single_window(windows) ? NULL : layout_of(windows->root, windows->current);
+    session->layout = window_manager_has_single_window(windows) ? NULL : layout_of(session, windows->root, windows->current);
     session->is_zoomed = windows->is_zoomed && session->layout != NULL;
 
     clear_bookmarks(session);
     for (int number = 1; number <= BOOKMARK_COUNT; number++)
     {
         const Bookmark *bookmark = &bookmarks->bookmarks[number - 1];
-        if (bookmark->document != NULL && is_saved_file(bookmark->document))
+        if (bookmark->document != NULL && is_remembered(session, bookmark->document))
         {
             SessionBookmark *remembered = &session->bookmarks[number - 1];
             remembered->full_path = mem_strdup(document_full_path(bookmark->document));

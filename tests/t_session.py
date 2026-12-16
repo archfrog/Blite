@@ -94,3 +94,31 @@ finally:
     os.chmod(d, 0o755)
 print('6 old session kept:', open(session).read() == before)
 show_session()
+
+# 7. Only files inside the folder tree: a session naming files outside it ("../", an absolute path, a window and a bookmark)
+#    opens none of them, and a file outside opened from the command line is not recorded.
+outside = '/tmp/t_session_outside'
+shutil.rmtree(outside, ignore_errors=True)
+os.makedirs(outside)
+open(outside + '/secret.txt', 'w').write('outside\n')
+open(session, 'w').write(
+    '[session]\nversion = 2\ncurrent = "../t_session_outside/secret.txt"\n'
+    '[buffer]\npath = "../t_session_outside/secret.txt"\n'
+    '[buffer]\npath = "' + outside + '/secret.txt"\n'
+    '[buffer]\npath = "my file.txt"\nline = 4\n'
+    '[split]\ndirection = stacked\n'
+    '[window]\npath = "' + outside + '/secret.txt"\ncurrent = yes\n'
+    '[window]\npath = "my file.txt"\nline = 4\n'
+    '[bookmark]\nnumber = 1\npath = "' + outside + '/secret.txt"\n'
+    '[file]\npath = "sub dir/../../t_session_outside/secret.txt"\nline = 9\n')
+e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+print('7', e.status().strip()[:30], '| windows:', [line.strip('─═ ') for line in e.screen.display if '═' in line or '──' in line][:2])
+print('7 buffers:', buffer_list())
+e.send(alt('j')); e.type('1'); e.send('enter'); print('7 bookmark 1 ->', e.status().strip()[:30])
+e.send(alt('x')); e.wait_exit()
+e = Ed([outside + '/secret.txt', 'my file.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
+e.send('down', 'down')
+e.send(alt('x')); e.wait_exit()
+print('7 paths now:', [line for line in open(session).read().splitlines() if line.startswith(('path', 'current'))])
+print('7 outside named:', 'secret' in open(session).read())
+shutil.rmtree(outside, ignore_errors=True)

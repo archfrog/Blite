@@ -79,10 +79,12 @@ it in `BFLAGS` to always have it, and use **F10** `ruler 132`, `ruler off` or `r
 ## Sessions
 
 When you exit, blite writes `.blite-session` in the folder you started it from. It records the open buffers and which one was
-current, the windows (how they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks,
-and the cursor position in every file you have edited there that still exists.  Start `blite` without file names to get it all
-back.  Files you name on the command line open where you left them; `+N` still wins.  Each project folder has its own session.
-Paths are stored relative to the folder, so a project can be moved.  `--no-session` neither reads nor writes the file.
+current, the windows (how they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and
+the cursor position in every file you have edited there that still exists.  Only files inside that folder and its subfolders are
+recorded, and blite ignores any path in the file that leads outside them, so a session file that came with someone else's project
+cannot open your other files.  Start `blite` without file names to get it all back.  Files you name on the command line open where
+you left them; `+N` still wins.  Each project folder has its own session. Paths are stored relative to the folder, so a project can
+be moved.  `--no-session` neither reads nor writes the file.
 
 The file is plain text you can read and edit, one section per item:
 
@@ -97,10 +99,10 @@ The file is plain text you can read and edit, one section per item:
     top = 101
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
-columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one
-window.  blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a read-only folder) leaves
-the old session as it was and is reported when blite exits.  Session files from blite 1.6 and earlier are not read; they are
-replaced at the first exit.
+columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
+blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a read-only folder) leaves the old
+session as it was and is reported when blite exits.  Session files from blite 1.6 and earlier are not read; they are replaced at
+the first exit.
 
 ## Go to routine (Ctrl+G)
 
