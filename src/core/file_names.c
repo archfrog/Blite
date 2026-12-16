@@ -3,9 +3,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "characters/display_width.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "foundation/utf8.h"
 #include "platform/file_system.h"
+
+#define ELLIPSIS "\xE2\x80\xA6" /* … */
 
 static const char *home_folder(void)
 {
@@ -103,4 +107,89 @@ int file_names_compare(const char *a, const char *b)
 int file_names_same_path(const char *first, const char *second)
 {
     return file_names_compare(first, second) == 0;
+}
+
+/* "…" and `head_length` bytes of `path`, then `tail`, if that fits `max_width`; NULL otherwise. */
+static char *elided(const char *path, size_t head_length, const char *tail, int max_width)
+{
+    StringBuilder result;
+    sb_init(&result);
+    sb_append_n(&result, path, head_length);
+    sb_append(&result, ELLIPSIS);
+    sb_append(&result, tail);
+    if (display_width_of_text(sb_text(&result)) > max_width)
+    {
+        sb_free(&result);
+        return NULL;
+    }
+    return sb_take(&result);
+}
+
+/* "…" and as much of the end of `text` as fits `max_width` (at least 1). */
+static char *end_of(const char *text, int max_width)
+{
+    int count;
+    int *characters = utf8_code_points(text, &count);
+    int start = 0;
+    int width = display_width_of_text(text) + 1;
+    while (start < count && width > max_width)
+    {
+        width -= display_width_of(characters[start]);
+        start++;
+    }
+    StringBuilder result;
+    sb_init(&result);
+    sb_append(&result, ELLIPSIS);
+    sb_append_code_points(&result, characters + start, count - start);
+    free(characters);
+    return sb_take(&result);
+}
+
+char *file_names_shorten(const char *path, int max_width)
+{
+    if (max_width < 1)
+    {
+        return mem_strdup("");
+    }
+    if (display_width_of_text(path) <= max_width)
+    {
+        return mem_strdup(path);
+    }
+    size_t length = strlen(path);
+    /* The head that is kept: the root and the first folder with its separator ("/home/", "C:\", "\\server\"). */
+    size_t head = 0;
+    while (head < length && fs_is_separator(path[head]))
+    {
+        head++;
+    }
+    while (head < length && !fs_is_separator(path[head]))
+    {
+        head++;
+    }
+    if (head < length)
+    {
+        head++;
+        /* Each separator after the head ends a folder that can be left out; the earliest that fits keeps the most. */
+        for (size_t i = head; i < length; i++)
+        {
+            if (fs_is_separator(path[i]))
+            {
+                char *result = elided(path, head, path + i, max_width);
+                if (result != NULL)
+                {
+                    return result;
+                }
+            }
+        }
+    }
+    const char *name = fs_file_name(path);
+    if (name > path)
+    {
+        char *result = elided(path, 0, name - 1, max_width);
+        if (result != NULL)
+        {
+            return result;
+        }
+    }
+    return end_of(name, max_width);
 }

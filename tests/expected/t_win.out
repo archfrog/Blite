@@ -1,5 +1,5 @@
 ----- three windows cursor (16, 51)
-────────────────────────────────────────────── one.c ───────────────────────────────────────────────
+────────────────────────────────────────── /tmp/t3/one.c ───────────────────────────────────────────
 one line 1
 one line 2
 one line 3
@@ -14,7 +14,7 @@ one line 11
 one line 12
 one line 13
 one line 14
-───────────────────── one.c ──────────────────────│═════════════════════ two.c ═════════════════════
+───────────────── /tmp/t3/one.c ──────────────────│═════════════════ /tmp/t3/two.c ═════════════════
 one line 1                                        │two line 1
 one line 2                                        │two line 2
 one line 3                                        │two line 3
@@ -30,7 +30,7 @@ one line 12                                       │two line 12
 one line 13                                       │two line 13
                                                                     UTF-8 LF  Line: 1     Col: 1
 ----- resized vertical edge left by 4 cursor (16, 47)
-────────────────────────────────────────────── one.c ───────────────────────────────────────────────
+────────────────────────────────────────── /tmp/t3/one.c ───────────────────────────────────────────
 one line 1
 one line 2
 one line 3
@@ -45,7 +45,7 @@ one line 11
 one line 12
 one line 13
 one line 14
-─────────────────── one.c ────────────────────│═══════════════════════ two.c ═══════════════════════
+─────────────── /tmp/t3/one.c ────────────────│═══════════════════ /tmp/t3/two.c ═══════════════════
 one line 1                                    │two line 1
 one line 2                                    │two line 2
 one line 3                                    │two line 3
@@ -61,7 +61,7 @@ one line 12                                   │two line 12
 one line 13                                   │two line 13
                                                                     UTF-8 LF  Line: 1     Col: 1
 ----- top window edits new file cursor (1, 0)
-═════════════════════════════════════════════ new.txt ══════════════════════════════════════════════
+═════════════════════════════════════════ /tmp/t3/new.txt ══════════════════════════════════════════
 
 
 
@@ -76,7 +76,7 @@ one line 13                                   │two line 13
 
 
 
-─────────────────── one.c ────────────────────│─────────────────────── two.c ───────────────────────
+─────────────── /tmp/t3/one.c ────────────────│─────────────────── /tmp/t3/two.c ───────────────────
 one line 1                                    │two line 1
 one line 2                                    │two line 2
 one line 3                                    │two line 3
@@ -92,7 +92,7 @@ one line 12                                   │two line 12
 one line 13                                   │two line 13
  New file (unable to open new.txt).                                 UTF-8 LF  Line: 1     Col: 1
 ----- deleted the top window cursor (1, 0)
-═══════════════════ one.c ════════════════════│─────────────────────── two.c ───────────────────────
+═══════════════ /tmp/t3/one.c ════════════════│─────────────────── /tmp/t3/two.c ───────────────────
 one line 1                                    │two line 1
 one line 2                                    │two line 2
 one line 3                                    │two line 3
@@ -123,7 +123,7 @@ one line 27                                   │two line 27
 one line 28                                   │two line 28
                                                                     UTF-8 LF  Line: 1     Col: 1
 ----- zoomed cursor (1, 0)
-══════════════════════════════════════════════ one.c ═══════════════════════════════════════════════
+══════════════════════════════════════════ /tmp/t3/one.c ═══════════════════════════════════════════
 one line 1
 one line 2
 one line 3
@@ -154,7 +154,7 @@ one line 27
 one line 28
                                                                     UTF-8 LF  Line: 1     Col: 1
 ----- buffer list cursor (29, 96)
-═══════════════════ one.c ════════════════════│─────────────────────── two.c ───────────────────────
+═══════════════ /tmp/t3/one.c ════════════════│─────────────────── /tmp/t3/two.c ───────────────────
 one line 1                                    │two line 1
 one line 2                                    │two line 2
 one line 3                                    │two line 3
@@ -185,7 +185,7 @@ one line 27                                   │two line 27
 one line 28                                   │two line 28
  ↑↓ select  E/Enter edit  D/Del delete  W write  Esc exit
 ----- terminal resized cursor (1, 0)
-════════════ one.c ═════════════│─────────────── two.c ───────────────
+════════ /tmp/t3/one.c ═════════│─────────── /tmp/t3/two.c ───────────
 one line 1                      │two line 1
 one line 2                      │two line 2
 one line 3                      │two line 3

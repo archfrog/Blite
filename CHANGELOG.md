@@ -41,6 +41,9 @@
   rule.
 - While a block is marked, the status line shows its size: characters for Alt+M and Alt+A blocks, lines for Alt+L blocks and
   lines x columns for Alt+C blocks.
+- The window title shows the file's full path instead of the name it was opened by, followed by `*` if the buffer is modified;
+  a buffer without a file has no title instead of `[No file]`. A path too wide for the window keeps its first folder and the last
+  ones that fit, with `…` in between.
 - Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown
   and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
 

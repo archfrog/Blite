@@ -330,6 +330,10 @@ Spaces and tabs at the ends of lines are always shown on a green background, als
 `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
 
+Each window's top border shows the full path of its file, followed by `*` when the buffer is modified (a buffer without a file
+shows no path). A path too long for the window keeps its first folder and as many of the last ones as fit, with `…` for the rest:
+`/home/…/src/main.c`.
+
 Next to the cursor position, the status line shows an asterisk when the current buffer is modified, its encoding (`UTF-8`,
 `UTF-8 BOM` or `Latin-1`) and its line endings (`LF` or `CRLF`). F10 `crlf on` or `crlf off` changes the line endings of the
 current buffer.

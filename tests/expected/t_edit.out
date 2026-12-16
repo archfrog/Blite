@@ -1,5 +1,5 @@
 ----- after line paste cursor (5, 0)
-══════════════════════════════════════════════ a.txt* ══════════════════════════════════════════════
+══════════════════════════════════════════ /tmp/t2/a.txt* ══════════════════════════════════════════
 alpha beta
         gamma
 alpha beta
@@ -33,3 +33,4 @@ ok basic
 ok kitty keyboard protocol
 ok block size
 ok trailing whitespace
+ok window title

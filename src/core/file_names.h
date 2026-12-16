@@ -17,5 +17,11 @@ char *file_names_to_portable(const char *full_path);
 int file_names_same_path(const char *first, const char *second);
 /* Ordinal comparison, ignoring ASCII case on Windows (the order file lists are sorted in). */
 int file_names_compare(const char *a, const char *b);
+/*
+ * A path made to fit `max_width` screen columns (malloc'd). A path that fits is returned whole. Otherwise folders after the first
+ * one are replaced by "…", keeping as many of the last ones as fit ("/home/…/src/main.c"); if even "…/main.c" is too wide, the
+ * file name's beginning is replaced by "…" ("…ain.c"). Empty if `max_width` is less than 1.
+ */
+char *file_names_shorten(const char *path, int max_width);
 
 #endif

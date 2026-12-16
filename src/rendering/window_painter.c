@@ -1,71 +1,50 @@
 #include "window_painter.h"
 
 #include <stdlib.h>
-#include <string.h>
 
 #include "characters/display_width.h"
 #include "color_attributes.h"
+#include "core/file_names.h"
 #include "editing/marked_block.h"
 #include "editor_renderer.h"
 #include "foundation/string_builder.h"
-#include "foundation/utf8.h"
 
-/* "…" followed by the end of the label, at most max_width wide. */
-static char *shorten_from_left(const char *label, int max_width)
-{
-    int length;
-    int *characters = utf8_code_points(label, &length);
-    int start = 0;
-    for (;;)
-    {
-        char *rest = utf8_from_code_points(characters + start, length - start);
-        int too_wide = display_width_of_text(rest) > max_width && start < length - 1;
-        free(rest);
-        if (!too_wide)
-        {
-            break;
-        }
-        start++;
-    }
-    StringBuilder result;
-    sb_init(&result);
-    sb_append(&result, "\xE2\x80\xA6");
-    sb_append_code_points(&result, characters + start, length - start);
-    free(characters);
-    return sb_take(&result);
-}
-
+/*
+ * The top border, with the full path of the window's file in the middle (shortened to fit, see file_names_shorten) and "*" after
+ * it if the buffer is modified. A buffer without a file shows no path.
+ */
 static void paint_title(Editor *editor, EditorWindow *window, int is_current)
 {
     int border = is_current ? 0x2550 : 0x2500; /* ═ or ─ */
     unsigned char attribute = is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE;
     screen_fill(editor->screen, window->x, window->y, window->width, border, attribute);
     Document *document = window->document;
+    const char *path = document_full_path(document);
+    int modified = document_is_modified(document);
+    if (path[0] == '\0' && !modified)
+    {
+        return;
+    }
+    /* Room for the path: the window's width less a space on each side, the asterisk and a border character on each side. */
+    char *shortened = file_names_shorten(path, window->width - 4 - (modified ? 1 : 0));
     StringBuilder label;
     sb_init(&label);
     sb_append_char(&label, ' ');
-    sb_append(&label, document_display_name(document));
-    if (document_is_modified(document))
+    sb_append(&label, shortened);
+    if (modified)
     {
         sb_append_char(&label, '*');
     }
     sb_append_char(&label, ' ');
-    char *text = sb_take(&label);
-    int width = display_width_of_text(text);
-    if (width > window->width - 2)
-    {
-        char *shortened = shorten_from_left(text, window->width - 3);
-        free(text);
-        text = shortened;
-        width = display_width_of_text(text);
-    }
+    free(shortened);
+    int width = display_width_of_text(sb_text(&label));
     int x = window->x + (window->width - width) / 2;
     if (x < window->x)
     {
         x = window->x;
     }
-    screen_text(editor->screen, x, window->y, text, attribute, window->width);
-    free(text);
+    screen_text(editor->screen, x, window->y, sb_text(&label), attribute, window->width);
+    sb_free(&label);
 }
 
 static unsigned char color_of(const Editor *editor, Document *document, int line, int index, const unsigned char *syntax_colors,

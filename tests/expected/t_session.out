@@ -58,15 +58,15 @@ line = 3
 column = 2
 top = 1
 leftover files: []
-2  Session restored: 3 buffers.                   UTF-8 LF  Line: 3     Col: 1 | ═════════════════════════════ sub dir/other file.c ═════════════════════════════
-2 unzoomed: ───────────── my file.txt ──────────────│════════ sub dir/other file.c ═════════
+2  Session restored: 3 buffers.                   UTF-8 LF  Line: 3     Col: 1 | ═════════════════════ /tmp/t_session/sub dir/other file.c ══════════════════════
+2 unzoomed: ────── /tmp/t_session/my file.txt ──────│═ /tmp/t_session/sub dir/other file.c ═
 2 bookmark 3 -> -8 LF  Line: 8     Col: 3
 2 buffers: ['my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
 3 closed.txt at -8 LF  Line: 3     Col: 2
-4 Blite 1.7.0 — BRIEF Lite.  Alt+H for hel | ══════════════════════════════════ [No file] ═══════════════════════════════════
+4 Blite 1.7.0 — BRIEF Lite.  Alt+H for hel | ════════════════════════════════════════════════════════════════════════════════
 4 rewritten: ['', '[session]', 'version = 2']
 4 .blite-session untouched: True
-5  Session restored: 2 buffers.                   UTF-8 LF  Line: 1     Col: 1 | ═════════════════════════════ sub dir/other file.c ═════════════════════════════
+5  Session restored: 2 buffers.                   UTF-8 LF  Line: 1     Col: 1 | ═════════════════════ /tmp/t_session/sub dir/other file.c ══════════════════════
 5 buffers: ['other file.c', 'my file.txt']
 5 my file.txt at -8 LF  Line: 12    Col: 1
 5 sections now: ['[later-feature]', '[session]', '[buffer]', '[buffer]']
@@ -93,7 +93,7 @@ line = 1
 column = 1
 top = 1
 leftover files: []
-7 Session restored: 1 buffer.    | windows: ['my file.txt', 'my file.txt']
+7 Session restored: 1 buffer.    | windows: ['/tmp/t_session/my file.txt', '/tmp/t_session/my file.txt']
 7 buffers: ['my file.txt']
 7 bookmark 1 -> No such bookmark.             
 7 paths now: ['path = "my file.txt"']

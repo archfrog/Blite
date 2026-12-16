@@ -118,3 +118,25 @@ e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and '* UTF-8
 e.close()
 assert open(d+'/u.c').read() == 'int x;\n'
 print("ok trailing whitespace")
+
+# The window title: the file's full path and "*" if modified; folders after the first one replaced by "…" when it is too wide.
+deep = d + '/deep/folder/with/many/levels'
+os.makedirs(deep, exist_ok=True)
+open(deep + '/main.c', 'w').write('x\n')
+def title(cols, keys=[], args=['main.c'], cwd=deep):
+    e = Ed(['-b'] + args, cwd=cwd, cols=cols)
+    e.send(*keys)
+    text = e.screen.display[0].strip('═ ')
+    e.close()
+    return text
+assert title(100) == '/tmp/t2/deep/folder/with/many/levels/main.c', title(100)
+assert title(100, keys=['end', 'x']) == '/tmp/t2/deep/folder/with/many/levels/main.c*'
+assert title(36) == '/tmp/…/with/many/levels/main.c', title(36)
+assert title(30) == '/tmp/…/many/levels/main.c', title(30)
+assert title(26) == '/tmp/…/levels/main.c', title(26)
+assert title(12) == '…/main.c', title(12)
+assert title(11) == '…main.c', title(11)
+assert title(9) == '…in.c', title(9)
+assert title(40, args=[]) == '', title(40, args=[])  # no file
+assert title(40, args=[], keys=['x']) == '*', title(40, args=[], keys=['x'])
+print("ok window title")

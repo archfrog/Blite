@@ -5,7 +5,7 @@ outlook incook
 cursor at (3, 3)  Search completed.                                                * UTF-8 LF  Line: 3     Col: 4
 Hi world, hi theren |                                                                   * UTF-8 LF  Line: 3     Col: 20
 ----- after translations cursor (3, 20)
-══════════════════════════════════════════════ s.txt* ══════════════════════════════════════════════
+══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 Today, she sells sea shells by the sea shore.
 outlook incook
 Hi world, hi thereng
@@ -36,7 +36,7 @@ Hi world, hi thereng
 
                                                                   * UTF-8 LF  Line: 3     Col: 21
 ----- after column cut cursor (1, 0)
-══════════════════════════════════════════════ s.txt* ══════════════════════════════════════════════
+══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 y, she sells sea shells by the sea shore.
 ook incook
 orld, hi thereng
@@ -67,7 +67,7 @@ orld, hi thereng
 
  Block deleted to scrap.                                          * UTF-8 LF  Line: 1     Col: 1
 ----- column paste at end of line 1 cursor (1, 45)
-══════════════════════════════════════════════ s.txt* ══════════════════════════════════════════════
+══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 y, she sells sea shells by the sea shore.Toda
 ook incook                               outl
 orld, hi thereng                         Hi w
