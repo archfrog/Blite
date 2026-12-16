@@ -115,6 +115,7 @@ const char *const builtin_syntax_lines[] =
     "color brightyellow start=\"^[[:blank:]]*```\" end=\"^[[:blank:]]*```\"",
     "color cyan \"^>.*\"",
     "color cyan start=\"<!--\" end=\"-->\"",
+    "color ,green \"[[:space:]]+$\"",
     "",
     "syntax json \"\\.(json|jsonc|json5|geojson|webmanifest)$\" \"(^|/)\\.?(babelrc|eslintrc|prettierrc)$\"",
     "routine \"(?!)\"",

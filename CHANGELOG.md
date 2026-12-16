@@ -36,6 +36,8 @@
 - Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 - Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
+- Markdown files show trailing whitespace on a green background, like the other built-in syntaxes, since two trailing spaces are
+  a line break in Markdown.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off
