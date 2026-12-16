@@ -63,7 +63,7 @@ leftover files: []
 2 bookmark 3 -> -8 LF  Line: 8     Col: 3
 2 buffers: ['my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
 3 closed.txt at -8 LF  Line: 3     Col: 2
-4 blite 1.6.1 — BRIEF Lite.  Alt+H for hel | ══════════════════════════════════ [No file] ═══════════════════════════════════
+4 Blite 1.6.1 — BRIEF Lite.  Alt+H for hel | ══════════════════════════════════ [No file] ═══════════════════════════════════
 4 rewritten: ['', '[session]', 'version = 2']
 4 .blite-session untouched: True
 5  Session restored: 2 buffers.                   UTF-8 LF  Line: 1     Col: 1 | ═════════════════════════════ sub dir/other file.c ═════════════════════════════

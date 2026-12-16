@@ -28,6 +28,7 @@
 #include "rendering/editor_renderer.h"
 #include "rendering/themes.h"
 #include "sessions/session.h"
+#include "wildcards.h"
 
 #define PASTE_COMMAND "paste"
 
@@ -286,14 +287,51 @@ static void restore_bookmarks(Editor *editor)
     }
 }
 
-void editor_start(Editor *editor, const StringList *file_specifications, int start_line, const ConfigFile *project,
-                  const StringList *start_messages)
+/*
+ * Opens the [startup] files (paths as written in the global file, with "~" and "/"); returns the first one opened, or NULL.
+ * A file that does not exist is reported, not created, so a mistyped name does not give an empty buffer at every start.
+ */
+static Document *open_startup_files(Editor *editor, const StringList *startup, StringList *messages)
 {
+    Document *first = NULL;
+    for (int i = 0; i < startup->length; i++)
+    {
+        char *name = file_names_from_portable(startup->data[i]);
+        if (!wildcards_has_wildcards(name) && !fs_file_exists(name))
+        {
+            StringBuilder message;
+            sb_init(&message);
+            sb_append_format(&message, "Startup file %s not found.", startup->data[i]);
+            strlist_add_owned(messages, sb_take(&message));
+            free(name);
+            continue;
+        }
+        PointerList opened;
+        ptrlist_init(&opened);
+        char *error = NULL;
+        if (!document_list_open_matching(editor->documents, name, &opened, messages, &error))
+        {
+            strlist_add_owned(messages, error);
+        }
+        if (first == NULL && opened.length > 0)
+        {
+            first = opened.data[0];
+        }
+        ptrlist_free(&opened);
+        free(name);
+    }
+    return first;
+}
+
+void editor_start(Editor *editor, const CommandLine *command_line, const ConfigFile *project)
+{
+    const StringList *file_specifications = &command_line->files;
+    int start_line = command_line->start_line;
     StringList messages;
     strlist_init(&messages);
-    for (int i = 0; i < start_messages->length; i++)
+    for (int i = 0; i < command_line->messages.length; i++)
     {
-        strlist_add(&messages, start_messages->data[i]);
+        strlist_add(&messages, command_line->messages.data[i]);
     }
     if (editor->settings->use_session)
     {
@@ -320,6 +358,11 @@ void editor_start(Editor *editor, const StringList *file_specifications, int sta
             first = opened.data[0];
         }
         ptrlist_free(&opened);
+    }
+    Document *first_startup = open_startup_files(editor, &command_line->startup, &messages);
+    if (first == NULL)
+    {
+        first = first_startup;
     }
     if (first == NULL)
     {
@@ -360,7 +403,7 @@ void editor_start(Editor *editor, const StringList *file_specifications, int sta
     }
     else
     {
-        status_bar_show(&editor->status, "blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite.  Alt+H for help.");
+        status_bar_show(&editor->status, "Blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite.  Alt+H for help.");
     }
     strlist_free(&messages);
 }

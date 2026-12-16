@@ -11,7 +11,7 @@
  *   **      any number of folders (as a whole path segment)
  * Names starting with "." only match a pattern that starts with ".".
  * Matching ignores case on Windows. The shell expands patterns on Linux
- * before blite sees them; CMD.EXE leaves that to the program.
+ * before Blite sees them; CMD.EXE leaves that to the program.
  */
 int wildcards_has_wildcards(const char *pattern);
 /* The files matching a pattern, sorted; adds nothing if none match. */

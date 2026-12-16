@@ -30,6 +30,55 @@ char *file_names_expand_home(const char *name)
     return mem_strdup(name);
 }
 
+char *file_names_from_portable(const char *path)
+{
+    StringBuilder native;
+    sb_init(&native);
+    const char *rest = path;
+    if (path[0] == '~' && (path[1] == '\0' || path[1] == '/' || path[1] == '\\') && home_folder()[0] != '\0')
+    {
+        sb_append(&native, home_folder());
+        rest = path + 1;
+    }
+    for (const char *p = rest; *p != '\0'; p++)
+    {
+        sb_append_char(&native, *p == '/' ? fs_separator() : *p);
+    }
+    return sb_take(&native);
+}
+
+char *file_names_to_portable(const char *full_path)
+{
+    StringBuilder portable;
+    sb_init(&portable);
+    const char *home = home_folder();
+    char *home_path = home[0] != '\0' ? fs_full_path(home) : NULL;
+    if (home_path != NULL && file_names_same_path(home_path, full_path))
+    {
+        sb_append_char(&portable, '~');
+    }
+    else if (home_path != NULL && fs_is_inside(home_path, full_path))
+    {
+        char *relative = fs_relative_path(home_path, full_path);
+        sb_append(&portable, "~/");
+        sb_append(&portable, relative);
+        free(relative);
+    }
+    else
+    {
+        sb_append(&portable, full_path);
+    }
+    free(home_path);
+    for (size_t i = 0; i < portable.length; i++)
+    {
+        if (portable.data[i] == '\\' && fs_separator() == '\\')
+        {
+            portable.data[i] = '/';
+        }
+    }
+    return sb_take(&portable);
+}
+
 static int fold(int c)
 {
     if (fs_ignores_case() && c >= 'a' && c <= 'z')

@@ -4,7 +4,7 @@
 #include "foundation/int_list.h"
 
 /*
- * Translates BRIEF regular expressions to blite's regex syntax:
+ * Translates BRIEF regular expressions to Blite's regex syntax:
  *   ?  any character          *  any characters (as few as possible)
  *   @  previous item 0+ times +  previous item 1+ times (as few as possible)
  *   <, %  start of line       >, $  end of line

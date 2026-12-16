@@ -5,7 +5,7 @@
 #include "regex_node.h"
 
 /*
- * Parses the .NET-style regex syntax blite uses: literals and escapes, ".",
+ * Parses the .NET-style regex syntax Blite uses: literals and escapes, ".",
  * [sets], \d \w \s \p{..}, anchors ^ $ \A \z \Z \G \b \B, groups ( ) (?: )
  * (?<name> ) (?P<name> ), look-around (?= ) (?! ) (?<= ) (?<! ), inline
  * options (?i) (?-i) (?i: ), quantifiers * + ? {n,m} with lazy forms, and

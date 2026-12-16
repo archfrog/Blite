@@ -1,9 +1,9 @@
-# BRIEF Lite (blite), a BRIEF-style console editor (C99)
+# BRIEF Lite (Blite), a BRIEF-style console editor (C99)
 
-`blite` is a small console editor for Linux and Windows. It uses the keymap of BRIEF 3.1 and supports multiple buffers, arbitrarily
+Blite is a small console editor for Linux and Windows. It uses the keymap of BRIEF 3.1 and supports multiple buffers, arbitrarily
 tiled windows, BRIEF's virtual cursor, UTF-8, syntax coloring and 256-color themes. There is no macro language.
 
-blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 330 KB.
+Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 330 KB.
 
 Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the Releases
 page. Each archive also holds the `nano-syntax` folder; keep it next to the executable.
@@ -26,7 +26,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     --no-session  don't restore or save the project's session
     --check-syntax  report syntax-file patterns that cannot be used
 
-Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before blite 1.7), and settings in your global
+Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before Blite 1.7), and settings in your global
 `blite.cfg` and a project's `.blite.cfg` (see [Configuration files](#configuration-files)).  Press **Alt+H** in the editor for the
 key summary.
 
@@ -36,7 +36,7 @@ key summary.
   Alt, the keypad keys and AltGr characters (e.g. `@ { [ $` on a Danish keyboard) all work.
 
 Files may be wildcard patterns: `*.cs`, `A*/*.cs`, `file?.txt`, `[a-c]*.md`, and `src/**/*.cs` for every folder below `src`. Quote
-them on Linux if you want blite rather than the shell to expand them (the result is the same); in CMD.EXE blite always expands them
+them on Linux if you want Blite rather than the shell to expand them (the result is the same); in CMD.EXE Blite always expands them
 itself. Names starting with `.` only match patterns that start with `.`. Alt+E accepts wildcards too.
 
 ## Themes and colors
@@ -58,7 +58,7 @@ palette, so they look the same in every terminal regardless of its color setting
 the theme's background are automatically lightened (on dark themes) or darkened (on the light theme). nano's named shades
 (`orange`, `pink`, `lagoon`, `sky` …) and `#rgb` colors get their real colors instead of the nearest of the basic 16.
 
-blite picks the color depth like this:
+Blite picks the color depth like this:
 
 * **Windows:** always 256 colors (both the classic console and Windows Terminal support them on Windows 10 and later).
 * **Linux:** 256 colors if `TERM` contains `256color` (e.g. `xterm-256color`, `tmux-256color`) or `COLORTERM` is
@@ -81,16 +81,16 @@ mono), and in 256 colors the text in it keeps its syntax colors.  A marked block
 
 ## Configuration files
 
-blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start comments).  You create
-them; blite never does, and without them it simply uses its defaults.
+Blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start comments).  You create
+them; Blite never does, and without them it simply uses its defaults.
 
 * **The global file**, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`; on Linux
-  `$XDG_CONFIG_HOME/blite/blite.cfg` if that is set), holds your own settings.  blite only reads it.
-* **A project file**, `.blite.cfg`, makes a folder a project: create it in the project's top folder (`touch .blite.cfg`).  blite
+  `$XDG_CONFIG_HOME/blite/blite.cfg` if that is set), holds your own settings.  Blite only reads it.
+* **A project file**, `.blite.cfg`, makes a folder a project: create it in the project's top folder (`touch .blite.cfg`).  Blite
   looks for it in the folder you start it in and then in each folder above, and uses the first one it finds, so the project is the
-  same anywhere in it.  It can override your settings for the project, and blite keeps the project's session in it.
+  same anywhere in it.  It can override your settings for the project, and Blite keeps the project's session in it.
 
-blite writes the files it writes with LF line ends only; it reads files with CRLF too.
+Blite writes the files it writes with LF line ends only; it reads files with CRLF too.
 
 ### Settings
 
@@ -107,18 +107,37 @@ file, the project file, and last the options on the command line.
     theme = dark             # --theme
     colors = 256             # --colors
 
-Leave out what you don't want to change.  An unknown setting or a bad value is reported on the status line when blite starts, named
-by the file it is in, and the other settings still apply.  Settings are read when blite starts.
+Leave out what you don't want to change.  An unknown setting or a bad value is reported on the status line when Blite starts, named
+by the file it is in, and the other settings still apply.  Settings are read when Blite starts.
+
+### Files to open at every start
+
+A `[startup]` section in the global `blite.cfg` names files that Blite opens every time it starts, whatever else it opens: say a
+to-do list you always want at hand.
+
+    [startup]
+    open = "~/notes/TODO.md"
+    open = "~/notes/*.md"
+
+They are opened after the files on the command line or the session's buffers, and the window shows them only when there is
+nothing else to show.  `~` is your home folder (`%USERPROFILE%` on Windows), and paths use `/` on Windows too; a path must start
+with `~` or be a full path.  Wildcards work as on the command line.  A file that does not exist is reported rather than created.
+`[startup]` is read only from the global file.
+
+### Paths in the files
+
+Paths in Blite's configuration files always use `/`, on Windows too, and `~` for your home folder.  The session stores paths
+relative to the project folder.
 
 ### Sessions
 
-When you exit, blite writes the session into `.blite.cfg`.  It records the open buffers and which one was current, the windows (how
+When you exit, Blite writes the session into `.blite.cfg`.  It records the open buffers and which one was current, the windows (how
 they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and the cursor position in
 every file of the project you have edited that still exists.  Only files inside the project folder and its subfolders are recorded,
-and blite ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open
+and Blite ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open
 your other files.  Start `blite` without file names, anywhere in the project, to get it all back.  Files you name on the command
 line open where you left them; `+N` still wins.  Paths are stored relative to the project folder, so a project can be moved.
-`--no-session` neither reads nor writes the session (the project settings still apply).  If you delete `.blite.cfg`, blite does not
+`--no-session` neither reads nor writes the session (the project settings still apply).  If you delete `.blite.cfg`, Blite does not
 create it again.
 
 The session is one section per item:
@@ -135,13 +154,13 @@ The session is one section per item:
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
 columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
-At exit blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]`, `[bookmark]` and `[file]`),
+At exit Blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]`, `[bookmark]` and `[file]`),
 reading the file again first: `[settings]` and every other section, and the comments before the first section, are kept as the file
-holds them then, so changes you made to them while blite ran are not lost.  They move ahead of the session.  Comments inside the
-session's sections are not kept.  blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a
-read-only folder) leaves the old file as it was and is reported when blite exits.  A `.blite.cfg` blite cannot read is reported at
-start, and neither its settings nor its session are used; blite never writes it.  The `.blite-session` files of blite 1.6 and
-earlier are not read, and blite leaves them alone.
+holds them then, so changes you made to them while Blite ran are not lost.  They move ahead of the session.  Comments inside the
+session's sections are not kept.  Blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a
+read-only folder) leaves the old file as it was and is reported when Blite exits.  A `.blite.cfg` Blite cannot read is reported at
+start, and neither its settings nor its session are used; Blite never writes it.  The `.blite-session` files of Blite 1.6 and
+earlier are not read, and Blite leaves them alone.
 
 ## Go to routine (Ctrl+G)
 
@@ -170,7 +189,7 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
     sudo make install        # /usr/local/bin/blite + /usr/local/share/blite/nano-syntax
     make install PREFIX=~/.local     # or just for you
 
-blite finds the bundled nano syntax files next to the executable (`nano-syntax/`) or in `../share/blite/nano-syntax`, so both a
+Blite finds the bundled nano syntax files next to the executable (`nano-syntax/`) or in `../share/blite/nano-syntax`, so both a
 plain copy and `make install` work.
 
 **Cross-compiling** uses `zig cc` (`pip install ziglang`, or a zig from your package manager: `make ZIG="zig cc" ...`):
@@ -198,8 +217,8 @@ and publishes them as a GitHub release.
 
 ## C compared with C#
 
-blite was first written in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens, colors, syntax
-files and session format (blite 1.6's `.blite-session`; 1.7 changed both).
+Blite was first written in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens, colors, syntax
+files and session format (Blite 1.6's `.blite-session`; 1.7 changed both).
 
 Measured on the same Linux machine (x64), C# as Native AOT:
 
@@ -284,12 +303,12 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   Python and PowerShell, `//` or `#` inside a string is not mistaken for a comment.
 * **PHP** covers PHP 8: attributes (`#[...]`), `match`, enums, readonly, named arguments, heredoc/nowdoc strings, `//`, `#` and
   `/* */` comments, and variables in their own color. Ctrl+G lists classes, interfaces, traits, enums, functions and methods.
-* **nano's syntax files** (about 40 more languages: Java, JavaScript, Rust, Ruby, Perl, Lua, SQL, CSS, YAML, TeX …) come with blite
+* **nano's syntax files** (about 40 more languages: Java, JavaScript, Rust, Ruby, Perl, Lua, SQL, CSS, YAML, TeX …) come with Blite
   in the `nano-syntax` folder. Keep that folder next to `blite` / `blite.exe` (or, on Linux, in
-  `/usr/local/share/blite/nano-syntax` when blite is in `/usr/local/bin`). On Linux the installed nano's own files in
+  `/usr/local/share/blite/nano-syntax` when Blite is in `/usr/local/bin`). On Linux the installed nano's own files in
   `/usr/share/nano` are used first, so they match your system's nano.
 * **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
-  `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where blite 1.6 looked), take priority over everything else. To
+  `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where Blite 1.6 looked), take priority over everything else. To
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
   too.
 
@@ -339,14 +358,14 @@ search, restore and keystroke macro files. The mouse is not supported either.
 
 ## License
 
-blite is released under the BSD 3-Clause License; see `LICENSE`.
+Blite is released under the BSD 3-Clause License; see `LICENSE`.
 
 The `nano-syntax` folder is not part of that: it holds GNU nano's syntax files, which are licensed under the GNU General Public
-License, version 3 or later (see below). They are separate data files that blite reads when it runs; they are not compiled into it.
+License, version 3 or later (see below). They are separate data files that Blite reads when it runs; they are not compiled into it.
 
 ## Credits
 
-blite was designed by Mikael Egevig and written by Claude, an AI model made by Anthropic, in a long conversation: first in Go, then
+Blite was designed by Mikael Egevig and written by Claude, an AI model made by Anthropic, in a long conversation: first in Go, then
 in C#, and finally in C99.
 
 To those who dislike "AI slop": Try out a capable model like Claude Opus 5.5! I scorned AI for a long time because I only tried
@@ -357,7 +376,7 @@ in situations Claude couldn't try itself: a real Windows console, an SSH session
 
 ### GNU nano
 
-blite's syntax coloring is built on the work of the **GNU nano** project (<https://nano-editor.org/>). blite reads nano's `.nanorc`
+Blite's syntax coloring is built on the work of the **GNU nano** project (<https://nano-editor.org/>). Blite reads nano's `.nanorc`
 syntax format, its color names and its 256-color shade numbers. The `dark` theme copies nano's default look.
 
 The `nano-syntax` folder in the release package holds the syntax files of **GNU nano 9.2**, unchanged, as shipped by Ubuntu 26.10
@@ -368,7 +387,7 @@ The `nano-syntax` folder in the release package holds the syntax files of **GNU 
 
 and are distributed under the **GNU General Public License, version 3 or later**. The full license text is in
 `nano-syntax/COPYING`, and some files name their original authors in their headers. You can get nano's source, including these
-files, from <https://nano-editor.org/dist/>. The files are read by blite as data. blite's built-in syntax definitions use nano's
+files, from <https://nano-editor.org/dist/>. The files are read by Blite as data. Blite's built-in syntax definitions use nano's
 format and share some short, generic patterns with nano's files, such as a language's keyword list, the quoted-string pattern and
 the trailing-whitespace rule.
 

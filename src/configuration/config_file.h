@@ -7,16 +7,16 @@
 
 /* The project file, in a project's top folder. */
 #define CONFIG_FILE_PROJECT_NAME ".blite.cfg"
-/* The global file, in the user's blite folder (see user_folder.h). */
+/* The global file, in the user's Blite folder (see user_folder.h). */
 #define CONFIG_FILE_GLOBAL_NAME "blite.cfg"
 
 /*
- * A blite configuration file, read once at start. Both kinds are key = value files (see key_value_file.h) that only the user
- * creates; blite never does:
+ * A Blite configuration file, read once at start. Both kinds are key = value files (see key_value_file.h) that only the user
+ * creates; Blite never does:
  *
- *   - the global file, ~/.config/blite/blite.cfg, holds the user's own [settings]. blite only reads it.
+ *   - the global file, ~/.config/blite/blite.cfg, holds the user's own [settings]. Blite only reads it.
  *   - a project file, ".blite.cfg" in a project's top folder, may override [settings] for the project and holds its session
- *     (see session.h), which blite writes at exit.
+ *     (see session.h), which Blite writes at exit.
  *
  * The settings and the session each take what they need from the parsed file.
  */

@@ -1,6 +1,7 @@
 #ifndef BLITE_EDITOR_H
 #define BLITE_EDITOR_H
 
+#include "application/command_line.h"
 #include "application/editor_settings.h"
 #include "configuration/config_file.h"
 #include "documents/cursor_position.h"
@@ -94,11 +95,11 @@ typedef struct Editor
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);
 void editor_free(Editor *editor);
 /*
- * Opens the files (or the session's buffers) and creates the first window. The session comes from `project` (NULL: no
- * project file); `messages` (such as problems with the project file) are shown on the status line with any of its own.
+ * Opens the command line's files (or, without any, the session's buffers), then the global file's [startup] files, and
+ * creates the first window. The session comes from `project` (NULL: no project file). The command line's messages (such as
+ * problems with the configuration files) are shown on the status line with any of the editor's own.
  */
-void editor_start(Editor *editor, const StringList *file_specifications, int start_line, const ConfigFile *project,
-                  const StringList *messages);
+void editor_start(Editor *editor, const CommandLine *command_line, const ConfigFile *project);
 void editor_run(Editor *editor);
 void editor_dispatch(Editor *editor, InputEvent *input);
 void editor_request_quit(Editor *editor);

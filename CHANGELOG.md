@@ -6,19 +6,22 @@
   the text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
 - The environment variable `BFLAGS` is now `BLITE_FLAGS`, so it cannot clash with other BRIEF-like editors; `BFLAGS` is no longer
   read.
-- Projects: a folder becomes a project when you create the file `.blite.cfg` in it (`touch .blite.cfg`).  blite uses the first one
-  it finds in the folder it starts in or a folder above, so the project is the same anywhere in it.  blite never creates the file.
+- Projects: a folder becomes a project when you create the file `.blite.cfg` in it (`touch .blite.cfg`).  Blite uses the first one
+  it finds in the folder it starts in or a folder above, so the project is the same anywhere in it.  Blite never creates the file.
 - A global configuration file, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`), holds your own
   settings in a `[settings]` section: `tab-width`, `use-tabs`, `auto-indent`, `backups`, `syntax-coloring`, `ruler`, `theme` and
-  `colors`.  blite only reads it.
+  `colors`.  Blite only reads it.
 - Project settings: a `[settings]` section in a project's `.blite.cfg` overrides them for the project.  Settings are applied in
   the order `BLITE_FLAGS`, global file, project file, command line, each overriding the ones before.  Unknown settings and bad
   values are reported at start, named by their file.
+- `[startup]` in the global `blite.cfg` names files to open at every start (`open = "~/notes/TODO.md"`), after the command
+  line's files or the session's buffers.
+- Paths in the configuration files use `/` on every system and `~` for the home folder.
 - On Windows, your own syntax files are also read from `%USERPROFILE%\.config\blite\syntax`, ahead of the folder next to
   `blite.exe` and `%APPDATA%\blite\syntax`.
-- Sessions are kept only for projects, in `.blite.cfg`; without the file blite writes nothing.  At exit blite rewrites only the
-  session's sections, reading the file again first, so `[settings]` and any other section (also when changed while blite ran) and
-  the comments before the first section are kept.  A `.blite.cfg` blite cannot read is reported and never written.
+- Sessions are kept only for projects, in `.blite.cfg`; without the file Blite writes nothing.  At exit Blite rewrites only the
+  session's sections, reading the file again first, so `[settings]` and any other section (also when changed while Blite ran) and
+  the comments before the first section are kept.  A `.blite.cfg` Blite cannot read is reported and never written.
 - A new session format: plain key = value sections with quoted paths, so any file name works, including names with tabs, quotes or
   backslashes.  The `.blite-session` files of 1.6 and earlier are not read, and are left alone.
 - A session only records files inside its project folder and subfolders, and ignores paths in the file that lead outside them, so a
@@ -28,7 +31,7 @@
 - The session remembers the cursor position of every file edited in the project that still exists, with no limit of 200, including
   buffers deleted with Ctrl+Minus before exit.
 - The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder) leaves
-  the old session intact; the failure is reported when blite exits.  Buffers of the session that can no longer be read are reported
+  the old session intact; the failure is reported when Blite exits.  Buffers of the session that can no longer be read are reported
   at start.
 - Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 

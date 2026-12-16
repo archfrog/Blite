@@ -123,3 +123,37 @@ os.remove(cfg)
 start(['eleven.txt'], cwd=d + '/sub', env=GLOBAL, cols=150)
 print('9', re.sub(r'\s{3,}.*$', '', e.status().strip()).replace(d, 'D'))
 e.send(alt('x')); e.wait_exit()
+
+# 10. [startup] in the global file: files opened at every start, after the command line's files or the session's buffers,
+#     without taking the current window. "~" is the home folder; missing files, relative paths and unknown keys are reported,
+#     and [startup] in a project file is not read.
+home = '/tmp/t_settings_home'                           # outside the project, as a real home folder would be
+shutil.rmtree(home, ignore_errors=True)
+os.makedirs(home + '/notes')
+open(home + '/todo.md', 'w').write('- [ ] remember\n')
+open(home + '/notes/a.md', 'w').write('a\n')
+open(home + '/notes/b.md', 'w').write('b\n')
+open(global_cfg, 'w').write('[startup]\nopen = "~/todo.md"\nopen = "~/notes/*.md"\nopen = "~/missing.md"\nopen = "notes/a.md"\n'
+                            'file = "~/todo.md"\n')
+open(cfg, 'w').write('[startup]\nopen = "~/todo.md"\n')
+STARTUP = dict(GLOBAL, HOME=home)
+e = None
+start(['b.txt'], cwd=d + '/sub', env=STARTUP, cols=250)
+print('10 with a file:', re.sub(r'\s{3,}UTF-8.*$', '', e.status().strip()).replace(d, 'D'))
+print('10 current:', e.line(0).strip('═ '), '| buffers:', [
+    m.group(1).strip() for line in (e.send(alt('b')) or e.screen.display)
+    for m in [re.search(r'\d\)\s+(\S+)', line)] if m])
+e.send('esc'); e.send(alt('x')); e.wait_exit()
+open(cfg, 'w').write('')
+start([], cwd=d + '/sub', env=STARTUP, cols=250)
+e.send(alt('x')); e.wait_exit()
+start([], cwd=d + '/sub', env=STARTUP, cols=250)
+print('10 no session buffers, current:', e.line(0).strip('═ '))
+e.send(alt('x')); e.wait_exit()
+print('10 session paths:', [line for line in open(cfg).read().splitlines() if line.startswith('path')])
+os.remove(cfg)
+open(global_cfg, 'w').write('[startup]\nopen = "~/todo.md"\n')
+start([], cwd=d + '/sub', env=STARTUP)
+print('10 alone:', e.line(0).strip('═ '), '|', e.status().strip()[:20])
+e.send(alt('x')); e.wait_exit()
+shutil.rmtree(home, ignore_errors=True)

@@ -13,7 +13,7 @@
 #define SESSION_FORMAT_VERSION 2
 
 /*
- * What blite remembers about one project, kept in its project file ".blite.cfg" (see config_file.h). Without a project file
+ * What Blite remembers about one project, kept in its project file ".blite.cfg" (see config_file.h). Without a project file
  * there is no session.
  *
  * The session holds the open buffers and the current one, the window layout (splits, sizes, zoom, and each window's file and
@@ -52,7 +52,7 @@ void session_update(Session *session, const PointerList *documents, const Docume
                     const BookmarkTable *bookmarks);
 /*
  * Writes the session into the project file, through a temporary file that replaces it in one step, so a failed save leaves
- * the old file as it was. Nothing is written if the file was deleted while blite ran (a session is kept only on request); a
+ * the old file as it was. Nothing is written if the file was deleted while Blite ran (a session is kept only on request); a
  * file that can no longer be read is left alone, with an error. Returns 0, or -1 with a message in *error (malloc'd).
  */
 int session_save(const Session *session, char **error);

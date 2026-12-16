@@ -40,16 +40,10 @@ struct Session
 
 /* ---- paths ---- */
 
+/* A path from the file ("/" separators; relative to the project folder, or "~/..." or absolute) as a full native path. */
 static char *full_path_of(const Session *session, const char *stored_path)
 {
-    char *native = mem_strdup(stored_path);
-    for (char *p = native; *p != '\0'; p++)
-    {
-        if (*p == '/')
-        {
-            *p = fs_separator();
-        }
-    }
+    char *native = file_names_from_portable(stored_path);
     char *joined = fs_is_rooted(native) ? mem_strdup(native) : fs_join(session->folder, native);
     char *full = fs_full_path(joined);
     free(joined);
@@ -57,8 +51,16 @@ static char *full_path_of(const Session *session, const char *stored_path)
     return full;
 }
 
+/*
+ * A full path as the file stores it: relative to the project folder, with "/" separators. (Only files inside the project
+ * are recorded; anything else would be written as file_names_to_portable gives it, "~/..." or absolute.)
+ */
 static char *stored_path_of(const Session *session, const char *full_path)
 {
+    if (!fs_is_inside(session->folder, full_path))
+    {
+        return file_names_to_portable(full_path);
+    }
     char *relative = fs_relative_path(session->folder, full_path);
     for (char *p = relative; *p != '\0'; p++)
     {
@@ -300,7 +302,7 @@ static SessionLayoutNode *read_layout(const Session *session, const KeyValueSect
     return root;
 }
 
-/* The file's first [session] section if it is of the version this blite writes, otherwise NULL. */
+/* The file's first [session] section if it is of the version this Blite writes, otherwise NULL. */
 static const KeyValueSection *current_format_section(const KeyValueFile *file)
 {
     int count = key_value_file_section_count(file);
@@ -354,7 +356,7 @@ static void read_file(Session *session, const KeyValueFile *file)
         {
             layout_sections[layout_count++] = section;
         }
-        /* Other sections (settings, or from a later blite) are not the session's; session_save keeps them. */
+        /* Other sections (settings, or from a later Blite) are not the session's; session_save keeps them. */
     }
     session->layout = read_layout(session, layout_sections, layout_count);
     free(layout_sections);
@@ -628,7 +630,7 @@ static void write_layout(const Session *session, KeyValueWriter *writer, const S
 
 /*
  * Copies what is not the session's from the project file as it is now (`text`, parsed as `file`): the comments before the
- * first section and every other section, so changes made to them while blite ran (in blite itself, say) are kept.
+ * first section and every other section, so changes made to them while Blite ran (in Blite itself, say) are kept.
  */
 static void write_kept_text(KeyValueWriter *writer, const KeyValueFile *file, const char *text)
 {
@@ -705,7 +707,7 @@ int session_save(const Session *session, char **error)
     *error = NULL;
     if (!fs_file_exists(session->path))
     {
-        return 0; /* deleted while blite ran: a session is only kept on request */
+        return 0; /* deleted while Blite ran: a session is only kept on request */
     }
     size_t length;
     char *text = fs_read_all(session->path, &length);

@@ -1,4 +1,4 @@
-# blite tests
+# Blite tests
 
 These tests drive the real editor in a pseudo-terminal, send it keys, and read the screen with
 [pyte](https://github.com/selectel/pyte), a terminal emulator written in Python. They run on Linux and other Unix systems, not on
@@ -30,13 +30,13 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
 | `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks, positions of closed files), odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, and writing nothing without the file or when it cannot be read |
-| `t_settings.py` | Settings: the global `blite.cfg`, `BLITE_FLAGS` (the old `BFLAGS` ignored), a project's `[settings]` found from a subfolder, the command line winning over both, several `[settings]` sections, backups, bad settings reported in one message, and `[settings]` edited while blite runs kept by the session save |
+| `t_settings.py` | Settings: the global `blite.cfg`, `BLITE_FLAGS` (the old `BFLAGS` ignored), a project's `[settings]` found from a subfolder, the command line winning over both, several `[settings]` sections, backups, bad settings reported in one message, `[settings]` edited while Blite runs kept by the session save, and the global `[startup]` files (with `~`, wildcards, missing files, and never recorded in a project's session) |
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
-| `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()`. blite runs without the user's own configuration (`XDG_CONFIG_HOME` points to an empty folder, `BLITE_FLAGS` is cleared) unless a test sets them |
+| `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()`. Blite runs without the user's own configuration (`XDG_CONFIG_HOME` points to an empty folder, `BLITE_FLAGS` is cleared) unless a test sets them |
 | `fixtures/` | Files used by `t_compare.py` |
 | `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 965 patterns (the syntax files of nano 7.2 and 9.2, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |
 | `regex/extract.py` | Collects the patterns of syntax files into `patterns.txt` |
-| `regex/cs/` | The .NET program that produced `expected.out`, using the `PosixRegex` class of blite's earlier C# version (`dotnet run -p:BliteSource=path/to/csharp-source -- ../patterns.txt ../samples.txt out.txt`) |
+| `regex/cs/` | The .NET program that produced `expected.out`, using the `PosixRegex` class of Blite's earlier C# version (`dotnet run -p:BliteSource=path/to/csharp-source -- ../patterns.txt ../samples.txt out.txt`) |
 | `extra/cellcmp.py` | One screen with a theme and color depth, dumped cell by cell |
 | `extra/sesscmp.py` | Wildcard opening, a session save, and restoring it |
 | `extra/bench.py` | Start-up time, memory, and an 18 MB / 200,000-line file |
@@ -54,11 +54,11 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 
 ## When a change is intended
 
-If you change what blite shows (a message, the status line), the suites report the difference. Check that the diff in
+If you change what Blite shows (a message, the status line), the suites report the difference. Check that the diff in
 `/tmp/<suite>.diff` is what you meant, then record the new output with `make expected`.
 
 ## Notes
 
 The suites use short waits between keys. On a slow or busy machine a rare spurious difference can come from reading the screen
-before blite finished drawing; run it again before suspecting a bug. The expected outputs come from a 100×30 terminal with
+before Blite finished drawing; run it again before suspecting a bug. The expected outputs come from a 100×30 terminal with
 `TERM=xterm-256color`, which the harness sets itself.

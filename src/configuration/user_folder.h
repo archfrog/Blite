@@ -2,7 +2,7 @@
 #define BLITE_USER_FOLDER_H
 
 /*
- * The user's blite folder, which holds the global blite.cfg and the user's own syntax files (.nanorc files in its "syntax"
+ * The user's Blite folder, which holds the global blite.cfg and the user's own syntax files (.nanorc files in its "syntax"
  * folder): ~/.config/blite on both Linux and Windows. On Linux, $XDG_CONFIG_HOME/blite if that variable is set; on Windows "~"
  * is %USERPROFILE%. Returns a malloc'd path, or NULL if the home folder is not known (no HOME or USERPROFILE).
  */

@@ -88,7 +88,7 @@ void general_help(void *context)
 void general_show_version(void *context)
 {
     status_bar_show(&((GeneralCommands *)context)->editor->status,
-                    "blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite, a BRIEF-style editor.  Keymap after BRIEF 3.1.");
+                    "Blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite, a BRIEF-style editor.  Keymap after BRIEF 3.1.");
 }
 
 void general_shell(void *context)

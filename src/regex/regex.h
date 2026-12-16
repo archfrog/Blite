@@ -2,7 +2,7 @@
 #define BLITE_REGEX_H
 
 /*
- * blite's own regular expression engine: a backtracking matcher over code
+ * Blite's own regular expression engine: a backtracking matcher over code
  * points, with the .NET syntax that nano patterns and BRIEF patterns are
  * translated to (see regex_parser.h). Matching gives up after a step limit,
  * like .NET's match timeout, so a pathological pattern cannot hang the editor.

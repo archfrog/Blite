@@ -1,7 +1,7 @@
 #ifndef BLITE_UNICODE_H
 #define BLITE_UNICODE_H
 
-/* Unicode character properties (the parts of .NET's Rune that blite uses). */
+/* Unicode character properties (the parts of .NET's Rune that Blite uses). */
 
 int unicode_is_valid(int code_point);
 int unicode_is_letter(int code_point);

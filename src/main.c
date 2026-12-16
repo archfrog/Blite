@@ -1,5 +1,5 @@
 /*
- * blite - BRIEF Lite, a BRIEF-style console editor for Linux and Windows.
+ * Blite - BRIEF Lite, a BRIEF-style console editor for Linux and Windows.
  * This is the C99 version of the C# program of the same name.
  */
 #include <stdio.h>
@@ -58,7 +58,7 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
         return 1;
     }
     Editor *editor = editor_new(terminal, &command_line->settings);
-    editor_start(editor, &command_line->files, command_line->start_line, project, &command_line->messages);
+    editor_start(editor, command_line, project);
     editor_run(editor);
     char *session_error = NULL;
     int session_result = editor_save_session(editor, &session_error);
@@ -93,7 +93,7 @@ int main(int argc, char **argv)
             print_line(stdout, command_line_usage);
             break;
         case START_SHOW_VERSION:
-            print_line(stdout, "blite " EDITOR_VERSION);
+            print_line(stdout, "Blite " EDITOR_VERSION);
             break;
         case START_CHECK_SYNTAX:
         {

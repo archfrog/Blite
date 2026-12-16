@@ -3,7 +3,7 @@
 
 #include "regex/regex.h"
 
-/* Converts the POSIX extended regular expressions used by nano to blite's regex syntax. */
+/* Converts the POSIX extended regular expressions used by nano to Blite's regex syntax. */
 
 /* Compiles a nano pattern; returns NULL if it cannot be used. */
 Regex *posix_regex_compile(const char *pattern, int ignore_case);

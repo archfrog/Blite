@@ -220,8 +220,8 @@ static void extend_definition(SyntaxLibrary *library, const StringList *words)
 }
 
 /*
- * The user's own syntax folders, the first one winning: "syntax" in the user's blite folder (see user_folder.h), and on
- * Windows also a "syntax" folder next to blite.exe and %APPDATA%\\blite\\syntax, where blite 1.6 looked.
+ * The user's own syntax folders, the first one winning: "syntax" in the user's Blite folder (see user_folder.h), and on
+ * Windows also a "syntax" folder next to blite.exe and %APPDATA%\\blite\\syntax, where Blite 1.6 looked.
  */
 static void user_folders(StringList *folders)
 {
@@ -245,7 +245,7 @@ static void user_folders(StringList *folders)
 #endif
 }
 
-/* Where the nano syntax files shipped with blite may be: "nano-syntax" next to the executable, or ../share/blite. */
+/* Where the nano syntax files shipped with Blite may be: "nano-syntax" next to the executable, or ../share/blite. */
 static void bundled_folders(StringList *folders)
 {
     char *base = fs_executable_directory();

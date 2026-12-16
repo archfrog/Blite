@@ -29,6 +29,7 @@ typedef struct CommandLine
     int start_line;
     char error_message[160];
     StringList messages;     /* problems found in the configuration files, to show when the editor starts */
+    StringList startup;      /* the global file's [startup] files: as written ("~/notes/TODO.md"), maybe wildcards */
 } CommandLine;
 
 extern const char *const command_line_usage;

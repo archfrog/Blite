@@ -13,9 +13,14 @@
 7 settings now: ['[settings]', 'tab-width = 4', 'ruler = 50']
 7 session written too: True
 7 next start: Ruler at column 50.
-8 global, no files: blite 1.6.1 — BRIEF Lite.  Alt+H for hel
+8 global, no files: Blite 1.6.1 — BRIEF Lite.  Alt+H for hel
 8 global | ruler: Ruler at column 30. | theme: Theme dark (nano's colors: light gray on black), 16 colors. | b'\tx\n'
 8 + BLITE_FLAGS | ruler: Ruler at column 30. | theme: Theme dark (nano's colors: light gray on black), 16 colors. | b'     x\n'
 8 + project | ruler: Ruler at column 50. | theme: Theme light (black on white), 16 colors. | b'\tx\n'
 8 global file unchanged: True
 9 D/config/blite/blite.cfg: ruler must be 1 to 9999 or off.  New file (unable to open eleven.txt).
+10 with a file: D/config/blite/blite.cfg: [startup] file notes/a.md must start with ~ or be a full path; unknown [startup] key file.  .blite.cfg: [startup] is only read from the global blite.cfg.  Startup file ~/missing.md not found.
+10 current: b.txt | buffers: ['b.txt', 'todo.md', 'a.md', 'b.md']
+10 no session buffers, current: /tmp/t_settings_home/todo.md
+10 session paths: []
+10 alone: /tmp/t_settings_home/todo.md | Blite 1.6.1 — BRIEF 

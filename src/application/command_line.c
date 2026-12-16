@@ -8,10 +8,11 @@
 
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/file_system.h"
 #include "rendering/themes.h"
 
 const char *const command_line_usage =
-    "blite \xE2\x80\x94 BRIEF Lite, a BRIEF-style console editor\n"
+    "Blite \xE2\x80\x94 BRIEF Lite, a BRIEF-style console editor\n"
     "\n"
     "usage: blite [options] [+line] [file ...]\n"
     "\n"
@@ -278,10 +279,46 @@ static void read_flags(StringList *flags)
 }
 
 /*
- * Applies a configuration file's [settings] sections, in order, and notes what is wrong with the file in one message, such as
- * ".blite.cfg: 1 line could not be read; unknown setting tab-size." (`name` is how the message names the file).
+ * Reads a [startup] section: "open = PATH" lines naming files to open at every start. A path must start with "~" or be
+ * absolute, since a relative one would depend on the folder Blite starts in.
  */
-static void apply_config_file(CommandLine *command_line, const ConfigFile *file, const char *name)
+static void read_startup(CommandLine *command_line, const KeyValueSection *section, StringList *problems)
+{
+    for (int i = 0; i < section->keys.length; i++)
+    {
+        const char *key = section->keys.data[i];
+        const char *path = section->values.data[i];
+        StringBuilder problem;
+        sb_init(&problem);
+        if (strcmp(key, "open") != 0)
+        {
+            sb_append_format(&problem, "unknown [startup] key %s", key);
+        }
+        else if (path[0] != '~' && !fs_is_rooted(path))
+        {
+            sb_append_format(&problem, "[startup] file %s must start with ~ or be a full path", path);
+        }
+        else
+        {
+            strlist_add(&command_line->startup, path);
+        }
+        if (problem.length > 0)
+        {
+            strlist_add_owned(problems, sb_take(&problem));
+        }
+        else
+        {
+            sb_free(&problem);
+        }
+    }
+}
+
+/*
+ * Applies a configuration file's [settings] sections, in order, and the global file's [startup] (`is_global`), and notes what
+ * is wrong with the file in one message, such as ".blite.cfg: 1 line could not be read; unknown setting tab-size." (`name` is
+ * how the message names the file).
+ */
+static void apply_config_file(CommandLine *command_line, const ConfigFile *file, const char *name, int is_global)
 {
     if (config_file_problem(file) != NULL)
     {
@@ -305,6 +342,17 @@ static void apply_config_file(CommandLine *command_line, const ConfigFile *file,
         if (strcmp(section->name, "settings") == 0)
         {
             editor_settings_read_section(&command_line->settings, section, &problems);
+        }
+        else if (strcmp(section->name, "startup") == 0)
+        {
+            if (is_global)
+            {
+                read_startup(command_line, section, &problems);
+            }
+            else
+            {
+                strlist_add(&problems, "[startup] is only read from the global blite.cfg");
+            }
         }
     }
     if (problems.length > 0)
@@ -330,6 +378,7 @@ void command_line_parse(CommandLine *command_line, const StringList *arguments, 
     editor_settings_init(&command_line->settings);
     strlist_init(&command_line->files);
     strlist_init(&command_line->messages);
+    strlist_init(&command_line->startup);
     command_line->start_line = 0;
     command_line->error_message[0] = '\0';
     StringList flags;
@@ -343,11 +392,11 @@ void command_line_parse(CommandLine *command_line, const StringList *arguments, 
     }
     if (global != NULL)
     {
-        apply_config_file(command_line, global, config_file_path(global));
+        apply_config_file(command_line, global, config_file_path(global), 1);
     }
     if (project != NULL)
     {
-        apply_config_file(command_line, project, CONFIG_FILE_PROJECT_NAME);
+        apply_config_file(command_line, project, CONFIG_FILE_PROJECT_NAME, 0);
     }
     parse_arguments(command_line, arguments);
 }
@@ -356,4 +405,5 @@ void command_line_free(CommandLine *command_line)
 {
     strlist_free(&command_line->files);
     strlist_free(&command_line->messages);
+    strlist_free(&command_line->startup);
 }

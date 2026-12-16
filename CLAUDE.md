@@ -1,4 +1,4 @@
-# CLAUDE.md: working on blite
+# CLAUDE.md: working on Blite
 
 This file is for Claude (and other coding agents) working in this repository. It records how the project is built and tested, the
 conventions the code follows, and the decisions already made, so that a new session doesn't have to rediscover them. Read it fully
@@ -6,13 +6,16 @@ before changing anything.
 
 ## The project and its owner
 
-blite (BRIEF Lite) is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
+Blite (BRIEF Lite) is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
 programmer's editor. It has multiple buffers, tiled windows, BRIEF's virtual cursor, UTF-8, nano-compatible syntax coloring,
 256-color themes, Go to routine (Ctrl+G) and per-project sessions. It has no macro language, on purpose.
 
 The owner is **Mikael Egevig**, a Danish developer who used BRIEF for years. He knows C well (6-8 years professionally) and C#
 well, and wants:
 
+- **The name:** the project is **Blite**; `blite` (lowercase, in code formatting) is only the program file's base name — the
+  command, `blite.exe` — and appears in file names and paths (`blite.cfg`, `.blite.cfg`, `~/.config/blite`). Write "Blite
+  reads the file", but "start `blite` without file names".
 - **US English** in everything: code, comments, messages, docs ("color", "gray", "recognize", "canceled", "neighbor").
 - Faithfulness to BRIEF. When BRIEF did something a particular way, that is the default answer. He is the authority on how BRIEF
   behaved; ask him.
@@ -21,7 +24,7 @@ well, and wants:
 - Short, direct answers. He tests on real machines (CachyOS and Ubuntu Server on x64, Windows on x64/ARM64) and reports back with
   screenshots.
 
-The project history: blite was written first in Go, then in C# (.NET), and is now C99. The C version started as a line-by-line port
+The project history: Blite was written first in Go, then in C# (.NET), and is now C99. The C version started as a line-by-line port
 of C# 1.5.2 and behaved identically, cell for cell. The C version is the only one now.
 
 ## Build, test, check
@@ -64,11 +67,11 @@ repository's `.venv` (never a global folder, never plain pip):
 
 - `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`, `t_win`, `t_session`, `t_settings` and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
-- When a change is intended to alter what blite shows (a message, the status line, a list's layout), check the diff is exactly
+- When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
 - `tests/t_compare.py` compares every screen cell (text and colors) of two builds over 10 scenarios:
   `OLD_BIN=... NEW_BIN=... python3 tests/t_compare.py`. Use it to prove a refactoring changes nothing.
-- `tests/harness.py` has the `Ed` class for ad-hoc checks: start blite with arguments, `send()` keys (`ctrl('g')`, `alt('b')`, raw
+- `tests/harness.py` has the `Ed` class for ad-hoc checks: start Blite with arguments, `send()` keys (`ctrl('g')`, `alt('b')`, raw
   escape sequences), `pump()`, then read `screen.display`. Writing a short script with it is the best way to look at what a change
   does on screen.
 - Tests use short waits; a rare spurious diff on a busy machine can be a screen read before drawing finished. Rerun before
@@ -128,38 +131,42 @@ Alt+H help text and README.md with it.
 
 - **Status line**, right side: mode flags (`Ovr`, `Rec`/`Paused`), then `*` if the buffer is modified (a fixed two-column slot so
   nothing shifts), then the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and line endings (`LF`/`CRLF`), then `Line:` and `Col:`.
-  There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and blite now sleeps until input instead of waking
+  There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until input instead of waking
   every minute. Don't bring either back.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns).
-- **The project file** `.blite.cfg` makes a folder a project; only the user creates it (`touch .blite.cfg`). blite uses the first
+- **The project file** `.blite.cfg` makes a folder a project; only the user creates it (`touch .blite.cfg`). Blite uses the first
   one found going up from the folder it starts in (`src/configuration/project_file.h`); without one there are no project
-  settings, no session, and nothing is written. One deleted while blite runs is not created again, and one blite cannot read is
+  settings, no session, and nothing is written. One deleted while Blite runs is not created again, and one Blite cannot read is
   never written.
 - **Settings** come from `BLITE_FLAGS` (renamed from BRIEF's `BFLAGS` to avoid clashes with other BRIEF clones; `BFLAGS` is not
   read), then the global `~/.config/blite/blite.cfg` (on Windows under `%USERPROFILE%`; `$XDG_CONFIG_HOME/blite` on Linux if
   set; `src/configuration/user_folder.h`), then the project file's `[settings]`, then the command line, each overriding the one
   before. `BLITE_FLAGS` comes first because the global file is meant to replace it. Both files use named keys read by
-  `editor_settings_read_section`. blite never writes or creates the global file, and it holds no session. No per-file-type
-  settings yet. blite writes configuration files with LF only.
+  `editor_settings_read_section`. Blite never writes or creates the global file, and it holds no session. No per-file-type
+  settings yet. Blite writes configuration files with LF only.
+- **`[startup]`** in the global file lists files (`open = "~/..."`) opened at every start, always: also when a session is
+  restored or files are named on the command line. Few will use it (Mikael: a global TODO.md). Only in the global file.
+- **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,
+  `file_names_from_portable`); session paths are relative to the project folder.
 - **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
   `BLITE_FLAGS`.
 - **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every
   other section (and the comments before the first one) as the file holds them then. The session is key = value, format
   version 2, described in `src/sessions/session.h` and `key_value_file.h`. Every edited file that
   still exists is recorded, with no count limit, wherever its cursor is, but only files inside the project folder tree: paths
-  leading outside it are neither written nor read. A later change must keep reading version 2, or raise the version. blite
+  leading outside it are neither written nor read. A later change must keep reading version 2, or raise the version. Blite
   1.6's `.blite-session` files are not read.
-- **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by blite itself, on the command line and in Alt+E, identically on Linux and
+- **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by Blite itself, on the command line and in Alt+E, identically on Linux and
   Windows.
 
 ## Syntax files and the regex engine
 
 Details are in `.claude/rules/syntax-and-nano.md` and `.claude/rules/regex-engine.md`, which load when you work on the matching
 files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.2's syntax files (GPL-3) and must stay that way, with no local
-additions; the built-in syntaxes are blite's own; and `src/regex/` is blite's own engine, whose results must stay identical to
+additions; the built-in syntaxes are Blite's own; and `src/regex/` is Blite's own engine, whose results must stay identical to
 .NET's (`tests/regex/run.sh .`).
 
 ## Releases
@@ -175,8 +182,8 @@ Don't push, tag or publish without Mikael asking for it.
 
 ## Licensing
 
-blite's own files are BSD 3-Clause (`LICENSE`, copyright Mikael Egevig). `nano-syntax/` is GPL-3 (GNU nano's), distributed
-alongside as data that blite reads at run time, never compiled in. README.md credits nano and its authors; keep that section
+Blite's own files are BSD 3-Clause (`LICENSE`, copyright Mikael Egevig). `nano-syntax/` is GPL-3 (GNU nano's), distributed
+alongside as data that Blite reads at run time, never compiled in. README.md credits nano and its authors; keep that section
 accurate when nano-syntax changes.
 
 ## Where things are
