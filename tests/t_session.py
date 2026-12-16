@@ -131,7 +131,7 @@ shutil.rmtree(outside, ignore_errors=True)
 
 # 8. Where the project file is. Started in a subfolder, blite uses the one above, with paths from the project folder; the
 #    comments before the first section and other sections (settings) are kept, and stay the same over repeated exits.
-open(session, 'w').write('# my project\n\n[settings]\n# a comment of mine\ntab = 4\n\n\n')
+open(session, 'w').write('# my project\n\n[settings]\n# a comment of mine\ntab-width = 4\n\n\n')
 e = Ed(['other file.c', '../my file.txt'], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.4)
 e.send('down', 'down')
 e.send(alt('x')); e.wait_exit()
@@ -156,7 +156,7 @@ e.send(alt('x')); e.wait_exit()
 print('9 deleted while running:', os.path.exists(session))
 
 # 10. A project file blite cannot read is reported at start and never written.
-open(session, 'w').write('[settings]\ntab = 4\n')
+open(session, 'w').write('[settings]\ntab-width = 4\n')
 os.chmod(session, 0)
 try:
     e = Ed(['my file.txt'], cwd=d, cols=130, rows=20); e.pump(0.4)

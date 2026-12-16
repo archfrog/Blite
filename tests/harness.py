@@ -28,7 +28,8 @@ class Ed:
         pid, fd = pty.fork()
         if pid == 0:
             if cwd: os.chdir(cwd)
-            e = dict(os.environ, TERM='xterm-256color')
+            # Not the user's own configuration: no global blite.cfg or syntax files, no BLITE_FLAGS (a test can set them).
+            e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS='')
             if env: e.update(env)
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)
         self.pid, self.fd = pid, fd

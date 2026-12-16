@@ -1,0 +1,125 @@
+from harness import *
+import os, re, shutil
+
+# Settings: BLITE_FLAGS, a project's [settings] in .blite.cfg, and the command line, each overriding the one before; reporting
+# bad settings; and keeping [settings] edited while blite runs.
+d = '/tmp/t_settings'
+shutil.rmtree(d, ignore_errors=True)
+os.makedirs(d + '/sub')
+cfg = d + '/.blite.cfg'
+NO_FLAGS = {'BLITE_FLAGS': '', 'BFLAGS': ''}
+
+
+def start(args, cwd=d, env=None, cols=110):
+    global e
+    e = Ed(args, cwd=cwd, cols=cols, rows=16, env=dict(NO_FLAGS, **(env or {})))
+    e.pump(0.4)
+
+
+def f10(command):
+    """Runs an F10 command and returns the status line's message."""
+    e.send('f10'); e.type(command); e.send('enter')
+    return re.sub(r'\s{3,}.*$', '', e.status().strip())
+
+
+def typed_bytes(name, keys):
+    """Types into a new file, saves it, exits, and returns the file's bytes."""
+    for key in keys:
+        if key in K:
+            e.send(key)
+        else:
+            e.type(key)
+    e.send(alt('w')); e.send(alt('x')); e.wait_exit()
+    data = open(d + '/sub/' + name, 'rb').read()
+    os.remove(d + '/sub/' + name)
+    return data
+
+
+def report(label, name, keys):
+    print(label, '| ruler:', f10('ruler'), '| theme:', f10('theme'), '|', repr(typed_bytes(name, keys)))
+
+
+# 1. Defaults: no project file, and the old BFLAGS is not read.
+start(['one.txt'], cwd=d + '/sub', env={'BFLAGS': '-t -T4 -r10'})
+report('1 defaults', 'one.txt', ['\t', 'x', 'enter', 'y'])
+
+# 2. BLITE_FLAGS alone.
+start(['two.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '-t -T4 -r10 --theme dark'})
+report('2 BLITE_FLAGS', 'two.txt', ['\t', 'x', 'enter', 'y'])
+
+# 3. A project's [settings], found from a subfolder, override BLITE_FLAGS.
+open(cfg, 'w').write('# project\n[settings]\ntab-width = 2\nuse-tabs = no\nauto-indent = no\nruler = 20\ntheme = light\n'
+                     'colors = 16\n')
+start(['three.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '-T4 -r10 --theme dark'})
+report('3 project', 'three.txt', ['\t', 'x', 'enter', 'y'])
+
+# 4. The command line overrides both; -t and -n set as they always do, a later [settings] section wins over an earlier one.
+open(cfg, 'a').write('[settings]\ntab-width = 3\nruler = off\nuse-tabs = yes\n')
+start(['-T', '6', '--theme', 'mono', 'four.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '-T4'})
+report('4 command line', 'four.txt', ['\t', 'x'])
+
+# 5. Backups: on by default, off in the project.
+def backups_made(project_settings):
+    for name in os.listdir(d + '/sub'):
+        if name.endswith('.bak'):
+            os.remove(d + '/sub/' + name)
+    open(d + '/sub/b.txt', 'w').write('b\n')
+    open(cfg, 'w').write(project_settings)
+    start(['b.txt'], cwd=d + '/sub')
+    e.type('!'); e.send(alt('w')); e.send(alt('x')); e.wait_exit()
+    return sorted(name for name in os.listdir(d + '/sub') if name.endswith('.bak'))
+
+
+print('5 default:', backups_made(''), '| backups = no:', backups_made('[settings]\nbackups = no\n'))
+
+# 6. Bad settings are reported and skipped; the good ones still apply. --no-session does not turn settings off.
+open(cfg, 'w').write('[settings]\ntab-width = 40\nuse-tabs = maybe\nruler = 12\nthme = dark\ntheme = purple\ncolors = 24\n'
+                     'bad line\n')
+start(['--no-session', 'six.txt'], cwd=d + '/sub', cols=250)
+for part in re.sub(r'\s{3,}UTF-8.*$', '', e.status().strip()).split('; '):
+    print('6', part)
+print('6 ruler still set:', f10('ruler'))
+e.send(alt('x')); e.wait_exit()
+
+# 7. [settings] changed while blite runs (here in blite itself) survive the session save at exit.
+open(cfg, 'w').write('[settings]\ntab-width = 4\n')
+start(['a.txt', '.blite.cfg'])
+e.send(alt('n'))                                     # the .blite.cfg buffer
+e.send('cpgdn', 'end', 'enter'); e.type('ruler = 50')
+e.send(alt('w'))
+e.send(alt('x')); e.wait_exit()
+text = open(cfg).read()
+print('7 settings now:', re.search(r'\[settings\][^\[]*', text).group(0).split('\n')[:3])
+print('7 session written too:', '[session]' in text)
+start(['a.txt'])
+print('7 next start:', f10('ruler'))
+e.send(alt('x')); e.wait_exit()
+
+# 8. The global ~/.config/blite/blite.cfg ($XDG_CONFIG_HOME/blite here) overrides BLITE_FLAGS, which still sets what it does not;
+#    the project file overrides both. Session sections in the global file are not used, and blite never writes it.
+os.remove(cfg)
+config = d + '/config'
+os.makedirs(config + '/blite')
+global_cfg = config + '/blite/blite.cfg'
+global_text = ('# mine\n[settings]\ntab-width = 5\nruler = 30\ntheme = dark\ncolors = 16\n'
+               '[session]\nversion = 2\ncurrent = "/tmp/t_settings/sub/b.txt"\n[buffer]\npath = "/tmp/t_settings/sub/b.txt"\n')
+open(global_cfg, 'w').write(global_text)
+GLOBAL = {'XDG_CONFIG_HOME': config}
+start([], cwd=d + '/sub', env=GLOBAL)
+print('8 global, no files:', e.status().strip()[:40])
+e.send(alt('x')); e.wait_exit()
+start(['eight.txt'], cwd=d + '/sub', env=GLOBAL)
+report('8 global', 'eight.txt', ['\t', 'x'])
+start(['nine.txt'], cwd=d + '/sub', env=dict(GLOBAL, BLITE_FLAGS='-r40 -t'))
+report('8 + BLITE_FLAGS', 'nine.txt', ['\t', 'x'])
+open(cfg, 'w').write('[settings]\nruler = 50\ntheme = light\n')
+start(['ten.txt'], cwd=d + '/sub', env=dict(GLOBAL, BLITE_FLAGS='-r40'))
+report('8 + project', 'ten.txt', ['\t', 'x'])
+print('8 global file unchanged:', open(global_cfg).read() == global_text)
+
+# 9. A bad global setting is reported under the global file's name.
+open(global_cfg, 'w').write('[settings]\nruler = wide\n')
+os.remove(cfg)
+start(['eleven.txt'], cwd=d + '/sub', env=GLOBAL, cols=150)
+print('9', re.sub(r'\s{3,}.*$', '', e.status().strip()).replace(d, 'D'))
+e.send(alt('x')); e.wait_exit()

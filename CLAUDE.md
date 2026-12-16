@@ -62,8 +62,8 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`, `t_win`, `t_session` and diffs their output against
-  `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
+- `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`, `t_win`, `t_session`, `t_settings` and diffs their output
+  against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
 - `tests/t_compare.py` compares every screen cell (text and colors) of two builds over 10 scenarios:
@@ -134,11 +134,21 @@ Alt+H help text and README.md with it.
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns).
-- **Sessions:** kept in the project file `.blite.cfg`, which only the user creates (`touch .blite.cfg`): blite uses the first one
-  found going up from the folder it starts in, and without one keeps no session and writes nothing; one deleted while blite
-  runs is not created again, and one it cannot read is never written. The file will also hold per-project settings, so saving
-  rewrites only the session's sections and keeps every other section (and the comments before the first one) as it was. The
-  session is key = value, format version 2, described in `src/sessions/session.h` and `key_value_file.h`. Every edited file that
+- **The project file** `.blite.cfg` makes a folder a project; only the user creates it (`touch .blite.cfg`). blite uses the first
+  one found going up from the folder it starts in (`src/configuration/project_file.h`); without one there are no project
+  settings, no session, and nothing is written. One deleted while blite runs is not created again, and one blite cannot read is
+  never written.
+- **Settings** come from `BLITE_FLAGS` (renamed from BRIEF's `BFLAGS` to avoid clashes with other BRIEF clones; `BFLAGS` is not
+  read), then the global `~/.config/blite/blite.cfg` (on Windows under `%USERPROFILE%`; `$XDG_CONFIG_HOME/blite` on Linux if
+  set; `src/configuration/user_folder.h`), then the project file's `[settings]`, then the command line, each overriding the one
+  before. `BLITE_FLAGS` comes first because the global file is meant to replace it. Both files use named keys read by
+  `editor_settings_read_section`. blite never writes or creates the global file, and it holds no session. No per-file-type
+  settings yet. blite writes configuration files with LF only.
+- **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
+  `BLITE_FLAGS`.
+- **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every
+  other section (and the comments before the first one) as the file holds them then. The session is key = value, format
+  version 2, described in `src/sessions/session.h` and `key_value_file.h`. Every edited file that
   still exists is recorded, with no count limit, wherever its cursor is, but only files inside the project folder tree: paths
   leading outside it are neither written nor read. A later change must keep reading version 2, or raise the version. blite
   1.6's `.blite-session` files are not read.

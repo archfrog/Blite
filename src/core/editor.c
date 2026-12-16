@@ -286,20 +286,19 @@ static void restore_bookmarks(Editor *editor)
     }
 }
 
-void editor_start(Editor *editor, const StringList *file_specifications, int start_line)
+void editor_start(Editor *editor, const StringList *file_specifications, int start_line, const ConfigFile *project,
+                  const StringList *start_messages)
 {
     StringList messages;
     strlist_init(&messages);
+    for (int i = 0; i < start_messages->length; i++)
+    {
+        strlist_add(&messages, start_messages->data[i]);
+    }
     if (editor->settings->use_session)
     {
-        char *folder = fs_current_directory();
-        editor->session = session_find(folder);
-        free(folder);
+        editor->session = session_new(project);
         editor->documents->session = editor->session;
-        if (editor->session != NULL && session_problem(editor->session) != NULL)
-        {
-            strlist_add(&messages, session_problem(editor->session));
-        }
     }
     Document *first = NULL;
     int restores_session = file_specifications->length == 0 && editor->session != NULL;

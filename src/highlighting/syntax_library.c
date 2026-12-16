@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "builtin_syntaxes.h"
+#include "configuration/user_folder.h"
 #include "foundation/memory.h"
 #include "foundation/pointer_list.h"
 #include "foundation/string_builder.h"
@@ -218,8 +219,18 @@ static void extend_definition(SyntaxLibrary *library, const StringList *words)
     }
 }
 
+/*
+ * The user's own syntax folders, the first one winning: "syntax" in the user's blite folder (see user_folder.h), and on
+ * Windows also a "syntax" folder next to blite.exe and %APPDATA%\\blite\\syntax, where blite 1.6 looked.
+ */
 static void user_folders(StringList *folders)
 {
+    char *user_folder = user_folder_path();
+    if (user_folder != NULL)
+    {
+        strlist_add_owned(folders, fs_join(user_folder, "syntax"));
+        free(user_folder);
+    }
 #ifdef _WIN32
     char *executable_folder = fs_executable_directory();
     strlist_add_owned(folders, fs_join(executable_folder, "syntax"));
@@ -231,22 +242,6 @@ static void user_folders(StringList *folders)
         strlist_add_owned(folders, fs_join(blite, "syntax"));
         free(blite);
     }
-#else
-    const char *config = getenv("XDG_CONFIG_HOME");
-    char *config_folder;
-    if (config == NULL || config[0] == '\0')
-    {
-        const char *home = getenv("HOME");
-        config_folder = fs_join(home != NULL ? home : ".", ".config");
-    }
-    else
-    {
-        config_folder = mem_strdup(config);
-    }
-    char *blite = fs_join(config_folder, "blite");
-    strlist_add_owned(folders, fs_join(blite, "syntax"));
-    free(blite);
-    free(config_folder);
 #endif
 }
 

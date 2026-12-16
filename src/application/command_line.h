@@ -1,8 +1,12 @@
 #ifndef BLITE_COMMAND_LINE_H
 #define BLITE_COMMAND_LINE_H
 
+#include "configuration/config_file.h"
 #include "editor_settings.h"
 #include "foundation/string_list.h"
+
+/* The environment variable that holds options given before the command line's. */
+#define COMMAND_LINE_FLAGS_VARIABLE "BLITE_FLAGS"
 
 typedef enum StartAction
 {
@@ -13,7 +17,10 @@ typedef enum StartAction
     START_REPORT_ERROR,
 } StartAction;
 
-/* The parsed command line (BFLAGS first, then the arguments). */
+/*
+ * The parsed command line: BLITE_FLAGS, then the global file's [settings], then the project file's [settings], then the
+ * arguments.
+ */
 typedef struct CommandLine
 {
     StartAction action;
@@ -21,11 +28,17 @@ typedef struct CommandLine
     StringList files;
     int start_line;
     char error_message[160];
+    StringList messages;     /* problems found in the configuration files, to show when the editor starts */
 } CommandLine;
 
 extern const char *const command_line_usage;
 
-void command_line_parse(CommandLine *command_line, const StringList *arguments);
+/*
+ * Parses the options in BLITE_FLAGS, then applies the [settings] of the global file `global` and then of `project`, then
+ * parses `arguments`; each one overrides the ones before it. `global` and `project` are NULL when there is no such file.
+ */
+void command_line_parse(CommandLine *command_line, const StringList *arguments, const ConfigFile *global,
+                        const ConfigFile *project);
 void command_line_free(CommandLine *command_line);
 
 #endif

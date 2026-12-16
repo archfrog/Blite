@@ -26,7 +26,9 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     --no-session  don't restore or save the project's session
     --check-syntax  report syntax-file patterns that cannot be used
 
-Options can also be placed in the `BFLAGS` environment variable. Press **Alt+H** in the editor for the key summary.
+Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before blite 1.7), and settings in your global
+`blite.cfg` and a project's `.blite.cfg` (see [Configuration files](#configuration-files)).  Press **Alt+H** in the editor for the
+key summary.
 
 * **Linux:** any xterm-compatible terminal (GNOME Terminal, Konsole, xterm, kitty, Alacritty, Windows Terminal over ssh, the Linux
   console…). Alt must send ESC (the default almost everywhere; in xterm set `metaSendsEscape`).
@@ -48,9 +50,8 @@ itself. Names starting with `.` only match patterns that start with `.`. Alt+E a
 | `light` | Dark text on white, as in most Linux desktop editors; nano's colors are darkened to suit |
 | `mono` | The terminal's own text and background colors, with reverse video for the bars (old `--mono`) |
 
-To make a theme your default, put it in `BFLAGS`, e.g. `export BFLAGS="--theme dark"` in `~/.bashrc`, or `set BFLAGS=--theme dark`
-on Windows (System Properties → Environment Variables to make it permanent). **F10** `theme dark` switches theme while editing, and
-`theme` alone shows the current one.
+To make a theme your default, put `theme = dark` in the `[settings]` of your global `blite.cfg` (see [Configuration
+files](#configuration-files)).  **F10** `theme dark` switches theme while editing, and `theme` alone shows the current one.
 
 **256 colors.** Each theme has a 256-color version and a 16-color version. The 256-color themes use the fixed part of the xterm
 palette, so they look the same in every terminal regardless of its color settings, and syntax colors that would be hard to read on
@@ -67,30 +68,60 @@ blite picks the color depth like this:
 **Over SSH** the colors are produced by the terminal on your own computer; the server only sends escape sequences. ssh forward your
 terminal's `TERM`, so it works automatically from Windows Terminal, GNOME Terminal, macOS Terminal and others that report
 `xterm-256color`. PuTTY reports plain `xterm` unless you change *Connection → Data → Terminal-type string* to `xterm-256color`;
-alternatively put `--colors 256` in `BFLAGS` on the server. Inside tmux or screen, make sure their `TERM` is a `256color` variant.
+alternatively put `colors = 256` in your global `blite.cfg` on the server. Inside tmux or screen, make sure their `TERM` is a
+`256color` variant.
 
 ## Ruler
 
 `-r N` draws a vertical ruler at column N, as nano's guide stripe does, so you can see where to break long lines: with `-r 132`,
 text in column 132 or beyond is past the ruler.  The ruler column gets a background of its own in each theme (reverse video in
 mono), and in 256 colors the text in it keeps its syntax colors.  A marked block and the search highlight are drawn over it.  Put
-it in `BFLAGS` to always have it, and use **F10** `ruler 132`, `ruler off` or `ruler` (shows the current column) while editing.
+`ruler = 132` in the `[settings]` of your global `blite.cfg` (or a project's `.blite.cfg`) to always have it, and use **F10**
+`ruler 132`, `ruler off` or `ruler` (shows the current column) while editing.
 
-## Sessions
+## Configuration files
 
-blite keeps a session only for a project that asks for one: create an empty file named `.blite.cfg` in the project's top
-folder (`touch .blite.cfg`).  blite looks for it in the folder you start it in and then in each folder above, and uses the first
-one it finds; without one it keeps no session and writes nothing.  The same file will also hold per-project settings.
+blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start comments).  You create
+them; blite never does, and without them it simply uses its defaults.
 
-When you exit, blite writes the session into `.blite.cfg`.  It records the open buffers and which one was current, the windows
-(how they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and the cursor position
-in every file of the project you have edited that still exists.  Only files inside the project folder and its subfolders are
-recorded, and blite ignores any path in the file that leads outside them, so a project file that came with someone else's project
-cannot open your other files.  Start `blite` without file names, anywhere in the project, to get it all back.  Files you name on
-the command line open where you left them; `+N` still wins.  Paths are stored relative to the project folder, so a project can be
-moved.  `--no-session` neither reads nor writes the session.  If you delete `.blite.cfg`, blite does not create it again.
+* **The global file**, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`; on Linux
+  `$XDG_CONFIG_HOME/blite/blite.cfg` if that is set), holds your own settings.  blite only reads it.
+* **A project file**, `.blite.cfg`, makes a folder a project: create it in the project's top folder (`touch .blite.cfg`).  blite
+  looks for it in the folder you start it in and then in each folder above, and uses the first one it finds, so the project is the
+  same anywhere in it.  It can override your settings for the project, and blite keeps the project's session in it.
 
-The file is plain text you can read and edit, one section per item:
+blite writes the files it writes with LF line ends only; it reads files with CRLF too.
+
+### Settings
+
+A `[settings]` section sets options.  They are applied in this order, each overriding the ones before: `BLITE_FLAGS`, the global
+file, the project file, and last the options on the command line.
+
+    [settings]
+    tab-width = 4            # -T 4
+    use-tabs = no            # insert spaces instead of tab characters (-t)
+    auto-indent = yes        # no: -n
+    backups = no             # .bak files (-b)
+    syntax-coloring = yes    # -y
+    ruler = 132              # -r 132; off for none
+    theme = dark             # --theme
+    colors = 256             # --colors
+
+Leave out what you don't want to change.  An unknown setting or a bad value is reported on the status line when blite starts, named
+by the file it is in, and the other settings still apply.  Settings are read when blite starts.
+
+### Sessions
+
+When you exit, blite writes the session into `.blite.cfg`.  It records the open buffers and which one was current, the windows (how
+they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and the cursor position in
+every file of the project you have edited that still exists.  Only files inside the project folder and its subfolders are recorded,
+and blite ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open
+your other files.  Start `blite` without file names, anywhere in the project, to get it all back.  Files you name on the command
+line open where you left them; `+N` still wins.  Paths are stored relative to the project folder, so a project can be moved.
+`--no-session` neither reads nor writes the session (the project settings still apply).  If you delete `.blite.cfg`, blite does not
+create it again.
+
+The session is one section per item:
 
     [session]
     version = 2
@@ -104,12 +135,13 @@ The file is plain text you can read and edit, one section per item:
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
 columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
-At exit blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]`, `[bookmark]` and `[file]`):
-every other section, and the comments before the first section, are kept as they were, though they move ahead of the session.
-Comments inside the session's sections are not kept.  blite writes a new file and then replaces the old one with it, so a failed
-save (a full disk, a read-only folder) leaves the old file as it was and is reported when blite exits.  A `.blite.cfg` blite cannot
-read is reported at start and never written.  The `.blite-session` files of blite 1.6 and earlier are not read, and blite leaves
-them alone.
+At exit blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]`, `[bookmark]` and `[file]`),
+reading the file again first: `[settings]` and every other section, and the comments before the first section, are kept as the file
+holds them then, so changes you made to them while blite ran are not lost.  They move ahead of the session.  Comments inside the
+session's sections are not kept.  blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a
+read-only folder) leaves the old file as it was and is reported when blite exits.  A `.blite.cfg` blite cannot read is reported at
+start, and neither its settings nor its session are used; blite never writes it.  The `.blite-session` files of blite 1.6 and
+earlier are not read, and blite leaves them alone.
 
 ## Go to routine (Ctrl+G)
 
@@ -197,7 +229,8 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | Folder | What lives there |
 |---|---|
 | `src/main.c` | Entry point: parses the command line, opens the terminal, runs the editor |
-| `application/` | `command_line` (options and BFLAGS), `editor_settings` |
+| `application/` | `command_line` (options and BLITE_FLAGS), `editor_settings` (the options, and reading `[settings]`) |
+| `configuration/` | `config_file` (reading `blite.cfg` and finding `.blite.cfg`), `user_folder` (`~/.config/blite`), `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
 | `core/` | `editor` (owns everything, main loop, key dispatch), `document_list`, `wildcards`, `file_names` |
 | `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands`, `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
 | `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, positions and marks |
@@ -209,7 +242,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
 | `dialogs/` | `prompter`, `popup_list`, `file_name_completer`, `help_text` |
 | `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
-| `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark`, `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
+| `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark` |
 | `input/` | `input_queue`, `keystroke_recorder` |
 | `terminals/` | `terminal` (the interface) and key events; `unix/` (termios, poll, escape-sequence parser) and `windows/` (console API, key decoding) |
 | `characters/` | Unicode categories, case mapping and display widths (`unicode_tables.c` is generated by `tools/gen_unicode.py`) |
@@ -255,9 +288,10 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   in the `nano-syntax` folder. Keep that folder next to `blite` / `blite.exe` (or, on Linux, in
   `/usr/local/share/blite/nano-syntax` when blite is in `/usr/local/bin`). On Linux the installed nano's own files in
   `/usr/share/nano` are used first, so they match your system's nano.
-* **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (Linux), or in a `syntax` folder next to `blite.exe` or
-  `%APPDATA%\blite\syntax` (Windows), take priority over everything else. To replace a built-in definition, give your file the same
-  syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported too.
+* **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
+  `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where blite 1.6 looked), take priority over everything else. To
+  replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
+  too.
 
 The language is chosen by file name, or by the first line (e.g. `#!/bin/sh`). Alt+F shows which syntax is active. **F10**
 `syntax off`, `syntax on` or `syntax NAME` (e.g. `syntax csharp`) switches it for the current buffer, and `-y` starts with coloring

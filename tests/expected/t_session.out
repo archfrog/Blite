@@ -102,7 +102,7 @@ leftover files: []
 
 [settings]
 # a comment of mine
-tab = 4
+tab-width = 4
 
 [session]
 version = 2
@@ -124,5 +124,5 @@ leftover files: []
 8 unchanged by another exit: True
 9 without .blite.cfg: []
 9 deleted while running: False
-10 Cannot read PATH (Permission denied); the session will not be saved.        UTF-8 LF  Line
-10 kept: '[settings]\ntab = 4\n'
+10 Cannot read PATH (Permission denied); it is not used.                       UTF-8 LF  Line
+10 kept: '[settings]\ntab-width = 4\n'

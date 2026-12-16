@@ -24,14 +24,15 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 
 | File | What it does |
 |---|---|
-| `run_suites.sh [blite]` | Runs the five regression suites and compares their output with `expected/`. Prints `ok`, or where the diff is. |
+| `run_suites.sh [blite]` | Runs the six regression suites and compares their output with `expected/`. Prints `ok`, or where the diff is. |
 | `t_edit.py` | Virtual space, line paste, undo, indentation, scrap |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
 | `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks, positions of closed files), odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, and writing nothing without the file or when it cannot be read |
+| `t_settings.py` | Settings: the global `blite.cfg`, `BLITE_FLAGS` (the old `BFLAGS` ignored), a project's `[settings]` found from a subfolder, the command line winning over both, several `[settings]` sections, backups, bad settings reported in one message, and `[settings]` edited while blite runs kept by the session save |
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
-| `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()` |
+| `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()`. blite runs without the user's own configuration (`XDG_CONFIG_HOME` points to an empty folder, `BLITE_FLAGS` is cleared) unless a test sets them |
 | `fixtures/` | Files used by `t_compare.py` |
 | `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 965 patterns (the syntax files of nano 7.2 and 9.2, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |
 | `regex/extract.py` | Collects the patterns of syntax files into `patterns.txt` |

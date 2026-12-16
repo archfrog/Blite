@@ -1,12 +1,16 @@
 #ifndef BLITE_EDITOR_SETTINGS_H
 #define BLITE_EDITOR_SETTINGS_H
 
+#include "configuration/key_value_section.h"
+#include "foundation/string_list.h"
 #include "rendering/color_depth.h"
 
 /* The largest column -r and F10 ruler accept. */
 #define EDITOR_SETTINGS_MAX_RULER_COLUMN 9999
+/* The largest tab width -T accepts. */
+#define EDITOR_SETTINGS_MAX_TAB_WIDTH 32
 
-/* The options from the command line (and BFLAGS). */
+/* The options: from BLITE_FLAGS, then the global and the project file's [settings], then the command line. */
 typedef struct EditorSettings
 {
     int tab_width;
@@ -23,5 +27,21 @@ typedef struct EditorSettings
 } EditorSettings;
 
 void editor_settings_init(EditorSettings *settings);
+/*
+ * Applies a configuration file's [settings] section (`file_name` names the file in messages):
+ *
+ *     tab-width = 1..32            -T
+ *     use-tabs = yes | no          no: insert spaces instead of tab characters (-t)
+ *     auto-indent = yes | no       no: -n
+ *     backups = yes | no           .bak files (-b)
+ *     syntax-coloring = yes | no   -y
+ *     ruler = 1..9999 | off        -r
+ *     theme = brief | dark | light | mono
+ *     colors = 16 | 256
+ *
+ * A setting that is not given keeps its value. An unknown key or a bad value is skipped and described in `problems` (short
+ * phrases such as "unknown setting tab-size", for the caller to put together); the other settings still apply.
+ */
+void editor_settings_read_section(EditorSettings *settings, const KeyValueSection *section, StringList *problems);
 
 #endif

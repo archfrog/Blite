@@ -1,24 +1,35 @@
 # Changelog
 
 ## Blite 1.7.0 (2026.12.16) C99
-- A vertical ruler: `-r N` (also in `BFLAGS`) draws column N in a color of its own on every row, like nano's guide stripe, so you
-  can see where to break long lines.  F10 `ruler N`, `ruler off` and `ruler` change and show it while editing.  In 256 colors the
-  text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
-- Sessions are kept only for projects that ask for one, in the project file `.blite.cfg`: create it empty (`touch .blite.cfg`)
-  in the project's top folder.  blite uses the first one it finds in the folder it starts in or a folder above, so the session
-  is the same anywhere in the project, and without one it writes nothing.  blite never creates the file, keeps the sections in it
-  that are not the session's (for per-project settings to come), and does not write a file it cannot read.
-- A new session format: plain key = value sections with quoted paths, so any file name works, including names with tabs,
-  quotes or backslashes.  The `.blite-session` files of 1.6 and earlier are not read, and are left alone.
-- A session only records files inside its project folder and subfolders, and ignores paths in the file that lead outside them,
-  so a project file that came with someone else's project cannot open other files.
-- The session also restores the window layout (splits, sizes, each window's file and position, the current window and zoom) and
-  the bookmarks.
+- A vertical ruler: `-r N` (also in `BLITE_FLAGS`) draws column N in a color of its own on every row, like nano's guide stripe, so
+  you can see where to break long lines.  F10 `ruler N`, `ruler off` and `ruler` change and show it while editing.  In 256 colors
+  the text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
+- The environment variable `BFLAGS` is now `BLITE_FLAGS`, so it cannot clash with other BRIEF-like editors; `BFLAGS` is no longer
+  read.
+- Projects: a folder becomes a project when you create the file `.blite.cfg` in it (`touch .blite.cfg`).  blite uses the first one
+  it finds in the folder it starts in or a folder above, so the project is the same anywhere in it.  blite never creates the file.
+- A global configuration file, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`), holds your own
+  settings in a `[settings]` section: `tab-width`, `use-tabs`, `auto-indent`, `backups`, `syntax-coloring`, `ruler`, `theme` and
+  `colors`.  blite only reads it.
+- Project settings: a `[settings]` section in a project's `.blite.cfg` overrides them for the project.  Settings are applied in
+  the order `BLITE_FLAGS`, global file, project file, command line, each overriding the ones before.  Unknown settings and bad
+  values are reported at start, named by their file.
+- On Windows, your own syntax files are also read from `%USERPROFILE%\.config\blite\syntax`, ahead of the folder next to
+  `blite.exe` and `%APPDATA%\blite\syntax`.
+- Sessions are kept only for projects, in `.blite.cfg`; without the file blite writes nothing.  At exit blite rewrites only the
+  session's sections, reading the file again first, so `[settings]` and any other section (also when changed while blite ran) and
+  the comments before the first section are kept.  A `.blite.cfg` blite cannot read is reported and never written.
+- A new session format: plain key = value sections with quoted paths, so any file name works, including names with tabs, quotes or
+  backslashes.  The `.blite-session` files of 1.6 and earlier are not read, and are left alone.
+- A session only records files inside its project folder and subfolders, and ignores paths in the file that lead outside them, so a
+  project file that came with someone else's project cannot open other files.
+- The session also restores the window layout (splits, sizes, each window's file and position, the current window and zoom) and the
+  bookmarks.
 - The session remembers the cursor position of every file edited in the project that still exists, with no limit of 200, including
   buffers deleted with Ctrl+Minus before exit.
-- The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder)
-  leaves the old session intact; the failure is reported when blite exits.  Buffers of the session that can no longer be read
-  are reported at start.
+- The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder) leaves
+  the old session intact; the failure is reported when blite exits.  Buffers of the session that can no longer be read are reported
+  at start.
 - Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 
 ## Blite 1.6.1 (2026.12.12) C99

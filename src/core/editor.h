@@ -2,6 +2,7 @@
 #define BLITE_EDITOR_H
 
 #include "application/editor_settings.h"
+#include "configuration/config_file.h"
 #include "documents/cursor_position.h"
 #include "documents/document_host.h"
 #include "editing/bookmark_table.h"
@@ -92,8 +93,12 @@ typedef struct Editor
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);
 void editor_free(Editor *editor);
-/* Opens the files (or the session's buffers) and creates the first window. */
-void editor_start(Editor *editor, const StringList *file_specifications, int start_line);
+/*
+ * Opens the files (or the session's buffers) and creates the first window. The session comes from `project` (NULL: no
+ * project file); `messages` (such as problems with the project file) are shown on the status line with any of its own.
+ */
+void editor_start(Editor *editor, const StringList *file_specifications, int start_line, const ConfigFile *project,
+                  const StringList *messages);
 void editor_run(Editor *editor);
 void editor_dispatch(Editor *editor, InputEvent *input);
 void editor_request_quit(Editor *editor);

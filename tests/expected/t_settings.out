@@ -1,0 +1,21 @@
+1 defaults | ruler: No ruler. | theme: Theme brief (white and light gray on BRIEF blue), 256 colors. | b'\tx\n\ty\n'
+2 BLITE_FLAGS | ruler: Ruler at column 10. | theme: Theme dark (nano's colors: light gray on black), 256 colors. | b'    x\n    y\n'
+3 project | ruler: Ruler at column 20. | theme: Theme light (black on white), 16 colors. | b'  x\ny\n'
+4 command line | ruler: No ruler. | theme: Theme mono (the terminal's own colors), 16 colors. | b'\tx\n'
+5 default: ['b.txt.bak'] | backups = no: []
+6 .blite.cfg: 1 line could not be read
+6 unknown setting thme
+6 tab-width must be 1 to 32
+6 use-tabs must be yes or no
+6 theme must be brief, dark, light, mono
+6 colors must be 16 or 256.  New file (unable to open six.txt).
+6 ruler still set: Ruler at column 12.
+7 settings now: ['[settings]', 'tab-width = 4', 'ruler = 50']
+7 session written too: True
+7 next start: Ruler at column 50.
+8 global, no files: blite 1.6.1 — BRIEF Lite.  Alt+H for hel
+8 global | ruler: Ruler at column 30. | theme: Theme dark (nano's colors: light gray on black), 16 colors. | b'\tx\n'
+8 + BLITE_FLAGS | ruler: Ruler at column 30. | theme: Theme dark (nano's colors: light gray on black), 16 colors. | b'     x\n'
+8 + project | ruler: Ruler at column 50. | theme: Theme light (black on white), 16 colors. | b'\tx\n'
+8 global file unchanged: True
+9 D/config/blite/blite.cfg: ruler must be 1 to 9999 or off.  New file (unable to open eleven.txt).

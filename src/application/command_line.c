@@ -34,7 +34,9 @@ const char *const command_line_usage =
     "  -h          this help\n"
     "  -v          version\n"
     "\n"
-    "Options can also be given in the BFLAGS environment variable.\n"
+    "Options can also be given in the BLITE_FLAGS environment variable, and\n"
+    "settings in ~/.config/blite/blite.cfg and the project file .blite.cfg,\n"
+    "each overriding the one before; the command line wins over all of them.\n"
     "Press Alt+H inside the editor for the key summary.";
 
 static int parse_int(const char *text, int *value)
@@ -53,7 +55,7 @@ static int parse_int(const char *text, int *value)
 static void set_tab_width(CommandLine *command_line, const char *text)
 {
     int width;
-    if (parse_int(text, &width) && width > 0 && width <= 32)
+    if (parse_int(text, &width) && width > 0 && width <= EDITOR_SETTINGS_MAX_TAB_WIDTH)
     {
         command_line->settings.tab_width = width;
     }
@@ -190,7 +192,8 @@ static int parse_option(CommandLine *command_line, const char *argument)
     return 1;
 }
 
-static void parse_arguments(CommandLine *command_line, const StringList *arguments)
+/* Parses a list of arguments; returns 0 if parsing stopped (an action other than editing, or an error). */
+static int parse_arguments(CommandLine *command_line, const StringList *arguments)
 {
     for (int i = 0; i < arguments->length; i++)
     {
@@ -201,7 +204,7 @@ static void parse_arguments(CommandLine *command_line, const StringList *argumen
             {
                 strlist_add(&command_line->files, arguments->data[j]);
             }
-            return;
+            return 1;
         }
         if (strcmp(argument, "-T") == 0 && i + 1 < arguments->length)
         {
@@ -214,7 +217,7 @@ static void parse_arguments(CommandLine *command_line, const StringList *argumen
             i++;
             if (!set_ruler_column(command_line, arguments->data[i]))
             {
-                return;
+                return 0;
             }
             continue;
         }
@@ -223,7 +226,7 @@ static void parse_arguments(CommandLine *command_line, const StringList *argumen
             i++;
             if (!set_value(command_line, argument, arguments->data[i]))
             {
-                return;
+                return 0;
             }
             continue;
         }
@@ -234,57 +237,123 @@ static void parse_arguments(CommandLine *command_line, const StringList *argumen
             snprintf(option, sizeof(option), "%.*s", (int)(equals - argument), argument);
             if (!set_value(command_line, option, equals + 1))
             {
-                return;
+                return 0;
             }
             continue;
         }
         if (!parse_option(command_line, argument))
         {
-            return;
+            return 0;
         }
+    }
+    return 1;
+}
+
+/* Splits BLITE_FLAGS at spaces. */
+static void read_flags(StringList *flags)
+{
+    const char *text = getenv(COMMAND_LINE_FLAGS_VARIABLE);
+    if (text == NULL)
+    {
+        return;
+    }
+    const char *p = text;
+    while (*p != '\0')
+    {
+        while (*p == ' ')
+        {
+            p++;
+        }
+        const char *end = p;
+        while (*end != '\0' && *end != ' ')
+        {
+            end++;
+        }
+        if (end > p)
+        {
+            strlist_add_owned(flags, mem_strndup(p, (size_t)(end - p)));
+        }
+        p = end;
     }
 }
 
-void command_line_parse(CommandLine *command_line, const StringList *arguments)
+/*
+ * Applies a configuration file's [settings] sections, in order, and notes what is wrong with the file in one message, such as
+ * ".blite.cfg: 1 line could not be read; unknown setting tab-size." (`name` is how the message names the file).
+ */
+static void apply_config_file(CommandLine *command_line, const ConfigFile *file, const char *name)
+{
+    if (config_file_problem(file) != NULL)
+    {
+        strlist_add(&command_line->messages, config_file_problem(file));
+        return;
+    }
+    StringList problems;
+    strlist_init(&problems);
+    const KeyValueFile *contents = config_file_contents(file);
+    int skipped = key_value_file_skipped_lines(contents);
+    if (skipped > 0)
+    {
+        StringBuilder problem;
+        sb_init(&problem);
+        sb_append_format(&problem, "%d line%s could not be read", skipped, skipped == 1 ? "" : "s");
+        strlist_add_owned(&problems, sb_take(&problem));
+    }
+    for (int i = 0; i < key_value_file_section_count(contents); i++)
+    {
+        const KeyValueSection *section = key_value_file_section(contents, i);
+        if (strcmp(section->name, "settings") == 0)
+        {
+            editor_settings_read_section(&command_line->settings, section, &problems);
+        }
+    }
+    if (problems.length > 0)
+    {
+        StringBuilder message;
+        sb_init(&message);
+        sb_append_format(&message, "%s: ", name);
+        for (int i = 0; i < problems.length; i++)
+        {
+            sb_append(&message, i > 0 ? "; " : "");
+            sb_append(&message, problems.data[i]);
+        }
+        sb_append_char(&message, '.');
+        strlist_add_owned(&command_line->messages, sb_take(&message));
+    }
+    strlist_free(&problems);
+}
+
+void command_line_parse(CommandLine *command_line, const StringList *arguments, const ConfigFile *global,
+                        const ConfigFile *project)
 {
     command_line->action = START_EDIT;
     editor_settings_init(&command_line->settings);
     strlist_init(&command_line->files);
+    strlist_init(&command_line->messages);
     command_line->start_line = 0;
     command_line->error_message[0] = '\0';
-    StringList all;
-    strlist_init(&all);
-    const char *flags = getenv("BFLAGS");
-    if (flags != NULL)
+    StringList flags;
+    strlist_init(&flags);
+    read_flags(&flags);
+    int go_on = parse_arguments(command_line, &flags);
+    strlist_free(&flags);
+    if (!go_on)
     {
-        const char *p = flags;
-        while (*p != '\0')
-        {
-            while (*p == ' ')
-            {
-                p++;
-            }
-            const char *end = p;
-            while (*end != '\0' && *end != ' ')
-            {
-                end++;
-            }
-            if (end > p)
-            {
-                strlist_add_owned(&all, mem_strndup(p, (size_t)(end - p)));
-            }
-            p = end;
-        }
+        return;
     }
-    for (int i = 0; i < arguments->length; i++)
+    if (global != NULL)
     {
-        strlist_add(&all, arguments->data[i]);
+        apply_config_file(command_line, global, config_file_path(global));
     }
-    parse_arguments(command_line, &all);
-    strlist_free(&all);
+    if (project != NULL)
+    {
+        apply_config_file(command_line, project, CONFIG_FILE_PROJECT_NAME);
+    }
+    parse_arguments(command_line, arguments);
 }
 
 void command_line_free(CommandLine *command_line)
 {
     strlist_free(&command_line->files);
+    strlist_free(&command_line->messages);
 }

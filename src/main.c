@@ -6,10 +6,13 @@
 #include <stdlib.h>
 
 #include "application/command_line.h"
+#include "configuration/config_file.h"
+#include "configuration/user_folder.h"
 #include "core/editor.h"
 #include "foundation/string_list.h"
 #include "highlighting/syntax_library.h"
 #include "platform/arguments.h"
+#include "platform/file_system.h"
 #include "terminals/terminal.h"
 
 #ifdef _WIN32
@@ -30,7 +33,22 @@ static void print_line(FILE *stream, const char *text)
 #endif
 }
 
-static int edit(CommandLine *command_line)
+/* The user's global blite.cfg, or NULL if there is none. */
+static ConfigFile *read_global_file(void)
+{
+    char *folder = user_folder_path();
+    if (folder == NULL)
+    {
+        return NULL;
+    }
+    char *path = fs_join(folder, CONFIG_FILE_GLOBAL_NAME);
+    ConfigFile *global = config_file_read(path);
+    free(path);
+    free(folder);
+    return global;
+}
+
+static int edit(CommandLine *command_line, const ConfigFile *project)
 {
     const char *error = NULL;
     Terminal *terminal = terminal_open(&error);
@@ -40,7 +58,7 @@ static int edit(CommandLine *command_line)
         return 1;
     }
     Editor *editor = editor_new(terminal, &command_line->settings);
-    editor_start(editor, &command_line->files, command_line->start_line);
+    editor_start(editor, &command_line->files, command_line->start_line, project, &command_line->messages);
     editor_run(editor);
     char *session_error = NULL;
     int session_result = editor_save_session(editor, &session_error);
@@ -61,8 +79,12 @@ int main(int argc, char **argv)
     StringList arguments;
     strlist_init(&arguments);
     platform_arguments(argc, argv, &arguments);
+    ConfigFile *global = read_global_file();
+    char *folder = fs_current_directory();
+    ConfigFile *project = config_file_find_project(folder);
+    free(folder);
     CommandLine command_line;
-    command_line_parse(&command_line, &arguments);
+    command_line_parse(&command_line, &arguments, global, project);
     strlist_free(&arguments);
     int result = 0;
     switch (command_line.action)
@@ -85,9 +107,11 @@ int main(int argc, char **argv)
             result = 2;
             break;
         default:
-            result = edit(&command_line);
+            result = edit(&command_line, project);
             break;
     }
     command_line_free(&command_line);
+    config_file_free(project);
+    config_file_free(global);
     return result;
 }
