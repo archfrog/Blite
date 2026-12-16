@@ -1,12 +1,13 @@
 from harness import *
 import os, re, shutil
 
-# The .blite-session file (format version 2): what it records, what is restored, and how it copes with odd names, old and
-# damaged files, and a folder it cannot write to.
+# The session in the project file .blite.cfg (format version 2): what it records, what is restored, and how it copes with odd
+# names, old and damaged files, a folder it cannot write to, and where blite looks for the file.
 d = '/tmp/t_session'
 shutil.rmtree(d, ignore_errors=True)
 os.makedirs(d + '/sub dir')
-session = d + '/.blite-session'
+session = d + '/.blite.cfg'
+open(session, 'w').close()                               # the user asks for a session by creating an empty file
 open(d + '/my file.txt', 'w').write(''.join('line %d\n' % n for n in range(1, 51)))
 open(d + '/sub dir/other file.c', 'w').write('a\nb\nc\nd\n')
 odd = 'tab\there "quoted" back\\slash.txt'
@@ -29,7 +30,7 @@ def buffer_list():
 
 def show_session():
     print(open(session).read().rstrip('\n'))
-    print('leftover files:', sorted(n for n in os.listdir(d) if n.startswith('.blite-session.')))
+    print('leftover files:', sorted(n for n in os.listdir(d) if n.startswith('.blite.cfg.')))
 
 
 # 1. Two files with spaces, a third with a tab, quotes and a backslash; a split; a bookmark; a closed file; zoom.
@@ -57,12 +58,16 @@ e = Ed(['closed.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
 print('3 closed.txt at', e.status()[-25:].strip())
 e.send(alt('x')); e.wait_exit()
 
-# 4. An old (version 1) session file is ignored, and replaced at exit.
-open(session, 'w').write('# BRIEF Lite session\ncurrent\tmy file.txt\nbuffer\tmy file.txt\t5\t0\t0\n')
+# 4. A session of another version is ignored, and replaced at exit; blite 1.6's .blite-session is neither read nor touched.
+old_session = '# BRIEF Lite session\ncurrent\tmy file.txt\nbuffer\tmy file.txt\t5\t0\t0\n'
+open(d + '/.blite-session', 'w').write(old_session)
+open(session, 'w').write('[session]\nversion = 1\ncurrent = "my file.txt"\n[buffer]\npath = "my file.txt"\nline = 5\n')
 e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
 print('4', e.status().strip()[:40], '|', titles().strip())
 e.send(alt('x')); e.wait_exit()
-print('4 rewritten:', open(session).read().splitlines()[3:5])
+print('4 rewritten:', [line for line in open(session).read().splitlines() if not line.startswith('#')][:3])
+print('4 .blite-session untouched:', open(d + '/.blite-session').read() == old_session)
+os.remove(d + '/.blite-session')
 
 # 5. Hand-edited: CRLF, comments, blanks, unknown keys and sections; a damaged [buffer] and a missing file are skipped,
 #    and a layout that does not add up falls back to one window.
@@ -88,7 +93,7 @@ try:
     e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
     e.send(alt('x')); e.wait_exit()
     shown = ''.join(line.rstrip() for line in e.screen.display)
-    message = re.search(r'blite: the session was not saved: cannot write \S+/\.blite-session\.\d+\.tmp: Permission denied', shown)
+    message = re.search(r'blite: the session was not saved: cannot write \S+/\.blite\.cfg\.\d+\.tmp: Permission denied', shown)
     print('6 reported:', message is not None)
 finally:
     os.chmod(d, 0o755)
@@ -112,7 +117,8 @@ open(session, 'w').write(
     '[bookmark]\nnumber = 1\npath = "' + outside + '/secret.txt"\n'
     '[file]\npath = "sub dir/../../t_session_outside/secret.txt"\nline = 9\n')
 e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
-print('7', e.status().strip()[:30], '| windows:', [line.strip('─═ ') for line in e.screen.display if '═' in line or '──' in line][:2])
+window_titles = [line.strip('─═ ') for line in e.screen.display if '═' in line or '──' in line]
+print('7', e.status().strip()[:30], '| windows:', window_titles[:2])
 print('7 buffers:', buffer_list())
 e.send(alt('j')); e.type('1'); e.send('enter'); print('7 bookmark 1 ->', e.status().strip()[:30])
 e.send(alt('x')); e.wait_exit()
@@ -122,3 +128,40 @@ e.send(alt('x')); e.wait_exit()
 print('7 paths now:', [line for line in open(session).read().splitlines() if line.startswith(('path', 'current'))])
 print('7 outside named:', 'secret' in open(session).read())
 shutil.rmtree(outside, ignore_errors=True)
+
+# 8. Where the project file is. Started in a subfolder, blite uses the one above, with paths from the project folder; the
+#    comments before the first section and other sections (settings) are kept, and stay the same over repeated exits.
+open(session, 'w').write('# my project\n\n[settings]\n# a comment of mine\ntab = 4\n\n\n')
+e = Ed(['other file.c', '../my file.txt'], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.4)
+e.send('down', 'down')
+e.send(alt('x')); e.wait_exit()
+show_session()
+e = Ed([], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.5)
+print('8 from sub dir:', e.status().strip()[:30], '| buffers:', buffer_list())
+e.send(alt('x')); e.wait_exit()
+before = open(session).read()
+e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e.send(alt('x')); e.wait_exit()
+print('8 unchanged by another exit:', open(session).read() == before)
+
+# 9. Only on request: without a project file nothing is written, and one deleted while blite runs is not created again.
+os.remove(session)
+e = Ed(['my file.txt'], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.4)
+e.send('down'); e.send(alt('x')); e.wait_exit()
+print('9 without .blite.cfg:', sorted(n for n in os.listdir(d) + os.listdir(d + '/sub dir') if n.startswith('.')))
+open(session, 'w').close()
+e = Ed(['my file.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
+os.remove(session)
+e.send(alt('x')); e.wait_exit()
+print('9 deleted while running:', os.path.exists(session))
+
+# 10. A project file blite cannot read is reported at start and never written.
+open(session, 'w').write('[settings]\ntab = 4\n')
+os.chmod(session, 0)
+try:
+    e = Ed(['my file.txt'], cwd=d, cols=130, rows=20); e.pump(0.4)
+    print('10', re.sub(r'/tmp/\S+', 'PATH', e.status().strip())[:90])
+    e.send(alt('x')); e.wait_exit()
+finally:
+    os.chmod(session, 0o644)
+print('10 kept:', repr(open(session).read()))

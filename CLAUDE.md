@@ -8,7 +8,7 @@ before changing anything.
 
 blite (BRIEF Lite) is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
 programmer's editor. It has multiple buffers, tiled windows, BRIEF's virtual cursor, UTF-8, nano-compatible syntax coloring,
-256-color themes, Go to routine (Ctrl+G) and per-folder sessions. It has no macro language, on purpose.
+256-color themes, Go to routine (Ctrl+G) and per-project sessions. It has no macro language, on purpose.
 
 The owner is **Mikael Egevig**, a Danish developer who used BRIEF for years. He knows C well (6-8 years professionally) and C#
 well, and wants:
@@ -134,11 +134,14 @@ Alt+H help text and README.md with it.
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns).
-- **Sessions:** `.blite-session` is a key = value file, format version 2, described in `src/sessions/session.h` and
-  `key_value_file.h`. Files without `version = 2` (such as blite 1.6's tab-separated ones) are ignored and replaced at exit.
-  Every edited file that still exists is recorded, with no count limit, wherever its cursor is, but only files inside the
-  session's folder tree: paths leading outside it are neither written nor read. A later change must keep reading version 2
-  files, or raise the version.
+- **Sessions:** kept in the project file `.blite.cfg`, which only the user creates (`touch .blite.cfg`): blite uses the first one
+  found going up from the folder it starts in, and without one keeps no session and writes nothing; one deleted while blite
+  runs is not created again, and one it cannot read is never written. The file will also hold per-project settings, so saving
+  rewrites only the session's sections and keeps every other section (and the comments before the first one) as it was. The
+  session is key = value, format version 2, described in `src/sessions/session.h` and `key_value_file.h`. Every edited file that
+  still exists is recorded, with no count limit, wherever its cursor is, but only files inside the project folder tree: paths
+  leading outside it are neither written nor read. A later change must keep reading version 2, or raise the version. blite
+  1.6's `.blite-session` files are not read.
 - **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by blite itself, on the command line and in Alt+E, identically on Linux and
   Windows.
 

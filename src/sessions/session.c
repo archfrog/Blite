@@ -28,7 +28,10 @@
 
 struct Session
 {
-    char *folder;
+    char *folder;                  /* the project folder: the one holding the session file */
+    char *problem;                 /* why the file could not be read, or NULL */
+    KeyValueWriter preamble;       /* the comments before the first section, kept as they were */
+    KeyValueWriter other_sections; /* sections that are not the session's (such as settings), kept as they were */
     SessionEntryList buffers;
     SessionEntryList positions;    /* the buffers first, then other files, most recently open first */
     char *current_path;
@@ -72,6 +75,20 @@ static char *stored_path_of(const Session *session, const char *full_path)
 static char *session_path(const Session *session)
 {
     return fs_join(session->folder, SESSION_FILE_NAME);
+}
+
+/* True for the sections the session reads and rewrites; every other section of the file is kept as it was. */
+static int is_session_section(const char *name)
+{
+    static const char *const names[] = { "session", "buffer", "file", "bookmark", "split", "window" };
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++)
+    {
+        if (strcmp(name, names[i]) == 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 /* ---- bookmarks ---- */
@@ -290,27 +307,47 @@ static SessionLayoutNode *read_layout(const Session *session, const KeyValueSect
     return root;
 }
 
-/* True if the file starts with a [session] section of the version this blite writes. */
-static int is_current_format(const KeyValueFile *file)
+/* The file's first [session] section if it is of the version this blite writes, otherwise NULL. */
+static const KeyValueSection *current_format_section(const KeyValueFile *file)
 {
-    if (key_value_file_section_count(file) == 0)
+    int count = key_value_file_section_count(file);
+    for (int i = 0; i < count; i++)
     {
-        return 0;
+        const KeyValueSection *section = key_value_file_section(file, i);
+        if (strcmp(section->name, "session") == 0)
+        {
+            int version;
+            int is_current = key_value_section_get_int(section, "version", 1, INT_MAX, &version) == KEY_VALUE_VALID &&
+                             version == SESSION_FORMAT_VERSION;
+            return is_current ? section : NULL;
+        }
     }
-    const KeyValueSection *first = key_value_file_section(file, 0);
-    int version;
-    return strcmp(first->name, "session") == 0 &&
-           key_value_section_get_int(first, "version", 1, INT_MAX, &version) == KEY_VALUE_VALID &&
-           version == SESSION_FORMAT_VERSION;
+    return NULL;
+}
+
+/* Keeps the preamble and the sections that are not the session's, to write them back unchanged. */
+static void keep_other_text(Session *session, const KeyValueFile *file, const char *text)
+{
+    key_value_writer_block(&session->preamble, text, key_value_file_preamble_length(file));
+    int count = key_value_file_section_count(file);
+    for (int i = 0; i < count; i++)
+    {
+        const KeyValueSection *section = key_value_file_section(file, i);
+        if (!is_session_section(section->name))
+        {
+            key_value_writer_block(&session->other_sections, text + section->text_start,
+                                   section->text_end - section->text_start);
+        }
+    }
 }
 
 static void read_file(Session *session, const KeyValueFile *file)
 {
-    if (!is_current_format(file))
+    const KeyValueSection *first = current_format_section(file);
+    if (first == NULL)
     {
-        return;
+        return; /* no session yet (a new, empty file), or one from another version: it is replaced at exit */
     }
-    const KeyValueSection *first = key_value_file_section(file, 0);
     char *current = read_path(session, first, "current");
     if (current != NULL)
     {
@@ -325,7 +362,7 @@ static void read_file(Session *session, const KeyValueFile *file)
     int count = key_value_file_section_count(file);
     const KeyValueSection **layout_sections = mem_alloc(sizeof(KeyValueSection *) * (size_t)count);
     int layout_count = 0;
-    for (int i = 1; i < count; i++)
+    for (int i = 0; i < count; i++)
     {
         const KeyValueSection *section = key_value_file_section(file, i);
         if (strcmp(section->name, "buffer") == 0 || strcmp(section->name, "file") == 0)
@@ -340,32 +377,76 @@ static void read_file(Session *session, const KeyValueFile *file)
         {
             layout_sections[layout_count++] = section;
         }
-        /* Other sections (from a later blite) are ignored. */
+        /* Other sections (settings, or from a later blite) are kept by keep_other_text. */
     }
     session->layout = read_layout(session, layout_sections, layout_count);
     free(layout_sections);
 }
 
-Session *session_load(const char *folder)
+/* Reads the session file in `folder`, which exists. */
+static Session *session_load(const char *folder)
 {
     Session *session = mem_zalloc(sizeof(Session));
     session->folder = mem_strdup(folder);
     session->current_path = mem_strdup("");
     session_entry_list_init(&session->buffers);
     session_entry_list_init(&session->positions);
+    key_value_writer_init(&session->preamble);
+    key_value_writer_init(&session->other_sections);
     char *path = session_path(session);
     size_t length;
-    char *text = fs_file_exists(path) ? fs_read_all(path, &length) : NULL;
-    free(path);
+    char *text = fs_read_all(path, &length);
     if (text == NULL)
     {
-        return session; /* start with an empty session */
+        /* Not saved at exit either: what the file holds is unknown and must not be overwritten. */
+        StringBuilder problem;
+        sb_init(&problem);
+        sb_append_format(&problem, "Cannot read %s (%s); the session will not be saved.", path, fs_last_error());
+        session->problem = sb_take(&problem);
+        free(path);
+        return session;
     }
+    free(path);
     KeyValueFile *file = key_value_file_parse(text, length);
+    keep_other_text(session, file, text);
     read_file(session, file);
     key_value_file_free(file);
     free(text);
     return session;
+}
+
+Session *session_find(const char *folder)
+{
+    char *candidate = fs_full_path(folder);
+    for (;;)
+    {
+        char *path = fs_join(candidate, SESSION_FILE_NAME);
+        int found = fs_file_exists(path);
+        free(path);
+        if (found)
+        {
+            Session *session = session_load(candidate);
+            free(candidate);
+            return session;
+        }
+        char *parent = fs_parent_folder(candidate);
+        free(candidate);
+        if (parent == NULL)
+        {
+            return NULL; /* searched up to the root */
+        }
+        candidate = parent;
+    }
+}
+
+const char *session_folder(const Session *session)
+{
+    return session->folder;
+}
+
+const char *session_problem(const Session *session)
+{
+    return session->problem;
 }
 
 void session_free(Session *session)
@@ -375,6 +456,9 @@ void session_free(Session *session)
         return;
     }
     free(session->folder);
+    free(session->problem);
+    key_value_writer_free(&session->preamble);
+    key_value_writer_free(&session->other_sections);
     free(session->current_path);
     session_entry_list_free(&session->buffers);
     session_entry_list_free(&session->positions);
@@ -619,8 +703,15 @@ static void write_layout(const Session *session, KeyValueWriter *writer, const S
 
 static void write_session(const Session *session, KeyValueWriter *writer)
 {
-    key_value_writer_comment(writer, "BRIEF Lite session: buffers, windows, bookmarks and cursor positions for this folder.");
-    key_value_writer_comment(writer, "Written by blite at exit; lines and columns count from 1.");
+    if (!key_value_writer_block(writer, key_value_writer_text(&session->preamble), key_value_writer_length(&session->preamble)))
+    {
+        key_value_writer_comment(writer, "BRIEF Lite project file.  blite finds it in the folder it starts in or a folder above.");
+        key_value_writer_comment(writer, "The session sections ([session], [buffer], [split], [window], [bookmark], [file]) are");
+        key_value_writer_comment(writer, "rewritten by blite at exit; other sections and these comments are kept.  Lines and");
+        key_value_writer_comment(writer, "columns count from 1.");
+    }
+    key_value_writer_block(writer, key_value_writer_text(&session->other_sections),
+                           key_value_writer_length(&session->other_sections));
     key_value_writer_section(writer, "session");
     key_value_writer_int(writer, "version", SESSION_FORMAT_VERSION);
     if (session->current_path[0] != '\0')
@@ -671,17 +762,24 @@ static char *error_message(const char *action, const char *path)
 
 int session_save(const Session *session, char **error)
 {
+    *error = NULL;
+    char *path = session_path(session);
+    int exists = fs_file_exists(path);
+    free(path);
+    if (session->problem != NULL || !exists)
+    {
+        return 0; /* unreadable (see session_load), or deleted while blite ran: a session is only kept on request */
+    }
     KeyValueWriter writer;
     key_value_writer_init(&writer);
     write_session(session, &writer);
-    char *path = session_path(session);
+    path = session_path(session);
     StringBuilder temporary_name;
     sb_init(&temporary_name);
     sb_append_format(&temporary_name, "%s.%lu.tmp", SESSION_FILE_NAME, process_id());
     char *temporary = fs_join(session->folder, sb_text(&temporary_name));
     sb_free(&temporary_name);
     int result = 0;
-    *error = NULL;
     if (fs_write_all(temporary, key_value_writer_text(&writer), key_value_writer_length(&writer)) != 0)
     {
         *error = error_message("write", temporary);

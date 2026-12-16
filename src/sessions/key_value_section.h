@@ -1,6 +1,8 @@
 #ifndef BLITE_KEY_VALUE_SECTION_H
 #define BLITE_KEY_VALUE_SECTION_H
 
+#include <stddef.h>
+
 #include "foundation/string_list.h"
 
 /*
@@ -11,6 +13,8 @@ typedef struct KeyValueSection
 {
     char *name;
     int line_number;  /* of the "[name]" line, for messages */
+    size_t text_start; /* where the "[name]" line starts in the parsed text */
+    size_t text_end;   /* where the next section's line starts, or the end of the text */
     StringList keys;
     StringList values;
 } KeyValueSection;

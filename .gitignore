@@ -11,6 +11,7 @@
 # editor files
 *.bak
 .blite-session
+.blite.cfg
 
 # tests
 __pycache__/

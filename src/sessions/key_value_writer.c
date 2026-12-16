@@ -26,6 +26,44 @@ void key_value_writer_section(KeyValueWriter *writer, const char *name)
     sb_append_format(&writer->text, "[%s]\n", name);
 }
 
+static int is_blank_byte(char c)
+{
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+}
+
+int key_value_writer_block(KeyValueWriter *writer, const char *text, size_t length)
+{
+    while (length > 0 && is_blank_byte(text[length - 1]))
+    {
+        length--;
+    }
+    if (length == 0)
+    {
+        return 0;
+    }
+    if (writer->text.length > 0)
+    {
+        sb_append_char(&writer->text, '\n');
+    }
+    for (size_t i = 0; i < length; i++)
+    {
+        if (text[i] == '\r')
+        {
+            sb_append_char(&writer->text, '\n');
+            if (i + 1 < length && text[i + 1] == '\n')
+            {
+                i++;
+            }
+        }
+        else
+        {
+            sb_append_char(&writer->text, text[i]);
+        }
+    }
+    sb_append_char(&writer->text, '\n');
+    return 1;
+}
+
 void key_value_writer_string(KeyValueWriter *writer, const char *key, const char *value)
 {
     StringBuilder *text = &writer->text;

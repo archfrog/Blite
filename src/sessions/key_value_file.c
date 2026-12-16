@@ -12,6 +12,7 @@ struct KeyValueFile
     int length;
     int capacity;
     int skipped_lines;
+    size_t text_length;
 };
 
 static int is_blank(char c)
@@ -236,7 +237,17 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
         {
             continue;
         }
+        int count_before = file->length;
         parse_line(file, text + start, text + i, line_number);
+        if (file->length > count_before)
+        {
+            /* A new section starts on this line, and the previous one ends where it starts. */
+            file->sections[file->length - 1].text_start = start;
+            if (file->length > 1)
+            {
+                file->sections[file->length - 2].text_end = start;
+            }
+        }
         line_number++;
         if (i + 1 < length && text[i] == '\r' && text[i + 1] == '\n')
         {
@@ -244,6 +255,11 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
         }
         start = i + 1;
     }
+    if (file->length > 0)
+    {
+        file->sections[file->length - 1].text_end = length;
+    }
+    file->text_length = length;
     return file;
 }
 
@@ -269,6 +285,11 @@ int key_value_file_section_count(const KeyValueFile *file)
 const KeyValueSection *key_value_file_section(const KeyValueFile *file, int index)
 {
     return &file->sections[index];
+}
+
+size_t key_value_file_preamble_length(const KeyValueFile *file)
+{
+    return file->length > 0 ? file->sections[0].text_start : file->text_length;
 }
 
 int key_value_file_skipped_lines(const KeyValueFile *file)

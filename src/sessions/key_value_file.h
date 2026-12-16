@@ -17,6 +17,9 @@
  * '#' or ';' are comments. Keys are letters, digits, '-' and '_'. A line that doesn't fit (a bad key, an unterminated or
  * badly escaped string, text after the closing quote, a key before the first section) is skipped and counted, so one damaged
  * line costs only its own value.
+ *
+ * Each section also records where its text lies in the parsed text (from its "[name]" line up to the next one), so a program
+ * can copy sections it does not understand back unchanged.
  */
 typedef struct KeyValueFile KeyValueFile;
 
@@ -26,6 +29,8 @@ void key_value_file_free(KeyValueFile *file);
 int key_value_file_section_count(const KeyValueFile *file);
 /* The sections in file order; valid while the file lives. */
 const KeyValueSection *key_value_file_section(const KeyValueFile *file, int index);
+/* The length of the text before the first section (comments, blank and skipped lines): all of it if there is no section. */
+size_t key_value_file_preamble_length(const KeyValueFile *file);
 /* The number of lines that were skipped because they could not be parsed. */
 int key_value_file_skipped_lines(const KeyValueFile *file);
 

@@ -63,6 +63,11 @@ char *fs_relative_path(const char *folder, const char *path);
  * are not followed.
  */
 int fs_is_inside(const char *folder, const char *path);
+/*
+ * The folder above the full path `folder` (malloc'd), or NULL if it is a root: "/" on POSIX; "C:\\", "\\" or a share
+ * "\\\\server\\share" on Windows. A drive's top folder is returned as "C:\\", not the drive-relative "C:".
+ */
+char *fs_parent_folder(const char *folder);
 /* True if file names ignore case here (Windows). */
 int fs_ignores_case(void);
 

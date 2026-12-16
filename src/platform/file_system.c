@@ -632,6 +632,62 @@ int fs_is_inside(const char *folder, const char *path)
     return next_part(&path_cursor, &path_part, &path_length);
 }
 
+/* True for a folder with nothing above it: "/" or "\\", and on Windows "C:" or a share "\\\\server\\share". */
+static int is_root_folder(const char *folder, size_t length)
+{
+    if (length == 0 || (length == 1 && fs_is_separator(folder[0])))
+    {
+        return 1;
+    }
+    if (fs_separator() != '\\')
+    {
+        return 0;
+    }
+    if (length == 2 && folder[1] == ':')
+    {
+        return 1;
+    }
+    if (length > 2 && fs_is_separator(folder[0]) && fs_is_separator(folder[1]))
+    {
+        enum { SHARE_PARTS = 2 };
+        int starts[SHARE_PARTS + 1];
+        int lengths[SHARE_PARTS + 1];
+        char *copy = mem_strndup(folder, length);
+        int parts = split_parts(copy, starts, lengths, SHARE_PARTS + 1);
+        free(copy);
+        return parts <= SHARE_PARTS;
+    }
+    return 0;
+}
+
+char *fs_parent_folder(const char *folder)
+{
+    size_t length = strlen(folder);
+    while (length > 1 && fs_is_separator(folder[length - 1]))
+    {
+        length--;
+    }
+    if (is_root_folder(folder, length))
+    {
+        return NULL;
+    }
+    char *trimmed = mem_strndup(folder, length);
+    char *parent = fs_directory_name(trimmed);
+    free(trimmed);
+    if (parent[0] == '\0')
+    {
+        free(parent);
+        return NULL; /* a relative name with no folder in it */
+    }
+    if (fs_separator() == '\\' && strlen(parent) == 2 && parent[1] == ':')
+    {
+        char *drive_top = fs_join(parent, "");
+        free(parent);
+        return drive_top;
+    }
+    return parent;
+}
+
 char *fs_relative_path(const char *folder, const char *path)
 {
     enum { MAX_PARTS = 256 };

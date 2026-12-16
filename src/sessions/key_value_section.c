@@ -11,6 +11,8 @@ void key_value_section_init(KeyValueSection *section, const char *name, int line
 {
     section->name = mem_strdup(name);
     section->line_number = line_number;
+    section->text_start = 0;
+    section->text_end = 0;
     strlist_init(&section->keys);
     strlist_init(&section->values);
 }

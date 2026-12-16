@@ -23,7 +23,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     --colors N  16 or 256 colors (default: worked out from TERM; 256 on Windows)
     --mono      same as --theme mono
 
-    --no-session  don't restore or save the buffers of this folder
+    --no-session  don't restore or save the project's session
     --check-syntax  report syntax-file patterns that cannot be used
 
 Options can also be placed in the `BFLAGS` environment variable. Press **Alt+H** in the editor for the key summary.
@@ -78,13 +78,17 @@ it in `BFLAGS` to always have it, and use **F10** `ruler 132`, `ruler off` or `r
 
 ## Sessions
 
-When you exit, blite writes `.blite-session` in the folder you started it from. It records the open buffers and which one was
-current, the windows (how they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and
-the cursor position in every file you have edited there that still exists.  Only files inside that folder and its subfolders are
-recorded, and blite ignores any path in the file that leads outside them, so a session file that came with someone else's project
-cannot open your other files.  Start `blite` without file names to get it all back.  Files you name on the command line open where
-you left them; `+N` still wins.  Each project folder has its own session. Paths are stored relative to the folder, so a project can
-be moved.  `--no-session` neither reads nor writes the file.
+blite keeps a session only for a project that asks for one: create an empty file named `.blite.cfg` in the project's top
+folder (`touch .blite.cfg`).  blite looks for it in the folder you start it in and then in each folder above, and uses the first
+one it finds; without one it keeps no session and writes nothing.  The same file will also hold per-project settings.
+
+When you exit, blite writes the session into `.blite.cfg`.  It records the open buffers and which one was current, the windows
+(how they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and the cursor position
+in every file of the project you have edited that still exists.  Only files inside the project folder and its subfolders are
+recorded, and blite ignores any path in the file that leads outside them, so a project file that came with someone else's project
+cannot open your other files.  Start `blite` without file names, anywhere in the project, to get it all back.  Files you name on
+the command line open where you left them; `+N` still wins.  Paths are stored relative to the project folder, so a project can be
+moved.  `--no-session` neither reads nor writes the session.  If you delete `.blite.cfg`, blite does not create it again.
 
 The file is plain text you can read and edit, one section per item:
 
@@ -100,9 +104,12 @@ The file is plain text you can read and edit, one section per item:
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
 columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
-blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a read-only folder) leaves the old
-session as it was and is reported when blite exits.  Session files from blite 1.6 and earlier are not read; they are replaced at
-the first exit.
+At exit blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]`, `[bookmark]` and `[file]`):
+every other section, and the comments before the first section, are kept as they were, though they move ahead of the session.
+Comments inside the session's sections are not kept.  blite writes a new file and then replaces the old one with it, so a failed
+save (a full disk, a read-only folder) leaves the old file as it was and is reported when blite exits.  A `.blite.cfg` blite cannot
+read is reported at start and never written.  The `.blite-session` files of blite 1.6 and earlier are not read, and blite leaves
+them alone.
 
 ## Go to routine (Ctrl+G)
 
@@ -160,7 +167,7 @@ and publishes them as a GitHub release.
 ## C compared with C#
 
 blite was first written in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens, colors, syntax
-files and `.blite-session` format.
+files and session format (blite 1.6's `.blite-session`; 1.7 changed both).
 
 Measured on the same Linux machine (x64), C# as Native AOT:
 
@@ -202,7 +209,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
 | `dialogs/` | `prompter`, `popup_list`, `file_name_completer`, `help_text` |
 | `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
-| `sessions/` | `session` (the `.blite-session` file), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark`, `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
+| `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark`, `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
 | `input/` | `input_queue`, `keystroke_recorder` |
 | `terminals/` | `terminal` (the interface) and key events; `unix/` (termios, poll, escape-sequence parser) and `windows/` (console API, key decoding) |
 | `characters/` | Unicode categories, case mapping and display widths (`unicode_tables.c` is generated by `tools/gen_unicode.py`) |

@@ -29,7 +29,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
-| `t_session.py` | The session file: what it records, what is restored (buffers, windows, zoom, bookmarks, positions of closed files), odd file names, old, damaged and hand-edited files, and a folder it cannot write to |
+| `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks, positions of closed files), odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, and writing nothing without the file or when it cannot be read |
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
 | `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()` |
 | `fixtures/` | Files used by `t_compare.py` |

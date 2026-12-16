@@ -4,13 +4,17 @@
 - A vertical ruler: `-r N` (also in `BFLAGS`) draws column N in a color of its own on every row, like nano's guide stripe, so you
   can see where to break long lines.  F10 `ruler N`, `ruler off` and `ruler` change and show it while editing.  In 256 colors the
   text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
-- A new `.blite-session` format: a plain key = value file with quoted paths, so any file name works, including names with tabs,
-  quotes or backslashes.  Session files from 1.6 and earlier are not read; they are replaced at the first exit.
-- A session only records files inside its folder and subfolders, and ignores paths in the file that lead outside them, so a
-  session file that came with someone else's project cannot open other files.
+- Sessions are kept only for projects that ask for one, in the project file `.blite.cfg`: create it empty (`touch .blite.cfg`)
+  in the project's top folder.  blite uses the first one it finds in the folder it starts in or a folder above, so the session
+  is the same anywhere in the project, and without one it writes nothing.  blite never creates the file, keeps the sections in it
+  that are not the session's (for per-project settings to come), and does not write a file it cannot read.
+- A new session format: plain key = value sections with quoted paths, so any file name works, including names with tabs,
+  quotes or backslashes.  The `.blite-session` files of 1.6 and earlier are not read, and are left alone.
+- A session only records files inside its project folder and subfolders, and ignores paths in the file that lead outside them,
+  so a project file that came with someone else's project cannot open other files.
 - The session also restores the window layout (splits, sizes, each window's file and position, the current window and zoom) and
   the bookmarks.
-- The session remembers the cursor position of every file edited in the folder that still exists, with no limit of 200, including
+- The session remembers the cursor position of every file edited in the project that still exists, with no limit of 200, including
   buffers deleted with Ctrl+Minus before exit.
 - The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder)
   leaves the old session intact; the failure is reported when blite exits.  Buffers of the session that can no longer be read
