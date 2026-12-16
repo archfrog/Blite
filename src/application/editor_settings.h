@@ -3,6 +3,9 @@
 
 #include "rendering/color_depth.h"
 
+/* The largest column -r and F10 ruler accept. */
+#define EDITOR_SETTINGS_MAX_RULER_COLUMN 9999
+
 /* The options from the command line (and BFLAGS). */
 typedef struct EditorSettings
 {
@@ -16,6 +19,7 @@ typedef struct EditorSettings
     int syntax_coloring;
     int use_session;
     int show_borders;
+    int ruler_column;        /* -r: the 1-based column drawn as a vertical ruler; 0 for none */
 } EditorSettings;
 
 void editor_settings_init(EditorSettings *settings);

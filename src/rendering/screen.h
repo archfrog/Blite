@@ -18,6 +18,11 @@ void screen_free(Screen *screen);
 void screen_set_colors(Screen *screen, const StringList *sequences);
 /* Registers an escape sequence and returns its index (COLOR_TEXT if the table is full). */
 unsigned char screen_add_attribute(Screen *screen, const char *sequence);
+/*
+ * Registers `attribute`'s sequence followed by `overlay` (such as a background of its own) and returns its index;
+ * `fallback` if the table is full.
+ */
+unsigned char screen_add_overlay_attribute(Screen *screen, unsigned char attribute, const char *overlay, unsigned char fallback);
 
 int screen_width(const Screen *screen);
 int screen_height(const Screen *screen);
@@ -36,6 +41,10 @@ void screen_set_cursor_cell_codes(Screen *screen, const char *codes);
 void screen_set(Screen *screen, int x, int y, int character, unsigned char attribute);
 void screen_add_combining(Screen *screen, int x, int y, int character);
 void screen_set_attribute(Screen *screen, int x, int y, unsigned char attribute);
+/* The color of a cell (COLOR_TEXT outside the screen). */
+unsigned char screen_attribute_at(const Screen *screen, int x, int y);
+/* True if the cell holds the right half of a wide character. */
+int screen_is_wide_right_half(const Screen *screen, int x, int y);
 /* Draws UTF-8 text, at most max_width cells; returns the cells used. */
 int screen_text(Screen *screen, int x, int y, const char *text, unsigned char attribute, int max_width);
 /* Like screen_text, each character with its own color (0 or missing: `attribute`). */

@@ -93,6 +93,18 @@ unsigned char screen_add_attribute(Screen *screen, const char *sequence)
     return (unsigned char)index;
 }
 
+unsigned char screen_add_overlay_attribute(Screen *screen, unsigned char attribute, const char *overlay, unsigned char fallback)
+{
+    StringBuilder sequence;
+    sb_init(&sequence);
+    sb_append(&sequence, screen->attributes.data[attribute]);
+    sb_append(&sequence, overlay);
+    int is_full = !strmap_contains(screen->attribute_index, sb_text(&sequence)) && screen->attributes.length >= MAX_ATTRIBUTES;
+    unsigned char result = is_full ? fallback : screen_add_attribute(screen, sb_text(&sequence));
+    sb_free(&sequence);
+    return result;
+}
+
 int screen_width(const Screen *screen)
 {
     return screen->width;
@@ -220,6 +232,20 @@ void screen_set_attribute(Screen *screen, int x, int y, unsigned char attribute)
         return;
     }
     screen->cells[y * screen->width + x].attribute = attribute;
+}
+
+unsigned char screen_attribute_at(const Screen *screen, int x, int y)
+{
+    if (!is_inside(screen, x, y))
+    {
+        return COLOR_TEXT;
+    }
+    return screen->cells[y * screen->width + x].attribute;
+}
+
+int screen_is_wide_right_half(const Screen *screen, int x, int y)
+{
+    return is_inside(screen, x, y) && x > 0 && screen->cells[y * screen->width + x].character == 0;
 }
 
 int screen_colored_text(Screen *screen, int x, int y, const char *text, const unsigned char *colors, int color_count,

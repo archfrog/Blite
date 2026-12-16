@@ -1,6 +1,8 @@
 #include "extended_commands.h"
 
 #include <ctype.h>
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,8 +85,9 @@ static int on_off(const char *argument, int current)
 static int parse_int(const char *text, int *value)
 {
     char *end;
+    errno = 0;
     long parsed = strtol(text, &end, 10);
-    if (text[0] == '\0' || *end != '\0')
+    if (text[0] == '\0' || *end != '\0' || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
     {
         return 0;
     }
@@ -274,6 +277,39 @@ static void set_color_depth(Editor *editor, const char *argument)
     sb_free(&message);
 }
 
+static void set_ruler(Editor *editor, const char *argument)
+{
+    if (argument[0] != '\0')
+    {
+        int column;
+        /* on_off returns 0 from both states only for "off", "no", "n" (any case) and "0". */
+        if (on_off(argument, 0) == 0 && on_off(argument, 1) == 0)
+        {
+            column = 0;
+        }
+        else if (!parse_int(argument, &column) || column < 0 || column > EDITOR_SETTINGS_MAX_RULER_COLUMN)
+        {
+            StringBuilder message;
+            sb_init(&message);
+            sb_append_format(&message, "Use ruler N (a column from 1 to %d) or ruler off.", EDITOR_SETTINGS_MAX_RULER_COLUMN);
+            status_bar_show_error(&editor->status, sb_text(&message));
+            sb_free(&message);
+            return;
+        }
+        editor->settings->ruler_column = column;
+    }
+    if (editor->settings->ruler_column == 0)
+    {
+        status_bar_show(&editor->status, "No ruler.");
+        return;
+    }
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "Ruler at column %d.", editor->settings->ruler_column);
+    status_bar_show(&editor->status, sb_text(&message));
+    sb_free(&message);
+}
+
 static void run(Editor *editor, const char *command, const char *argument)
 {
     Document *document = command_document(editor);
@@ -355,6 +391,10 @@ static void run(Editor *editor, const char *command, const char *argument)
     else if (strcmp(command, "colors") == 0 || strcmp(command, "colors") == 0)
     {
         set_color_depth(editor, argument);
+    }
+    else if (strcmp(command, "ruler") == 0)
+    {
+        set_ruler(editor, argument);
     }
     else if (strcmp(command, "block_search") == 0)
     {

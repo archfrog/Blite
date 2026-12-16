@@ -16,6 +16,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     -t          insert spaces instead of tab characters (as in BRIEF)
     -b          toggle automatic backup (.bak) files (default on)
     -T N        tab width (default 8: stops at 9, 17, 25 ...)
+    -r N        show a vertical ruler at column N (0: none)
     -n          no autoindent
     -y          toggle syntax coloring (default on)
     --theme NAME  color theme: brief (the default), dark, light or mono
@@ -67,6 +68,13 @@ blite picks the color depth like this:
 terminal's `TERM`, so it works automatically from Windows Terminal, GNOME Terminal, macOS Terminal and others that report
 `xterm-256color`. PuTTY reports plain `xterm` unless you change *Connection → Data → Terminal-type string* to `xterm-256color`;
 alternatively put `--colors 256` in `BFLAGS` on the server. Inside tmux or screen, make sure their `TERM` is a `256color` variant.
+
+## Ruler
+
+`-r N` draws a vertical ruler at column N, as nano's guide stripe does, so you can see where to break long lines: with `-r 132`,
+text in column 132 or beyond is past the ruler.  The ruler column gets a background of its own in each theme (reverse video in
+mono), and in 256 colors the text in it keeps its syntax colors.  A marked block and the search highlight are drawn over it.  Put
+it in `BFLAGS` to always have it, and use **F10** `ruler 132`, `ruler off` or `ruler` (shows the current column) while editing.
 
 ## Sessions
 
@@ -203,7 +211,7 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
 * **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `autoindent`, `toupper`, `tolower`, `swap_anchor`, `goto_line`,
-  `edit_file`, `cd`, `del`, `crlf`, `write_buffer`, `exit`, plus `syntax`, `theme` and `colors`.
+  `edit_file`, `cd`, `del`, `crlf`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
 
 ## Syntax coloring
 

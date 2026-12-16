@@ -185,6 +185,39 @@ static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int
     }
 }
 
+/*
+ * Draws the ruler (-r) on one row: the cell's own color with the ruler's background in 256 colors (`overlay`), or the ruler's
+ * color when `overlay` is NULL. A marked block and the search highlight stay on top.
+ */
+static void paint_ruler(Editor *editor, EditorWindow *window, int y, const char *overlay)
+{
+    int column = editor->settings->ruler_column - 1;
+    if (column < window->left_column || column >= window->left_column + window->width)
+    {
+        return;
+    }
+    Screen *screen = editor->screen;
+    int x = window->x + column - window->left_column;
+    if (x > window->x && screen_is_wide_right_half(screen, x, y))
+    {
+        x--;
+    }
+    unsigned char attribute = screen_attribute_at(screen, x, y);
+    if (attribute == COLOR_BLOCK || attribute == COLOR_SEARCH_MATCH)
+    {
+        return;
+    }
+    if (overlay == NULL || attribute == COLOR_TEXT)
+    {
+        attribute = COLOR_RULER;
+    }
+    else
+    {
+        attribute = screen_add_overlay_attribute(screen, attribute, overlay, COLOR_RULER);
+    }
+    screen_set_attribute(screen, x, y, attribute);
+}
+
 void window_painter_paint(Editor *editor, EditorWindow *window, int is_current)
 {
     editor_window_clamp_to_document(window);
@@ -197,19 +230,26 @@ void window_painter_paint(Editor *editor, EditorWindow *window, int is_current)
     }
     MarkedBlock block;
     int has_block = is_current && marked_block_of(window, &block);
+    StringBuilder ruler_overlay;
+    sb_init(&ruler_overlay);
+    int has_overlay = ui_color_append_background(&editor->theme->ui_colors[COLOR_RULER], editor->color_depth, &ruler_overlay);
     for (int row = 0; row < text_rows; row++)
     {
         int line = window->top_line + row;
         int y = window->y + title_rows + row;
         screen_fill(editor->screen, window->x, y, window->width, ' ', COLOR_TEXT);
-        if (line >= document_line_count(window->document))
+        if (line < document_line_count(window->document))
         {
-            continue;
+            paint_line(editor, window, line, y, has_block ? &block : NULL);
+            if (has_block)
+            {
+                paint_line_or_column_block(editor, window, line, y, &block);
+            }
         }
-        paint_line(editor, window, line, y, has_block ? &block : NULL);
-        if (has_block)
+        if (editor->settings->ruler_column > 0)
         {
-            paint_line_or_column_block(editor, window, line, y, &block);
+            paint_ruler(editor, window, y, has_overlay ? sb_text(&ruler_overlay) : NULL);
         }
     }
+    sb_free(&ruler_overlay);
 }

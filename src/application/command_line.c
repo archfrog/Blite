@@ -1,5 +1,7 @@
 #include "command_line.h"
 
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -20,6 +22,7 @@ const char *const command_line_usage =
     "  -t          insert spaces instead of tab characters (as in BRIEF)\n"
     "  -b          toggle automatic backup (.bak) files (default on)\n"
     "  -T N        tab width (default 8: stops at 9, 17, 25 ...)\n"
+    "  -r N        show a vertical ruler at column N (0: none)\n"
     "  -n          no autoindent\n"
     "  -y          toggle syntax coloring (default on)\n"
     "  --theme NAME  color theme: brief (white on blue, the default),\n"
@@ -37,8 +40,9 @@ const char *const command_line_usage =
 static int parse_int(const char *text, int *value)
 {
     char *end;
+    errno = 0;
     long parsed = strtol(text, &end, 10);
-    if (text[0] == '\0' || *end != '\0')
+    if (text[0] == '\0' || *end != '\0' || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
     {
         return 0;
     }
@@ -59,6 +63,23 @@ static void report_error(CommandLine *command_line, const char *message)
 {
     command_line->action = START_REPORT_ERROR;
     snprintf(command_line->error_message, sizeof(command_line->error_message), "%s", message);
+}
+
+/* Handles the column of "-r N"; returns 0 (with an error) for a bad value. */
+static int set_ruler_column(CommandLine *command_line, const char *text)
+{
+    int column;
+    if (!parse_int(text, &column) || column < 0 || column > EDITOR_SETTINGS_MAX_RULER_COLUMN)
+    {
+        StringBuilder message;
+        sb_init(&message);
+        sb_append_format(&message, "-r needs a column number from 1 to %d (0: no ruler)", EDITOR_SETTINGS_MAX_RULER_COLUMN);
+        report_error(command_line, sb_text(&message));
+        sb_free(&message);
+        return 0;
+    }
+    command_line->settings.ruler_column = column;
+    return 1;
 }
 
 /* Handles "--theme NAME" and "--colors N"; returns 0 (with an error) for a bad value. */
@@ -146,6 +167,10 @@ static int parse_option(CommandLine *command_line, const char *argument)
         set_tab_width(command_line, argument + 2);
         return 1;
     }
+    if (strncmp(argument, "-r", 2) == 0 && strlen(argument) > 2)
+    {
+        return set_ruler_column(command_line, argument + 2);
+    }
     int line;
     if (argument[0] == '+' && argument[1] != '\0' && parse_int(argument + 1, &line))
     {
@@ -182,6 +207,15 @@ static void parse_arguments(CommandLine *command_line, const StringList *argumen
         {
             i++;
             set_tab_width(command_line, arguments->data[i]);
+            continue;
+        }
+        if (strcmp(argument, "-r") == 0 && i + 1 < arguments->length)
+        {
+            i++;
+            if (!set_ruler_column(command_line, arguments->data[i]))
+            {
+                return;
+            }
             continue;
         }
         if ((strcmp(argument, "--theme") == 0 || strcmp(argument, "--colors") == 0) && i + 1 < arguments->length)

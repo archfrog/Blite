@@ -12,3 +12,9 @@ b'caf\xe9 latin1!\n'
      ║   End  / End End  / End End End       Line end / end of window / end of buffer        ║
 complete: File: u.txt
 exit True
+ruler: [('(', 'bcbcbc', '0000af'), ('v', '5fff5f', '0000d7'), ('o', '5fff5f', '0000af')] [(' ', 'bcbcbc', '0000d7')]
+ruler+block: [('v', '00005f', 'afd7d7')] [(' ', '00005f', 'afd7d7')] [(' ', 'bcbcbc', '0000d7')]
+ Ruler at column 20.        UT [('v', '5fff5f', '0000af'), ('o', '00afaf', '0000d7')]
+ No ruler.                  UT [('o', '00afaf', '0000af')]
+exit True
+blite: -r needs a column number from 1 to 9999 (0: no ruler)

@@ -75,5 +75,6 @@ const char *const help_text =
     "                       toupper, tolower, swap_anchor, goto_line N, edit_file F,\n"
     "                       cd DIR, crlf on|off, del FILE, write_buffer, exit,\n"
     "                       syntax [on|off|NAME]  (coloring; Alt+F shows the current one),\n"
-    "                       theme [brief|dark|light|mono], colors [16|256]\n"
+    "                       theme [brief|dark|light|mono], colors [16|256],\n"
+    "                       ruler [N|off]  (vertical ruler at column N, as -r N)\n"
     "  Alt+H                This help      Alt+V  Version";
