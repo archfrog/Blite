@@ -71,3 +71,50 @@ assert ' 3 x 1  ' in block_size(['down', 'down', alt('c'), 'up', 'up'])
 assert 'Ovr  2 chars    UTF-8 LF  Line: 1 ' in block_size([alt('i'), alt('m'), 'right'])
 status = block_size([alt('m'), 'right', alt('m')]); assert 'char' not in status, status
 print("ok block size")
+
+# Trailing whitespace: always shown on a green background (every syntax, nano's default, -y); removed when saving only with -s
+# or strip-trailing = yes, and never in Markdown or diff/patch files.
+def trailing_colors(name, data, args=[]):
+    open(d+'/'+name,'w').write(data)
+    e = Ed(['-b'] + args + [name], cwd=d)
+    row = e.screen.buffer[1]
+    colors = [row[i].bg for i in range(len(data.rstrip('\n')) + 1)]
+    e.close()
+    return colors
+green = trailing_colors('w.c', 'int x;  \n')
+assert green[6] == green[7] != green[5] == green[8], green
+assert trailing_colors('w.md', 'text  \n')[4] == green[6]
+assert trailing_colors('w.rb', 'x = 1\t \n')[5] == green[6]   # nano's ruby.nanorc has no such rule
+assert trailing_colors('w.txt', 'text  \n')[4] == green[6]  # nano's default syntax
+assert trailing_colors('w.c', 'int x;  \n', ['-y']) == green  # also with syntax coloring off
+def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
+    if os.path.exists(d+'/.blite.cfg'):
+        os.remove(d+'/.blite.cfg')
+    if cfg is not None:
+        open(d+'/.blite.cfg','w').write(cfg)
+    open(d+'/'+name,'wb').write(data)
+    e = Ed(['-b'] + args + [name], cwd=d)
+    e.send(*keys)
+    e.close()
+    return open(d+'/'+name,'rb').read()
+trailing = b'int x;  \n\t\n  y = 1;\t \nz'
+stripped = b'int x;\n\n  y = 1;\nz'
+assert saved('s.c', trailing) == trailing
+assert saved('s.c', trailing, args=['-s']) == stripped
+assert saved('s.txt', b'a \r\nb\t\r\n', args=['-s']) == b'a\r\nb\r\n'
+assert saved('s.c', b'caf\xe9  \n', args=['-s']) == b'caf\xe9\n'  # Latin-1
+assert saved('s.md', trailing, args=['-s']) == trailing
+assert saved('S.MARKDOWN', trailing, args=['-s']) == trailing
+assert saved('s.patch', b' a\n \n+b \n', args=['-s']) == b' a\n \n+b \n'
+assert saved('s.diff', b' a\n \n', args=['-s']) == b' a\n \n'
+assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n') == stripped
+assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n', args=['-s']) == trailing
+os.remove(d+'/.blite.cfg')
+# Undo after saving brings the whitespace back into the buffer, which is then modified.
+open(d+'/u.c','w').write('int x;  \n')
+e = Ed(['-b', '-s', 'u.c'], cwd=d)
+e.send(alt('w')); assert e.line(1) == 'int x;' and '* UTF-8' not in e.status(), (e.line(1), e.status())
+e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and '* UTF-8' in e.status(), e.status()
+e.close()
+assert open(d+'/u.c').read() == 'int x;\n'
+print("ok trailing whitespace")

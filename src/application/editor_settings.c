@@ -8,7 +8,7 @@
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
-    "tab-width", "use-tabs", "auto-indent", "backups", "syntax-coloring", "ruler", "theme", "colors",
+    "tab-width", "use-tabs", "auto-indent", "backups", "strip-trailing", "syntax-coloring", "ruler", "theme", "colors",
 };
 
 void editor_settings_init(EditorSettings *settings)
@@ -17,6 +17,7 @@ void editor_settings_init(EditorSettings *settings)
     settings->use_tabs = 1;
     settings->auto_indent = 1;
     settings->create_backups = 1;
+    settings->strip_trailing = 0;
     strcpy(settings->theme_name, THEMES_DEFAULT_NAME);
     settings->has_color_depth = 0;
     settings->color_depth = COLOR_DEPTH_16;
@@ -142,6 +143,7 @@ void editor_settings_read_section(EditorSettings *settings, const KeyValueSectio
     read_yes_no(section, "use-tabs", &settings->use_tabs, problems);
     read_yes_no(section, "auto-indent", &settings->auto_indent, problems);
     read_yes_no(section, "backups", &settings->create_backups, problems);
+    read_yes_no(section, "strip-trailing", &settings->strip_trailing, problems);
     read_yes_no(section, "syntax-coloring", &settings->syntax_coloring, problems);
     read_ruler(settings, section, problems);
     read_theme(settings, section, problems);

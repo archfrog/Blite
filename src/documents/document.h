@@ -73,6 +73,11 @@ void document_insert_at(Document *document, int line, int index, const int *text
 /* Deletes and returns the removed text in `removed` (if not NULL; caller frees with intlist_free). */
 void document_delete(Document *document, TextPosition start, TextPosition end, IntList *removed);
 void document_delete_range(Document *document, int start_line, int start_index, int end_line, int end_index, IntList *removed);
+/*
+ * Removes the spaces and tabs at the end of every line, with undo (one step with the rest of the current command). Returns the
+ * number of lines changed.
+ */
+int document_strip_trailing_whitespace(Document *document);
 /* The text between two positions, lines joined with '\n'. */
 void document_text_between(const Document *document, TextPosition start, TextPosition end, IntList *text);
 int document_undo(Document *document, CursorPosition *cursor_before);

@@ -10,6 +10,8 @@
  * Colors document lines with their language's rules. Single-line rules
  * color every match; multi-line rules (block comments, strings) keep a state
  * per line so that coloring line N does not need to scan the whole file again.
+ * Trailing spaces and tabs get a green background always: in every language,
+ * in files without one, and with syntax coloring turned off.
  */
 typedef struct SyntaxHighlighter SyntaxHighlighter;
 
@@ -26,7 +28,7 @@ void syntax_highlighter_attach(SyntaxHighlighter *highlighter, Document *documen
 const char *syntax_highlighter_name_for(const SyntaxHighlighter *highlighter, Document *document);
 /*
  * The color of each character of a line (0 = normal text), malloc'd with the
- * line's length (at least 1 element); NULL if the document is not colored.
+ * line's length (at least 1 element); NULL if nothing on the line is colored.
  */
 unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter, Document *document, int line);
 /* True if the line starts inside a block comment, multi-line string or the like. */

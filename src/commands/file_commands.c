@@ -14,6 +14,7 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
+#include "highlighting/syntax_definition.h"
 #include "platform/file_system.h"
 #include "sessions/session.h"
 
@@ -187,6 +188,61 @@ static void show_write_failed(Editor *editor, const char *reason)
     sb_free(&message);
 }
 
+/* True if `text` ends with `suffix`, ignoring ASCII case. */
+static int ends_with_ignoring_case(const char *text, const char *suffix)
+{
+    size_t text_length = strlen(text);
+    size_t suffix_length = strlen(suffix);
+    if (suffix_length > text_length)
+    {
+        return 0;
+    }
+    const char *tail = text + text_length - suffix_length;
+    for (size_t i = 0; i < suffix_length; i++)
+    {
+        char a = tail[i];
+        char b = suffix[i];
+        if (a >= 'A' && a <= 'Z')
+        {
+            a = (char)(a - 'A' + 'a');
+        }
+        if (a != b)
+        {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/*
+ * True for the files whose trailing whitespace means something and is kept when saving: Markdown (two trailing spaces are a
+ * line break) and diff/patch files (an unchanged empty line is a single space). Decided by the buffer's syntax, and by the file
+ * name too, so that it holds when the syntax file is missing or a user's own syntax has another name.
+ */
+static int keeps_trailing_whitespace(Document *document)
+{
+    static const char *const syntaxes[] = { "markdown", "patch" };
+    static const char *const extensions[] = {
+        ".md", ".mkd", ".mkdn", ".markdown", ".diff", ".patch", ".debdiff", ".rej",
+    };
+    const SyntaxDefinition *syntax = document_highlight(document)->syntax;
+    for (size_t i = 0; syntax != NULL && i < sizeof syntaxes / sizeof syntaxes[0]; i++)
+    {
+        if (strcmp(syntax->name, syntaxes[i]) == 0)
+        {
+            return 1;
+        }
+    }
+    for (size_t i = 0; i < sizeof extensions / sizeof extensions[0]; i++)
+    {
+        if (ends_with_ignoring_case(document_file_name(document), extensions[i]))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int files_save(FileCommands *commands, Document *document)
 {
     Editor *editor = commands->editor;
@@ -202,6 +258,10 @@ int files_save(FileCommands *commands, Document *document)
         free(expanded);
         free(name);
         syntax_highlighter_attach(editor->highlighter, document);
+    }
+    if (editor->settings->strip_trailing && !keeps_trailing_whitespace(document))
+    {
+        document_strip_trailing_whitespace(document);
     }
     char *error = NULL;
     if (document_save(document, editor->settings->create_backups, &error) != 0)

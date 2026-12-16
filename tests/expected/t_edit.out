@@ -32,3 +32,4 @@ last   Z
 ok basic
 ok kitty keyboard protocol
 ok block size
+ok trailing whitespace

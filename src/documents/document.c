@@ -427,6 +427,27 @@ void document_delete_range(Document *document, int start_line, int start_index, 
     document_delete(document, text_position(start_line, start_index), text_position(end_line, end_index), removed);
 }
 
+int document_strip_trailing_whitespace(Document *document)
+{
+    int changed = 0;
+    int line_count = document_line_count(document);
+    for (int line = 0; line < line_count; line++)
+    {
+        const IntList *text = document_line(document, line);
+        int end = text->length;
+        while (end > 0 && (text->data[end - 1] == ' ' || text->data[end - 1] == '\t'))
+        {
+            end--;
+        }
+        if (end < text->length)
+        {
+            document_delete_range(document, line, end, line, text->length, NULL);
+            changed++;
+        }
+    }
+    return changed;
+}
+
 int document_undo(Document *document, CursorPosition *cursor_before)
 {
     UndoStep *step = undo_history_take_undo(document->history);

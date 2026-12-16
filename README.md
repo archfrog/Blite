@@ -15,6 +15,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
 
     -t          insert spaces instead of tab characters (as in BRIEF)
     -b          toggle automatic backup (.bak) files (default on)
+    -s          toggle removing trailing whitespace when saving (default off)
     -T N        tab width (default 8: stops at 9, 17, 25 ...)
     -r N        show a vertical ruler at column N (0: none)
     -n          no autoindent
@@ -102,6 +103,7 @@ file, the project file, and last the options on the command line.
     use-tabs = no            # insert spaces instead of tab characters (-t)
     auto-indent = yes        # no: -n
     backups = no             # .bak files (-b)
+    strip-trailing = yes     # remove trailing whitespace when saving (-s)
     syntax-coloring = yes    # -y
     ruler = 132              # -r 132; off for none
     theme = dark             # --theme
@@ -324,6 +326,10 @@ Files are read as UTF-8, including combining marks, and double-width CJK and emo
 UTF-8 is treated as Latin-1 and written back byte for byte. Line endings (LF or CRLF), a UTF-8 BOM and a missing final newline are
 all preserved.
 
+Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `-s` or
+`strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
+patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
+
 Next to the cursor position, the status line shows an asterisk when the current buffer is modified, its encoding (`UTF-8`,
 `UTF-8 BOM` or `Latin-1`) and its line endings (`LF` or `CRLF`). F10 `crlf on` or `crlf off` changes the line endings of the
 current buffer.
@@ -392,7 +398,7 @@ The `nano-syntax` folder in the release package holds the syntax files of **GNU 
 and are distributed under the **GNU General Public License, version 3 or later**. The full license text is in
 `nano-syntax/COPYING`, and some files name their original authors in their headers. You can get nano's source, including these
 files, from <https://nano-editor.org/dist/>. The files are read by Blite as data. Blite's built-in syntax definitions use nano's
-format and share some short, generic patterns with nano's files, such as a language's keyword list, the quoted-string pattern and
-the trailing-whitespace rule.
+format and share some short, generic patterns with nano's files, such as a language's keyword list and the quoted-string
+pattern.
 
 Thanks to Chris Allegretta, David Lawrence Ramsey, Benno Schulenberg and all nano contributors.

@@ -22,6 +22,8 @@ const char *const command_line_usage =
     "  +N          go to line N of the first file\n"
     "  -t          insert spaces instead of tab characters (as in BRIEF)\n"
     "  -b          toggle automatic backup (.bak) files (default on)\n"
+    "  -s          toggle removing trailing whitespace when saving (default off;\n"
+    "              Markdown, diff and patch files keep theirs)\n"
     "  -T N        tab width (default 8: stops at 9, 17, 25 ...)\n"
     "  -r N        show a vertical ruler at column N (0: none)\n"
     "  -n          no autoindent\n"
@@ -148,6 +150,11 @@ static int parse_option(CommandLine *command_line, const char *argument)
     if (strcmp(argument, "-b") == 0)
     {
         settings->create_backups = !settings->create_backups;
+        return 1;
+    }
+    if (strcmp(argument, "-s") == 0)
+    {
+        settings->strip_trailing = !settings->strip_trailing;
         return 1;
     }
     if (strcmp(argument, "-y") == 0)

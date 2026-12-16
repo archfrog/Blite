@@ -133,6 +133,10 @@ Alt+H help text and README.md with it.
   `3 x 10`), then `*` if the buffer is modified (a fixed two-column slot so nothing shifts), then the encoding (`UTF-8`,
   `UTF-8 BOM` or `Latin-1`) and line endings (`LF`/`CRLF`), then `Line:` and `Col:`. There is **no clock**: it was removed in 1.6.0
   together with the `-c` option, and Blite now sleeps until input instead of waking every minute. Don't bring either back.
+- **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
+  every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default, `-s` toggles it,
+  `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or extension), where they mean
+  something.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

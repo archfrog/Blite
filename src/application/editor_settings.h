@@ -17,6 +17,7 @@ typedef struct EditorSettings
     int use_tabs;
     int auto_indent;
     int create_backups;
+    int strip_trailing;      /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
     char theme_name[16];     /* --theme: brief, dark, light or mono */
     int has_color_depth;     /* --colors given */
     ColorDepth color_depth;
@@ -34,6 +35,7 @@ void editor_settings_init(EditorSettings *settings);
  *     use-tabs = yes | no          no: insert spaces instead of tab characters (-t)
  *     auto-indent = yes | no       no: -n
  *     backups = yes | no           .bak files (-b)
+ *     strip-trailing = yes | no    remove trailing whitespace when saving (-s)
  *     syntax-coloring = yes | no   -y
  *     ruler = 1..9999 | off        -r
  *     theme = brief | dark | light | mono

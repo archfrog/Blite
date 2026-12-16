@@ -15,6 +15,8 @@ struct SyntaxHighlighter
     Screen *screen;
     SyntaxColorMapper mapper;
     int enabled;
+    int has_trailing_whitespace_attribute;
+    unsigned char trailing_whitespace_attribute; /* valid if has_trailing_whitespace_attribute */
 };
 
 /* Where a match (or its "paint" group) is; start < 0 if the paint group did not take part. */
@@ -57,6 +59,7 @@ void syntax_highlighter_set_enabled(SyntaxHighlighter *highlighter, int enabled)
 void syntax_highlighter_recolor(SyntaxHighlighter *highlighter, SyntaxColorMapper mapper)
 {
     highlighter->mapper = mapper;
+    highlighter->has_trailing_whitespace_attribute = 0;
     syntax_library_forget_compiled_rules(highlighter->library);
 }
 
@@ -287,21 +290,64 @@ static uint64_t state_at_line(Document *document, const PointerList *rules, int 
     return states->line_states[line];
 }
 
+/* The color of trailing whitespace: nano's ",green" (a green background), registered with the screen on first use. */
+static unsigned char trailing_whitespace_attribute(SyntaxHighlighter *highlighter)
+{
+    if (!highlighter->has_trailing_whitespace_attribute)
+    {
+        SyntaxColor color = syntax_color_parse(",green");
+        char *sequence = syntax_color_mapper_sequence(&highlighter->mapper, &color);
+        highlighter->trailing_whitespace_attribute = screen_add_attribute(highlighter->screen, sequence);
+        highlighter->has_trailing_whitespace_attribute = 1;
+        free(sequence);
+    }
+    return highlighter->trailing_whitespace_attribute;
+}
+
+/* Where the spaces and tabs at the end of a line start; the line's length if there are none. */
+static int trailing_whitespace_start(const IntList *text)
+{
+    int start = text->length;
+    while (start > 0 && (text->data[start - 1] == ' ' || text->data[start - 1] == '\t'))
+    {
+        start--;
+    }
+    return start;
+}
+
+/* Paints the spaces and tabs at the end of a line, over whatever the syntax's rules painted there. */
+static void paint_trailing_whitespace(SyntaxHighlighter *highlighter, const IntList *text, unsigned char *colors)
+{
+    int start = trailing_whitespace_start(text);
+    if (start < text->length)
+    {
+        paint(colors, text->length, start, text->length, trailing_whitespace_attribute(highlighter));
+    }
+}
+
 unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter, Document *document, int line)
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
+    const IntList *text = document_line(document, line);
     if (syntax == NULL || !highlighter->enabled)
     {
-        return NULL;
+        /* Trailing whitespace is shown also without syntax coloring. */
+        if (trailing_whitespace_start(text) == text->length)
+        {
+            return NULL;
+        }
+        unsigned char *colors = mem_zalloc((size_t)text->length);
+        paint_trailing_whitespace(highlighter, text, colors);
+        return colors;
     }
     PointerList *rules = rules_of(highlighter, syntax);
+    unsigned char *colors = mem_zalloc((size_t)(text->length > 0 ? text->length : 1));
     if (rules->length == 0)
     {
-        return NULL;
+        paint_trailing_whitespace(highlighter, text, colors);
+        return colors;
     }
     uint64_t state = state_at_line(document, rules, line);
-    const IntList *text = document_line(document, line);
-    unsigned char *colors = mem_zalloc((size_t)(text->length > 0 ? text->length : 1));
     for (int i = 0; i < rules->length; i++)
     {
         const SyntaxRule *rule = rules->data[i];
@@ -315,6 +361,7 @@ unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter,
             apply_single_line_rule(rule, text->data, text->length, colors);
         }
     }
+    paint_trailing_whitespace(highlighter, text, colors);
     return colors;
 }
 

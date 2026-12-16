@@ -36,10 +36,13 @@
 - Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 - Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
-- Markdown files show trailing whitespace on a green background, like the other built-in syntaxes, since two trailing spaces are
-  a line break in Markdown.
+- Trailing spaces and tabs are always shown on a green background: in every syntax, nano's included, in files without a syntax,
+  and with syntax coloring off (`-y`). It used to depend on the syntax file, and Markdown and many of nano's syntaxes had no such
+  rule.
 - While a block is marked, the status line shows its size: characters for Alt+M and Alt+A blocks, lines for Alt+L blocks and
   lines x columns for Alt+C blocks.
+- Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown
+  and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off
