@@ -1,7 +1,50 @@
 # BRIEF Lite (Blite), a BRIEF-style console editor (C99)
 
-Blite is a small console editor for Linux and Windows. It uses the keymap of BRIEF 3.1 and supports multiple buffers, arbitrarily
-tiled windows, BRIEF's virtual cursor, UTF-8, syntax coloring and 256-color themes. There is no macro language.
+Blite is a small console editor for Linux and Windows.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
+Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is and because Mikael has missed BRIEF deeply
+ever since Borland purchased it and killed it off.  He even talked to the CEO of Borland once about porting BRIEF to 32-bit
+systems, but the talks didn't lead to anything useful.  Now, Blite offers true 64-bit editing and much more.  Claude and Mikael
+will continue to enhance Blite until it is even better than BRIEF v3.1 was.  The only notable exception is that there are **no**
+plans to add BRIEF's macro language because Mikael didn't use that after 1993 and really hasn't missed it much.
+
+Blite supports a growing number of features from BRIEF v3.1:
+
+* BRIEF's keymap, including the keypad keys for copy, cut, paste and undo
+* The virtual cursor, which moves freely past the ends of lines and into tab space
+* Any number of buffers, with a buffer list (Alt+B)
+* Tiled windows: split, resize, delete and zoom them, with or without borders
+* Inclusive, non-inclusive, line and column blocks, and a scrap to copy, cut and paste them with
+* Indenting and outdenting a marked block
+* Search and translate, forward and backward, with BRIEF's regular expressions; translate can be limited to a marked block
+* Undo and redo
+* Ten bookmarks
+* Go to line, and go to routine (Ctrl+G)
+* Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
+* Insert and overstrike mode, automatic indentation, and tabs or spaces
+* Read-only buffers and backup files
+* A shell in the folder of the current file (Alt+Z)
+* A small set of commands by name (F10)
+
+These features of BRIEF v3.1 are not supported:
+
+* The macro language, and macro files (F9)
+* Saving keystroke macros to files, and loading them
+* Compiling from the editor (Alt+F10), and going through the compiler's errors
+* Language templates
+* Word wrap and paragraph reformatting
+* Printing (Alt+P)
+* Block search, and the restore command
+* The mouse
+
+Blite also has features of its own:
+
+* Syntax coloring for more than 40 languages, with nano's syntax files or your own
+* Color themes in 16 or 256 colors, and a vertical ruler
+* UTF-8, with double-width and combining characters; LF, CRLF and CR line endings are kept as they are
+* Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
+* Reloading files that other programs have changed
+* Showing trailing whitespace, and removing it when saving if you want that
+* Wildcards in file names, such as `src/**/*.c`
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 360 KB.
 
@@ -415,11 +458,6 @@ the shape stays the same.
   sequence (60 ms locally) before it treats Esc as a key press. On a slow link you can set `BLITE_ESCDELAY` to a value in
   milliseconds.
 * **Ctrl+Backspace** is recognized wherever the terminal sends ^H for it. Alt+Backspace works everywhere.
-
-## Not included
-
-BRIEF's macro language and the commands built on it: compile, language templates, paragraph reformat, word wrap, printing, block
-search, restore and keystroke macro files. The mouse is not supported either.
 
 ## License
 
