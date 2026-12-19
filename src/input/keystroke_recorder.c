@@ -4,86 +4,86 @@
 
 #include "foundation/memory.h"
 
-void event_list_init(EventList *list)
+void event_list_init(EventList *self)
 {
-    list->data = NULL;
-    list->length = 0;
-    list->capacity = 0;
+    self->data = NULL;
+    self->length = 0;
+    self->capacity = 0;
 }
 
-void event_list_free(EventList *list)
+void event_list_free(EventList *self)
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        input_event_dispose(&list->data[i]);
+        input_event_dispose(&self->data[i]);
     }
-    free(list->data);
-    event_list_init(list);
+    free(self->data);
+    event_list_init(self);
 }
 
-void event_list_add(EventList *list, const InputEvent *event)
+void event_list_add(EventList *self, const InputEvent *event)
 {
-    if (list->length >= list->capacity)
+    if (self->length >= self->capacity)
     {
-        list->capacity = mem_grow(list->capacity, list->length + 1);
-        list->data = mem_realloc(list->data, sizeof(InputEvent) * (size_t)list->capacity);
+        self->capacity = mem_grow(self->capacity, self->length + 1);
+        self->data = mem_realloc(self->data, sizeof(InputEvent) * (size_t)self->capacity);
     }
-    list->data[list->length++] = input_event_clone(event);
+    self->data[self->length++] = input_event_clone(event);
 }
 
-void keystroke_recorder_init(KeystrokeRecorder *recorder)
+void keystroke_recorder_init(KeystrokeRecorder *self)
 {
-    event_list_init(&recorder->recording);
-    event_list_init(&recorder->macro);
-    recorder->is_recording = 0;
-    recorder->is_paused = 0;
+    event_list_init(&self->recording);
+    event_list_init(&self->macro);
+    self->is_recording = 0;
+    self->is_paused = 0;
 }
 
-void keystroke_recorder_free(KeystrokeRecorder *recorder)
+void keystroke_recorder_free(KeystrokeRecorder *self)
 {
-    event_list_free(&recorder->recording);
-    event_list_free(&recorder->macro);
+    event_list_free(&self->recording);
+    event_list_free(&self->macro);
 }
 
-void keystroke_recorder_start(KeystrokeRecorder *recorder)
+void keystroke_recorder_start(KeystrokeRecorder *self)
 {
-    recorder->is_recording = 1;
-    recorder->is_paused = 0;
-    event_list_free(&recorder->recording);
+    self->is_recording = 1;
+    self->is_paused = 0;
+    event_list_free(&self->recording);
 }
 
-void keystroke_recorder_stop(KeystrokeRecorder *recorder)
+void keystroke_recorder_stop(KeystrokeRecorder *self)
 {
-    recorder->is_recording = 0;
-    recorder->is_paused = 0;
-    event_list_free(&recorder->macro);
-    recorder->macro = recorder->recording;
-    event_list_init(&recorder->recording);
+    self->is_recording = 0;
+    self->is_paused = 0;
+    event_list_free(&self->macro);
+    self->macro = self->recording;
+    event_list_init(&self->recording);
 }
 
-void keystroke_recorder_toggle_pause(KeystrokeRecorder *recorder)
+void keystroke_recorder_toggle_pause(KeystrokeRecorder *self)
 {
-    recorder->is_paused = !recorder->is_paused;
+    self->is_paused = !self->is_paused;
 }
 
-void keystroke_recorder_record(KeystrokeRecorder *recorder, const InputEvent *event)
+void keystroke_recorder_record(KeystrokeRecorder *self, const InputEvent *event)
 {
-    if (recorder->is_recording && !recorder->is_paused && event->kind != INPUT_REDRAW)
+    if (self->is_recording && !self->is_paused && event->kind != INPUT_REDRAW)
     {
-        event_list_add(&recorder->recording, event);
-    }
-}
-
-void keystroke_recorder_drop_last(KeystrokeRecorder *recorder)
-{
-    if (recorder->recording.length > 0)
-    {
-        recorder->recording.length--;
-        input_event_dispose(&recorder->recording.data[recorder->recording.length]);
+        event_list_add(&self->recording, event);
     }
 }
 
-int keystroke_recorder_has_macro(const KeystrokeRecorder *recorder)
+void keystroke_recorder_drop_last(KeystrokeRecorder *self)
 {
-    return recorder->macro.length > 0;
+    if (self->recording.length > 0)
+    {
+        self->recording.length--;
+        input_event_dispose(&self->recording.data[self->recording.length]);
+    }
+}
+
+int keystroke_recorder_has_macro(const KeystrokeRecorder *self)
+{
+    return self->macro.length > 0;
 }

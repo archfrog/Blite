@@ -38,53 +38,53 @@ InputEvent input_event_redraw(void)
     return make(INPUT_REDRAW, KEY_CHARACTER, 0, MODIFIER_NONE);
 }
 
-InputEvent input_event_clone(const InputEvent *event)
+InputEvent input_event_clone(const InputEvent *self)
 {
-    InputEvent copy = *event;
-    if (event->pasted_text != NULL)
+    InputEvent copy = *self;
+    if (self->pasted_text != NULL)
     {
-        copy.pasted_text = mem_strdup(event->pasted_text);
+        copy.pasted_text = mem_strdup(self->pasted_text);
     }
     return copy;
 }
 
-void input_event_dispose(InputEvent *event)
+void input_event_dispose(InputEvent *self)
 {
-    free(event->pasted_text);
-    event->pasted_text = NULL;
+    free(self->pasted_text);
+    self->pasted_text = NULL;
 }
 
-int input_event_is_key(const InputEvent *event)
+int input_event_is_key(const InputEvent *self)
 {
-    return event->kind == INPUT_KEY;
+    return self->kind == INPUT_KEY;
 }
 
-int input_event_has_ctrl(const InputEvent *event)
+int input_event_has_ctrl(const InputEvent *self)
 {
-    return (event->modifiers & MODIFIER_CTRL) != 0;
+    return (self->modifiers & MODIFIER_CTRL) != 0;
 }
 
-int input_event_has_alt(const InputEvent *event)
+int input_event_has_alt(const InputEvent *self)
 {
-    return (event->modifiers & MODIFIER_ALT) != 0;
+    return (self->modifiers & MODIFIER_ALT) != 0;
 }
 
-int input_event_has_shift(const InputEvent *event)
+int input_event_has_shift(const InputEvent *self)
 {
-    return (event->modifiers & MODIFIER_SHIFT) != 0;
+    return (self->modifiers & MODIFIER_SHIFT) != 0;
 }
 
-int input_event_is_arrow(const InputEvent *event)
+int input_event_is_arrow(const InputEvent *self)
 {
-    return event->key == KEY_UP || event->key == KEY_DOWN || event->key == KEY_LEFT || event->key == KEY_RIGHT;
+    return self->key == KEY_UP || self->key == KEY_DOWN || self->key == KEY_LEFT || self->key == KEY_RIGHT;
 }
 
-int input_event_is_plain_character(const InputEvent *event)
+int input_event_is_plain_character(const InputEvent *self)
 {
-    return input_event_is_key(event) && event->key == KEY_CHARACTER && !input_event_has_ctrl(event) && !input_event_has_alt(event);
+    return input_event_is_key(self) && self->key == KEY_CHARACTER && !input_event_has_ctrl(self) && !input_event_has_alt(self);
 }
 
-const char *input_event_name(const InputEvent *event, char *buffer, int size)
+const char *input_event_name(const InputEvent *self, char *buffer, int size)
 {
-    return key_names_name_of(event, buffer, size);
+    return key_names_name_of(self, buffer, size);
 }

@@ -31,27 +31,27 @@ typedef struct Session Session;
 
 /* The session of a project file, or NULL if there is no project file or it could not be read. */
 Session *session_new(const ConfigFile *project);
-void session_free(Session *session);
-const SessionEntryList *session_buffers(const Session *session);
+void session_free(Session *self);
+const SessionEntryList *session_buffers(const Session *self);
 /* The full path of the current buffer ("" if none). */
-const char *session_current_path(const Session *session);
+const char *session_current_path(const Session *self);
 /* The remembered window layout, or NULL for a single window. */
-const SessionLayoutNode *session_layout(const Session *session);
-int session_is_zoomed(const Session *session);
+const SessionLayoutNode *session_layout(const Session *self);
+int session_is_zoomed(const Session *self);
 /* Bookmark `number` (1..BOOKMARK_COUNT), or NULL if it is not set. */
-const SessionBookmark *session_bookmark(const Session *session, int number);
+const SessionBookmark *session_bookmark(const Session *self, int number);
 /*
  * Remembers the open documents (Document*) and their saved cursor positions, the current document, the window layout and
  * the bookmarks. Documents without a file on disk are left out; if `current` is one of them, the previous current document stays
  * the current one, if it is still open.
  */
-void session_update(Session *session, const PointerList *documents, const Document *current, const WindowManager *windows,
+void session_update(Session *self, const PointerList *documents, const Document *current, const WindowManager *windows,
                     const BookmarkTable *bookmarks);
 /*
  * Writes the session into the project file, through a temporary file that replaces it in one step, so a failed save leaves
  * the old file as it was. Nothing is written if the file was deleted while Blite ran (a session is kept only on request); a
  * file that can no longer be read is left alone, with an error. Returns 0, or -1 with a message in *error (malloc'd).
  */
-int session_save(const Session *session, char **error);
+int session_save(const Session *self, char **error);
 
 #endif

@@ -1,13 +1,13 @@
 #include "csi_sequence.h"
 
-int csi_sequence_number(const CsiSequence *sequence, int index, int fallback)
+int csi_sequence_number(const CsiSequence *self, int index, int fallback)
 {
     int field = 0;
     int value = 0;
     int in_sub_parameter = 0;
-    for (int i = 0; i <= sequence->parameter_count; i++)
+    for (int i = 0; i <= self->parameter_count; i++)
     {
-        if (i == sequence->parameter_count || sequence->parameters[i] == ';')
+        if (i == self->parameter_count || self->parameters[i] == ';')
         {
             if (field == index)
             {
@@ -18,7 +18,7 @@ int csi_sequence_number(const CsiSequence *sequence, int index, int fallback)
             in_sub_parameter = 0;
             continue;
         }
-        unsigned char c = sequence->parameters[i];
+        unsigned char c = self->parameters[i];
         if (c == ':')
         {
             in_sub_parameter = 1;

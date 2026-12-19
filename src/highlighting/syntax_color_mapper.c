@@ -63,13 +63,13 @@ static const char *to_basic_name(const char *name)
 
 /* ---- 16 colors ---- */
 
-static void basic_colors(const SyntaxColorMapper *mapper, const SyntaxColor *color, StringBuilder *output)
+static void basic_colors(const SyntaxColorMapper *self, const SyntaxColor *color, StringBuilder *output)
 {
-    const char *foreground = mapper->theme->background.basic_foreground;
-    const char *background = mapper->theme->background.basic_background;
+    const char *foreground = self->theme->background.basic_foreground;
+    const char *background = self->theme->background.basic_background;
     if (is_given(color->foreground))
     {
-        const char *code = theme_basic_foreground_code(mapper->theme, to_basic_name(color->foreground));
+        const char *code = theme_basic_foreground_code(self->theme, to_basic_name(color->foreground));
         if (code != NULL)
         {
             foreground = code;
@@ -88,7 +88,7 @@ static void basic_colors(const SyntaxColorMapper *mapper, const SyntaxColor *col
 
 /* ---- 256 colors on the terminal's own background (mono), as nano does it ---- */
 
-static void terminal_colors(const SyntaxColorMapper *mapper, const SyntaxColor *color, StringBuilder *output)
+static void terminal_colors(const SyntaxColorMapper *self, const SyntaxColor *color, StringBuilder *output)
 {
     StringBuilder foreground;
     StringBuilder background;
@@ -98,7 +98,7 @@ static void terminal_colors(const SyntaxColorMapper *mapper, const SyntaxColor *
     sb_append(&background, "49");
     if (is_given(color->foreground))
     {
-        const char *code = theme_basic_foreground_code(mapper->theme, color->foreground);
+        const char *code = theme_basic_foreground_code(self->theme, color->foreground);
         int index = nano_color_palette_index(color->foreground);
         if (nano_color_basic_index(color->foreground) < 0 && index >= 0)
         {
@@ -134,7 +134,7 @@ static void terminal_colors(const SyntaxColorMapper *mapper, const SyntaxColor *
 /* ---- 256 colors on the theme's background ---- */
 
 /* The palette number of a nano color; basic names as foregrounds use the theme's own shades. */
-static int to_palette_index(const SyntaxColorMapper *mapper, const char *name, int is_background)
+static int to_palette_index(const SyntaxColorMapper *self, const char *name, int is_background)
 {
     int basic = nano_color_basic_index(name);
     if (basic >= 0)
@@ -143,7 +143,7 @@ static int to_palette_index(const SyntaxColorMapper *mapper, const char *name, i
         {
             return themes_standard_shades[basic];
         }
-        return mapper->theme->background.basic_shades[basic];
+        return self->theme->background.basic_shades[basic];
     }
     return nano_color_palette_index(name);
 }
@@ -168,13 +168,13 @@ int syntax_color_mapper_readable(int foreground, int background, double minimum_
     return rgb_is_dark(paper) ? 231 : 16;
 }
 
-static void theme_colors(const SyntaxColorMapper *mapper, const SyntaxColor *color, StringBuilder *output)
+static void theme_colors(const SyntaxColorMapper *self, const SyntaxColor *color, StringBuilder *output)
 {
-    int background = mapper->theme->background.background256;
-    int foreground = mapper->theme->background.foreground256;
+    int background = self->theme->background.background256;
+    int foreground = self->theme->background.foreground256;
     if (is_given(color->background))
     {
-        int index = to_palette_index(mapper, color->background, 1);
+        int index = to_palette_index(self, color->background, 1);
         if (index >= 0)
         {
             background = index;
@@ -182,32 +182,32 @@ static void theme_colors(const SyntaxColorMapper *mapper, const SyntaxColor *col
     }
     if (is_given(color->foreground))
     {
-        int index = to_palette_index(mapper, color->foreground, 0);
+        int index = to_palette_index(self, color->foreground, 0);
         if (index >= 0)
         {
             foreground = index;
         }
     }
-    foreground = syntax_color_mapper_readable(foreground, background, mapper->theme->background.minimum_contrast);
+    foreground = syntax_color_mapper_readable(foreground, background, self->theme->background.minimum_contrast);
     sb_append_format(output, "0;38;5;%d;48;5;%d", foreground, background);
 }
 
-char *syntax_color_mapper_sequence(const SyntaxColorMapper *mapper, const SyntaxColor *color)
+char *syntax_color_mapper_sequence(const SyntaxColorMapper *self, const SyntaxColor *color)
 {
     StringBuilder output;
     sb_init(&output);
     sb_append(&output, "\x1b[");
-    if (mapper->depth == COLOR_DEPTH_16)
+    if (self->depth == COLOR_DEPTH_16)
     {
-        basic_colors(mapper, color, &output);
+        basic_colors(self, color, &output);
     }
-    else if (theme_uses_terminal_colors(mapper->theme))
+    else if (theme_uses_terminal_colors(self->theme))
     {
-        terminal_colors(mapper, color, &output);
+        terminal_colors(self, color, &output);
     }
     else
     {
-        theme_colors(mapper, color, &output);
+        theme_colors(self, color, &output);
     }
     if (color->bold)
     {

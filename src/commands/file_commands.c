@@ -19,35 +19,35 @@
 
 FileCommands *file_commands_new(Editor *editor)
 {
-    FileCommands *commands = mem_zalloc(sizeof(FileCommands));
-    commands->editor = editor;
-    return commands;
+    FileCommands *self = mem_zalloc(sizeof(FileCommands));
+    self->editor = editor;
+    return self;
 }
 
-void file_commands_free(FileCommands *commands)
+void file_commands_free(FileCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
-void file_commands_register(FileCommands *commands, Keymap *keymap)
+void file_commands_register(FileCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "M-e", files_edit_file, commands);
-    keymap_bind(keymap, "M-n", files_next_buffer, commands);
-    keymap_bind(keymap, "M--", files_previous_buffer, commands);
-    keymap_bind(keymap, "M-f", files_display_file_name, commands);
-    keymap_bind(keymap, "M-w", files_write, commands);
-    keymap_bind(keymap, "M-o", files_change_output_file, commands);
-    keymap_bind(keymap, "M-r", files_read_file, commands);
-    keymap_bind(keymap, "C--", files_delete_current_buffer, commands);
-    keymap_bind(keymap, "M-b", files_buffer_list, commands);
-    keymap_bind(keymap, "M-x", files_exit, commands);
-    keymap_bind(keymap, "C-x", files_write_all_and_exit, commands);
+    keymap_bind(keymap, "M-e", files_edit_file, self);
+    keymap_bind(keymap, "M-n", files_next_buffer, self);
+    keymap_bind(keymap, "M--", files_previous_buffer, self);
+    keymap_bind(keymap, "M-f", files_display_file_name, self);
+    keymap_bind(keymap, "M-w", files_write, self);
+    keymap_bind(keymap, "M-o", files_change_output_file, self);
+    keymap_bind(keymap, "M-r", files_read_file, self);
+    keymap_bind(keymap, "C--", files_delete_current_buffer, self);
+    keymap_bind(keymap, "M-b", files_buffer_list, self);
+    keymap_bind(keymap, "M-x", files_exit, self);
+    keymap_bind(keymap, "C-x", files_write_all_and_exit, self);
 }
 
 /* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
-static char *ask_file_name(FileCommands *commands, const char *label, const char *default_name)
+static char *ask_file_name(FileCommands *self, const char *label, const char *default_name)
 {
-    char *answer = prompter_ask(commands->editor->prompter, label, default_name, "file", 1);
+    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", 1);
     if (answer == NULL)
     {
         return NULL;
@@ -79,9 +79,9 @@ static void join_messages(const StringList *messages, StringBuilder *output)
     }
 }
 
-void files_edit(FileCommands *commands, const char *file_name)
+void files_edit(FileCommands *self, const char *file_name)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     StringList messages;
     PointerList opened;
     strlist_init(&messages);
@@ -124,18 +124,18 @@ void files_edit(FileCommands *commands, const char *file_name)
 
 void files_edit_file(void *context)
 {
-    FileCommands *commands = context;
-    char *name = ask_file_name(commands, "File: ", "");
+    FileCommands *self = context;
+    char *name = ask_file_name(self, "File: ", "");
     if (name != NULL)
     {
-        files_edit(commands, name);
+        files_edit(self, name);
         free(name);
     }
 }
 
-static void show_neighbor_buffer(FileCommands *commands, int step)
+static void show_neighbor_buffer(FileCommands *self, int step)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     if (document_list_count(editor->documents) < 2)
     {
         status_bar_show(&editor->status, "No other buffers.");
@@ -246,9 +246,9 @@ static int keeps_trailing_whitespace(Document *document)
     return 0;
 }
 
-int files_save(FileCommands *commands, Document *document)
+int files_save(FileCommands *self, Document *document)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     if (document_is_read_only(document))
     {
         status_bar_show_error(&editor->status, "Buffer is read-only.");
@@ -256,7 +256,7 @@ int files_save(FileCommands *commands, Document *document)
     }
     if (document_file_name(document)[0] == '\0')
     {
-        char *name = ask_file_name(commands, "Write as: ", "");
+        char *name = ask_file_name(self, "Write as: ", "");
         if (name == NULL)
         {
             return 0;
@@ -281,9 +281,9 @@ int files_save(FileCommands *commands, Document *document)
     return 1;
 }
 
-static void write_marked_block(FileCommands *commands)
+static void write_marked_block(FileCommands *self)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     Document *document = command_document(editor);
     Mark *mark = document_mark(document);
     if (mark != NULL && mark->kind == MARK_COLUMN)
@@ -291,7 +291,7 @@ static void write_marked_block(FileCommands *commands)
         status_bar_show_error(&editor->status, "Can't write column blocks.");
         return;
     }
-    char *name = ask_file_name(commands, "Write marked area as: ", "");
+    char *name = ask_file_name(self, "Write marked area as: ", "");
     if (name == NULL)
     {
         return;
@@ -318,16 +318,16 @@ static void write_marked_block(FileCommands *commands)
 
 void files_write(void *context)
 {
-    FileCommands *commands = context;
-    Document *document = command_document(commands->editor);
+    FileCommands *self = context;
+    Document *document = command_document(self->editor);
     if (document_mark(document) != NULL)
     {
-        write_marked_block(commands);
+        write_marked_block(self);
         return;
     }
-    if (files_save(commands, document))
+    if (files_save(self, document))
     {
-        status_bar_show(&commands->editor->status, "Write successful.");
+        status_bar_show(&self->editor->status, "Write successful.");
     }
 }
 
@@ -337,10 +337,10 @@ void files_change_output_file(void *context)
     {
         return;
     }
-    FileCommands *commands = context;
-    Editor *editor = commands->editor;
+    FileCommands *self = context;
+    Editor *editor = self->editor;
     Document *document = command_document(editor);
-    char *answer = ask_file_name(commands, "Enter new output file name: ", document_file_name(document));
+    char *answer = ask_file_name(self, "Enter new output file name: ", document_file_name(document));
     if (answer == NULL)
     {
         return;
@@ -369,9 +369,9 @@ void files_change_output_file(void *context)
 }
 
 /* The text of a file (or open buffer) with '\n' line ends; returns 0 if it cannot be read. */
-static int read_text(FileCommands *commands, const char *name, IntList *text)
+static int read_text(FileCommands *self, const char *name, IntList *text)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     Document *source = document_list_find(editor->documents, name);
     if (source != NULL)
     {
@@ -421,9 +421,9 @@ void files_read_file(void *context)
     {
         return;
     }
-    FileCommands *commands = context;
-    Editor *editor = commands->editor;
-    char *answer = ask_file_name(commands, "File to read: ", "");
+    FileCommands *self = context;
+    Editor *editor = self->editor;
+    char *answer = ask_file_name(self, "File to read: ", "");
     if (answer == NULL)
     {
         return;
@@ -432,7 +432,7 @@ void files_read_file(void *context)
     free(answer);
     IntList text;
     intlist_init(&text);
-    if (read_text(commands, name, &text))
+    if (read_text(self, name, &text))
     {
         EditorWindow *window = command_window(editor);
         int index = document_prepare_insert(window->document, window->cursor_line, window->cursor_column);
@@ -443,20 +443,20 @@ void files_read_file(void *context)
     free(name);
 }
 
-static int confirm_delete(FileCommands *commands, Document *document)
+static int confirm_delete(FileCommands *self, Document *document)
 {
     if (!document_is_modified(document))
     {
         return 1;
     }
-    int answer = prompter_ask_letter(commands->editor->prompter, "This buffer has not been saved.  Delete [ynw]? ", "ynw");
+    int answer = prompter_ask_letter(self->editor->prompter, "This buffer has not been saved.  Delete [ynw]? ", "ynw");
     if (answer == 'y')
     {
         return 1;
     }
     if (answer == 'w')
     {
-        return files_save(commands, document);
+        return files_save(self, document);
     }
     return 0;
 }
@@ -476,9 +476,9 @@ static int has_only_an_empty_buffer(const Editor *editor)
  * Deletes a buffer; windows showing it show `next` instead. `next` is the buffer itself when it is the only one, which gives a
  * new buffer without a file.
  */
-static void remove_document(FileCommands *commands, Document *document, Document *next)
+static void remove_document(FileCommands *self, Document *document, Document *next)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     Document *replacement = next != document ? next : document_list_create_empty(editor->documents);
     document_list_remove(editor->documents, document);
     window_manager_replace_document(editor->windows, document, replacement);
@@ -492,19 +492,19 @@ static void remove_document(FileCommands *commands, Document *document, Document
 
 void files_delete_current_buffer(void *context)
 {
-    FileCommands *commands = context;
-    Editor *editor = commands->editor;
+    FileCommands *self = context;
+    Editor *editor = self->editor;
     if (has_only_an_empty_buffer(editor))
     {
         status_bar_show_error(&editor->status, "No buffer to delete.");
         return;
     }
     Document *document = command_document(editor);
-    if (!confirm_delete(commands, document))
+    if (!confirm_delete(self, document))
     {
         return;
     }
-    remove_document(commands, document, document_list_neighbor(editor->documents, document, 1));
+    remove_document(self, document, document_list_neighbor(editor->documents, document, 1));
     status_bar_show(&editor->status, "Buffer deleted.");
 }
 
@@ -539,8 +539,8 @@ static int buffer_list_name_width(const PointerList *documents)
 
 static void buffer_list_items(void *context, StringList *items)
 {
-    FileCommands *commands = context;
-    Editor *editor = commands->editor;
+    FileCommands *self = context;
+    Editor *editor = self->editor;
     PointerList ordered;
     ptrlist_init(&ordered);
     document_list_in_list_order(editor->documents, command_document(editor), &ordered);
@@ -566,8 +566,8 @@ static void buffer_list_items(void *context, StringList *items)
 
 static PopupResponse handle_buffer_list_key(void *context, const InputEvent *input, int selection)
 {
-    FileCommands *commands = context;
-    Editor *editor = commands->editor;
+    FileCommands *self = context;
+    Editor *editor = self->editor;
     PointerList ordered;
     ptrlist_init(&ordered);
     document_list_in_list_order(editor->documents, command_document(editor), &ordered);
@@ -584,15 +584,15 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     if (strcmp(name, "d") == 0 || strcmp(name, "D") == 0 || strcmp(name, "C--") == 0 || input->key == KEY_DELETE)
     {
         /* The selection stays on its row, where the next buffer moves up, so holding the key deletes one after the other. */
-        if (!has_only_an_empty_buffer(editor) && confirm_delete(commands, document))
+        if (!has_only_an_empty_buffer(editor) && confirm_delete(self, document))
         {
-            remove_document(commands, document, next);
+            remove_document(self, document, next);
         }
         return popup_response(0, selection);
     }
     if (strcmp(name, "w") == 0 || strcmp(name, "W") == 0 || strcmp(name, "M-w") == 0)
     {
-        if (files_save(commands, document))
+        if (files_save(self, document))
         {
             status_bar_show(&editor->status, "Write successful.");
         }
@@ -602,21 +602,21 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
 
 void files_buffer_list(void *context)
 {
-    FileCommands *commands = context;
-    popup_list_show(commands->editor->popup, "Buffer List", buffer_list_items, 0,
+    FileCommands *self = context;
+    popup_list_show(self->editor->popup, "Buffer List", buffer_list_items, 0,
                     "\xE2\x86\x91\xE2\x86\x93 select  E/Enter edit  D/Del delete  W write  Esc exit",
-                    handle_buffer_list_key, commands, NULL);
+                    handle_buffer_list_key, self, NULL);
 }
 
-int files_save_all(FileCommands *commands)
+int files_save_all(FileCommands *self)
 {
     PointerList modified;
     ptrlist_init(&modified);
-    document_list_modified(commands->editor->documents, &modified);
+    document_list_modified(self->editor->documents, &modified);
     int ok = 1;
     for (int i = 0; i < modified.length && ok; i++)
     {
-        ok = files_save(commands, modified.data[i]);
+        ok = files_save(self, modified.data[i]);
     }
     ptrlist_free(&modified);
     return ok;
@@ -624,8 +624,8 @@ int files_save_all(FileCommands *commands)
 
 void files_exit(void *context)
 {
-    FileCommands *commands = context;
-    Editor *editor = commands->editor;
+    FileCommands *self = context;
+    Editor *editor = self->editor;
     PointerList modified;
     ptrlist_init(&modified);
     document_list_modified(editor->documents, &modified);
@@ -645,7 +645,7 @@ void files_exit(void *context)
         int answer = prompter_ask_letter(editor->prompter, question, "ynw");
         if (answer == 'w')
         {
-            if (!files_save_all(commands))
+            if (!files_save_all(self))
             {
                 return;
             }
@@ -660,9 +660,9 @@ void files_exit(void *context)
 
 void files_write_all_and_exit(void *context)
 {
-    FileCommands *commands = context;
-    if (files_save_all(commands))
+    FileCommands *self = context;
+    if (files_save_all(self))
     {
-        editor_request_quit(commands->editor);
+        editor_request_quit(self->editor);
     }
 }

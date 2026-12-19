@@ -41,7 +41,7 @@ typedef struct RegexProgram
 } RegexProgram;
 
 /* Compiles a parsed regex with `group_count` capturing groups. Returns 0 on error. */
-int regex_program_compile(RegexProgram *program, const RegexNode *root, int group_count);
-void regex_program_free(RegexProgram *program);
+int regex_program_compile(RegexProgram *self, const RegexNode *root, int group_count);
+void regex_program_free(RegexProgram *self);
 
 #endif

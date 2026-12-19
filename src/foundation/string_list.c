@@ -5,69 +5,69 @@
 
 #include "memory.h"
 
-void strlist_init(StringList *list)
+void strlist_init(StringList *self)
 {
-    list->data = NULL;
-    list->length = 0;
-    list->capacity = 0;
+    self->data = NULL;
+    self->length = 0;
+    self->capacity = 0;
 }
 
-void strlist_clear(StringList *list)
+void strlist_clear(StringList *self)
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        free(list->data[i]);
+        free(self->data[i]);
     }
-    list->length = 0;
+    self->length = 0;
 }
 
-void strlist_free(StringList *list)
+void strlist_free(StringList *self)
 {
-    strlist_clear(list);
-    free(list->data);
-    strlist_init(list);
+    strlist_clear(self);
+    free(self->data);
+    strlist_init(self);
 }
 
-static void reserve(StringList *list, int capacity)
+static void reserve(StringList *self, int capacity)
 {
-    if (capacity > list->capacity)
+    if (capacity > self->capacity)
     {
-        list->capacity = mem_grow(list->capacity, capacity);
-        list->data = mem_realloc(list->data, sizeof(char *) * (size_t)list->capacity);
+        self->capacity = mem_grow(self->capacity, capacity);
+        self->data = mem_realloc(self->data, sizeof(char *) * (size_t)self->capacity);
     }
 }
 
-void strlist_add_owned(StringList *list, char *text)
+void strlist_add_owned(StringList *self, char *text)
 {
-    reserve(list, list->length + 1);
-    list->data[list->length++] = text;
+    reserve(self, self->length + 1);
+    self->data[self->length++] = text;
 }
 
-void strlist_add(StringList *list, const char *text)
+void strlist_add(StringList *self, const char *text)
 {
-    strlist_add_owned(list, mem_strdup(text));
+    strlist_add_owned(self, mem_strdup(text));
 }
 
-void strlist_insert(StringList *list, int index, const char *text)
+void strlist_insert(StringList *self, int index, const char *text)
 {
-    reserve(list, list->length + 1);
-    memmove(list->data + index + 1, list->data + index, sizeof(char *) * (size_t)(list->length - index));
-    list->data[index] = mem_strdup(text);
-    list->length++;
+    reserve(self, self->length + 1);
+    memmove(self->data + index + 1, self->data + index, sizeof(char *) * (size_t)(self->length - index));
+    self->data[index] = mem_strdup(text);
+    self->length++;
 }
 
-void strlist_remove_at(StringList *list, int index)
+void strlist_remove_at(StringList *self, int index)
 {
-    free(list->data[index]);
-    memmove(list->data + index, list->data + index + 1, sizeof(char *) * (size_t)(list->length - index - 1));
-    list->length--;
+    free(self->data[index]);
+    memmove(self->data + index, self->data + index + 1, sizeof(char *) * (size_t)(self->length - index - 1));
+    self->length--;
 }
 
-int strlist_index_of(const StringList *list, const char *text)
+int strlist_index_of(const StringList *self, const char *text)
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        if (strcmp(list->data[i], text) == 0)
+        if (strcmp(self->data[i], text) == 0)
         {
             return i;
         }
@@ -80,18 +80,18 @@ int strlist_compare_ordinal(const char *a, const char *b)
     return strcmp(a, b);
 }
 
-void strlist_sort(StringList *list, int (*compare)(const char *a, const char *b))
+void strlist_sort(StringList *self, int (*compare)(const char *a, const char *b))
 {
     /* Insertion sort: stable, and the lists sorted here are short (file names). */
-    for (int i = 1; i < list->length; i++)
+    for (int i = 1; i < self->length; i++)
     {
-        char *item = list->data[i];
+        char *item = self->data[i];
         int j = i - 1;
-        while (j >= 0 && compare(list->data[j], item) > 0)
+        while (j >= 0 && compare(self->data[j], item) > 0)
         {
-            list->data[j + 1] = list->data[j];
+            self->data[j + 1] = self->data[j];
             j--;
         }
-        list->data[j + 1] = item;
+        self->data[j + 1] = item;
     }
 }

@@ -18,7 +18,7 @@ typedef struct ConsoleKeyDecoder
 } ConsoleKeyDecoder;
 
 /* Decodes a key-down record; returns 0 if it produces no event (modifier keys...). */
-int console_key_decoder_decode(ConsoleKeyDecoder *decoder, const KEY_EVENT_RECORD *record, InputEvent *event);
+int console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event);
 
 #endif
 

@@ -20,23 +20,23 @@ ConfigFile *config_file_read(const char *path)
     {
         return NULL;
     }
-    ConfigFile *file = mem_zalloc(sizeof(ConfigFile));
-    file->path = fs_full_path(path);
-    file->folder = fs_directory_name(file->path);
+    ConfigFile *self = mem_zalloc(sizeof(ConfigFile));
+    self->path = fs_full_path(path);
+    self->folder = fs_directory_name(self->path);
     size_t length;
-    char *text = fs_read_all(file->path, &length);
+    char *text = fs_read_all(self->path, &length);
     if (text == NULL)
     {
         StringBuilder problem;
         sb_init(&problem);
-        sb_append_format(&problem, "Cannot read %s (%s); it is not used.", file->path, fs_last_error());
-        file->problem = sb_take(&problem);
-        file->contents = key_value_file_parse("", 0);
-        return file;
+        sb_append_format(&problem, "Cannot read %s (%s); it is not used.", self->path, fs_last_error());
+        self->problem = sb_take(&problem);
+        self->contents = key_value_file_parse("", 0);
+        return self;
     }
-    file->contents = key_value_file_parse(text, length);
+    self->contents = key_value_file_parse(text, length);
     free(text);
-    return file;
+    return self;
 }
 
 ConfigFile *config_file_find_project(const char *folder)
@@ -70,35 +70,35 @@ int config_file_create_project(const char *folder)
     return failed ? -1 : 0;
 }
 
-void config_file_free(ConfigFile *file)
+void config_file_free(ConfigFile *self)
 {
-    if (file == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(file->folder);
-    free(file->path);
-    free(file->problem);
-    key_value_file_free(file->contents);
-    free(file);
+    free(self->folder);
+    free(self->path);
+    free(self->problem);
+    key_value_file_free(self->contents);
+    free(self);
 }
 
-const char *config_file_folder(const ConfigFile *file)
+const char *config_file_folder(const ConfigFile *self)
 {
-    return file->folder;
+    return self->folder;
 }
 
-const char *config_file_path(const ConfigFile *file)
+const char *config_file_path(const ConfigFile *self)
 {
-    return file->path;
+    return self->path;
 }
 
-const char *config_file_problem(const ConfigFile *file)
+const char *config_file_problem(const ConfigFile *self)
 {
-    return file->problem;
+    return self->problem;
 }
 
-const KeyValueFile *config_file_contents(const ConfigFile *file)
+const KeyValueFile *config_file_contents(const ConfigFile *self)
 {
-    return file->contents;
+    return self->contents;
 }

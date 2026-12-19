@@ -7,45 +7,45 @@
 
 #include "foundation/memory.h"
 
-void key_value_section_init(KeyValueSection *section, const char *name, int line_number)
+void key_value_section_init(KeyValueSection *self, const char *name, int line_number)
 {
-    section->name = mem_strdup(name);
-    section->line_number = line_number;
-    section->text_start = 0;
-    section->text_end = 0;
-    strlist_init(&section->keys);
-    strlist_init(&section->values);
+    self->name = mem_strdup(name);
+    self->line_number = line_number;
+    self->text_start = 0;
+    self->text_end = 0;
+    strlist_init(&self->keys);
+    strlist_init(&self->values);
 }
 
-void key_value_section_free(KeyValueSection *section)
+void key_value_section_free(KeyValueSection *self)
 {
-    free(section->name);
-    section->name = NULL;
-    strlist_free(&section->keys);
-    strlist_free(&section->values);
+    free(self->name);
+    self->name = NULL;
+    strlist_free(&self->keys);
+    strlist_free(&self->values);
 }
 
-void key_value_section_add(KeyValueSection *section, const char *key, const char *value)
+void key_value_section_add(KeyValueSection *self, const char *key, const char *value)
 {
-    strlist_add(&section->keys, key);
-    strlist_add(&section->values, value);
+    strlist_add(&self->keys, key);
+    strlist_add(&self->values, value);
 }
 
-const char *key_value_section_get(const KeyValueSection *section, const char *key)
+const char *key_value_section_get(const KeyValueSection *self, const char *key)
 {
-    for (int i = section->keys.length - 1; i >= 0; i--)
+    for (int i = self->keys.length - 1; i >= 0; i--)
     {
-        if (strcmp(section->keys.data[i], key) == 0)
+        if (strcmp(self->keys.data[i], key) == 0)
         {
-            return section->values.data[i];
+            return self->values.data[i];
         }
     }
     return NULL;
 }
 
-KeyValueResult key_value_section_get_int(const KeyValueSection *section, const char *key, int minimum, int maximum, int *value)
+KeyValueResult key_value_section_get_int(const KeyValueSection *self, const char *key, int minimum, int maximum, int *value)
 {
-    const char *text = key_value_section_get(section, key);
+    const char *text = key_value_section_get(self, key);
     if (text == NULL)
     {
         return KEY_VALUE_MISSING;
@@ -67,9 +67,9 @@ KeyValueResult key_value_section_get_int(const KeyValueSection *section, const c
     return KEY_VALUE_VALID;
 }
 
-KeyValueResult key_value_section_get_yes_no(const KeyValueSection *section, const char *key, int *value)
+KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const char *key, int *value)
 {
-    const char *text = key_value_section_get(section, key);
+    const char *text = key_value_section_get(self, key);
     if (text == NULL)
     {
         return KEY_VALUE_MISSING;

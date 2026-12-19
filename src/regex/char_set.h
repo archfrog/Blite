@@ -13,12 +13,12 @@ typedef enum CharClassKind
 } CharClassKind;
 
 CharSet *char_set_new(void);
-void char_set_free(CharSet *set);
-void char_set_add_range(CharSet *set, int first, int last);
+void char_set_free(CharSet *self);
+void char_set_add_range(CharSet *self, int first, int last);
 /* Adds \d, \w, \s or (with a category name) \p{..}; `negated` for \D, \W, \S, \P{..}. */
-void char_set_add_class(CharSet *set, CharClassKind kind, const char *category, int negated);
-void char_set_negate(CharSet *set);
-int char_set_contains(const CharSet *set, int code_point, int ignore_case);
+void char_set_add_class(CharSet *self, CharClassKind kind, const char *category, int negated);
+void char_set_negate(CharSet *self);
+int char_set_contains(const CharSet *self, int code_point, int ignore_case);
 
 /* The \w test used by \b, \w and \W: letters, non-spacing marks, decimal digits, connectors. */
 int char_set_is_word(int code_point);

@@ -17,11 +17,11 @@
 
 NavigationCommands *navigation_commands_new(Editor *editor)
 {
-    NavigationCommands *commands = mem_zalloc(sizeof(NavigationCommands));
-    commands->editor = editor;
-    commands->finder = routine_finder_new(editor->highlighter);
-    ptrlist_init(&commands->routines);
-    return commands;
+    NavigationCommands *self = mem_zalloc(sizeof(NavigationCommands));
+    self->editor = editor;
+    self->finder = routine_finder_new(editor->highlighter);
+    ptrlist_init(&self->routines);
+    return self;
 }
 
 static void free_routine(void *routine)
@@ -29,29 +29,29 @@ static void free_routine(void *routine)
     routine_free(routine);
 }
 
-void navigation_commands_free(NavigationCommands *commands)
+void navigation_commands_free(NavigationCommands *self)
 {
-    if (commands == NULL)
+    if (self == NULL)
     {
         return;
     }
-    ptrlist_clear_with(&commands->routines, free_routine);
-    ptrlist_free(&commands->routines);
-    routine_finder_free(commands->finder);
-    free(commands);
+    ptrlist_clear_with(&self->routines, free_routine);
+    ptrlist_free(&self->routines);
+    routine_finder_free(self->finder);
+    free(self);
 }
 
-void navigation_commands_register(NavigationCommands *commands, Keymap *keymap)
+void navigation_commands_register(NavigationCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "C-g", navigation_go_to_routine, commands);
+    keymap_bind(keymap, "C-g", navigation_go_to_routine, self);
 }
 
 static void routine_items(void *context, StringList *items)
 {
-    NavigationCommands *commands = context;
-    for (int i = 0; i < commands->routines.length; i++)
+    NavigationCommands *self = context;
+    for (int i = 0; i < self->routines.length; i++)
     {
-        const Routine *routine = commands->routines.data[i];
+        const Routine *routine = self->routines.data[i];
         StringBuilder item;
         sb_init(&item);
         sb_append_format(&item, "%*d  %s", NUMBER_WIDTH, routine->line + 1, routine->declaration);
@@ -59,13 +59,13 @@ static void routine_items(void *context, StringList *items)
     }
 }
 
-static int routine_at_cursor(NavigationCommands *commands)
+static int routine_at_cursor(NavigationCommands *self)
 {
-    int cursor_line = command_window(commands->editor)->cursor_line;
+    int cursor_line = command_window(self->editor)->cursor_line;
     int selection = 0;
-    for (int i = 0; i < commands->routines.length; i++)
+    for (int i = 0; i < self->routines.length; i++)
     {
-        const Routine *routine = commands->routines.data[i];
+        const Routine *routine = self->routines.data[i];
         if (routine->line <= cursor_line)
         {
             selection = i;
@@ -81,13 +81,13 @@ static int starts_with_ignoring_case(const char *name, int character)
     return name[0] != '\0' && unicode_to_lower(first) == unicode_to_lower(character);
 }
 
-static int next_starting_with(NavigationCommands *commands, int character, int selection)
+static int next_starting_with(NavigationCommands *self, int character, int selection)
 {
-    int count = commands->routines.length;
+    int count = self->routines.length;
     for (int step = 1; step <= count; step++)
     {
         int candidate = (selection + step) % count;
-        const Routine *routine = commands->routines.data[candidate];
+        const Routine *routine = self->routines.data[candidate];
         if (starts_with_ignoring_case(routine->name, character))
         {
             return candidate;
@@ -98,31 +98,31 @@ static int next_starting_with(NavigationCommands *commands, int character, int s
 
 static PopupResponse handle_key(void *context, const InputEvent *input, int selection)
 {
-    NavigationCommands *commands = context;
+    NavigationCommands *self = context;
     char name[48];
     input_event_name(input, name, sizeof(name));
     if (input->key == KEY_ENTER || strcmp(name, "C-g") == 0)
     {
-        const Routine *routine = commands->routines.data[selection];
-        editor_window_move_to_index(command_window(commands->editor), routine->line, routine->index);
-        cursor_center_line(commands->editor->cursor);
+        const Routine *routine = self->routines.data[selection];
+        editor_window_move_to_index(command_window(self->editor), routine->line, routine->index);
+        cursor_center_line(self->editor->cursor);
         return popup_response(1, selection);
     }
     if (input_event_is_plain_character(input))
     {
-        return popup_response(0, next_starting_with(commands, input->character, selection));
+        return popup_response(0, next_starting_with(self, input->character, selection));
     }
     return popup_response(0, selection);
 }
 
 void navigation_go_to_routine(void *context)
 {
-    NavigationCommands *commands = context;
-    Editor *editor = commands->editor;
+    NavigationCommands *self = context;
+    Editor *editor = self->editor;
     Document *document = command_document(editor);
-    ptrlist_clear_with(&commands->routines, free_routine);
-    routine_finder_find(commands->finder, document, &commands->routines);
-    if (commands->routines.length == 0)
+    ptrlist_clear_with(&self->routines, free_routine);
+    routine_finder_find(self->finder, document, &self->routines);
+    if (self->routines.length == 0)
     {
         status_bar_show_error(&editor->status, "No routines found.");
         return;
@@ -132,11 +132,11 @@ void navigation_go_to_routine(void *context)
     sb_append(&title, "Routines \xE2\x80\x94 ");
     sb_append(&title, document_display_name(document));
     RoutineListColoring coloring;
-    routine_list_coloring_init(&coloring, &commands->routines, NUMBER_WIDTH + 2);
+    routine_list_coloring_init(&coloring, &self->routines, NUMBER_WIDTH + 2);
     PopupColoring popup_coloring = routine_list_coloring_as_popup_coloring(&coloring);
-    popup_list_show(editor->popup, sb_text(&title), routine_items, routine_at_cursor(commands),
+    popup_list_show(editor->popup, sb_text(&title), routine_items, routine_at_cursor(self),
                     "\xE2\x86\x91\xE2\x86\x93 select  Enter go to routine  letter: next routine starting with it  Esc cancel",
-                    handle_key, commands, &popup_coloring);
+                    handle_key, self, &popup_coloring);
     routine_list_coloring_free(&coloring);
     sb_free(&title);
 }

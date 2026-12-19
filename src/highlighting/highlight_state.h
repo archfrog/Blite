@@ -19,12 +19,12 @@ typedef struct HighlightState
     int first_changed_line;
 } HighlightState;
 
-void highlight_state_init(HighlightState *state);
-void highlight_state_free(HighlightState *state);
-void highlight_state_attach(HighlightState *state, struct SyntaxDefinition *syntax);
-void highlight_state_invalidate_from(HighlightState *state, int line);
+void highlight_state_init(HighlightState *self);
+void highlight_state_free(HighlightState *self);
+void highlight_state_attach(HighlightState *self, struct SyntaxDefinition *syntax);
+void highlight_state_invalidate_from(HighlightState *self, int line);
 /* Drops states after the first changed line; the remaining ones are valid. */
-void highlight_state_validate(HighlightState *state);
-void highlight_state_add(HighlightState *state, uint64_t value);
+void highlight_state_validate(HighlightState *self);
+void highlight_state_add(HighlightState *self, uint64_t value);
 
 #endif

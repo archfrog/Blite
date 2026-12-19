@@ -12,6 +12,6 @@ typedef struct Routine
     int color_count;
 } Routine;
 
-void routine_free(Routine *routine);
+void routine_free(Routine *self);
 
 #endif

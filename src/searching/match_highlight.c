@@ -2,7 +2,7 @@
 
 #include "editing/text_range.h"
 
-int match_highlight_covers(const MatchHighlight *highlight, const Document *document, int line, int index)
+int match_highlight_covers(const MatchHighlight *self, const Document *document, int line, int index)
 {
-    return document == highlight->document && text_range_contains(highlight->start, highlight->end, line, index);
+    return document == self->document && text_range_contains(self->start, self->end, line, index);
 }

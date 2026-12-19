@@ -72,7 +72,7 @@ static int decode_modified_key(const KEY_EVENT_RECORD *record, int modifiers, In
     return 0;
 }
 
-static int decode_character(ConsoleKeyDecoder *decoder, WCHAR unit, InputEvent *event)
+static int decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *event)
 {
     if (unit == 0)
     {
@@ -80,14 +80,14 @@ static int decode_character(ConsoleKeyDecoder *decoder, WCHAR unit, InputEvent *
     }
     if (unit >= 0xD800 && unit <= 0xDBFF)
     {
-        decoder->pending_high_surrogate = unit;
+        self->pending_high_surrogate = unit;
         return 0;
     }
     int character = unit;
-    if (unit >= 0xDC00 && unit <= 0xDFFF && decoder->pending_high_surrogate != 0)
+    if (unit >= 0xDC00 && unit <= 0xDFFF && self->pending_high_surrogate != 0)
     {
-        character = 0x10000 + ((decoder->pending_high_surrogate - 0xD800) << 10) + (unit - 0xDC00);
-        decoder->pending_high_surrogate = 0;
+        character = 0x10000 + ((self->pending_high_surrogate - 0xD800) << 10) + (unit - 0xDC00);
+        self->pending_high_surrogate = 0;
     }
     if (character < 32)
     {
@@ -97,7 +97,7 @@ static int decode_character(ConsoleKeyDecoder *decoder, WCHAR unit, InputEvent *
     return 1;
 }
 
-int console_key_decoder_decode(ConsoleKeyDecoder *decoder, const KEY_EVENT_RECORD *record, InputEvent *event)
+int console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event)
 {
     DWORD state = record->dwControlKeyState;
     int alt = (state & (RIGHT_ALT_PRESSED | LEFT_ALT_PRESSED)) != 0;
@@ -141,7 +141,7 @@ int console_key_decoder_decode(ConsoleKeyDecoder *decoder, const KEY_EVENT_RECOR
     {
         return decode_modified_key(record, modifiers & ~MODIFIER_SHIFT, event);
     }
-    return decode_character(decoder, record->uChar.UnicodeChar, event);
+    return decode_character(self, record->uChar.UnicodeChar, event);
 }
 
 #else

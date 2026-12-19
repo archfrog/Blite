@@ -7,51 +7,51 @@
 
 #define CLEAN INT_MAX
 
-void highlight_state_init(HighlightState *state)
+void highlight_state_init(HighlightState *self)
 {
-    state->syntax = NULL;
-    state->line_states = NULL;
-    state->count = 0;
-    state->capacity = 0;
-    state->first_changed_line = CLEAN;
+    self->syntax = NULL;
+    self->line_states = NULL;
+    self->count = 0;
+    self->capacity = 0;
+    self->first_changed_line = CLEAN;
 }
 
-void highlight_state_free(HighlightState *state)
+void highlight_state_free(HighlightState *self)
 {
-    free(state->line_states);
-    highlight_state_init(state);
+    free(self->line_states);
+    highlight_state_init(self);
 }
 
-void highlight_state_attach(HighlightState *state, struct SyntaxDefinition *syntax)
+void highlight_state_attach(HighlightState *self, struct SyntaxDefinition *syntax)
 {
-    state->syntax = syntax;
-    state->count = 0;
-    state->first_changed_line = CLEAN;
+    self->syntax = syntax;
+    self->count = 0;
+    self->first_changed_line = CLEAN;
 }
 
-void highlight_state_invalidate_from(HighlightState *state, int line)
+void highlight_state_invalidate_from(HighlightState *self, int line)
 {
-    if (line < state->first_changed_line)
+    if (line < self->first_changed_line)
     {
-        state->first_changed_line = line;
+        self->first_changed_line = line;
     }
 }
 
-void highlight_state_validate(HighlightState *state)
+void highlight_state_validate(HighlightState *self)
 {
-    if (state->first_changed_line < state->count)
+    if (self->first_changed_line < self->count)
     {
-        state->count = state->first_changed_line + 1;
+        self->count = self->first_changed_line + 1;
     }
-    state->first_changed_line = CLEAN;
+    self->first_changed_line = CLEAN;
 }
 
-void highlight_state_add(HighlightState *state, uint64_t value)
+void highlight_state_add(HighlightState *self, uint64_t value)
 {
-    if (state->count >= state->capacity)
+    if (self->count >= self->capacity)
     {
-        state->capacity = mem_grow(state->capacity, state->count + 1);
-        state->line_states = mem_realloc(state->line_states, sizeof(uint64_t) * (size_t)state->capacity);
+        self->capacity = mem_grow(self->capacity, self->count + 1);
+        self->line_states = mem_realloc(self->line_states, sizeof(uint64_t) * (size_t)self->capacity);
     }
-    state->line_states[state->count++] = value;
+    self->line_states[self->count++] = value;
 }

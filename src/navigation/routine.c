@@ -2,14 +2,14 @@
 
 #include <stdlib.h>
 
-void routine_free(Routine *routine)
+void routine_free(Routine *self)
 {
-    if (routine == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(routine->name);
-    free(routine->declaration);
-    free(routine->declaration_colors);
-    free(routine);
+    free(self->name);
+    free(self->declaration);
+    free(self->declaration_colors);
+    free(self);
 }

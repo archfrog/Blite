@@ -28,16 +28,16 @@ InputEvent input_event_character(int character, int modifiers);
 /* Takes ownership of `text` (malloc'd). */
 InputEvent input_event_paste(char *text);
 InputEvent input_event_redraw(void);
-InputEvent input_event_clone(const InputEvent *event);
-void input_event_dispose(InputEvent *event);
+InputEvent input_event_clone(const InputEvent *self);
+void input_event_dispose(InputEvent *self);
 
-int input_event_is_key(const InputEvent *event);
-int input_event_has_ctrl(const InputEvent *event);
-int input_event_has_alt(const InputEvent *event);
-int input_event_has_shift(const InputEvent *event);
-int input_event_is_arrow(const InputEvent *event);
-int input_event_is_plain_character(const InputEvent *event);
+int input_event_is_key(const InputEvent *self);
+int input_event_has_ctrl(const InputEvent *self);
+int input_event_has_alt(const InputEvent *self);
+int input_event_has_shift(const InputEvent *self);
+int input_event_is_arrow(const InputEvent *self);
+int input_event_is_plain_character(const InputEvent *self);
 /* The key name used by the keymap ("C-x", "M-S-Left", "F5"...); writes into `buffer`. */
-const char *input_event_name(const InputEvent *event, char *buffer, int size);
+const char *input_event_name(const InputEvent *self, char *buffer, int size);
 
 #endif

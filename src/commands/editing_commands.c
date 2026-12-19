@@ -15,37 +15,37 @@
 
 EditingCommands *editing_commands_new(Editor *editor)
 {
-    EditingCommands *commands = mem_zalloc(sizeof(EditingCommands));
-    commands->editor = editor;
-    return commands;
+    EditingCommands *self = mem_zalloc(sizeof(EditingCommands));
+    self->editor = editor;
+    return self;
 }
 
-void editing_commands_free(EditingCommands *commands)
+void editing_commands_free(EditingCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
-void editing_commands_register(EditingCommands *commands, Keymap *keymap)
+void editing_commands_register(EditingCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "Enter", editing_enter, commands);
-    keymap_bind(keymap, "S-Enter", editing_enter, commands);
-    keymap_bind(keymap, "C-m", editing_split_line, commands);
-    keymap_bind(keymap, "C-Enter", editing_open_line, commands);
-    keymap_bind(keymap, "Tab", editing_tab, commands);
-    keymap_bind(keymap, "S-Tab", editing_back_tab, commands);
-    keymap_bind(keymap, "Bksp", editing_backspace, commands);
-    keymap_bind(keymap, "S-Bksp", editing_backspace, commands);
-    keymap_bind(keymap, "Del", editing_delete, commands);
-    keymap_bind(keymap, "M-d", editing_delete_line, commands);
-    keymap_bind(keymap, "M-k", editing_delete_to_end_of_line, commands);
-    keymap_bind(keymap, "C-k", editing_delete_to_start_of_line, commands);
-    keymap_bind(keymap, "C-Bksp", editing_delete_previous_word, commands);
-    keymap_bind(keymap, "M-Bksp", editing_delete_next_word, commands);
-    keymap_bind(keymap, "M-i", editing_toggle_insert_mode, commands);
-    keymap_bind(keymap, "M-u", editing_undo, commands);
-    keymap_bind(keymap, "Pad*", editing_undo, commands);
-    keymap_bind(keymap, "C-u", editing_redo, commands);
-    keymap_bind(keymap, "M-q", editing_quote, commands);
+    keymap_bind(keymap, "Enter", editing_enter, self);
+    keymap_bind(keymap, "S-Enter", editing_enter, self);
+    keymap_bind(keymap, "C-m", editing_split_line, self);
+    keymap_bind(keymap, "C-Enter", editing_open_line, self);
+    keymap_bind(keymap, "Tab", editing_tab, self);
+    keymap_bind(keymap, "S-Tab", editing_back_tab, self);
+    keymap_bind(keymap, "Bksp", editing_backspace, self);
+    keymap_bind(keymap, "S-Bksp", editing_backspace, self);
+    keymap_bind(keymap, "Del", editing_delete, self);
+    keymap_bind(keymap, "M-d", editing_delete_line, self);
+    keymap_bind(keymap, "M-k", editing_delete_to_end_of_line, self);
+    keymap_bind(keymap, "C-k", editing_delete_to_start_of_line, self);
+    keymap_bind(keymap, "C-Bksp", editing_delete_previous_word, self);
+    keymap_bind(keymap, "M-Bksp", editing_delete_next_word, self);
+    keymap_bind(keymap, "M-i", editing_toggle_insert_mode, self);
+    keymap_bind(keymap, "M-u", editing_undo, self);
+    keymap_bind(keymap, "Pad*", editing_undo, self);
+    keymap_bind(keymap, "C-u", editing_redo, self);
+    keymap_bind(keymap, "M-q", editing_quote, self);
 }
 
 static Editor *editor_of(void *context)
@@ -53,13 +53,13 @@ static Editor *editor_of(void *context)
     return ((EditingCommands *)context)->editor;
 }
 
-void editing_self_insert(EditingCommands *commands, int character)
+void editing_self_insert(EditingCommands *self, int character)
 {
-    if (!command_can_change(commands->editor))
+    if (!command_can_change(self->editor))
     {
         return;
     }
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
     int line = window->cursor_line;
@@ -84,13 +84,13 @@ void editing_self_insert(EditingCommands *commands, int character)
     window->cursor_column = document_column_of(document, line, index + 1);
 }
 
-void editing_insert_text(EditingCommands *commands, const int *text, int length)
+void editing_insert_text(EditingCommands *self, const int *text, int length)
 {
-    if (!command_can_change(commands->editor))
+    if (!command_can_change(self->editor))
     {
         return;
     }
-    EditorWindow *window = command_window(commands->editor);
+    EditorWindow *window = command_window(self->editor);
     int index = document_prepare_insert(window->document, window->cursor_line, window->cursor_column);
     TextPosition start = text_position(window->cursor_line, index);
     document_insert(window->document, start, text, length);
@@ -593,8 +593,8 @@ void editing_quote(void *context)
     {
         return;
     }
-    EditingCommands *commands = context;
-    Editor *editor = commands->editor;
+    EditingCommands *self = context;
+    Editor *editor = self->editor;
     status_bar_show(&editor->status, "Quote:");
     editor_renderer_render(editor->renderer);
     InputEvent input = input_queue_next(&editor->input);
@@ -607,7 +607,7 @@ void editing_quote(void *context)
     int character = quoted_character(&input);
     if (character >= 0)
     {
-        editing_self_insert(commands, character);
+        editing_self_insert(self, character);
         return;
     }
     char name[48];

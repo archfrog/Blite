@@ -27,10 +27,10 @@ typedef struct TranslateSession
     TextPosition cursor_after_last_change;
 } TranslateSession;
 
-static void limit_to_marked_block(TranslateSession *session)
+static void limit_to_marked_block(TranslateSession *self)
 {
     MarkedBlock block;
-    if (!marked_block_of(session->window, &block))
+    if (!marked_block_of(self->window, &block))
     {
         return;
     }
@@ -39,36 +39,36 @@ static void limit_to_marked_block(TranslateSession *session)
     if (!marked_block_is_character_block(&block))
     {
         start = text_position(marked_block_first_line(&block), 0);
-        end = text_position(marked_block_last_line(&block), document_line(session->document, marked_block_last_line(&block))->length);
+        end = text_position(marked_block_last_line(&block), document_line(self->document, marked_block_last_line(&block))->length);
     }
-    JoinedText *joined = document_searcher_text_of(session->editor->searcher, session->document);
-    session->has_bounds = 1;
-    session->bounds.start = joined_text_offset_of(joined, start);
-    session->bounds.end = joined_text_offset_of(joined, end);
-    session->position = session->backward ? end : start;
-    document_clear_mark(session->document);
+    JoinedText *joined = document_searcher_text_of(self->editor->searcher, self->document);
+    self->has_bounds = 1;
+    self->bounds.start = joined_text_offset_of(joined, start);
+    self->bounds.end = joined_text_offset_of(joined, end);
+    self->position = self->backward ? end : start;
+    document_clear_mark(self->document);
 }
 
-static int ask(TranslateSession *session, const SearchMatch *match)
+static int ask(TranslateSession *self, const SearchMatch *match)
 {
-    editor_set_highlight(session->editor, session->document, match->start, match->end);
-    int answer = prompter_ask_letter(session->editor->prompter, "Change [Yes|No|Global|One]? ", "yngo");
-    editor_clear_highlight(session->editor);
+    editor_set_highlight(self->editor, self->document, match->start, match->end);
+    int answer = prompter_ask_letter(self->editor->prompter, "Change [Yes|No|Global|One]? ", "yngo");
+    editor_clear_highlight(self->editor);
     return answer;
 }
 
-static int skip_match(TranslateSession *session, const SearchMatch *match)
+static int skip_match(TranslateSession *self, const SearchMatch *match)
 {
-    if (session->backward)
+    if (self->backward)
     {
-        session->position = match->start;
+        self->position = match->start;
         return 1;
     }
-    session->position = text_position(match->start.line, match->start.index + 1);
-    if (match->start.index >= document_line(session->document, match->start.line)->length)
+    self->position = text_position(match->start.line, match->start.index + 1);
+    if (match->start.index >= document_line(self->document, match->start.line)->length)
     {
-        session->position = text_position(match->start.line + 1, 0);
-        if (session->position.line >= document_line_count(session->document))
+        self->position = text_position(match->start.line + 1, 0);
+        if (self->position.line >= document_line_count(self->document))
         {
             return 0;
         }
@@ -76,52 +76,52 @@ static int skip_match(TranslateSession *session, const SearchMatch *match)
     return 1;
 }
 
-static int replace(TranslateSession *session, const SearchMatch *match)
+static int replace(TranslateSession *self, const SearchMatch *match)
 {
     IntList replacement;
     intlist_init(&replacement);
     int cursor_index;
-    replacement_build(session->options->replacement, session->pattern, match, session->options->regular_expressions,
+    replacement_build(self->options->replacement, self->pattern, match, self->options->regular_expressions,
                       &replacement, &cursor_index);
     int old_length = 0;
-    if (session->has_bounds)
+    if (self->has_bounds)
     {
-        JoinedText *joined = document_searcher_text_of(session->editor->searcher, session->document);
+        JoinedText *joined = document_searcher_text_of(self->editor->searcher, self->document);
         old_length = joined_text_offset_of(joined, match->end) - joined_text_offset_of(joined, match->start);
     }
-    document_delete(session->document, match->start, match->end, NULL);
-    document_insert(session->document, match->start, replacement.data, replacement.length);
-    session->changes++;
-    if (session->has_bounds)
+    document_delete(self->document, match->start, match->end, NULL);
+    document_insert(self->document, match->start, replacement.data, replacement.length);
+    self->changes++;
+    if (self->has_bounds)
     {
-        session->bounds.end += replacement.length - old_length;
+        self->bounds.end += replacement.length - old_length;
     }
     TextPosition end = text_position_after_insertion(match->start, replacement.data, replacement.length);
-    session->has_cursor_after_last_change = 1;
+    self->has_cursor_after_last_change = 1;
     if (cursor_index >= 0)
     {
-        session->cursor_after_last_change = text_position_after_insertion(match->start, replacement.data, cursor_index);
+        self->cursor_after_last_change = text_position_after_insertion(match->start, replacement.data, cursor_index);
     }
     else
     {
-        session->cursor_after_last_change = end;
+        self->cursor_after_last_change = end;
     }
     int replacement_empty = replacement.length == 0;
     intlist_free(&replacement);
-    if (session->backward)
+    if (self->backward)
     {
-        session->position = match->start;
+        self->position = match->start;
         return 1;
     }
-    session->position = end;
+    self->position = end;
     if (search_match_is_empty(match) && replacement_empty)
     {
         /* An empty match replaced by nothing: step past it. */
-        session->position = text_position(session->position.line, session->position.index + 1);
-        if (session->position.index > document_line(session->document, session->position.line)->length)
+        self->position = text_position(self->position.line, self->position.index + 1);
+        if (self->position.index > document_line(self->document, self->position.line)->length)
         {
-            session->position = text_position(session->position.line + 1, 0);
-            if (session->position.line >= document_line_count(session->document))
+            self->position = text_position(self->position.line + 1, 0);
+            if (self->position.line >= document_line_count(self->document))
             {
                 return 0;
             }
@@ -130,30 +130,30 @@ static int replace(TranslateSession *session, const SearchMatch *match)
     return 1;
 }
 
-static void finish(TranslateSession *session)
+static void finish(TranslateSession *self)
 {
-    Editor *editor = session->editor;
-    if (!session->found_any)
+    Editor *editor = self->editor;
+    if (!self->found_any)
     {
-        editor_window_move_cursor(session->window, session->original_cursor);
+        editor_window_move_cursor(self->window, self->original_cursor);
         if (!status_bar_has_message(&editor->status))
         {
             status_bar_show_error(&editor->status, document_searcher_timed_out(editor->searcher) ? "Search took too long." : "Pattern not found.");
         }
         return;
     }
-    if (session->return_to_start || !session->has_cursor_after_last_change)
+    if (self->return_to_start || !self->has_cursor_after_last_change)
     {
-        editor_window_move_cursor(session->window, session->original_cursor);
-        editor_window_clamp_to_document(session->window);
+        editor_window_move_cursor(self->window, self->original_cursor);
+        editor_window_clamp_to_document(self->window);
     }
     else
     {
-        editor_window_move_to(session->window, session->cursor_after_last_change);
+        editor_window_move_to(self->window, self->cursor_after_last_change);
     }
     char message[96];
-    snprintf(message, sizeof(message), "Translation complete, %d occurrence%s changed.", session->changes,
-             session->changes == 1 ? "" : "s");
+    snprintf(message, sizeof(message), "Translation complete, %d occurrence%s changed.", self->changes,
+             self->changes == 1 ? "" : "s");
     status_bar_show(&editor->status, message);
 }
 

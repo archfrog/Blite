@@ -15,31 +15,31 @@ DocumentSearcher *document_searcher_new(void)
     return mem_zalloc(sizeof(DocumentSearcher));
 }
 
-void document_searcher_free(DocumentSearcher *searcher)
+void document_searcher_free(DocumentSearcher *self)
 {
-    if (searcher == NULL)
+    if (self == NULL)
     {
         return;
     }
-    joined_text_free(searcher->cache);
-    free(searcher);
+    joined_text_free(self->cache);
+    free(self);
 }
 
-int document_searcher_timed_out(const DocumentSearcher *searcher)
+int document_searcher_timed_out(const DocumentSearcher *self)
 {
-    return searcher->timed_out;
+    return self->timed_out;
 }
 
-JoinedText *document_searcher_text_of(DocumentSearcher *searcher, Document *document)
+JoinedText *document_searcher_text_of(DocumentSearcher *self, Document *document)
 {
-    JoinedText *cached = searcher->cache;
+    JoinedText *cached = self->cache;
     if (cached != NULL && cached->document_id == document_id(document) && cached->version == document_version(document))
     {
         return cached;
     }
     joined_text_free(cached);
-    searcher->cache = joined_text_new(document);
-    return searcher->cache;
+    self->cache = joined_text_new(document);
+    return self->cache;
 }
 
 static int is_inside(const RegexMatch *match, int low, int high)
@@ -57,7 +57,7 @@ static void keep(RegexMatch *target, const RegexMatch *source)
     }
 }
 
-static int find_forward(DocumentSearcher *searcher, const JoinedText *joined, const CompiledPattern *pattern,
+static int find_forward(DocumentSearcher *self, const JoinedText *joined, const CompiledPattern *pattern,
                         int from, int low, int high, RegexMatch *result)
 {
     if (from > joined->length)
@@ -84,13 +84,13 @@ static int find_forward(DocumentSearcher *searcher, const JoinedText *joined, co
     }
     if (result->timed_out)
     {
-        searcher->timed_out = 1;
+        self->timed_out = 1;
     }
     return 0;
 }
 
 /* All matches in text[begin..end) that start before `before`, keeping the last one inside the bounds. */
-static int scan_backward(DocumentSearcher *searcher, const JoinedText *joined, const CompiledPattern *pattern,
+static int scan_backward(DocumentSearcher *self, const JoinedText *joined, const CompiledPattern *pattern,
                          int begin, int end, int before, int low, int high, RegexMatch *best)
 {
     RegexMatch match;
@@ -114,27 +114,27 @@ static int scan_backward(DocumentSearcher *searcher, const JoinedText *joined, c
     }
     if (match.timed_out)
     {
-        searcher->timed_out = 1;
+        self->timed_out = 1;
     }
     regex_match_free(&match);
     return found;
 }
 
-static int find_backward(DocumentSearcher *searcher, const JoinedText *joined, const CompiledPattern *pattern,
+static int find_backward(DocumentSearcher *self, const JoinedText *joined, const CompiledPattern *pattern,
                          int before, int low, int high, RegexMatch *best)
 {
     if (pattern->can_match_newline)
     {
-        return scan_backward(searcher, joined, pattern, 0, joined->length, before, low, high, best);
+        return scan_backward(self, joined, pattern, 0, joined->length, before, low, high, best);
     }
     /* Search line by line backward; patterns without \n cannot cross lines. */
     int line = joined_text_line_at(joined, before < joined->length ? before : joined->length);
     int found = 0;
-    while (line >= 0 && !found && !searcher->timed_out)
+    while (line >= 0 && !found && !self->timed_out)
     {
         int start = joined_text_line_start(joined, line);
         int end = joined_text_line_end(joined, line);
-        found = scan_backward(searcher, joined, pattern, start, end, before, low, high, best);
+        found = scan_backward(self, joined, pattern, start, end, before, low, high, best);
         if (start < low)
         {
             break;
@@ -173,11 +173,11 @@ static SearchMatch *make_match(const JoinedText *joined, const CompiledPattern *
     return result;
 }
 
-SearchMatch *document_searcher_find(DocumentSearcher *searcher, Document *document, const CompiledPattern *pattern,
+SearchMatch *document_searcher_find(DocumentSearcher *self, Document *document, const CompiledPattern *pattern,
                                     TextPosition from, int backward, const SearchBounds *bounds)
 {
-    searcher->timed_out = 0;
-    JoinedText *joined = document_searcher_text_of(searcher, document);
+    self->timed_out = 0;
+    JoinedText *joined = document_searcher_text_of(self, document);
     int offset = joined_text_offset_of(joined, from);
     int low = bounds != NULL ? bounds->start : 0;
     int high = bounds != NULL ? bounds->end : joined->length;
@@ -186,14 +186,14 @@ SearchMatch *document_searcher_find(DocumentSearcher *searcher, Document *docume
     int found;
     if (backward)
     {
-        found = find_backward(searcher, joined, pattern, offset < high ? offset : high, low, high, &match);
+        found = find_backward(self, joined, pattern, offset < high ? offset : high, low, high, &match);
     }
     else
     {
-        found = find_forward(searcher, joined, pattern, offset > low ? offset : low, low, high, &match);
+        found = find_forward(self, joined, pattern, offset > low ? offset : low, low, high, &match);
     }
     SearchMatch *result = NULL;
-    if (found && !searcher->timed_out)
+    if (found && !self->timed_out)
     {
         result = make_match(joined, pattern, &match);
     }

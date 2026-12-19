@@ -21,9 +21,9 @@ Scrap *scrap_of_characters(MarkKind kind, const int *text, int length);
 /* Takes over the lines (the list is left empty). */
 Scrap *scrap_of_lines(LineList *lines);
 Scrap *scrap_of_columns(LineList *lines, int width);
-void scrap_free(Scrap *scrap);
-int scrap_is_character_scrap(const Scrap *scrap);
+void scrap_free(Scrap *self);
+int scrap_is_character_scrap(const Scrap *self);
 /* The first line of the scrap. */
-void scrap_first_line(const Scrap *scrap, const int **text, int *length);
+void scrap_first_line(const Scrap *self, const int **text, int *length);
 
 #endif

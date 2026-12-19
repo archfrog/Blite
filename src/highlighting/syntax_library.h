@@ -15,14 +15,14 @@
 typedef struct SyntaxLibrary SyntaxLibrary;
 
 SyntaxLibrary *syntax_library_load(void);
-void syntax_library_free(SyntaxLibrary *library);
+void syntax_library_free(SyntaxLibrary *self);
 /* Drops the compiled rules of every language, so they are compiled again with new colors. */
-void syntax_library_forget_compiled_rules(SyntaxLibrary *library);
-SyntaxDefinition *syntax_library_find(const SyntaxLibrary *library, const char *name);
-void syntax_library_names(const SyntaxLibrary *library, StringList *names);
+void syntax_library_forget_compiled_rules(SyntaxLibrary *self);
+SyntaxDefinition *syntax_library_find(const SyntaxLibrary *self, const char *name);
+void syntax_library_names(const SyntaxLibrary *self, StringList *names);
 /* The language for a file name or its first line; the "default" syntax (or NULL) otherwise. */
-SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *library, const char *file_name, const int *first_line, int length);
+SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *file_name, const int *first_line, int length);
 /* Compiles every pattern and reports the ones that cannot be used; returns 0 if all are usable. */
-int syntax_library_check(const SyntaxLibrary *library, FILE *output);
+int syntax_library_check(const SyntaxLibrary *self, FILE *output);
 
 #endif

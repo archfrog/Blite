@@ -78,16 +78,16 @@ static void write_all(const char *text, size_t length)
     }
 }
 
-static void write_cursor_color(UnixTerminal *terminal)
+static void write_cursor_color(UnixTerminal *self)
 {
-    if (terminal->is_linux_console)
+    if (self->is_linux_console)
     {
         return;
     }
     StringBuilder sequence;
     sb_init(&sequence);
     sb_append(&sequence, "\x1b]12;");
-    sb_append(&sequence, terminal->cursor_color);
+    sb_append(&sequence, self->cursor_color);
     sb_append(&sequence, "\x1b\\");
     write_all(sequence.data, sequence.length);
     sb_free(&sequence);
@@ -108,11 +108,11 @@ static void apply_raw_mode(const struct termios *original)
 
 static void unix_close(Terminal *base)
 {
-    UnixTerminal *terminal = (UnixTerminal *)base;
-    const char *reset = terminal->is_linux_console ? "\x1b[?0c" : "\x1b[0 q\x1b]112\x1b\\";
+    UnixTerminal *self = (UnixTerminal *)base;
+    const char *reset = self->is_linux_console ? "\x1b[?0c" : "\x1b[0 q\x1b]112\x1b\\";
     write_all(reset, strlen(reset));
     write_all(leave_sequence, strlen(leave_sequence));
-    tcsetattr(STDIN_FILENO, TCSANOW, &terminal->original);
+    tcsetattr(STDIN_FILENO, TCSANOW, &self->original);
 }
 
 static void unix_suspend(Terminal *base)
@@ -122,10 +122,10 @@ static void unix_suspend(Terminal *base)
 
 static void unix_resume(Terminal *base)
 {
-    UnixTerminal *terminal = (UnixTerminal *)base;
-    apply_raw_mode(&terminal->original);
+    UnixTerminal *self = (UnixTerminal *)base;
+    apply_raw_mode(&self->original);
     write_all(enter_sequence, strlen(enter_sequence));
-    write_cursor_color(terminal);
+    write_cursor_color(self);
 }
 
 static TerminalSize unix_get_size(Terminal *base)
@@ -152,16 +152,16 @@ static void unix_write(Terminal *base, const char *text, size_t length)
 
 static void unix_set_cursor_color(Terminal *base, const char *color)
 {
-    UnixTerminal *terminal = (UnixTerminal *)base;
-    strncpy(terminal->cursor_color, color, sizeof(terminal->cursor_color) - 1);
-    terminal->cursor_color[sizeof(terminal->cursor_color) - 1] = '\0';
-    write_cursor_color(terminal);
+    UnixTerminal *self = (UnixTerminal *)base;
+    strncpy(self->cursor_color, color, sizeof(self->cursor_color) - 1);
+    self->cursor_color[sizeof(self->cursor_color) - 1] = '\0';
+    write_cursor_color(self);
 }
 
 static void unix_set_cursor_shape(Terminal *base, int overstrike)
 {
-    UnixTerminal *terminal = (UnixTerminal *)base;
-    if (terminal->is_linux_console)
+    UnixTerminal *self = (UnixTerminal *)base;
+    if (self->is_linux_console)
     {
         /* Lower half / lower third: the console's own DOS-style sizes. */
         write_all(overstrike ? "\x1b[?4c" : "\x1b[?3c", 5);
@@ -175,13 +175,13 @@ static void unix_set_cursor_shape(Terminal *base, int overstrike)
 
 static void queue_event(void *context, InputEvent event)
 {
-    UnixTerminal *terminal = context;
-    if (terminal->event_count >= terminal->event_capacity)
+    UnixTerminal *self = context;
+    if (self->event_count >= self->event_capacity)
     {
-        terminal->event_capacity = mem_grow(terminal->event_capacity, terminal->event_count + 1);
-        terminal->events = mem_realloc(terminal->events, sizeof(InputEvent) * (size_t)terminal->event_capacity);
+        self->event_capacity = mem_grow(self->event_capacity, self->event_count + 1);
+        self->events = mem_realloc(self->events, sizeof(InputEvent) * (size_t)self->event_capacity);
     }
-    terminal->events[terminal->event_count++] = event;
+    self->events[self->event_count++] = event;
 }
 
 static void drain_resize_pipe(void)
@@ -196,9 +196,9 @@ static void drain_resize_pipe(void)
  * Waits for input bytes up to timeout_ms. Returns 1 if bytes are buffered,
  * 0 on timeout, 2 if the window was resized.
  */
-static int fill_buffer(UnixTerminal *terminal, int timeout_ms)
+static int fill_buffer(UnixTerminal *self, int timeout_ms)
 {
-    if (terminal->buffer_start < terminal->buffer_end)
+    if (self->buffer_start < self->buffer_end)
     {
         return 1;
     }
@@ -239,11 +239,11 @@ static int fill_buffer(UnixTerminal *terminal, int timeout_ms)
         }
         if ((descriptors[0].revents & (POLLIN | POLLHUP | POLLERR)) != 0)
         {
-            ssize_t count = read(STDIN_FILENO, terminal->buffer, sizeof(terminal->buffer));
+            ssize_t count = read(STDIN_FILENO, self->buffer, sizeof(self->buffer));
             if (count > 0)
             {
-                terminal->buffer_start = 0;
-                terminal->buffer_end = (int)count;
+                self->buffer_start = 0;
+                self->buffer_end = (int)count;
                 return 1;
             }
             if (count < 0 && (errno == EINTR || errno == EAGAIN))
@@ -259,40 +259,40 @@ static int fill_buffer(UnixTerminal *terminal, int timeout_ms)
 /* The parser's byte source; a resize while waiting counts as a timeout and is reported later. */
 static int next_byte(void *context, int timeout_ms, unsigned char *byte)
 {
-    UnixTerminal *terminal = context;
-    int result = fill_buffer(terminal, timeout_ms);
+    UnixTerminal *self = context;
+    int result = fill_buffer(self, timeout_ms);
     if (result == 2)
     {
-        queue_event(terminal, input_event_redraw());
+        queue_event(self, input_event_redraw());
         return 0;
     }
     if (result == 0)
     {
         return 0;
     }
-    *byte = terminal->buffer[terminal->buffer_start++];
+    *byte = self->buffer[self->buffer_start++];
     return 1;
 }
 
-static int take_event(UnixTerminal *terminal, InputEvent *event)
+static int take_event(UnixTerminal *self, InputEvent *event)
 {
-    if (terminal->event_count == 0)
+    if (self->event_count == 0)
     {
         return 0;
     }
-    *event = terminal->events[0];
-    memmove(terminal->events, terminal->events + 1, sizeof(InputEvent) * (size_t)(terminal->event_count - 1));
-    terminal->event_count--;
+    *event = self->events[0];
+    memmove(self->events, self->events + 1, sizeof(InputEvent) * (size_t)(self->event_count - 1));
+    self->event_count--;
     return 1;
 }
 
 static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
 {
-    UnixTerminal *terminal = (UnixTerminal *)base;
+    UnixTerminal *self = (UnixTerminal *)base;
     long long deadline = clock_milliseconds() + timeout_ms;
     for (;;)
     {
-        if (take_event(terminal, event))
+        if (take_event(self, event))
         {
             return 1;
         }
@@ -302,7 +302,7 @@ static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             long long left = deadline - clock_milliseconds();
             wait = left > 0 ? (int)left : 0;
         }
-        int result = fill_buffer(terminal, wait);
+        int result = fill_buffer(self, wait);
         if (result == 0)
         {
             return 0;
@@ -312,21 +312,21 @@ static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             *event = input_event_redraw();
             return 1;
         }
-        unsigned char byte = terminal->buffer[terminal->buffer_start++];
-        escape_parser_handle(&terminal->parser, byte, MODIFIER_NONE);
+        unsigned char byte = self->buffer[self->buffer_start++];
+        escape_parser_handle(&self->parser, byte, MODIFIER_NONE);
     }
 }
 
 static void unix_destroy(Terminal *base)
 {
-    UnixTerminal *terminal = (UnixTerminal *)base;
-    for (int i = 0; i < terminal->event_count; i++)
+    UnixTerminal *self = (UnixTerminal *)base;
+    for (int i = 0; i < self->event_count; i++)
     {
-        input_event_dispose(&terminal->events[i]);
+        input_event_dispose(&self->events[i]);
     }
-    free(terminal->events);
-    free(terminal->shell);
-    free(terminal);
+    free(self->events);
+    free(self->shell);
+    free(self);
 }
 
 static const TerminalOperations unix_operations =
@@ -350,17 +350,17 @@ Terminal *unix_terminal_open(const char **error)
         *error = "standard input is not a terminal";
         return NULL;
     }
-    UnixTerminal *terminal = mem_zalloc(sizeof(UnixTerminal));
-    terminal->base.operations = &unix_operations;
-    terminal->original = original;
+    UnixTerminal *self = mem_zalloc(sizeof(UnixTerminal));
+    self->base.operations = &unix_operations;
+    self->original = original;
     const char *term = getenv("TERM");
-    terminal->is_linux_console = term != NULL && strcmp(term, "linux") == 0;
-    terminal->base.needs_bright_cursor_cell = terminal->is_linux_console;
+    self->is_linux_console = term != NULL && strcmp(term, "linux") == 0;
+    self->base.needs_bright_cursor_cell = self->is_linux_console;
     const char *shell = getenv("SHELL");
-    terminal->shell = mem_strdup(shell != NULL && shell[0] != '\0' ? shell : "/bin/sh");
-    terminal->base.shell_path = terminal->shell;
-    strcpy(terminal->cursor_color, "#ffffff");
-    escape_parser_init(&terminal->parser, next_byte, terminal, queue_event, terminal, original.c_cc[VERASE]);
+    self->shell = mem_strdup(shell != NULL && shell[0] != '\0' ? shell : "/bin/sh");
+    self->base.shell_path = self->shell;
+    strcpy(self->cursor_color, "#ffffff");
+    escape_parser_init(&self->parser, next_byte, self, queue_event, self, original.c_cc[VERASE]);
 
     if (resize_pipe[0] < 0 && pipe(resize_pipe) == 0)
     {
@@ -375,8 +375,8 @@ Terminal *unix_terminal_open(const char **error)
     }
     apply_raw_mode(&original);
     write_all(enter_sequence, strlen(enter_sequence));
-    write_cursor_color(terminal);
-    return &terminal->base;
+    write_cursor_color(self);
+    return &self->base;
 }
 
 #else

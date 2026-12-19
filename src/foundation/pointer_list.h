@@ -9,18 +9,18 @@ typedef struct PointerList
     int capacity;
 } PointerList;
 
-void ptrlist_init(PointerList *list);
-void ptrlist_free(PointerList *list);
-void ptrlist_clear(PointerList *list);
-void ptrlist_add(PointerList *list, void *item);
-void ptrlist_insert(PointerList *list, int index, void *item);
-void *ptrlist_remove_at(PointerList *list, int index);
+void ptrlist_init(PointerList *self);
+void ptrlist_free(PointerList *self);
+void ptrlist_clear(PointerList *self);
+void ptrlist_add(PointerList *self, void *item);
+void ptrlist_insert(PointerList *self, int index, void *item);
+void *ptrlist_remove_at(PointerList *self, int index);
 /* Removes the first occurrence; returns its index or -1. */
-int ptrlist_remove(PointerList *list, const void *item);
-int ptrlist_index_of(const PointerList *list, const void *item);
-void *ptrlist_get(const PointerList *list, int index);
-void *ptrlist_last(const PointerList *list);
+int ptrlist_remove(PointerList *self, const void *item);
+int ptrlist_index_of(const PointerList *self, const void *item);
+void *ptrlist_get(const PointerList *self, int index);
+void *ptrlist_last(const PointerList *self);
 /* Calls `destroy` on every item, then empties the list. */
-void ptrlist_clear_with(PointerList *list, void (*destroy)(void *item));
+void ptrlist_clear_with(PointerList *self, void (*destroy)(void *item));
 
 #endif

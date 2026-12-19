@@ -19,11 +19,11 @@ typedef struct KeyValueSection
     StringList values;
 } KeyValueSection;
 
-void key_value_section_init(KeyValueSection *section, const char *name, int line_number);
-void key_value_section_free(KeyValueSection *section);
-void key_value_section_add(KeyValueSection *section, const char *key, const char *value);
+void key_value_section_init(KeyValueSection *self, const char *name, int line_number);
+void key_value_section_free(KeyValueSection *self);
+void key_value_section_add(KeyValueSection *self, const char *key, const char *value);
 /* The value of `key` (the last one if it is given more than once), or NULL if it is missing. */
-const char *key_value_section_get(const KeyValueSection *section, const char *key);
+const char *key_value_section_get(const KeyValueSection *self, const char *key);
 
 /* What reading a value found. */
 typedef enum KeyValueResult
@@ -34,8 +34,8 @@ typedef enum KeyValueResult
 } KeyValueResult;
 
 /* Reads a whole decimal number from `minimum` to `maximum`; *value is set only if it is valid. */
-KeyValueResult key_value_section_get_int(const KeyValueSection *section, const char *key, int minimum, int maximum, int *value);
+KeyValueResult key_value_section_get_int(const KeyValueSection *self, const char *key, int minimum, int maximum, int *value);
 /* Reads "yes" or "no"; *value is set only if it is valid. */
-KeyValueResult key_value_section_get_yes_no(const KeyValueSection *section, const char *key, int *value);
+KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const char *key, int *value);
 
 #endif

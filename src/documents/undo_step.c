@@ -6,12 +6,12 @@
 
 UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before)
 {
-    UndoStep *step = mem_alloc(sizeof(UndoStep));
-    step->id = id;
-    step->command_sequence = command_sequence;
-    step->cursor_before = cursor_before;
-    ptrlist_init(&step->operations);
-    return step;
+    UndoStep *self = mem_alloc(sizeof(UndoStep));
+    self->id = id;
+    self->command_sequence = command_sequence;
+    self->cursor_before = cursor_before;
+    ptrlist_init(&self->operations);
+    return self;
 }
 
 static void free_operation(void *operation)
@@ -19,13 +19,13 @@ static void free_operation(void *operation)
     edit_operation_free(operation);
 }
 
-void undo_step_free(UndoStep *step)
+void undo_step_free(UndoStep *self)
 {
-    if (step == NULL)
+    if (self == NULL)
     {
         return;
     }
-    ptrlist_clear_with(&step->operations, free_operation);
-    ptrlist_free(&step->operations);
-    free(step);
+    ptrlist_clear_with(&self->operations, free_operation);
+    ptrlist_free(&self->operations);
+    free(self);
 }

@@ -16,13 +16,13 @@ typedef struct StatusBar
     int is_error;
 } StatusBar;
 
-void status_bar_init(StatusBar *status);
-void status_bar_free(StatusBar *status);
-void status_bar_show(StatusBar *status, const char *message);
-void status_bar_show_error(StatusBar *status, const char *message);
-void status_bar_clear(StatusBar *status);
-int status_bar_has_message(const StatusBar *status);
-void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow *window, int insert_mode,
+void status_bar_init(StatusBar *self);
+void status_bar_free(StatusBar *self);
+void status_bar_show(StatusBar *self, const char *message);
+void status_bar_show_error(StatusBar *self, const char *message);
+void status_bar_clear(StatusBar *self);
+int status_bar_has_message(const StatusBar *self);
+void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, int insert_mode,
                      const KeystrokeRecorder *recorder);
 
 #endif

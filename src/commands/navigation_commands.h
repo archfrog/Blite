@@ -13,8 +13,8 @@ typedef struct NavigationCommands
 } NavigationCommands;
 
 NavigationCommands *navigation_commands_new(Editor *editor);
-void navigation_commands_free(NavigationCommands *commands);
-void navigation_commands_register(NavigationCommands *commands, Keymap *keymap);
+void navigation_commands_free(NavigationCommands *self);
+void navigation_commands_register(NavigationCommands *self, Keymap *keymap);
 
 void navigation_go_to_routine(void *context);
 

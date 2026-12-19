@@ -15,14 +15,14 @@ typedef struct PromptAnswer
     int fresh;
 } PromptAnswer;
 
-void prompt_answer_init(PromptAnswer *answer, const char *default_answer);
-void prompt_answer_free(PromptAnswer *answer);
+void prompt_answer_init(PromptAnswer *self, const char *default_answer);
+void prompt_answer_free(PromptAnswer *self);
 /* The answer as a malloc'd UTF-8 string. */
-char *prompt_answer_text(const PromptAnswer *answer);
-void prompt_answer_keep_editing(PromptAnswer *answer);
-void prompt_answer_replace(PromptAnswer *answer, const char *text);
-void prompt_answer_insert(PromptAnswer *answer, const int *characters, int count);
-void prompt_answer_type(PromptAnswer *answer, const int *characters, int count);
-void prompt_answer_edit(PromptAnswer *answer, const InputEvent *input);
+char *prompt_answer_text(const PromptAnswer *self);
+void prompt_answer_keep_editing(PromptAnswer *self);
+void prompt_answer_replace(PromptAnswer *self, const char *text);
+void prompt_answer_insert(PromptAnswer *self, const int *characters, int count);
+void prompt_answer_type(PromptAnswer *self, const int *characters, int count);
+void prompt_answer_edit(PromptAnswer *self, const InputEvent *input);
 
 #endif

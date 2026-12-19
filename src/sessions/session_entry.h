@@ -21,11 +21,11 @@ typedef struct SessionEntryList
     int capacity;
 } SessionEntryList;
 
-void session_entry_list_init(SessionEntryList *list);
-void session_entry_list_free(SessionEntryList *list);
-void session_entry_list_clear(SessionEntryList *list);
+void session_entry_list_init(SessionEntryList *self);
+void session_entry_list_free(SessionEntryList *self);
+void session_entry_list_clear(SessionEntryList *self);
 /* Adds a copy of the entry. */
-void session_entry_list_add(SessionEntryList *list, const char *full_path, int line, int column, int top_line,
+void session_entry_list_add(SessionEntryList *self, const char *full_path, int line, int column, int top_line,
                             DocumentAccess access);
 
 #endif

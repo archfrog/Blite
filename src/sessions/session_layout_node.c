@@ -7,46 +7,46 @@
 SessionLayoutNode *session_layout_node_new_split(int side_by_side, double ratio, SessionLayoutNode *first,
                                                  SessionLayoutNode *second)
 {
-    SessionLayoutNode *node = mem_zalloc(sizeof(SessionLayoutNode));
-    node->is_split = 1;
-    node->side_by_side = side_by_side;
-    node->ratio = ratio;
-    node->first = first;
-    node->second = second;
-    node->full_path = mem_strdup("");
-    return node;
+    SessionLayoutNode *self = mem_zalloc(sizeof(SessionLayoutNode));
+    self->is_split = 1;
+    self->side_by_side = side_by_side;
+    self->ratio = ratio;
+    self->first = first;
+    self->second = second;
+    self->full_path = mem_strdup("");
+    return self;
 }
 
 SessionLayoutNode *session_layout_node_new_window(const char *full_path, int line, int column, int top_line, int left_column,
                                                   int is_current)
 {
-    SessionLayoutNode *node = mem_zalloc(sizeof(SessionLayoutNode));
-    node->full_path = mem_strdup(full_path);
-    node->line = line;
-    node->column = column;
-    node->top_line = top_line;
-    node->left_column = left_column;
-    node->is_current = is_current;
-    return node;
+    SessionLayoutNode *self = mem_zalloc(sizeof(SessionLayoutNode));
+    self->full_path = mem_strdup(full_path);
+    self->line = line;
+    self->column = column;
+    self->top_line = top_line;
+    self->left_column = left_column;
+    self->is_current = is_current;
+    return self;
 }
 
-void session_layout_node_free(SessionLayoutNode *node)
+void session_layout_node_free(SessionLayoutNode *self)
 {
-    if (node == NULL)
+    if (self == NULL)
     {
         return;
     }
-    session_layout_node_free(node->first);
-    session_layout_node_free(node->second);
-    free(node->full_path);
-    free(node);
+    session_layout_node_free(self->first);
+    session_layout_node_free(self->second);
+    free(self->full_path);
+    free(self);
 }
 
-int session_layout_node_window_count(const SessionLayoutNode *node)
+int session_layout_node_window_count(const SessionLayoutNode *self)
 {
-    if (!node->is_split)
+    if (!self->is_split)
     {
         return 1;
     }
-    return session_layout_node_window_count(node->first) + session_layout_node_window_count(node->second);
+    return session_layout_node_window_count(self->first) + session_layout_node_window_count(self->second);
 }

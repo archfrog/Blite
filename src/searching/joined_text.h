@@ -19,11 +19,11 @@ typedef struct JoinedText
 } JoinedText;
 
 JoinedText *joined_text_new(Document *document);
-void joined_text_free(JoinedText *joined);
-int joined_text_line_start(const JoinedText *joined, int line);
-int joined_text_line_end(const JoinedText *joined, int line);
-int joined_text_line_at(const JoinedText *joined, int offset);
-TextPosition joined_text_position_at(const JoinedText *joined, int offset);
-int joined_text_offset_of(const JoinedText *joined, TextPosition position);
+void joined_text_free(JoinedText *self);
+int joined_text_line_start(const JoinedText *self, int line);
+int joined_text_line_end(const JoinedText *self, int line);
+int joined_text_line_at(const JoinedText *self, int offset);
+TextPosition joined_text_position_at(const JoinedText *self, int offset);
+int joined_text_offset_of(const JoinedText *self, TextPosition position);
 
 #endif

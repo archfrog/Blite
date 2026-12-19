@@ -4,30 +4,30 @@
 
 #include "color_attributes.h"
 
-void theme_sequences(const Theme *theme, ColorDepth depth, StringList *sequences)
+void theme_sequences(const Theme *self, ColorDepth depth, StringList *sequences)
 {
     for (int i = 0; i < COLOR_ATTRIBUTE_COUNT; i++)
     {
         StringBuilder sequence;
         sb_init(&sequence);
-        ui_color_append_sequence(&theme->ui_colors[i], depth, &sequence);
+        ui_color_append_sequence(&self->ui_colors[i], depth, &sequence);
         strlist_add_owned(sequences, sb_take(&sequence));
     }
 }
 
-const char *theme_basic_foreground_code(const Theme *theme, const char *name)
+const char *theme_basic_foreground_code(const Theme *self, const char *name)
 {
-    for (int i = 0; i < theme->basic_foreground_count; i++)
+    for (int i = 0; i < self->basic_foreground_count; i++)
     {
-        if (strcmp(theme->basic_foregrounds[i].name, name) == 0)
+        if (strcmp(self->basic_foregrounds[i].name, name) == 0)
         {
-            return theme->basic_foregrounds[i].code;
+            return self->basic_foregrounds[i].code;
         }
     }
     return NULL;
 }
 
-int theme_uses_terminal_colors(const Theme *theme)
+int theme_uses_terminal_colors(const Theme *self)
 {
-    return theme->background.background256 < 0;
+    return self->background.background256 < 0;
 }

@@ -15,6 +15,6 @@ typedef struct UndoStep
 } UndoStep;
 
 UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before);
-void undo_step_free(UndoStep *step);
+void undo_step_free(UndoStep *self);
 
 #endif

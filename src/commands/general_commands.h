@@ -10,8 +10,8 @@ typedef struct GeneralCommands
 } GeneralCommands;
 
 GeneralCommands *general_commands_new(Editor *editor);
-void general_commands_free(GeneralCommands *commands);
-void general_commands_register(GeneralCommands *commands, Keymap *keymap);
+void general_commands_free(GeneralCommands *self);
+void general_commands_register(GeneralCommands *self, Keymap *keymap);
 
 void general_help(void *context);
 void general_show_version(void *context);

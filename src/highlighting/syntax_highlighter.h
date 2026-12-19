@@ -16,22 +16,22 @@
 typedef struct SyntaxHighlighter SyntaxHighlighter;
 
 SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, int enabled);
-void syntax_highlighter_free(SyntaxHighlighter *highlighter);
-SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *highlighter);
-int syntax_highlighter_enabled(const SyntaxHighlighter *highlighter);
-void syntax_highlighter_set_enabled(SyntaxHighlighter *highlighter, int enabled);
+void syntax_highlighter_free(SyntaxHighlighter *self);
+SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *self);
+int syntax_highlighter_enabled(const SyntaxHighlighter *self);
+void syntax_highlighter_set_enabled(SyntaxHighlighter *self, int enabled);
 /* Uses other colors from now on (after the screen's colors were replaced). */
-void syntax_highlighter_recolor(SyntaxHighlighter *highlighter, SyntaxColorMapper mapper);
+void syntax_highlighter_recolor(SyntaxHighlighter *self, SyntaxColorMapper mapper);
 /* Chooses the document's language from its file name or first line. */
-void syntax_highlighter_attach(SyntaxHighlighter *highlighter, Document *document);
+void syntax_highlighter_attach(SyntaxHighlighter *self, Document *document);
 /* The name of the document's language, or "none". */
-const char *syntax_highlighter_name_for(const SyntaxHighlighter *highlighter, Document *document);
+const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document *document);
 /*
  * The color of each character of a line (0 = normal text), malloc'd with the
  * line's length (at least 1 element); NULL if nothing on the line is colored.
  */
-unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter, Document *document, int line);
+unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Document *document, int line);
 /* True if the line starts inside a block comment, multi-line string or the like. */
-int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *highlighter, Document *document, int line);
+int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line);
 
 #endif

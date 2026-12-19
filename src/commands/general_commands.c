@@ -11,14 +11,14 @@
 
 GeneralCommands *general_commands_new(Editor *editor)
 {
-    GeneralCommands *commands = mem_zalloc(sizeof(GeneralCommands));
-    commands->editor = editor;
-    return commands;
+    GeneralCommands *self = mem_zalloc(sizeof(GeneralCommands));
+    self->editor = editor;
+    return self;
 }
 
-void general_commands_free(GeneralCommands *commands)
+void general_commands_free(GeneralCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
 static void print_not_supported(void *context)
@@ -42,16 +42,16 @@ static void nothing(void *context)
     (void)context;
 }
 
-void general_commands_register(GeneralCommands *commands, Keymap *keymap)
+void general_commands_register(GeneralCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "M-h", general_help, commands);
-    keymap_bind(keymap, "M-v", general_show_version, commands);
-    keymap_bind(keymap, "M-z", general_shell, commands);
-    keymap_bind(keymap, "C-w", general_toggle_backups, commands);
-    keymap_bind(keymap, "M-p", print_not_supported, commands);
-    keymap_bind(keymap, "F9", load_macro_file, commands);
-    keymap_bind(keymap, "M-F10", compile_buffer, commands);
-    keymap_bind(keymap, "Esc", nothing, commands);
+    keymap_bind(keymap, "M-h", general_help, self);
+    keymap_bind(keymap, "M-v", general_show_version, self);
+    keymap_bind(keymap, "M-z", general_shell, self);
+    keymap_bind(keymap, "C-w", general_toggle_backups, self);
+    keymap_bind(keymap, "M-p", print_not_supported, self);
+    keymap_bind(keymap, "F9", load_macro_file, self);
+    keymap_bind(keymap, "M-F10", compile_buffer, self);
+    keymap_bind(keymap, "Esc", nothing, self);
 }
 
 static void help_lines(void *context, StringList *items)
@@ -80,9 +80,9 @@ static PopupResponse close_on_enter(void *context, const InputEvent *input, int 
 
 void general_help(void *context)
 {
-    GeneralCommands *commands = context;
-    popup_list_show(commands->editor->popup, "Help \xE2\x80\x94 BRIEF keys", help_lines, 0,
-                    "\xE2\x86\x91\xE2\x86\x93 PgUp PgDn scroll   Esc close", close_on_enter, commands, NULL);
+    GeneralCommands *self = context;
+    popup_list_show(self->editor->popup, "Help \xE2\x80\x94 BRIEF keys", help_lines, 0,
+                    "\xE2\x86\x91\xE2\x86\x93 PgUp PgDn scroll   Esc close", close_on_enter, self, NULL);
 }
 
 void general_show_version(void *context)

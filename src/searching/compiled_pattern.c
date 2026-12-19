@@ -8,9 +8,9 @@
 
 CompiledPattern *compiled_pattern_compile(const char *pattern, const SearchSettings *settings, const char **error)
 {
-    CompiledPattern *compiled = mem_zalloc(sizeof(CompiledPattern));
-    compiled->cursor_group = -1;
-    intlist_init(&compiled->groups);
+    CompiledPattern *self = mem_zalloc(sizeof(CompiledPattern));
+    self->cursor_group = -1;
+    intlist_init(&self->groups);
     char *regex;
     if (settings->regular_expressions)
     {
@@ -20,15 +20,15 @@ CompiledPattern *compiled_pattern_compile(const char *pattern, const SearchSetti
         {
             *error = translated.error;
             translated_pattern_free(&translated);
-            free(compiled);
+            free(self);
             return NULL;
         }
         regex = translated.pattern;
         translated.pattern = NULL;
-        compiled->cursor_group = translated.cursor_group;
-        compiled->groups = translated.groups;
+        self->cursor_group = translated.cursor_group;
+        self->groups = translated.groups;
         intlist_init(&translated.groups);
-        compiled->can_match_newline = translated.can_match_newline;
+        self->can_match_newline = translated.can_match_newline;
         translated_pattern_free(&translated);
     }
     else
@@ -43,24 +43,24 @@ CompiledPattern *compiled_pattern_compile(const char *pattern, const SearchSetti
     {
         options |= REGEX_IGNORE_CASE;
     }
-    compiled->regex = regex_compile(regex, options, error);
+    self->regex = regex_compile(regex, options, error);
     free(regex);
-    if (compiled->regex == NULL)
+    if (self->regex == NULL)
     {
-        intlist_free(&compiled->groups);
-        free(compiled);
+        intlist_free(&self->groups);
+        free(self);
         return NULL;
     }
-    return compiled;
+    return self;
 }
 
-void compiled_pattern_free(CompiledPattern *pattern)
+void compiled_pattern_free(CompiledPattern *self)
 {
-    if (pattern == NULL)
+    if (self == NULL)
     {
         return;
     }
-    regex_free(pattern->regex);
-    intlist_free(&pattern->groups);
-    free(pattern);
+    regex_free(self->regex);
+    intlist_free(&self->groups);
+    free(self);
 }

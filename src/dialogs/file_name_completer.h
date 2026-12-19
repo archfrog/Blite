@@ -13,6 +13,6 @@ typedef struct CompletionResult
 } CompletionResult;
 
 CompletionResult file_name_complete(const char *typed);
-void completion_result_free(CompletionResult *result);
+void completion_result_free(CompletionResult *self);
 
 #endif

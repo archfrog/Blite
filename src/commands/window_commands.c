@@ -8,14 +8,14 @@
 
 WindowCommands *window_commands_new(Editor *editor)
 {
-    WindowCommands *commands = mem_zalloc(sizeof(WindowCommands));
-    commands->editor = editor;
-    return commands;
+    WindowCommands *self = mem_zalloc(sizeof(WindowCommands));
+    self->editor = editor;
+    return self;
 }
 
-void window_commands_free(WindowCommands *commands)
+void window_commands_free(WindowCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
 static void switch_up(void *context)
@@ -38,45 +38,45 @@ static void switch_right(void *context)
     windows_switch_to(context, DIRECTION_RIGHT);
 }
 
-void window_commands_register(WindowCommands *commands, Keymap *keymap)
+void window_commands_register(WindowCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "F1", windows_change_window, commands);
-    keymap_bind(keymap, "F2", windows_resize_window, commands);
-    keymap_bind(keymap, "F3", windows_create_window, commands);
-    keymap_bind(keymap, "F4", windows_delete_window, commands);
-    keymap_bind(keymap, "M-F1", windows_toggle_borders, commands);
-    keymap_bind(keymap, "M-F2", windows_toggle_zoom, commands);
-    keymap_bind(keymap, "C-z", windows_toggle_zoom, commands);
-    keymap_bind(keymap, "S-Up", switch_up, commands);
-    keymap_bind(keymap, "M-Up", switch_up, commands);
-    keymap_bind(keymap, "S-Down", switch_down, commands);
-    keymap_bind(keymap, "M-Down", switch_down, commands);
-    keymap_bind(keymap, "S-Left", switch_left, commands);
-    keymap_bind(keymap, "M-Left", switch_left, commands);
-    keymap_bind(keymap, "S-Right", switch_right, commands);
-    keymap_bind(keymap, "M-Right", switch_right, commands);
+    keymap_bind(keymap, "F1", windows_change_window, self);
+    keymap_bind(keymap, "F2", windows_resize_window, self);
+    keymap_bind(keymap, "F3", windows_create_window, self);
+    keymap_bind(keymap, "F4", windows_delete_window, self);
+    keymap_bind(keymap, "M-F1", windows_toggle_borders, self);
+    keymap_bind(keymap, "M-F2", windows_toggle_zoom, self);
+    keymap_bind(keymap, "C-z", windows_toggle_zoom, self);
+    keymap_bind(keymap, "S-Up", switch_up, self);
+    keymap_bind(keymap, "M-Up", switch_up, self);
+    keymap_bind(keymap, "S-Down", switch_down, self);
+    keymap_bind(keymap, "M-Down", switch_down, self);
+    keymap_bind(keymap, "S-Left", switch_left, self);
+    keymap_bind(keymap, "M-Left", switch_left, self);
+    keymap_bind(keymap, "S-Right", switch_right, self);
+    keymap_bind(keymap, "M-Right", switch_right, self);
 }
 
-static void unzoom(WindowCommands *commands)
+static void unzoom(WindowCommands *self)
 {
-    commands->editor->windows->is_zoomed = 0;
+    self->editor->windows->is_zoomed = 0;
 }
 
 void windows_change_window(void *context)
 {
-    WindowCommands *commands = context;
-    unzoom(commands);
+    WindowCommands *self = context;
+    unzoom(self);
     Direction direction;
-    if (prompter_ask_direction(commands->editor->prompter, "Point to destination (use cursor keys).", &direction))
+    if (prompter_ask_direction(self->editor->prompter, "Point to destination (use cursor keys).", &direction))
     {
-        windows_switch_to(commands, direction);
+        windows_switch_to(self, direction);
     }
 }
 
-void windows_switch_to(WindowCommands *commands, Direction direction)
+void windows_switch_to(WindowCommands *self, Direction direction)
 {
-    Editor *editor = commands->editor;
-    unzoom(commands);
+    Editor *editor = self->editor;
+    unzoom(self);
     editor_renderer_update_layout(editor->renderer);
     EditorWindow *neighbor = window_manager_neighbor(editor->windows, command_window(editor), direction);
     if (neighbor == NULL)
@@ -89,9 +89,9 @@ void windows_switch_to(WindowCommands *commands, Direction direction)
 
 void windows_create_window(void *context)
 {
-    WindowCommands *commands = context;
-    Editor *editor = commands->editor;
-    unzoom(commands);
+    WindowCommands *self = context;
+    Editor *editor = self->editor;
+    unzoom(self);
     Direction side;
     if (!prompter_ask_direction(editor->prompter, "Select side for new window (use cursor keys).", &side))
     {
@@ -107,9 +107,9 @@ void windows_create_window(void *context)
 
 void windows_delete_window(void *context)
 {
-    WindowCommands *commands = context;
-    Editor *editor = commands->editor;
-    unzoom(commands);
+    WindowCommands *self = context;
+    Editor *editor = self->editor;
+    unzoom(self);
     Direction edge;
     if (!prompter_ask_direction(editor->prompter, "Select window edge to delete (use cursor keys).", &edge))
     {
@@ -147,9 +147,9 @@ static void move_border(TileNode *split, KeyCode key)
 
 void windows_resize_window(void *context)
 {
-    WindowCommands *commands = context;
-    Editor *editor = commands->editor;
-    unzoom(commands);
+    WindowCommands *self = context;
+    Editor *editor = self->editor;
+    unzoom(self);
     Direction edge;
     if (!prompter_ask_direction(editor->prompter, "Select an edge to move (use cursor keys).", &edge))
     {
@@ -183,8 +183,8 @@ void windows_resize_window(void *context)
 
 void windows_toggle_zoom(void *context)
 {
-    WindowCommands *commands = context;
-    WindowManager *windows = commands->editor->windows;
+    WindowCommands *self = context;
+    WindowManager *windows = self->editor->windows;
     if (windows->is_zoomed)
     {
         windows->is_zoomed = 0;
@@ -192,7 +192,7 @@ void windows_toggle_zoom(void *context)
     }
     if (window_manager_has_single_window(windows))
     {
-        status_bar_show(&commands->editor->status, "Only one window.");
+        status_bar_show(&self->editor->status, "Only one window.");
         return;
     }
     windows->is_zoomed = 1;

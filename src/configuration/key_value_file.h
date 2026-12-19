@@ -25,13 +25,13 @@ typedef struct KeyValueFile KeyValueFile;
 
 /* Parses `length` bytes of `text` (it need not be NUL-terminated). */
 KeyValueFile *key_value_file_parse(const char *text, size_t length);
-void key_value_file_free(KeyValueFile *file);
-int key_value_file_section_count(const KeyValueFile *file);
+void key_value_file_free(KeyValueFile *self);
+int key_value_file_section_count(const KeyValueFile *self);
 /* The sections in file order; valid while the file lives. */
-const KeyValueSection *key_value_file_section(const KeyValueFile *file, int index);
+const KeyValueSection *key_value_file_section(const KeyValueFile *self, int index);
 /* The length of the text before the first section (comments, blank and skipped lines): all of it if there is no section. */
-size_t key_value_file_preamble_length(const KeyValueFile *file);
+size_t key_value_file_preamble_length(const KeyValueFile *self);
 /* The number of lines that were skipped because they could not be parsed. */
-int key_value_file_skipped_lines(const KeyValueFile *file);
+int key_value_file_skipped_lines(const KeyValueFile *self);
 
 #endif

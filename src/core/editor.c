@@ -46,16 +46,16 @@ static CursorPosition host_command_start_cursor(void *context)
 
 static void host_lines_changed(void *context, Document *document, int line, int delta)
 {
-    Editor *editor = context;
-    if (editor->windows != NULL)
+    Editor *self = context;
+    if (self->windows != NULL)
     {
         PointerList windows;
         ptrlist_init(&windows);
-        window_manager_list_windows(editor->windows, &windows);
+        window_manager_list_windows(self->windows, &windows);
         for (int i = 0; i < windows.length; i++)
         {
             EditorWindow *window = windows.data[i];
-            if (window->document == document && window != editor->windows->current)
+            if (window->document == document && window != self->windows->current)
             {
                 window->cursor_line = line_shift_apply(window->cursor_line, line, delta);
                 window->top_line = line_shift_apply(window->top_line, line, delta);
@@ -71,114 +71,114 @@ static void host_lines_changed(void *context, Document *document, int line, int 
     CursorPosition saved = document_saved_cursor(document);
     saved.line = line_shift_apply(saved.line, line, delta);
     document_set_saved_cursor(document, saved);
-    bookmark_table_adjust_lines(&editor->bookmarks, document, line, delta);
+    bookmark_table_adjust_lines(&self->bookmarks, document, line, delta);
 }
 
 /* ---- construction ---- */
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings)
 {
-    Editor *editor = mem_zalloc(sizeof(Editor));
-    editor->terminal = terminal;
-    editor->settings = settings;
-    editor->theme = themes_find(settings->theme_name);
-    if (editor->theme == NULL)
+    Editor *self = mem_zalloc(sizeof(Editor));
+    self->terminal = terminal;
+    self->settings = settings;
+    self->theme = themes_find(settings->theme_name);
+    if (self->theme == NULL)
     {
-        editor->theme = &theme_brief;
+        self->theme = &theme_brief;
     }
-    editor->color_depth = settings->has_color_depth ? settings->color_depth : color_depth_detect();
+    self->color_depth = settings->has_color_depth ? settings->color_depth : color_depth_detect();
     StringList sequences;
     strlist_init(&sequences);
-    theme_sequences(editor->theme, editor->color_depth, &sequences);
-    editor->screen = screen_new(&sequences);
+    theme_sequences(self->theme, self->color_depth, &sequences);
+    self->screen = screen_new(&sequences);
     strlist_free(&sequences);
-    screen_set_bright_cursor_cell(editor->screen, terminal->needs_bright_cursor_cell);
-    screen_set_cursor_cell_codes(editor->screen, editor->theme->linux_console_cursor_codes);
-    terminal_set_cursor_color(terminal, editor->theme->cursor_color);
-    editor->highlighter = syntax_highlighter_new(syntax_library_load(), editor->screen,
-                                                 syntax_color_mapper(editor->theme, editor->color_depth),
-                                                 settings->syntax_coloring);
-    editor->host.context = editor;
-    editor->host.command_sequence = host_command_sequence;
-    editor->host.command_start_cursor = host_command_start_cursor;
-    editor->host.lines_changed = host_lines_changed;
-    editor->documents = document_list_new(&editor->host, editor->highlighter, settings);
-    input_queue_init(&editor->input, terminal);
-    status_bar_init(&editor->status);
-    editor->renderer = editor_renderer_new(editor);
-    editor->prompter = prompter_new(editor);
-    editor->popup = popup_list_new(editor);
-    editor->keymap = keymap_new();
-    bookmark_table_init(&editor->bookmarks);
-    editor->searcher = document_searcher_new();
-    editor->insert_mode = 1;
+    screen_set_bright_cursor_cell(self->screen, terminal->needs_bright_cursor_cell);
+    screen_set_cursor_cell_codes(self->screen, self->theme->linux_console_cursor_codes);
+    terminal_set_cursor_color(terminal, self->theme->cursor_color);
+    self->highlighter = syntax_highlighter_new(syntax_library_load(), self->screen,
+                                               syntax_color_mapper(self->theme, self->color_depth),
+                                               settings->syntax_coloring);
+    self->host.context = self;
+    self->host.command_sequence = host_command_sequence;
+    self->host.command_start_cursor = host_command_start_cursor;
+    self->host.lines_changed = host_lines_changed;
+    self->documents = document_list_new(&self->host, self->highlighter, settings);
+    input_queue_init(&self->input, terminal);
+    status_bar_init(&self->status);
+    self->renderer = editor_renderer_new(self);
+    self->prompter = prompter_new(self);
+    self->popup = popup_list_new(self);
+    self->keymap = keymap_new();
+    bookmark_table_init(&self->bookmarks);
+    self->searcher = document_searcher_new();
+    self->insert_mode = 1;
 
-    editor->cursor = cursor_commands_new(editor);
-    editor->editing = editing_commands_new(editor);
-    editor->blocks = block_commands_new(editor);
-    editor->search = search_commands_new(editor);
-    editor->files = file_commands_new(editor);
-    editor->window_commands = window_commands_new(editor);
-    editor->macros = macro_commands_new(editor);
-    editor->bookmark_commands = bookmark_commands_new(editor);
-    editor->general = general_commands_new(editor);
-    editor->extended = extended_commands_new(editor);
-    editor->navigation = navigation_commands_new(editor);
+    self->cursor = cursor_commands_new(self);
+    self->editing = editing_commands_new(self);
+    self->blocks = block_commands_new(self);
+    self->search = search_commands_new(self);
+    self->files = file_commands_new(self);
+    self->window_commands = window_commands_new(self);
+    self->macros = macro_commands_new(self);
+    self->bookmark_commands = bookmark_commands_new(self);
+    self->general = general_commands_new(self);
+    self->extended = extended_commands_new(self);
+    self->navigation = navigation_commands_new(self);
 
-    cursor_commands_register(editor->cursor, editor->keymap);
-    editing_commands_register(editor->editing, editor->keymap);
-    block_commands_register(editor->blocks, editor->keymap);
-    search_commands_register(editor->search, editor->keymap);
-    file_commands_register(editor->files, editor->keymap);
-    window_commands_register(editor->window_commands, editor->keymap);
-    macro_commands_register(editor->macros, editor->keymap);
-    bookmark_commands_register(editor->bookmark_commands, editor->keymap);
-    general_commands_register(editor->general, editor->keymap);
-    extended_commands_register(editor->extended, editor->keymap);
-    navigation_commands_register(editor->navigation, editor->keymap);
-    return editor;
+    cursor_commands_register(self->cursor, self->keymap);
+    editing_commands_register(self->editing, self->keymap);
+    block_commands_register(self->blocks, self->keymap);
+    search_commands_register(self->search, self->keymap);
+    file_commands_register(self->files, self->keymap);
+    window_commands_register(self->window_commands, self->keymap);
+    macro_commands_register(self->macros, self->keymap);
+    bookmark_commands_register(self->bookmark_commands, self->keymap);
+    general_commands_register(self->general, self->keymap);
+    extended_commands_register(self->extended, self->keymap);
+    navigation_commands_register(self->navigation, self->keymap);
+    return self;
 }
 
-void editor_free(Editor *editor)
+void editor_free(Editor *self)
 {
-    if (editor == NULL)
+    if (self == NULL)
     {
         return;
     }
-    cursor_commands_free(editor->cursor);
-    editing_commands_free(editor->editing);
-    block_commands_free(editor->blocks);
-    search_commands_free(editor->search);
-    file_commands_free(editor->files);
-    window_commands_free(editor->window_commands);
-    macro_commands_free(editor->macros);
-    bookmark_commands_free(editor->bookmark_commands);
-    general_commands_free(editor->general);
-    extended_commands_free(editor->extended);
-    navigation_commands_free(editor->navigation);
-    window_manager_free(editor->windows);
-    document_list_free(editor->documents);
-    SyntaxLibrary *library = syntax_highlighter_library(editor->highlighter);
-    syntax_highlighter_free(editor->highlighter);
+    cursor_commands_free(self->cursor);
+    editing_commands_free(self->editing);
+    block_commands_free(self->blocks);
+    search_commands_free(self->search);
+    file_commands_free(self->files);
+    window_commands_free(self->window_commands);
+    macro_commands_free(self->macros);
+    bookmark_commands_free(self->bookmark_commands);
+    general_commands_free(self->general);
+    extended_commands_free(self->extended);
+    navigation_commands_free(self->navigation);
+    window_manager_free(self->windows);
+    document_list_free(self->documents);
+    SyntaxLibrary *library = syntax_highlighter_library(self->highlighter);
+    syntax_highlighter_free(self->highlighter);
     syntax_library_free(library);
-    document_searcher_free(editor->searcher);
-    keymap_free(editor->keymap);
-    popup_list_free(editor->popup);
-    prompter_free(editor->prompter);
-    editor_renderer_free(editor->renderer);
-    status_bar_free(&editor->status);
-    input_queue_free(&editor->input);
-    scrap_free(editor->scrap);
-    session_free(editor->session);
-    screen_free(editor->screen);
-    free(editor);
+    document_searcher_free(self->searcher);
+    keymap_free(self->keymap);
+    popup_list_free(self->popup);
+    prompter_free(self->prompter);
+    editor_renderer_free(self->renderer);
+    status_bar_free(&self->status);
+    input_queue_free(&self->input);
+    scrap_free(self->scrap);
+    session_free(self->session);
+    screen_free(self->screen);
+    free(self);
 }
 
 /* ---- start, run ---- */
 
-static Document *restore_session_buffers(Editor *editor, StringList *messages)
+static Document *restore_session_buffers(Editor *self, StringList *messages)
 {
-    Session *session = editor->session;
+    Session *session = self->session;
     Document *current = NULL;
     char *folder = fs_current_directory();
     const SessionEntryList *buffers = session_buffers(session);
@@ -192,7 +192,7 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
         char *relative = fs_relative_path(folder, entry->full_path);
         int new_file;
         char *error = NULL;
-        Document *document = document_list_open(editor->documents, relative, &new_file, &error);
+        Document *document = document_list_open(self->documents, relative, &new_file, &error);
         if (error != NULL)
         {
             strlist_add_owned(messages, error);
@@ -214,7 +214,7 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
         }
     }
     free(folder);
-    int count = document_list_count(editor->documents);
+    int count = document_list_count(self->documents);
     if (count > 0)
     {
         StringBuilder message;
@@ -226,9 +226,9 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
 }
 
 /* A window for a remembered one: its file at its position if that file is open, otherwise `fallback` where it was left. */
-static EditorWindow *restore_window(Editor *editor, const SessionLayoutNode *node, Document *fallback)
+static EditorWindow *restore_window(Editor *self, const SessionLayoutNode *node, Document *fallback)
 {
-    Document *document = node->full_path[0] != '\0' ? document_list_find(editor->documents, node->full_path) : NULL;
+    Document *document = node->full_path[0] != '\0' ? document_list_find(self->documents, node->full_path) : NULL;
     if (document == NULL)
     {
         EditorWindow *window = editor_window_new(fallback);
@@ -244,26 +244,26 @@ static EditorWindow *restore_window(Editor *editor, const SessionLayoutNode *nod
 }
 
 /* The tiles and windows of a remembered layout; *current is set to the first window marked current. */
-static TileNode *restore_tiles(Editor *editor, const SessionLayoutNode *node, Document *fallback, EditorWindow **current)
+static TileNode *restore_tiles(Editor *self, const SessionLayoutNode *node, Document *fallback, EditorWindow **current)
 {
     if (!node->is_split)
     {
-        EditorWindow *window = restore_window(editor, node, fallback);
+        EditorWindow *window = restore_window(self, node, fallback);
         if (node->is_current && *current == NULL)
         {
             *current = window;
         }
         return tile_node_new(window);
     }
-    TileNode *first = restore_tiles(editor, node->first, fallback, current);
-    TileNode *second = restore_tiles(editor, node->second, fallback, current);
+    TileNode *first = restore_tiles(self, node->first, fallback, current);
+    TileNode *second = restore_tiles(self, node->second, fallback, current);
     return tile_node_new_split(node->side_by_side, node->ratio, first, second);
 }
 
 /* The windows of the session's layout, or of a single window showing `first` if it has none. */
-static WindowManager *restore_windows(Editor *editor, Document *first)
+static WindowManager *restore_windows(Editor *self, Document *first)
 {
-    const SessionLayoutNode *layout = session_layout(editor->session);
+    const SessionLayoutNode *layout = session_layout(self->session);
     if (layout == NULL)
     {
         EditorWindow *window = editor_window_new(first);
@@ -271,7 +271,7 @@ static WindowManager *restore_windows(Editor *editor, Document *first)
         return window_manager_new(window);
     }
     EditorWindow *current = NULL;
-    TileNode *root = restore_tiles(editor, layout, first, &current);
+    TileNode *root = restore_tiles(self, layout, first, &current);
     if (current == NULL)
     {
         PointerList windows;
@@ -280,19 +280,19 @@ static WindowManager *restore_windows(Editor *editor, Document *first)
         current = windows.data[0];
         ptrlist_free(&windows);
     }
-    return window_manager_new_from_tree(root, current, session_is_zoomed(editor->session));
+    return window_manager_new_from_tree(root, current, session_is_zoomed(self->session));
 }
 
 /* Sets the remembered bookmarks whose files are open. */
-static void restore_bookmarks(Editor *editor)
+static void restore_bookmarks(Editor *self)
 {
     for (int number = 1; number <= BOOKMARK_COUNT; number++)
     {
-        const SessionBookmark *bookmark = session_bookmark(editor->session, number);
-        Document *document = bookmark != NULL ? document_list_find(editor->documents, bookmark->full_path) : NULL;
+        const SessionBookmark *bookmark = session_bookmark(self->session, number);
+        Document *document = bookmark != NULL ? document_list_find(self->documents, bookmark->full_path) : NULL;
         if (document != NULL)
         {
-            bookmark_table_set(&editor->bookmarks, number, document, bookmark->line, bookmark->column);
+            bookmark_table_set(&self->bookmarks, number, document, bookmark->line, bookmark->column);
         }
     }
 }
@@ -301,7 +301,7 @@ static void restore_bookmarks(Editor *editor)
  * Opens the [startup] files (paths as written in the global file, with "~" and "/"); returns the first one opened, or NULL.
  * A file that does not exist is reported, not created, so a mistyped name does not give an empty buffer at every start.
  */
-static Document *open_startup_files(Editor *editor, const StringList *startup, StringList *messages)
+static Document *open_startup_files(Editor *self, const StringList *startup, StringList *messages)
 {
     Document *first = NULL;
     for (int i = 0; i < startup->length; i++)
@@ -319,7 +319,7 @@ static Document *open_startup_files(Editor *editor, const StringList *startup, S
         PointerList opened;
         ptrlist_init(&opened);
         char *error = NULL;
-        if (!document_list_open_matching(editor->documents, name, &opened, messages, &error))
+        if (!document_list_open_matching(self->documents, name, &opened, messages, &error))
         {
             strlist_add_owned(messages, error);
         }
@@ -333,7 +333,7 @@ static Document *open_startup_files(Editor *editor, const StringList *startup, S
     return first;
 }
 
-void editor_start(Editor *editor, const CommandLine *command_line, const ConfigFile *project)
+void editor_start(Editor *self, const CommandLine *command_line, const ConfigFile *project)
 {
     const StringList *file_specifications = &command_line->files;
     int start_line = command_line->start_line;
@@ -343,18 +343,18 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
     {
         strlist_add(&messages, command_line->messages.data[i]);
     }
-    if (editor->settings->use_session)
+    if (self->settings->use_session)
     {
-        editor->session = session_new(project);
+        self->session = session_new(project);
     }
-    Document *first = editor->session != NULL ? restore_session_buffers(editor, &messages) : NULL;
+    Document *first = self->session != NULL ? restore_session_buffers(self, &messages) : NULL;
     Document *first_named = NULL; /* the first file of the command line */
     for (int i = 0; i < file_specifications->length; i++)
     {
         PointerList opened;
         ptrlist_init(&opened);
         char *error = NULL;
-        if (!document_list_open_matching(editor->documents, file_specifications->data[i], &opened, &messages, &error))
+        if (!document_list_open_matching(self->documents, file_specifications->data[i], &opened, &messages, &error))
         {
             strlist_add_owned(&messages, error);
         }
@@ -375,28 +375,28 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
     {
         first = first_named;
     }
-    Document *first_startup = open_startup_files(editor, &command_line->startup, &messages);
+    Document *first_startup = open_startup_files(self, &command_line->startup, &messages);
     if (first == NULL)
     {
         first = first_startup;
     }
     if (first == NULL)
     {
-        first = document_list_count(editor->documents) > 0 ? document_list_get(editor->documents, 0)
-                                                           : document_list_create_empty(editor->documents);
+        first = document_list_count(self->documents) > 0 ? document_list_get(self->documents, 0)
+                                                           : document_list_create_empty(self->documents);
     }
-    if (editor->session != NULL)
+    if (self->session != NULL)
     {
-        editor->windows = restore_windows(editor, first);
-        restore_bookmarks(editor);
+        self->windows = restore_windows(self, first);
+        restore_bookmarks(self);
     }
     else
     {
         EditorWindow *first_window = editor_window_new(first);
         editor_window_restore_position(first_window);
-        editor->windows = window_manager_new(first_window);
+        self->windows = window_manager_new(first_window);
     }
-    EditorWindow *window = editor->windows->current;
+    EditorWindow *window = self->windows->current;
     if (first_named != NULL && window->document != first_named)
     {
         editor_window_show(window, first_named);
@@ -418,141 +418,141 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
             }
             sb_append(&text, messages.data[i]);
         }
-        status_bar_show(&editor->status, sb_text(&text));
+        status_bar_show(&self->status, sb_text(&text));
         sb_free(&text);
     }
     else
     {
-        status_bar_show(&editor->status, "Blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite.  Alt+H for help.");
+        status_bar_show(&self->status, "Blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite.  Alt+H for help.");
     }
     strlist_free(&messages);
 }
 
-void editor_change_colors(Editor *editor, const Theme *theme, ColorDepth depth)
+void editor_change_colors(Editor *self, const Theme *theme, ColorDepth depth)
 {
-    editor->theme = theme;
-    editor->color_depth = depth;
+    self->theme = theme;
+    self->color_depth = depth;
     StringList sequences;
     strlist_init(&sequences);
     theme_sequences(theme, depth, &sequences);
-    screen_set_colors(editor->screen, &sequences);
+    screen_set_colors(self->screen, &sequences);
     strlist_free(&sequences);
-    screen_set_cursor_cell_codes(editor->screen, theme->linux_console_cursor_codes);
-    terminal_set_cursor_color(editor->terminal, theme->cursor_color);
-    syntax_highlighter_recolor(editor->highlighter, syntax_color_mapper(theme, depth));
+    screen_set_cursor_cell_codes(self->screen, theme->linux_console_cursor_codes);
+    terminal_set_cursor_color(self->terminal, theme->cursor_color);
+    syntax_highlighter_recolor(self->highlighter, syntax_color_mapper(theme, depth));
 }
 
-int editor_save_session(Editor *editor, char **error)
+int editor_save_session(Editor *self, char **error)
 {
     *error = NULL;
-    if (editor->session == NULL)
+    if (self->session == NULL)
     {
         return 0;
     }
     PointerList windows;
     ptrlist_init(&windows);
-    window_manager_list_windows(editor->windows, &windows);
+    window_manager_list_windows(self->windows, &windows);
     for (int i = 0; i < windows.length; i++)
     {
-        if (windows.data[i] != editor_current_window(editor))
+        if (windows.data[i] != editor_current_window(self))
         {
             editor_window_remember_position(windows.data[i]);
         }
     }
     ptrlist_free(&windows);
-    editor_window_remember_position(editor_current_window(editor));
-    session_update(editor->session, &editor->documents->documents, editor_current_document(editor), editor->windows,
-                   &editor->bookmarks);
-    return session_save(editor->session, error);
+    editor_window_remember_position(editor_current_window(self));
+    session_update(self->session, &self->documents->documents, editor_current_document(self), self->windows,
+                   &self->bookmarks);
+    return session_save(self->session, error);
 }
 
-void editor_run(Editor *editor)
+void editor_run(Editor *self)
 {
-    while (!editor->quit_requested)
+    while (!self->quit_requested)
     {
-        editor_renderer_render(editor->renderer);
-        InputEvent input = input_queue_next(&editor->input);
-        editor_dispatch(editor, &input);
+        editor_renderer_render(self->renderer);
+        InputEvent input = input_queue_next(&self->input);
+        editor_dispatch(self, &input);
         input_event_dispose(&input);
     }
 }
 
-void editor_request_quit(Editor *editor)
+void editor_request_quit(Editor *self)
 {
-    editor->quit_requested = 1;
+    self->quit_requested = 1;
 }
 
-static int continues_typing(const Editor *editor, const InputEvent *input)
+static int continues_typing(const Editor *self, const InputEvent *input)
 {
-    return input_event_is_plain_character(input) && strcmp(editor->last_command, SELF_INSERT_COMMAND) == 0 &&
+    return input_event_is_plain_character(input) && strcmp(self->last_command, SELF_INSERT_COMMAND) == 0 &&
            !character_is_white_space(input->character);
 }
 
-void editor_dispatch(Editor *editor, InputEvent *input)
+void editor_dispatch(Editor *self, InputEvent *input)
 {
     if (input->kind == INPUT_REDRAW)
     {
         return;
     }
-    status_bar_clear(&editor->status);
-    editor_clear_highlight(editor);
-    if (!continues_typing(editor, input))
+    status_bar_clear(&self->status);
+    editor_clear_highlight(self);
+    if (!continues_typing(self, input))
     {
-        editor->command_sequence++;
-        editor->command_start_cursor = editor_window_cursor(editor_current_window(editor));
+        self->command_sequence++;
+        self->command_start_cursor = editor_window_cursor(editor_current_window(self));
     }
     if (input->kind == INPUT_PASTE)
     {
-        snprintf(editor->current_command, COMMAND_NAME_SIZE, "%s", PASTE_COMMAND);
+        snprintf(self->current_command, COMMAND_NAME_SIZE, "%s", PASTE_COMMAND);
         int length;
         int *text = utf8_code_points(input->pasted_text != NULL ? input->pasted_text : "", &length);
-        editing_insert_text(editor->editing, text, length);
+        editing_insert_text(self->editing, text, length);
         free(text);
-        snprintf(editor->last_command, COMMAND_NAME_SIZE, "%s", editor->current_command);
+        snprintf(self->last_command, COMMAND_NAME_SIZE, "%s", self->current_command);
         return;
     }
-    input_event_name(input, editor->current_command, COMMAND_NAME_SIZE);
+    input_event_name(input, self->current_command, COMMAND_NAME_SIZE);
     Command command;
-    if (keymap_find(editor->keymap, editor->current_command, &command))
+    if (keymap_find(self->keymap, self->current_command, &command))
     {
         command.function(command.context);
     }
     else if (input_event_is_plain_character(input))
     {
-        snprintf(editor->current_command, COMMAND_NAME_SIZE, "%s", SELF_INSERT_COMMAND);
-        editing_self_insert(editor->editing, input->character);
+        snprintf(self->current_command, COMMAND_NAME_SIZE, "%s", SELF_INSERT_COMMAND);
+        editing_self_insert(self->editing, input->character);
     }
     /* A repeated command (Ctrl+R) dispatches again, so the innermost name is remembered. */
-    snprintf(editor->last_command, COMMAND_NAME_SIZE, "%s", editor->current_command);
+    snprintf(self->last_command, COMMAND_NAME_SIZE, "%s", self->current_command);
 }
 
 /* ---- accessors ---- */
 
-EditorWindow *editor_current_window(const Editor *editor)
+EditorWindow *editor_current_window(const Editor *self)
 {
-    return editor->windows->current;
+    return self->windows->current;
 }
 
-Document *editor_current_document(const Editor *editor)
+Document *editor_current_document(const Editor *self)
 {
-    return editor->windows->current->document;
+    return self->windows->current->document;
 }
 
-void editor_set_scrap(Editor *editor, Scrap *scrap)
+void editor_set_scrap(Editor *self, Scrap *scrap)
 {
-    scrap_free(editor->scrap);
-    editor->scrap = scrap;
+    scrap_free(self->scrap);
+    self->scrap = scrap;
 }
 
-void editor_set_highlight(Editor *editor, Document *document, TextPosition start, TextPosition end)
+void editor_set_highlight(Editor *self, Document *document, TextPosition start, TextPosition end)
 {
-    editor->has_highlight = 1;
-    editor->highlight.document = document;
-    editor->highlight.start = start;
-    editor->highlight.end = end;
+    self->has_highlight = 1;
+    self->highlight.document = document;
+    self->highlight.start = start;
+    self->highlight.end = end;
 }
 
-void editor_clear_highlight(Editor *editor)
+void editor_clear_highlight(Editor *self)
 {
-    editor->has_highlight = 0;
+    self->has_highlight = 0;
 }

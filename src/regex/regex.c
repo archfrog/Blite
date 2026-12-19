@@ -46,9 +46,9 @@ typedef struct Machine
     int timed_out;
 } Machine;
 
-static int analyze_first(const Regex *regex, int *anchored)
+static int analyze_first(const Regex *self, int *anchored)
 {
-    const RegexProgram *program = &regex->program;
+    const RegexProgram *program = &self->program;
     *anchored = 0;
     int pc = 1; /* after SAVE 0 */
     while (pc < program->length && program->code[pc].op == OP_SAVE)
@@ -87,46 +87,46 @@ Regex *regex_compile(const char *pattern, int options, const char **error)
         strlist_free(&parsed.names);
         return NULL;
     }
-    Regex *regex = mem_zalloc(sizeof(Regex));
-    regex->root = parsed.root;
-    regex->group_count = parsed.group_count;
-    regex->names = parsed.names;
-    regex->options = options;
-    if (!regex_program_compile(&regex->program, regex->root, regex->group_count))
+    Regex *self = mem_zalloc(sizeof(Regex));
+    self->root = parsed.root;
+    self->group_count = parsed.group_count;
+    self->names = parsed.names;
+    self->options = options;
+    if (!regex_program_compile(&self->program, self->root, self->group_count))
     {
         if (error != NULL)
         {
             *error = "pattern too large";
         }
-        regex_free(regex);
+        regex_free(self);
         return NULL;
     }
-    regex->first_character = analyze_first(regex, &regex->anchored_at_start);
-    return regex;
+    self->first_character = analyze_first(self, &self->anchored_at_start);
+    return self;
 }
 
-void regex_free(Regex *regex)
+void regex_free(Regex *self)
 {
-    if (regex == NULL)
+    if (self == NULL)
     {
         return;
     }
-    regex_program_free(&regex->program);
-    regex_node_free(regex->root);
-    strlist_free(&regex->names);
-    free(regex);
+    regex_program_free(&self->program);
+    regex_node_free(self->root);
+    strlist_free(&self->names);
+    free(self);
 }
 
-int regex_group_count(const Regex *regex)
+int regex_group_count(const Regex *self)
 {
-    return regex->group_count;
+    return self->group_count;
 }
 
-int regex_group_number(const Regex *regex, const char *name)
+int regex_group_number(const Regex *self, const char *name)
 {
-    for (int i = 0; i < regex->names.length; i++)
+    for (int i = 0; i < self->names.length; i++)
     {
-        if (strcmp(regex->names.data[i], name) == 0)
+        if (strcmp(self->names.data[i], name) == 0)
         {
             return i + 1;
         }
@@ -134,45 +134,45 @@ int regex_group_number(const Regex *regex, const char *name)
     return -1;
 }
 
-void regex_match_init(RegexMatch *match, const Regex *regex)
+void regex_match_init(RegexMatch *self, const Regex *regex)
 {
-    match->success = 0;
-    match->timed_out = 0;
-    match->group_count = regex->group_count + 1;
-    match->spans = mem_alloc(sizeof(int) * 2 * (size_t)match->group_count);
-    for (int i = 0; i < 2 * match->group_count; i++)
+    self->success = 0;
+    self->timed_out = 0;
+    self->group_count = regex->group_count + 1;
+    self->spans = mem_alloc(sizeof(int) * 2 * (size_t)self->group_count);
+    for (int i = 0; i < 2 * self->group_count; i++)
     {
-        match->spans[i] = -1;
+        self->spans[i] = -1;
     }
 }
 
-void regex_match_free(RegexMatch *match)
+void regex_match_free(RegexMatch *self)
 {
-    free(match->spans);
-    match->spans = NULL;
+    free(self->spans);
+    self->spans = NULL;
 }
 
-int regex_match_start(const RegexMatch *match, int group)
+int regex_match_start(const RegexMatch *self, int group)
 {
-    if (group < 0 || group >= match->group_count)
-    {
-        return -1;
-    }
-    return match->spans[2 * group];
-}
-
-int regex_match_end(const RegexMatch *match, int group)
-{
-    if (group < 0 || group >= match->group_count)
+    if (group < 0 || group >= self->group_count)
     {
         return -1;
     }
-    return match->spans[2 * group + 1];
+    return self->spans[2 * group];
 }
 
-int regex_match_found(const RegexMatch *match, int group)
+int regex_match_end(const RegexMatch *self, int group)
 {
-    return match->success && regex_match_start(match, group) >= 0 && regex_match_end(match, group) >= 0;
+    if (group < 0 || group >= self->group_count)
+    {
+        return -1;
+    }
+    return self->spans[2 * group + 1];
+}
+
+int regex_match_found(const RegexMatch *self, int group)
+{
+    return self->success && regex_match_start(self, group) >= 0 && regex_match_end(self, group) >= 0;
 }
 
 /* ---- matching ---- */
@@ -418,23 +418,23 @@ static int execute(Machine *machine, int pc, int position, int required_end)
     }
 }
 
-int regex_search(const Regex *regex, const int *text, int begin, int end, int start, RegexMatch *match)
+int regex_search(const Regex *self, const int *text, int begin, int end, int start, RegexMatch *match)
 {
     Machine machine;
     memset(&machine, 0, sizeof(machine));
-    machine.regex = regex;
+    machine.regex = self;
     machine.text = text;
     machine.begin = begin;
     machine.end = end;
     machine.search_start = start;
-    int slot_count = regex->program.slot_count;
+    int slot_count = self->program.slot_count;
     machine.slots = mem_alloc(sizeof(int) * (size_t)slot_count);
     match->success = 0;
     match->timed_out = 0;
-    int last = regex->anchored_at_start ? start : end;
+    int last = self->anchored_at_start ? start : end;
     for (int position = start; position <= last && position >= begin; position++)
     {
-        if (regex->first_character >= 0 && (position >= end || text[position] != regex->first_character))
+        if (self->first_character >= 0 && (position >= end || text[position] != self->first_character))
         {
             continue;
         }
@@ -459,9 +459,9 @@ int regex_search(const Regex *regex, const int *text, int begin, int end, int st
     return match->success;
 }
 
-int regex_match(const Regex *regex, const int *text, int length, int start, RegexMatch *match)
+int regex_match(const Regex *self, const int *text, int length, int start, RegexMatch *match)
 {
-    return regex_search(regex, text, 0, length, start, match);
+    return regex_search(self, text, 0, length, start, match);
 }
 
 void regex_escape(const char *text, StringBuilder *output)

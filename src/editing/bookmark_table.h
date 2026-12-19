@@ -19,11 +19,11 @@ typedef struct BookmarkTable
     Bookmark bookmarks[BOOKMARK_COUNT];
 } BookmarkTable;
 
-void bookmark_table_init(BookmarkTable *table);
-void bookmark_table_set(BookmarkTable *table, int number, Document *document, int line, int column);
+void bookmark_table_init(BookmarkTable *self);
+void bookmark_table_set(BookmarkTable *self, int number, Document *document, int line, int column);
 /* The bookmark, or NULL if it is not set. */
-Bookmark *bookmark_table_get(BookmarkTable *table, int number);
-void bookmark_table_remove_document(BookmarkTable *table, const Document *document);
-void bookmark_table_adjust_lines(BookmarkTable *table, const Document *document, int line, int delta);
+Bookmark *bookmark_table_get(BookmarkTable *self, int number);
+void bookmark_table_remove_document(BookmarkTable *self, const Document *document);
+void bookmark_table_adjust_lines(BookmarkTable *self, const Document *document, int line, int delta);
 
 #endif

@@ -15,24 +15,24 @@ typedef struct KeyValueWriter
     StringBuilder text;
 } KeyValueWriter;
 
-void key_value_writer_init(KeyValueWriter *writer);
-void key_value_writer_free(KeyValueWriter *writer);
+void key_value_writer_init(KeyValueWriter *self);
+void key_value_writer_free(KeyValueWriter *self);
 /* A "# text" line; `text` must be a single line. */
-void key_value_writer_comment(KeyValueWriter *writer, const char *text);
-void key_value_writer_section(KeyValueWriter *writer, const char *name);
-void key_value_writer_string(KeyValueWriter *writer, const char *key, const char *value);
-void key_value_writer_int(KeyValueWriter *writer, const char *key, int value);
+void key_value_writer_comment(KeyValueWriter *self, const char *text);
+void key_value_writer_section(KeyValueWriter *self, const char *name);
+void key_value_writer_string(KeyValueWriter *self, const char *key, const char *value);
+void key_value_writer_int(KeyValueWriter *self, const char *key, int value);
 /* An unquoted word such as "yes" or "side-by-side"; it must not need quoting. */
-void key_value_writer_word(KeyValueWriter *writer, const char *key, const char *word);
-void key_value_writer_yes_no(KeyValueWriter *writer, const char *key, int value);
+void key_value_writer_word(KeyValueWriter *self, const char *key, const char *word);
+void key_value_writer_yes_no(KeyValueWriter *self, const char *key, int value);
 /*
  * Copies `length` bytes of lines taken from another key = value file (a section that is kept as it was), after a blank line
  * if text precedes it. Line ends become LF and blank lines at the end are dropped, so copying a file's blocks again and again
  * does not make it grow. Returns 1, or 0 if the block was blank and nothing was written.
  */
-int key_value_writer_block(KeyValueWriter *writer, const char *text, size_t length);
+int key_value_writer_block(KeyValueWriter *self, const char *text, size_t length);
 /* The text so far; valid until the writer changes. */
-const char *key_value_writer_text(const KeyValueWriter *writer);
-size_t key_value_writer_length(const KeyValueWriter *writer);
+const char *key_value_writer_text(const KeyValueWriter *self);
+size_t key_value_writer_length(const KeyValueWriter *self);
 
 #endif

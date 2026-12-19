@@ -15,28 +15,28 @@ typedef struct RegexParser
     int failed;
 } RegexParser;
 
-static RegexNode *parse_alternation(RegexParser *parser);
+static RegexNode *parse_alternation(RegexParser *self);
 
-static void fail(RegexParser *parser, const char *message)
+static void fail(RegexParser *self, const char *message)
 {
-    if (!parser->failed)
+    if (!self->failed)
     {
-        parser->failed = 1;
-        snprintf(parser->result->error, sizeof(parser->result->error), "%s", message);
+        self->failed = 1;
+        snprintf(self->result->error, sizeof(self->result->error), "%s", message);
     }
 }
 
-static int at_end(const RegexParser *parser)
+static int at_end(const RegexParser *self)
 {
-    return parser->position >= parser->length;
+    return self->position >= self->length;
 }
 
-static int peek(const RegexParser *parser, int offset)
+static int peek(const RegexParser *self, int offset)
 {
-    int index = parser->position + offset;
-    if (index < parser->length)
+    int index = self->position + offset;
+    if (index < self->length)
     {
-        return parser->pattern[index];
+        return self->pattern[index];
     }
     return -1;
 }
@@ -60,14 +60,14 @@ static int hex_value(int c)
 }
 
 /* Reads exactly `count` hex digits (or 1..count when `flexible`); -1 if none. */
-static int read_hex(RegexParser *parser, int count, int flexible)
+static int read_hex(RegexParser *self, int count, int flexible)
 {
     int value = 0;
     int digits = 0;
-    while (digits < count && is_hex(peek(parser, 0)))
+    while (digits < count && is_hex(peek(self, 0)))
     {
-        value = value * 16 + hex_value(peek(parser, 0));
-        parser->position++;
+        value = value * 16 + hex_value(peek(self, 0));
+        self->position++;
         digits++;
     }
     if (digits == 0 || (!flexible && digits < count))
@@ -77,11 +77,11 @@ static int read_hex(RegexParser *parser, int count, int flexible)
     return value;
 }
 
-static RegexNode *char_node(RegexParser *parser, int c)
+static RegexNode *char_node(RegexParser *self, int c)
 {
     RegexNode *node = regex_node_new(NODE_CHAR);
     node->value = c;
-    node->ignore_case = parser->ignore_case;
+    node->ignore_case = self->ignore_case;
     return node;
 }
 
@@ -93,28 +93,28 @@ static RegexNode *assert_node(RegexAssertion assertion)
 }
 
 /* Reads "{Name}" after \p or \P; returns 0 on error. */
-static int read_category(RegexParser *parser, char *name, size_t size)
+static int read_category(RegexParser *self, char *name, size_t size)
 {
-    if (peek(parser, 0) != '{')
+    if (peek(self, 0) != '{')
     {
         return 0;
     }
-    parser->position++;
+    self->position++;
     size_t used = 0;
-    while (!at_end(parser) && peek(parser, 0) != '}')
+    while (!at_end(self) && peek(self, 0) != '}')
     {
         if (used + 1 < size)
         {
-            name[used++] = (char)peek(parser, 0);
+            name[used++] = (char)peek(self, 0);
         }
-        parser->position++;
+        self->position++;
     }
     name[used] = '\0';
-    if (at_end(parser))
+    if (at_end(self))
     {
         return 0;
     }
-    parser->position++;
+    self->position++;
     return unicode_in_category('a', name) >= 0;
 }
 
@@ -122,7 +122,7 @@ static int read_category(RegexParser *parser, char *name, size_t size)
  * A simple escape (shared by sets and the main pattern): returns the character,
  * or -1 if the escape is a class (added to `classes` when not NULL) or invalid.
  */
-static int parse_simple_escape(RegexParser *parser, int c, CharSet *classes, int in_set)
+static int parse_simple_escape(RegexParser *self, int c, CharSet *classes, int in_set)
 {
     switch (c)
     {
@@ -151,36 +151,36 @@ static int parse_simple_escape(RegexParser *parser, int c, CharSet *classes, int
         case 'x':
         {
             int value;
-            if (peek(parser, 0) == '{')
+            if (peek(self, 0) == '{')
             {
-                parser->position++;
-                value = read_hex(parser, 6, 1);
-                if (peek(parser, 0) != '}')
+                self->position++;
+                value = read_hex(self, 6, 1);
+                if (peek(self, 0) != '}')
                 {
                     value = -1;
                 }
                 else
                 {
-                    parser->position++;
+                    self->position++;
                 }
             }
             else
             {
-                value = read_hex(parser, 2, 0);
+                value = read_hex(self, 2, 0);
             }
             if (value < 0)
             {
-                fail(parser, "bad \\x escape");
+                fail(self, "bad \\x escape");
                 return 0;
             }
             return value;
         }
         case 'u':
         {
-            int value = read_hex(parser, 4, 0);
+            int value = read_hex(self, 4, 0);
             if (value < 0)
             {
-                fail(parser, "bad \\u escape");
+                fail(self, "bad \\u escape");
                 return 0;
             }
             return value;
@@ -211,9 +211,9 @@ static int parse_simple_escape(RegexParser *parser, int c, CharSet *classes, int
         case 'P':
         {
             char name[8];
-            if (!read_category(parser, name, sizeof(name)))
+            if (!read_category(self, name, sizeof(name)))
             {
-                fail(parser, "unknown \\p category");
+                fail(self, "unknown \\p category");
                 return 0;
             }
             if (classes != NULL)
@@ -227,33 +227,33 @@ static int parse_simple_escape(RegexParser *parser, int c, CharSet *classes, int
     }
     if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
     {
-        fail(parser, "unrecognized escape");
+        fail(self, "unrecognized escape");
         return 0;
     }
     return c;
 }
 
-static RegexNode *parse_set(RegexParser *parser)
+static RegexNode *parse_set(RegexParser *self)
 {
     RegexNode *node = regex_node_new(NODE_SET);
-    node->ignore_case = parser->ignore_case;
+    node->ignore_case = self->ignore_case;
     node->set = char_set_new();
     int negate = 0;
-    if (peek(parser, 0) == '^')
+    if (peek(self, 0) == '^')
     {
         negate = 1;
-        parser->position++;
+        self->position++;
     }
     int first = 1;
-    while (!parser->failed)
+    while (!self->failed)
     {
-        if (at_end(parser))
+        if (at_end(self))
         {
-            fail(parser, "missing ]");
+            fail(self, "missing ]");
             break;
         }
-        int c = peek(parser, 0);
-        parser->position++;
+        int c = peek(self, 0);
+        self->position++;
         if (c == ']' && !first)
         {
             break;
@@ -262,14 +262,14 @@ static RegexNode *parse_set(RegexParser *parser)
         int low;
         if (c == '\\')
         {
-            if (at_end(parser))
+            if (at_end(self))
             {
-                fail(parser, "trailing \\");
+                fail(self, "trailing \\");
                 break;
             }
-            int escaped = peek(parser, 0);
-            parser->position++;
-            low = parse_simple_escape(parser, escaped, node->set, 1);
+            int escaped = peek(self, 0);
+            self->position++;
+            low = parse_simple_escape(self, escaped, node->set, 1);
             if (low < 0)
             {
                 continue;
@@ -279,25 +279,25 @@ static RegexNode *parse_set(RegexParser *parser)
         {
             low = c;
         }
-        if (peek(parser, 0) == '-' && peek(parser, 1) != ']' && peek(parser, 1) != -1)
+        if (peek(self, 0) == '-' && peek(self, 1) != ']' && peek(self, 1) != -1)
         {
-            parser->position++;
-            int high = peek(parser, 0);
-            parser->position++;
+            self->position++;
+            int high = peek(self, 0);
+            self->position++;
             if (high == '\\')
             {
-                int escaped = peek(parser, 0);
-                parser->position++;
-                high = parse_simple_escape(parser, escaped, NULL, 1);
+                int escaped = peek(self, 0);
+                self->position++;
+                high = parse_simple_escape(self, escaped, NULL, 1);
                 if (high < 0)
                 {
-                    fail(parser, "bad range");
+                    fail(self, "bad range");
                     break;
                 }
             }
             if (high < low)
             {
-                fail(parser, "range in reverse order");
+                fail(self, "range in reverse order");
                 break;
             }
             char_set_add_range(node->set, low, high);
@@ -314,11 +314,11 @@ static RegexNode *parse_set(RegexParser *parser)
     return node;
 }
 
-static int find_group_by_name(RegexParser *parser, const char *name)
+static int find_group_by_name(RegexParser *self, const char *name)
 {
-    for (int i = 0; i < parser->result->names.length; i++)
+    for (int i = 0; i < self->result->names.length; i++)
     {
-        if (strcmp(parser->result->names.data[i], name) == 0)
+        if (strcmp(self->result->names.data[i], name) == 0)
         {
             return i + 1;
         }
@@ -327,12 +327,12 @@ static int find_group_by_name(RegexParser *parser, const char *name)
 }
 
 /* Reads a group name up to `terminator`. */
-static int read_name(RegexParser *parser, int terminator, char *name, size_t size)
+static int read_name(RegexParser *self, int terminator, char *name, size_t size)
 {
     size_t used = 0;
-    while (!at_end(parser) && peek(parser, 0) != terminator)
+    while (!at_end(self) && peek(self, 0) != terminator)
     {
-        int c = peek(parser, 0);
+        int c = peek(self, 0);
         if (!(c == '_' || (c >= '0' && c <= '9') || unicode_is_letter(c)))
         {
             return 0;
@@ -344,21 +344,21 @@ static int read_name(RegexParser *parser, int terminator, char *name, size_t siz
                 name[used++] = (char)c;
             }
         }
-        parser->position++;
+        self->position++;
     }
     name[used] = '\0';
-    if (at_end(parser) || used == 0)
+    if (at_end(self) || used == 0)
     {
         return 0;
     }
-    parser->position++;
+    self->position++;
     return 1;
 }
 
-static RegexNode *parse_escape(RegexParser *parser)
+static RegexNode *parse_escape(RegexParser *self)
 {
-    int c = peek(parser, 0);
-    parser->position++;
+    int c = peek(self, 0);
+    self->position++;
     switch (c)
     {
         case 'b':
@@ -376,21 +376,21 @@ static RegexNode *parse_escape(RegexParser *parser)
         case 'k':
         {
             char name[64];
-            if (peek(parser, 0) != '<')
+            if (peek(self, 0) != '<')
             {
-                fail(parser, "bad \\k");
+                fail(self, "bad \\k");
                 return regex_node_new(NODE_EMPTY);
             }
-            parser->position++;
-            int group = read_name(parser, '>', name, sizeof(name)) ? find_group_by_name(parser, name) : -1;
+            self->position++;
+            int group = read_name(self, '>', name, sizeof(name)) ? find_group_by_name(self, name) : -1;
             if (group < 0)
             {
-                fail(parser, "unknown group name");
+                fail(self, "unknown group name");
                 return regex_node_new(NODE_EMPTY);
             }
             RegexNode *node = regex_node_new(NODE_BACKREF);
             node->value = group;
-            node->ignore_case = parser->ignore_case;
+            node->ignore_case = self->ignore_case;
             return node;
         }
         default:
@@ -399,39 +399,39 @@ static RegexNode *parse_escape(RegexParser *parser)
     if (c >= '1' && c <= '9')
     {
         int group = c - '0';
-        while (peek(parser, 0) >= '0' && peek(parser, 0) <= '9' && group * 10 + (peek(parser, 0) - '0') <= parser->result->group_count)
+        while (peek(self, 0) >= '0' && peek(self, 0) <= '9' && group * 10 + (peek(self, 0) - '0') <= self->result->group_count)
         {
-            group = group * 10 + (peek(parser, 0) - '0');
-            parser->position++;
+            group = group * 10 + (peek(self, 0) - '0');
+            self->position++;
         }
         RegexNode *node = regex_node_new(NODE_BACKREF);
         node->value = group;
-        node->ignore_case = parser->ignore_case;
+        node->ignore_case = self->ignore_case;
         return node;
     }
     CharSet *classes = char_set_new();
-    int value = parse_simple_escape(parser, c, classes, 0);
+    int value = parse_simple_escape(self, c, classes, 0);
     if (value >= 0)
     {
         char_set_free(classes);
-        return char_node(parser, value);
+        return char_node(self, value);
     }
     RegexNode *node = regex_node_new(NODE_SET);
     node->set = classes;
-    node->ignore_case = parser->ignore_case;
+    node->ignore_case = self->ignore_case;
     return node;
 }
 
 /* Parses "i", "-i", "i:" option letters after "(?"; returns 1 if it was an option group. */
-static int parse_options(RegexParser *parser, int *scoped, int *new_ignore_case)
+static int parse_options(RegexParser *self, int *scoped, int *new_ignore_case)
 {
-    int position = parser->position;
+    int position = self->position;
     int on = 1;
-    int value = parser->ignore_case;
+    int value = self->ignore_case;
     int any = 0;
-    while (position < parser->length)
+    while (position < self->length)
     {
-        int c = parser->pattern[position];
+        int c = self->pattern[position];
         if (c == '-')
         {
             on = 0;
@@ -455,108 +455,108 @@ static int parse_options(RegexParser *parser, int *scoped, int *new_ignore_case)
         }
         position++;
     }
-    if (!any || position >= parser->length)
+    if (!any || position >= self->length)
     {
         return 0;
     }
-    *scoped = parser->pattern[position] == ':';
+    *scoped = self->pattern[position] == ':';
     *new_ignore_case = value;
-    parser->position = position + 1;
+    self->position = position + 1;
     return 1;
 }
 
-static RegexNode *parse_group(RegexParser *parser)
+static RegexNode *parse_group(RegexParser *self)
 {
     RegexNode *node = regex_node_new(NODE_GROUP);
-    int saved_ignore_case = parser->ignore_case;
-    if (peek(parser, 0) == '?')
+    int saved_ignore_case = self->ignore_case;
+    if (peek(self, 0) == '?')
     {
-        parser->position++;
-        int c = peek(parser, 0);
+        self->position++;
+        int c = peek(self, 0);
         if (c == ':' || c == '>')
         {
-            parser->position++;
+            self->position++;
         }
         else if (c == '#')
         {
-            while (!at_end(parser) && peek(parser, 0) != ')')
+            while (!at_end(self) && peek(self, 0) != ')')
             {
-                parser->position++;
+                self->position++;
             }
-            parser->position++;
+            self->position++;
             node->kind = NODE_EMPTY;
             return node;
         }
         else if (c == '=' || c == '!')
         {
-            parser->position++;
+            self->position++;
             node->kind = NODE_LOOK;
             node->negate = c == '!';
         }
-        else if (c == '<' && (peek(parser, 1) == '=' || peek(parser, 1) == '!'))
+        else if (c == '<' && (peek(self, 1) == '=' || peek(self, 1) == '!'))
         {
             node->kind = NODE_LOOK;
             node->behind = 1;
-            node->negate = peek(parser, 1) == '!';
-            parser->position += 2;
+            node->negate = peek(self, 1) == '!';
+            self->position += 2;
         }
-        else if (c == '<' || c == '\'' || (c == 'P' && peek(parser, 1) == '<'))
+        else if (c == '<' || c == '\'' || (c == 'P' && peek(self, 1) == '<'))
         {
             if (c == 'P')
             {
-                parser->position++;
+                self->position++;
             }
-            int terminator = peek(parser, 0) == '\'' ? '\'' : '>';
-            parser->position++;
+            int terminator = peek(self, 0) == '\'' ? '\'' : '>';
+            self->position++;
             char name[64];
-            if (!read_name(parser, terminator, name, sizeof(name)))
+            if (!read_name(self, terminator, name, sizeof(name)))
             {
-                fail(parser, "bad group name");
+                fail(self, "bad group name");
                 return node;
             }
-            node->value = ++parser->result->group_count;
-            strlist_add(&parser->result->names, name);
+            node->value = ++self->result->group_count;
+            strlist_add(&self->result->names, name);
         }
         else
         {
             int scoped;
             int new_ignore_case;
-            if (!parse_options(parser, &scoped, &new_ignore_case))
+            if (!parse_options(self, &scoped, &new_ignore_case))
             {
-                fail(parser, "unrecognized group");
+                fail(self, "unrecognized group");
                 return node;
             }
             if (!scoped)
             {
-                parser->ignore_case = new_ignore_case;
+                self->ignore_case = new_ignore_case;
                 node->kind = NODE_EMPTY;
                 return node;
             }
-            parser->ignore_case = new_ignore_case;
+            self->ignore_case = new_ignore_case;
         }
     }
     else
     {
-        node->value = ++parser->result->group_count;
-        strlist_add(&parser->result->names, "");
+        node->value = ++self->result->group_count;
+        strlist_add(&self->result->names, "");
     }
-    regex_node_add_child(node, parse_alternation(parser));
-    if (peek(parser, 0) != ')')
+    regex_node_add_child(node, parse_alternation(self));
+    if (peek(self, 0) != ')')
     {
-        fail(parser, "missing )");
+        fail(self, "missing )");
     }
     else
     {
-        parser->position++;
+        self->position++;
     }
-    parser->ignore_case = saved_ignore_case;
+    self->ignore_case = saved_ignore_case;
     return node;
 }
 
-static RegexNode *parse_atom(RegexParser *parser)
+static RegexNode *parse_atom(RegexParser *self)
 {
-    int c = peek(parser, 0);
-    parser->position++;
+    int c = peek(self, 0);
+    self->position++;
     switch (c)
     {
         case '.':
@@ -566,98 +566,98 @@ static RegexNode *parse_atom(RegexParser *parser)
         case '$':
             return assert_node(ASSERT_LINE_END);
         case '[':
-            return parse_set(parser);
+            return parse_set(self);
         case '(':
-            return parse_group(parser);
+            return parse_group(self);
         case '\\':
-            if (at_end(parser))
+            if (at_end(self))
             {
-                fail(parser, "trailing \\");
+                fail(self, "trailing \\");
                 return regex_node_new(NODE_EMPTY);
             }
-            return parse_escape(parser);
+            return parse_escape(self);
         case '*':
         case '+':
         case '?':
-            fail(parser, "nothing to repeat");
+            fail(self, "nothing to repeat");
             return regex_node_new(NODE_EMPTY);
         default:
-            return char_node(parser, c);
+            return char_node(self, c);
     }
 }
 
 /* Reads a {n}, {n,} or {n,m} quantifier; returns 0 (and leaves the position) if it is not one. */
-static int parse_braces(RegexParser *parser, int *min, int *max)
+static int parse_braces(RegexParser *self, int *min, int *max)
 {
-    int position = parser->position + 1;
+    int position = self->position + 1;
     int low = 0;
     int digits = 0;
-    while (position < parser->length && parser->pattern[position] >= '0' && parser->pattern[position] <= '9')
+    while (position < self->length && self->pattern[position] >= '0' && self->pattern[position] <= '9')
     {
-        low = low * 10 + parser->pattern[position] - '0';
+        low = low * 10 + self->pattern[position] - '0';
         position++;
         digits++;
     }
-    if (digits == 0 || position >= parser->length)
+    if (digits == 0 || position >= self->length)
     {
         return 0;
     }
     int high = low;
-    if (parser->pattern[position] == ',')
+    if (self->pattern[position] == ',')
     {
         position++;
         high = REPEAT_UNLIMITED;
-        if (position < parser->length && parser->pattern[position] >= '0' && parser->pattern[position] <= '9')
+        if (position < self->length && self->pattern[position] >= '0' && self->pattern[position] <= '9')
         {
             high = 0;
-            while (position < parser->length && parser->pattern[position] >= '0' && parser->pattern[position] <= '9')
+            while (position < self->length && self->pattern[position] >= '0' && self->pattern[position] <= '9')
             {
-                high = high * 10 + parser->pattern[position] - '0';
+                high = high * 10 + self->pattern[position] - '0';
                 position++;
             }
         }
     }
-    if (position >= parser->length || parser->pattern[position] != '}')
+    if (position >= self->length || self->pattern[position] != '}')
     {
         return 0;
     }
-    parser->position = position + 1;
+    self->position = position + 1;
     *min = low;
     *max = high;
     return 1;
 }
 
-static RegexNode *parse_quantified(RegexParser *parser)
+static RegexNode *parse_quantified(RegexParser *self)
 {
-    RegexNode *atom = parse_atom(parser);
-    while (!parser->failed && !at_end(parser))
+    RegexNode *atom = parse_atom(self);
+    while (!self->failed && !at_end(self))
     {
-        int c = peek(parser, 0);
+        int c = peek(self, 0);
         int min;
         int max;
         if (c == '*')
         {
             min = 0;
             max = REPEAT_UNLIMITED;
-            parser->position++;
+            self->position++;
         }
         else if (c == '+')
         {
             min = 1;
             max = REPEAT_UNLIMITED;
-            parser->position++;
+            self->position++;
         }
         else if (c == '?')
         {
             min = 0;
             max = 1;
-            parser->position++;
+            self->position++;
         }
-        else if (c == '{' && parse_braces(parser, &min, &max))
+        else if (c == '{' && parse_braces(self, &min, &max))
         {
             if (max != REPEAT_UNLIMITED && max < min)
             {
-                fail(parser, "bad {n,m}");
+                fail(self, "bad {n,m}");
             }
         }
         else
@@ -668,20 +668,20 @@ static RegexNode *parse_quantified(RegexParser *parser)
         {
             if (atom->kind == NODE_EMPTY)
             {
-                fail(parser, "nothing to repeat");
+                fail(self, "nothing to repeat");
             }
         }
         RegexNode *repeat = regex_node_new(NODE_REPEAT);
         repeat->min = min;
         repeat->max = max;
-        if (peek(parser, 0) == '?')
+        if (peek(self, 0) == '?')
         {
             repeat->lazy = 1;
-            parser->position++;
+            self->position++;
         }
-        else if (peek(parser, 0) == '+')
+        else if (peek(self, 0) == '+')
         {
-            parser->position++; /* possessive: treated as greedy */
+            self->position++; /* possessive: treated as greedy */
         }
         regex_node_add_child(repeat, atom);
         atom = repeat;
@@ -689,29 +689,29 @@ static RegexNode *parse_quantified(RegexParser *parser)
     return atom;
 }
 
-static RegexNode *parse_concatenation(RegexParser *parser)
+static RegexNode *parse_concatenation(RegexParser *self)
 {
     RegexNode *node = regex_node_new(NODE_CONCAT);
-    while (!parser->failed && !at_end(parser) && peek(parser, 0) != '|' && peek(parser, 0) != ')')
+    while (!self->failed && !at_end(self) && peek(self, 0) != '|' && peek(self, 0) != ')')
     {
-        regex_node_add_child(node, parse_quantified(parser));
+        regex_node_add_child(node, parse_quantified(self));
     }
     return node;
 }
 
-static RegexNode *parse_alternation(RegexParser *parser)
+static RegexNode *parse_alternation(RegexParser *self)
 {
-    RegexNode *first = parse_concatenation(parser);
-    if (peek(parser, 0) != '|')
+    RegexNode *first = parse_concatenation(self);
+    if (peek(self, 0) != '|')
     {
         return first;
     }
     RegexNode *node = regex_node_new(NODE_ALTERNATION);
     regex_node_add_child(node, first);
-    while (!parser->failed && peek(parser, 0) == '|')
+    while (!self->failed && peek(self, 0) == '|')
     {
-        parser->position++;
-        regex_node_add_child(node, parse_concatenation(parser));
+        self->position++;
+        regex_node_add_child(node, parse_concatenation(self));
     }
     return node;
 }

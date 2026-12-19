@@ -8,15 +8,15 @@
 
 SyntaxDefinition *syntax_definition_new(const char *name, const char *source)
 {
-    SyntaxDefinition *definition = mem_zalloc(sizeof(SyntaxDefinition));
-    definition->name = mem_strdup(name);
-    definition->source = mem_strdup(source);
-    ptrlist_init(&definition->file_patterns);
-    ptrlist_init(&definition->header_patterns);
-    ptrlist_init(&definition->rule_definitions);
-    ptrlist_init(&definition->routine_patterns);
-    ptrlist_init(&definition->extra_routine_patterns);
-    return definition;
+    SyntaxDefinition *self = mem_zalloc(sizeof(SyntaxDefinition));
+    self->name = mem_strdup(name);
+    self->source = mem_strdup(source);
+    ptrlist_init(&self->file_patterns);
+    ptrlist_init(&self->header_patterns);
+    ptrlist_init(&self->rule_definitions);
+    ptrlist_init(&self->routine_patterns);
+    ptrlist_init(&self->extra_routine_patterns);
+    return self;
 }
 
 static void free_regex(void *regex)
@@ -34,43 +34,43 @@ static void free_rule(void *rule)
     syntax_rule_free(rule);
 }
 
-void syntax_definition_forget_compiled_rules(SyntaxDefinition *definition)
+void syntax_definition_forget_compiled_rules(SyntaxDefinition *self)
 {
-    if (definition->compiled_rules != NULL)
+    if (self->compiled_rules != NULL)
     {
-        ptrlist_clear_with(definition->compiled_rules, free_rule);
-        ptrlist_free(definition->compiled_rules);
-        free(definition->compiled_rules);
-        definition->compiled_rules = NULL;
+        ptrlist_clear_with(self->compiled_rules, free_rule);
+        ptrlist_free(self->compiled_rules);
+        free(self->compiled_rules);
+        self->compiled_rules = NULL;
     }
 }
 
-void syntax_definition_free(SyntaxDefinition *definition)
+void syntax_definition_free(SyntaxDefinition *self)
 {
-    if (definition == NULL)
+    if (self == NULL)
     {
         return;
     }
-    syntax_definition_forget_compiled_rules(definition);
+    syntax_definition_forget_compiled_rules(self);
     PointerList *pattern_lists[] =
     {
-        &definition->file_patterns, &definition->header_patterns,
-        &definition->routine_patterns, &definition->extra_routine_patterns,
+        &self->file_patterns, &self->header_patterns,
+        &self->routine_patterns, &self->extra_routine_patterns,
     };
     for (size_t i = 0; i < sizeof(pattern_lists) / sizeof(pattern_lists[0]); i++)
     {
         ptrlist_clear_with(pattern_lists[i], free_regex);
         ptrlist_free(pattern_lists[i]);
     }
-    ptrlist_clear_with(&definition->rule_definitions, free_rule_definition);
-    ptrlist_free(&definition->rule_definitions);
-    free(definition->name);
-    free(definition->source);
-    free(definition);
+    ptrlist_clear_with(&self->rule_definitions, free_rule_definition);
+    ptrlist_free(&self->rule_definitions);
+    free(self->name);
+    free(self->source);
+    free(self);
 }
 
-void syntax_definition_add_rule(SyntaxDefinition *definition, SyntaxRuleDefinition *rule)
+void syntax_definition_add_rule(SyntaxDefinition *self, SyntaxRuleDefinition *rule)
 {
-    ptrlist_add(&definition->rule_definitions, rule);
-    syntax_definition_forget_compiled_rules(definition);
+    ptrlist_add(&self->rule_definitions, rule);
+    syntax_definition_forget_compiled_rules(self);
 }

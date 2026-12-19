@@ -14,8 +14,8 @@ typedef struct ExtendedCommands
 } ExtendedCommands;
 
 ExtendedCommands *extended_commands_new(Editor *editor);
-void extended_commands_free(ExtendedCommands *commands);
-void extended_commands_register(ExtendedCommands *commands, Keymap *keymap);
+void extended_commands_free(ExtendedCommands *self);
+void extended_commands_register(ExtendedCommands *self, Keymap *keymap);
 
 void extended_execute(void *context);
 

@@ -34,14 +34,14 @@ ConfigFile *config_file_find_project(const char *folder);
  * created (see fs_last_error).
  */
 int config_file_create_project(const char *folder);
-void config_file_free(ConfigFile *file);
+void config_file_free(ConfigFile *self);
 /* The folder that holds the file. */
-const char *config_file_folder(const ConfigFile *file);
+const char *config_file_folder(const ConfigFile *self);
 /* The full path of the file. */
-const char *config_file_path(const ConfigFile *file);
+const char *config_file_path(const ConfigFile *self);
 /* A message saying why the file could not be read, or NULL if it was read. An unreadable file must never be written. */
-const char *config_file_problem(const ConfigFile *file);
+const char *config_file_problem(const ConfigFile *self);
 /* The parsed file (empty if it could not be read); valid while the file lives. */
-const KeyValueFile *config_file_contents(const ConfigFile *file);
+const KeyValueFile *config_file_contents(const ConfigFile *self);
 
 #endif

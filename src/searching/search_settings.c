@@ -4,22 +4,22 @@
 
 #include "foundation/memory.h"
 
-void search_settings_init(SearchSettings *settings)
+void search_settings_init(SearchSettings *self)
 {
-    settings->regular_expressions = 1;
-    settings->case_sensitive = 1;
-    settings->search_pattern = mem_strdup("");
-    settings->search_backward = 0;
-    settings->translate_pattern = mem_strdup("");
-    settings->replacement = mem_strdup("");
-    settings->translate_backward = 0;
+    self->regular_expressions = 1;
+    self->case_sensitive = 1;
+    self->search_pattern = mem_strdup("");
+    self->search_backward = 0;
+    self->translate_pattern = mem_strdup("");
+    self->replacement = mem_strdup("");
+    self->translate_backward = 0;
 }
 
-void search_settings_free(SearchSettings *settings)
+void search_settings_free(SearchSettings *self)
 {
-    free(settings->search_pattern);
-    free(settings->translate_pattern);
-    free(settings->replacement);
+    free(self->search_pattern);
+    free(self->translate_pattern);
+    free(self->replacement);
 }
 
 void search_settings_set(char **field, const char *value)

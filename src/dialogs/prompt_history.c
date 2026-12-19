@@ -5,40 +5,40 @@
 
 #include "foundation/memory.h"
 
-void prompt_history_init(PromptHistory *history)
+void prompt_history_init(PromptHistory *self)
 {
-    history->entries = strmap_new();
-    strlist_init(&history->kinds);
+    self->entries = strmap_new();
+    strlist_init(&self->kinds);
 }
 
-void prompt_history_free(PromptHistory *history)
+void prompt_history_free(PromptHistory *self)
 {
-    for (int i = 0; i < history->kinds.length; i++)
+    for (int i = 0; i < self->kinds.length; i++)
     {
-        StringList *list = strmap_get(history->entries, history->kinds.data[i]);
+        StringList *list = strmap_get(self->entries, self->kinds.data[i]);
         strlist_free(list);
         free(list);
     }
-    strlist_free(&history->kinds);
-    strmap_free(history->entries);
+    strlist_free(&self->kinds);
+    strmap_free(self->entries);
 }
 
-StringList *prompt_history_for(PromptHistory *history, const char *kind)
+StringList *prompt_history_for(PromptHistory *self, const char *kind)
 {
-    StringList *list = strmap_get(history->entries, kind);
+    StringList *list = strmap_get(self->entries, kind);
     if (list == NULL)
     {
         list = mem_alloc(sizeof(StringList));
         strlist_init(list);
-        strmap_set(history->entries, kind, list);
-        strlist_add(&history->kinds, kind);
+        strmap_set(self->entries, kind, list);
+        strlist_add(&self->kinds, kind);
     }
     return list;
 }
 
-void prompt_history_add(PromptHistory *history, const char *kind, const char *answer)
+void prompt_history_add(PromptHistory *self, const char *kind, const char *answer)
 {
-    StringList *list = prompt_history_for(history, kind);
+    StringList *list = prompt_history_for(self, kind);
     if (answer[0] != '\0' && (list->length == 0 || strcmp(list->data[list->length - 1], answer) != 0))
     {
         strlist_add(list, answer);

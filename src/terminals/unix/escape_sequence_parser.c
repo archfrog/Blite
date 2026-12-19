@@ -29,41 +29,41 @@ static int choose_escape_timeout(void)
     return 60;
 }
 
-void escape_parser_init(EscapeSequenceParser *parser, ByteReader read, void *read_context, EventSink emit,
+void escape_parser_init(EscapeSequenceParser *self, ByteReader read, void *read_context, EventSink emit,
                         void *emit_context, unsigned char erase_character)
 {
-    parser->read = read;
-    parser->read_context = read_context;
-    parser->emit = emit;
-    parser->emit_context = emit_context;
-    parser->erase_character = erase_character;
-    parser->escape_timeout_ms = choose_escape_timeout();
-    parser->lone_escape_time = NEVER;
+    self->read = read;
+    self->read_context = read_context;
+    self->emit = emit;
+    self->emit_context = emit_context;
+    self->erase_character = erase_character;
+    self->escape_timeout_ms = choose_escape_timeout();
+    self->lone_escape_time = NEVER;
 }
 
-static int try_next(EscapeSequenceParser *parser, int timeout_ms, unsigned char *byte)
+static int try_next(EscapeSequenceParser *self, int timeout_ms, unsigned char *byte)
 {
-    return parser->read(parser->read_context, timeout_ms, byte);
+    return self->read(self->read_context, timeout_ms, byte);
 }
 
-static void emit_key(EscapeSequenceParser *parser, KeyCode key, int modifiers)
+static void emit_key(EscapeSequenceParser *self, KeyCode key, int modifiers)
 {
-    parser->emit(parser->emit_context, input_event_key(key, modifiers));
+    self->emit(self->emit_context, input_event_key(key, modifiers));
 }
 
-static void emit_character(EscapeSequenceParser *parser, int character, int modifiers)
+static void emit_character(EscapeSequenceParser *self, int character, int modifiers)
 {
-    parser->emit(parser->emit_context, input_event_character(character, modifiers));
+    self->emit(self->emit_context, input_event_character(character, modifiers));
 }
 
-static void handle_escape(EscapeSequenceParser *parser, int modifiers);
-static void handle_csi(EscapeSequenceParser *parser);
-static void handle_late_csi(EscapeSequenceParser *parser);
-static void handle_ss3(EscapeSequenceParser *parser);
-static void handle_late_ss3(EscapeSequenceParser *parser);
-static void dispatch_ss3(EscapeSequenceParser *parser, unsigned char byte, int modifiers);
+static void handle_escape(EscapeSequenceParser *self, int modifiers);
+static void handle_csi(EscapeSequenceParser *self);
+static void handle_late_csi(EscapeSequenceParser *self);
+static void handle_ss3(EscapeSequenceParser *self);
+static void handle_late_ss3(EscapeSequenceParser *self);
+static void dispatch_ss3(EscapeSequenceParser *self, unsigned char byte, int modifiers);
 
-static int read_utf8_character(EscapeSequenceParser *parser, unsigned char lead)
+static int read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
 {
     int continuation = 0;
     if ((lead & 0xE0) == 0xC0)
@@ -84,7 +84,7 @@ static int read_utf8_character(EscapeSequenceParser *parser, unsigned char lead)
     for (int i = 0; i < continuation; i++)
     {
         unsigned char next;
-        if (!try_next(parser, SEQUENCE_TIMEOUT_MS, &next))
+        if (!try_next(self, SEQUENCE_TIMEOUT_MS, &next))
         {
             break;
         }
@@ -99,108 +99,108 @@ static int read_utf8_character(EscapeSequenceParser *parser, unsigned char lead)
     return lead;
 }
 
-void escape_parser_handle(EscapeSequenceParser *parser, unsigned char b, int modifiers)
+void escape_parser_handle(EscapeSequenceParser *self, unsigned char b, int modifiers)
 {
     if (b == 0x1B)
     {
-        handle_escape(parser, modifiers);
+        handle_escape(self, modifiers);
         return;
     }
-    int soon_after_lone_escape = clock_milliseconds() - parser->lone_escape_time < LATE_TAIL_WINDOW_MS;
+    int soon_after_lone_escape = clock_milliseconds() - self->lone_escape_time < LATE_TAIL_WINDOW_MS;
     if ((b == '[' || b == 'O') && modifiers == MODIFIER_NONE && soon_after_lone_escape)
     {
         /* Possibly the delayed tail of an escape sequence whose ESC arrived alone. */
-        parser->lone_escape_time = NEVER;
+        self->lone_escape_time = NEVER;
         if (b == '[')
         {
-            handle_late_csi(parser);
+            handle_late_csi(self);
         }
         else
         {
-            handle_late_ss3(parser);
+            handle_late_ss3(self);
         }
         return;
     }
     switch (b)
     {
         case '\r':
-            emit_key(parser, KEY_ENTER, modifiers);
+            emit_key(self, KEY_ENTER, modifiers);
             return;
         case '\n':
-            emit_key(parser, KEY_ENTER, modifiers | MODIFIER_CTRL); /* Ctrl+Enter or Ctrl+J */
+            emit_key(self, KEY_ENTER, modifiers | MODIFIER_CTRL); /* Ctrl+Enter or Ctrl+J */
             return;
         case '\t':
-            emit_key(parser, KEY_TAB, modifiers);
+            emit_key(self, KEY_TAB, modifiers);
             return;
         case 0x7F:
-            emit_key(parser, KEY_BACKSPACE, modifiers);
+            emit_key(self, KEY_BACKSPACE, modifiers);
             return;
         case 0x08:
-            if (parser->erase_character == 0x7F)
+            if (self->erase_character == 0x7F)
             {
-                emit_key(parser, KEY_BACKSPACE, modifiers | MODIFIER_CTRL);
+                emit_key(self, KEY_BACKSPACE, modifiers | MODIFIER_CTRL);
             }
             else
             {
-                emit_key(parser, KEY_BACKSPACE, modifiers);
+                emit_key(self, KEY_BACKSPACE, modifiers);
             }
             return;
         case 0x00:
-            emit_character(parser, ' ', modifiers | MODIFIER_CTRL);
+            emit_character(self, ' ', modifiers | MODIFIER_CTRL);
             return;
         case 0x1C:
-            emit_character(parser, '\\', modifiers | MODIFIER_CTRL);
+            emit_character(self, '\\', modifiers | MODIFIER_CTRL);
             return;
         case 0x1D:
-            emit_character(parser, ']', modifiers | MODIFIER_CTRL);
+            emit_character(self, ']', modifiers | MODIFIER_CTRL);
             return;
         case 0x1E:
-            emit_character(parser, '^', modifiers | MODIFIER_CTRL);
+            emit_character(self, '^', modifiers | MODIFIER_CTRL);
             return;
         case 0x1F:
-            emit_character(parser, '-', modifiers | MODIFIER_CTRL);
+            emit_character(self, '-', modifiers | MODIFIER_CTRL);
             return;
         default:
             break;
     }
     if (b < 27)
     {
-        emit_character(parser, 'a' + b - 1, modifiers | MODIFIER_CTRL);
+        emit_character(self, 'a' + b - 1, modifiers | MODIFIER_CTRL);
         return;
     }
     if (b < 0x80)
     {
-        emit_character(parser, b, modifiers);
+        emit_character(self, b, modifiers);
         return;
     }
-    emit_character(parser, read_utf8_character(parser, b), modifiers);
+    emit_character(self, read_utf8_character(self, b), modifiers);
 }
 
-static void handle_escape(EscapeSequenceParser *parser, int modifiers)
+static void handle_escape(EscapeSequenceParser *self, int modifiers)
 {
     if ((modifiers & MODIFIER_ALT) != 0)
     {
-        emit_key(parser, KEY_ESCAPE, modifiers); /* ESC ESC */
+        emit_key(self, KEY_ESCAPE, modifiers); /* ESC ESC */
         return;
     }
     unsigned char next;
-    if (!try_next(parser, parser->escape_timeout_ms, &next))
+    if (!try_next(self, self->escape_timeout_ms, &next))
     {
-        emit_key(parser, KEY_ESCAPE, MODIFIER_NONE);
-        parser->lone_escape_time = clock_milliseconds();
+        emit_key(self, KEY_ESCAPE, MODIFIER_NONE);
+        self->lone_escape_time = clock_milliseconds();
         return;
     }
     if (next == '[')
     {
-        handle_csi(parser);
+        handle_csi(self);
     }
     else if (next == 'O')
     {
-        handle_ss3(parser);
+        handle_ss3(self);
     }
     else
     {
-        escape_parser_handle(parser, next, MODIFIER_ALT);
+        escape_parser_handle(self, next, MODIFIER_ALT);
     }
 }
 
@@ -227,7 +227,7 @@ static int modifiers_from_parameter(int parameter)
     return modifiers;
 }
 
-static void read_csi(EscapeSequenceParser *parser, CsiSequence *sequence)
+static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
 {
     sequence->parameter_count = 0;
     sequence->final_byte = 0;
@@ -235,7 +235,7 @@ static void read_csi(EscapeSequenceParser *parser, CsiSequence *sequence)
     for (;;)
     {
         unsigned char b;
-        if (!try_next(parser, SEQUENCE_TIMEOUT_MS, &b))
+        if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
         {
             return;
         }
@@ -253,11 +253,11 @@ static void read_csi(EscapeSequenceParser *parser, CsiSequence *sequence)
     }
 }
 
-static void replay_as_text(EscapeSequenceParser *parser, const CsiSequence *sequence)
+static void replay_as_text(EscapeSequenceParser *self, const CsiSequence *sequence)
 {
     for (int i = 0; i < sequence->parameter_count; i++)
     {
-        escape_parser_handle(parser, sequence->parameters[i], MODIFIER_NONE);
+        escape_parser_handle(self, sequence->parameters[i], MODIFIER_NONE);
     }
 }
 
@@ -292,79 +292,79 @@ enum
  * Emits the key a kitty-protocol functional key code (CSI code u) stands for: the keypad's keys as the same events the
  * keypad application mode sequences give, the other functional keys (F13 and up, media and modifier keys) not at all.
  */
-static void emit_from_kitty_functional_code(EscapeSequenceParser *parser, int code, int modifiers)
+static void emit_from_kitty_functional_code(EscapeSequenceParser *self, int code, int modifiers)
 {
     if (code >= KITTY_KEYPAD_0 && code <= KITTY_KEYPAD_9)
     {
-        emit_character(parser, '0' + (code - KITTY_KEYPAD_0), modifiers);
+        emit_character(self, '0' + (code - KITTY_KEYPAD_0), modifiers);
         return;
     }
     switch (code)
     {
         case KITTY_KEYPAD_DECIMAL:
-            emit_character(parser, '.', modifiers);
+            emit_character(self, '.', modifiers);
             return;
         case KITTY_KEYPAD_DIVIDE:
-            emit_character(parser, '/', modifiers);
+            emit_character(self, '/', modifiers);
             return;
         case KITTY_KEYPAD_MULTIPLY:
-            emit_key(parser, KEY_KEYPAD_STAR, modifiers);
+            emit_key(self, KEY_KEYPAD_STAR, modifiers);
             return;
         case KITTY_KEYPAD_SUBTRACT:
-            emit_key(parser, KEY_KEYPAD_MINUS, modifiers);
+            emit_key(self, KEY_KEYPAD_MINUS, modifiers);
             return;
         case KITTY_KEYPAD_ADD:
-            emit_key(parser, KEY_KEYPAD_PLUS, modifiers);
+            emit_key(self, KEY_KEYPAD_PLUS, modifiers);
             return;
         case KITTY_KEYPAD_ENTER:
-            emit_key(parser, KEY_ENTER, modifiers);
+            emit_key(self, KEY_ENTER, modifiers);
             return;
         case KITTY_KEYPAD_EQUAL:
-            emit_character(parser, '=', modifiers);
+            emit_character(self, '=', modifiers);
             return;
         case KITTY_KEYPAD_SEPARATOR:
-            emit_character(parser, ',', modifiers);
+            emit_character(self, ',', modifiers);
             return;
         case KITTY_KEYPAD_LEFT:
-            emit_key(parser, KEY_LEFT, modifiers);
+            emit_key(self, KEY_LEFT, modifiers);
             return;
         case KITTY_KEYPAD_RIGHT:
-            emit_key(parser, KEY_RIGHT, modifiers);
+            emit_key(self, KEY_RIGHT, modifiers);
             return;
         case KITTY_KEYPAD_UP:
-            emit_key(parser, KEY_UP, modifiers);
+            emit_key(self, KEY_UP, modifiers);
             return;
         case KITTY_KEYPAD_DOWN:
-            emit_key(parser, KEY_DOWN, modifiers);
+            emit_key(self, KEY_DOWN, modifiers);
             return;
         case KITTY_KEYPAD_PAGE_UP:
-            emit_key(parser, KEY_PAGE_UP, modifiers);
+            emit_key(self, KEY_PAGE_UP, modifiers);
             return;
         case KITTY_KEYPAD_PAGE_DOWN:
-            emit_key(parser, KEY_PAGE_DOWN, modifiers);
+            emit_key(self, KEY_PAGE_DOWN, modifiers);
             return;
         case KITTY_KEYPAD_HOME:
-            emit_key(parser, KEY_HOME, modifiers);
+            emit_key(self, KEY_HOME, modifiers);
             return;
         case KITTY_KEYPAD_END:
-            emit_key(parser, KEY_END, modifiers);
+            emit_key(self, KEY_END, modifiers);
             return;
         case KITTY_KEYPAD_INSERT:
-            emit_key(parser, KEY_INSERT, modifiers);
+            emit_key(self, KEY_INSERT, modifiers);
             return;
         case KITTY_KEYPAD_DELETE:
-            emit_key(parser, KEY_DELETE, modifiers);
+            emit_key(self, KEY_DELETE, modifiers);
             return;
         default:
             return; /* keypad 5 (Begin) and the protocol's other functional keys have no use here */
     }
 }
 
-static void emit_from_key_code(EscapeSequenceParser *parser, int code, int modifiers)
+static void emit_from_key_code(EscapeSequenceParser *self, int code, int modifiers)
 {
     if (code >= KITTY_FUNCTIONAL_FIRST && code <= KITTY_FUNCTIONAL_LAST)
     {
-        emit_from_kitty_functional_code(parser, code, modifiers);
+        emit_from_kitty_functional_code(self, code, modifiers);
         return;
     }
     switch (code)
@@ -372,17 +372,17 @@ static void emit_from_key_code(EscapeSequenceParser *parser, int code, int modif
         case 0:
             return;
         case 13:
-            emit_key(parser, KEY_ENTER, modifiers);
+            emit_key(self, KEY_ENTER, modifiers);
             return;
         case 9:
-            emit_key(parser, KEY_TAB, modifiers);
+            emit_key(self, KEY_TAB, modifiers);
             return;
         case 27:
-            emit_key(parser, KEY_ESCAPE, modifiers);
+            emit_key(self, KEY_ESCAPE, modifiers);
             return;
         case 127:
         case 8:
-            emit_key(parser, KEY_BACKSPACE, modifiers);
+            emit_key(self, KEY_BACKSPACE, modifiers);
             return;
         default:
             break;
@@ -391,7 +391,7 @@ static void emit_from_key_code(EscapeSequenceParser *parser, int code, int modif
     {
         modifiers &= ~MODIFIER_SHIFT;
     }
-    emit_character(parser, code, modifiers);
+    emit_character(self, code, modifiers);
 }
 
 static int ends_with(const StringBuilder *buffer, const char *suffix)
@@ -400,13 +400,13 @@ static int ends_with(const StringBuilder *buffer, const char *suffix)
     return buffer->length >= length && memcmp(buffer->data + buffer->length - length, suffix, length) == 0;
 }
 
-static void read_paste(EscapeSequenceParser *parser)
+static void read_paste(EscapeSequenceParser *self)
 {
     const char *terminator = "\x1b[201~";
     StringBuilder buffer;
     sb_init(&buffer);
     unsigned char b;
-    while (try_next(parser, 2000, &b))
+    while (try_next(self, 2000, &b))
     {
         sb_append_char(&buffer, (char)b);
         if (ends_with(&buffer, terminator))
@@ -440,10 +440,10 @@ static void read_paste(EscapeSequenceParser *parser)
         }
     }
     sb_free(&buffer);
-    parser->emit(parser->emit_context, input_event_paste(sb_take(&text)));
+    self->emit(self->emit_context, input_event_paste(sb_take(&text)));
 }
 
-static void dispatch_tilde_sequence(EscapeSequenceParser *parser, const CsiSequence *sequence, unsigned char final_byte, int modifiers)
+static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequence *sequence, unsigned char final_byte, int modifiers)
 {
     if (final_byte == '^')
     {
@@ -462,64 +462,64 @@ static void dispatch_tilde_sequence(EscapeSequenceParser *parser, const CsiSeque
     {
         case 1:
         case 7:
-            emit_key(parser, KEY_HOME, modifiers);
+            emit_key(self, KEY_HOME, modifiers);
             break;
         case 2:
-            emit_key(parser, KEY_INSERT, modifiers);
+            emit_key(self, KEY_INSERT, modifiers);
             break;
         case 3:
-            emit_key(parser, KEY_DELETE, modifiers);
+            emit_key(self, KEY_DELETE, modifiers);
             break;
         case 4:
         case 8:
-            emit_key(parser, KEY_END, modifiers);
+            emit_key(self, KEY_END, modifiers);
             break;
         case 5:
-            emit_key(parser, KEY_PAGE_UP, modifiers);
+            emit_key(self, KEY_PAGE_UP, modifiers);
             break;
         case 6:
-            emit_key(parser, KEY_PAGE_DOWN, modifiers);
+            emit_key(self, KEY_PAGE_DOWN, modifiers);
             break;
         case 11:
         case 12:
         case 13:
         case 14:
         case 15:
-            emit_key(parser, (KeyCode)(KEY_F1 + (number - 11)), modifiers);
+            emit_key(self, (KeyCode)(KEY_F1 + (number - 11)), modifiers);
             break;
         case 17:
         case 18:
         case 19:
         case 20:
         case 21:
-            emit_key(parser, (KeyCode)(KEY_F6 + (number - 17)), modifiers);
+            emit_key(self, (KeyCode)(KEY_F6 + (number - 17)), modifiers);
             break;
         case 23:
         case 24:
-            emit_key(parser, (KeyCode)(KEY_F11 + (number - 23)), modifiers);
+            emit_key(self, (KeyCode)(KEY_F11 + (number - 23)), modifiers);
             break;
         case 27:
             /* xterm modifyOtherKeys: ESC [ 27 ; modifiers ; code ~ */
-            emit_from_key_code(parser, csi_sequence_number(sequence, 2, 0), modifiers);
+            emit_from_key_code(self, csi_sequence_number(sequence, 2, 0), modifiers);
             break;
         case 200:
-            read_paste(parser);
+            read_paste(self);
             break;
         default:
             break;
     }
 }
 
-static void dispatch_csi(EscapeSequenceParser *parser, const CsiSequence *sequence)
+static void dispatch_csi(EscapeSequenceParser *self, const CsiSequence *sequence)
 {
     unsigned char final_byte = sequence->final_byte;
     if (final_byte == '[' && sequence->parameter_count == 0)
     {
         /* Linux console F1-F5: ESC [ [ A..E */
         unsigned char letter;
-        if (try_next(parser, SEQUENCE_TIMEOUT_MS, &letter) && letter >= 'A' && letter <= 'E')
+        if (try_next(self, SEQUENCE_TIMEOUT_MS, &letter) && letter >= 'A' && letter <= 'E')
         {
-            emit_key(parser, (KeyCode)(KEY_F1 + (letter - 'A')), MODIFIER_NONE);
+            emit_key(self, (KeyCode)(KEY_F1 + (letter - 'A')), MODIFIER_NONE);
         }
         return;
     }
@@ -527,100 +527,100 @@ static void dispatch_csi(EscapeSequenceParser *parser, const CsiSequence *sequen
     switch (final_byte)
     {
         case 'A':
-            emit_key(parser, KEY_UP, modifiers);
+            emit_key(self, KEY_UP, modifiers);
             return;
         case 'B':
-            emit_key(parser, KEY_DOWN, modifiers);
+            emit_key(self, KEY_DOWN, modifiers);
             return;
         case 'C':
-            emit_key(parser, KEY_RIGHT, modifiers);
+            emit_key(self, KEY_RIGHT, modifiers);
             return;
         case 'D':
-            emit_key(parser, KEY_LEFT, modifiers);
+            emit_key(self, KEY_LEFT, modifiers);
             return;
         case 'H':
-            emit_key(parser, KEY_HOME, modifiers);
+            emit_key(self, KEY_HOME, modifiers);
             return;
         case 'F':
-            emit_key(parser, KEY_END, modifiers);
+            emit_key(self, KEY_END, modifiers);
             return;
         case 'P':
         case 'Q':
         case 'R':
         case 'S':
-            emit_key(parser, (KeyCode)(KEY_F1 + (final_byte - 'P')), modifiers);
+            emit_key(self, (KeyCode)(KEY_F1 + (final_byte - 'P')), modifiers);
             return;
         case 'Z':
-            emit_key(parser, KEY_TAB, MODIFIER_SHIFT);
+            emit_key(self, KEY_TAB, MODIFIER_SHIFT);
             return;
         case 'u':
-            emit_from_key_code(parser, csi_sequence_number(sequence, 0, 0), modifiers);
+            emit_from_key_code(self, csi_sequence_number(sequence, 0, 0), modifiers);
             return;
         case '~':
         case '^':
         case '$':
         case '@':
-            dispatch_tilde_sequence(parser, sequence, final_byte, modifiers);
+            dispatch_tilde_sequence(self, sequence, final_byte, modifiers);
             return;
         default:
             return;
     }
 }
 
-static void handle_csi(EscapeSequenceParser *parser)
+static void handle_csi(EscapeSequenceParser *self)
 {
     CsiSequence sequence;
-    read_csi(parser, &sequence);
+    read_csi(self, &sequence);
     if (!sequence.is_complete)
     {
-        emit_character(parser, '[', MODIFIER_ALT);
-        replay_as_text(parser, &sequence);
+        emit_character(self, '[', MODIFIER_ALT);
+        replay_as_text(self, &sequence);
         return;
     }
-    dispatch_csi(parser, &sequence);
+    dispatch_csi(self, &sequence);
 }
 
-static void handle_late_csi(EscapeSequenceParser *parser)
+static void handle_late_csi(EscapeSequenceParser *self)
 {
     CsiSequence sequence;
-    read_csi(parser, &sequence);
+    read_csi(self, &sequence);
     int is_key = sequence.is_complete && sequence.final_byte != 0 && strchr("ABCDHFPQRSZ~u^$@", sequence.final_byte) != NULL;
     if (!is_key)
     {
-        emit_character(parser, '[', MODIFIER_NONE);
-        replay_as_text(parser, &sequence);
+        emit_character(self, '[', MODIFIER_NONE);
+        replay_as_text(self, &sequence);
         if (sequence.is_complete)
         {
-            escape_parser_handle(parser, sequence.final_byte, MODIFIER_NONE);
+            escape_parser_handle(self, sequence.final_byte, MODIFIER_NONE);
         }
         return;
     }
-    dispatch_csi(parser, &sequence);
+    dispatch_csi(self, &sequence);
 }
 
-static void handle_late_ss3(EscapeSequenceParser *parser)
+static void handle_late_ss3(EscapeSequenceParser *self)
 {
     unsigned char b;
-    if (!try_next(parser, SEQUENCE_TIMEOUT_MS, &b))
+    if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
     {
-        emit_character(parser, 'O', MODIFIER_NONE);
+        emit_character(self, 'O', MODIFIER_NONE);
         return;
     }
     if (b == 0 || strchr("ABCDHFPQRSkmjM", b) == NULL)
     {
-        emit_character(parser, 'O', MODIFIER_NONE);
-        escape_parser_handle(parser, b, MODIFIER_NONE);
+        emit_character(self, 'O', MODIFIER_NONE);
+        escape_parser_handle(self, b, MODIFIER_NONE);
         return;
     }
-    dispatch_ss3(parser, b, MODIFIER_NONE);
+    dispatch_ss3(self, b, MODIFIER_NONE);
 }
 
-static void handle_ss3(EscapeSequenceParser *parser)
+static void handle_ss3(EscapeSequenceParser *self)
 {
     unsigned char b;
-    if (!try_next(parser, parser->escape_timeout_ms, &b))
+    if (!try_next(self, self->escape_timeout_ms, &b))
     {
-        emit_character(parser, 'O', MODIFIER_ALT);
+        emit_character(self, 'O', MODIFIER_ALT);
         return;
     }
     int modifiers = MODIFIER_NONE;
@@ -633,73 +633,73 @@ static void handle_ss3(EscapeSequenceParser *parser)
             {
                 number = number * 10 + (b - '0');
             }
-            if (!try_next(parser, SEQUENCE_TIMEOUT_MS, &b))
+            if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
             {
                 return;
             }
         }
         modifiers = modifiers_from_parameter(number);
     }
-    dispatch_ss3(parser, b, modifiers);
+    dispatch_ss3(self, b, modifiers);
 }
 
-static void dispatch_ss3(EscapeSequenceParser *parser, unsigned char b, int modifiers)
+static void dispatch_ss3(EscapeSequenceParser *self, unsigned char b, int modifiers)
 {
     switch (b)
     {
         case 'A':
-            emit_key(parser, KEY_UP, modifiers);
+            emit_key(self, KEY_UP, modifiers);
             return;
         case 'B':
-            emit_key(parser, KEY_DOWN, modifiers);
+            emit_key(self, KEY_DOWN, modifiers);
             return;
         case 'C':
-            emit_key(parser, KEY_RIGHT, modifiers);
+            emit_key(self, KEY_RIGHT, modifiers);
             return;
         case 'D':
-            emit_key(parser, KEY_LEFT, modifiers);
+            emit_key(self, KEY_LEFT, modifiers);
             return;
         case 'H':
-            emit_key(parser, KEY_HOME, modifiers);
+            emit_key(self, KEY_HOME, modifiers);
             return;
         case 'F':
-            emit_key(parser, KEY_END, modifiers);
+            emit_key(self, KEY_END, modifiers);
             return;
         case 'P':
         case 'Q':
         case 'R':
         case 'S':
-            emit_key(parser, (KeyCode)(KEY_F1 + (b - 'P')), modifiers);
+            emit_key(self, (KeyCode)(KEY_F1 + (b - 'P')), modifiers);
             return;
         case 'k':
-            emit_key(parser, KEY_KEYPAD_PLUS, modifiers);
+            emit_key(self, KEY_KEYPAD_PLUS, modifiers);
             return;
         case 'm':
-            emit_key(parser, KEY_KEYPAD_MINUS, modifiers);
+            emit_key(self, KEY_KEYPAD_MINUS, modifiers);
             return;
         case 'j':
-            emit_key(parser, KEY_KEYPAD_STAR, modifiers);
+            emit_key(self, KEY_KEYPAD_STAR, modifiers);
             return;
         case 'M':
-            emit_key(parser, KEY_ENTER, modifiers);
+            emit_key(self, KEY_ENTER, modifiers);
             return;
         case 'o':
-            emit_character(parser, '/', MODIFIER_NONE);
+            emit_character(self, '/', MODIFIER_NONE);
             return;
         case 'n':
-            emit_character(parser, '.', MODIFIER_NONE);
+            emit_character(self, '.', MODIFIER_NONE);
             return;
         case 'l':
-            emit_character(parser, ',', MODIFIER_NONE);
+            emit_character(self, ',', MODIFIER_NONE);
             return;
         case 'X':
-            emit_character(parser, '=', MODIFIER_NONE);
+            emit_character(self, '=', MODIFIER_NONE);
             return;
         default:
             break;
     }
     if (b >= 'p' && b <= 'y')
     {
-        emit_character(parser, '0' + (b - 'p'), MODIFIER_NONE);
+        emit_character(self, '0' + (b - 'p'), MODIFIER_NONE);
     }
 }

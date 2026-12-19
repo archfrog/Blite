@@ -6,11 +6,11 @@
 
 static Scrap *new_scrap(MarkKind kind)
 {
-    Scrap *scrap = mem_zalloc(sizeof(Scrap));
-    scrap->kind = kind;
-    intlist_init(&scrap->text);
-    linelist_init(&scrap->lines);
-    return scrap;
+    Scrap *self = mem_zalloc(sizeof(Scrap));
+    self->kind = kind;
+    intlist_init(&self->text);
+    linelist_init(&self->lines);
+    return self;
 }
 
 Scrap *scrap_of_characters(MarkKind kind, const int *text, int length)
@@ -37,40 +37,40 @@ Scrap *scrap_of_columns(LineList *lines, int width)
     return scrap;
 }
 
-void scrap_free(Scrap *scrap)
+void scrap_free(Scrap *self)
 {
-    if (scrap == NULL)
+    if (self == NULL)
     {
         return;
     }
-    intlist_free(&scrap->text);
-    linelist_free(&scrap->lines);
-    free(scrap);
+    intlist_free(&self->text);
+    linelist_free(&self->lines);
+    free(self);
 }
 
-int scrap_is_character_scrap(const Scrap *scrap)
+int scrap_is_character_scrap(const Scrap *self)
 {
-    return scrap->kind == MARK_INCLUSIVE || scrap->kind == MARK_NON_INCLUSIVE;
+    return self->kind == MARK_INCLUSIVE || self->kind == MARK_NON_INCLUSIVE;
 }
 
-void scrap_first_line(const Scrap *scrap, const int **text, int *length)
+void scrap_first_line(const Scrap *self, const int **text, int *length)
 {
     static const int empty[1] = { 0 };
-    if (scrap_is_character_scrap(scrap))
+    if (scrap_is_character_scrap(self))
     {
         int end = 0;
-        while (end < scrap->text.length && scrap->text.data[end] != '\n')
+        while (end < self->text.length && self->text.data[end] != '\n')
         {
             end++;
         }
-        *text = scrap->text.data != NULL ? scrap->text.data : empty;
+        *text = self->text.data != NULL ? self->text.data : empty;
         *length = end;
         return;
     }
-    if (scrap->lines.length > 0)
+    if (self->lines.length > 0)
     {
-        *text = scrap->lines.data[0].data != NULL ? scrap->lines.data[0].data : empty;
-        *length = scrap->lines.data[0].length;
+        *text = self->lines.data[0].data != NULL ? self->lines.data[0].data : empty;
+        *length = self->lines.data[0].length;
         return;
     }
     *text = empty;

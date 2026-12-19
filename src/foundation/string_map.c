@@ -30,24 +30,24 @@ static unsigned int hash(const char *key)
 
 StringMap *strmap_new(void)
 {
-    StringMap *map = mem_zalloc(sizeof(StringMap));
-    map->capacity = 16;
-    map->entries = mem_zalloc(sizeof(Entry) * (size_t)map->capacity);
-    return map;
+    StringMap *self = mem_zalloc(sizeof(StringMap));
+    self->capacity = 16;
+    self->entries = mem_zalloc(sizeof(Entry) * (size_t)self->capacity);
+    return self;
 }
 
-void strmap_free(StringMap *map)
+void strmap_free(StringMap *self)
 {
-    if (map == NULL)
+    if (self == NULL)
     {
         return;
     }
-    for (int i = 0; i < map->capacity; i++)
+    for (int i = 0; i < self->capacity; i++)
     {
-        free(map->entries[i].key);
+        free(self->entries[i].key);
     }
-    free(map->entries);
-    free(map);
+    free(self->entries);
+    free(self);
 }
 
 static Entry *find_slot(Entry *entries, int capacity, const char *key)
@@ -60,40 +60,40 @@ static Entry *find_slot(Entry *entries, int capacity, const char *key)
     return &entries[index];
 }
 
-static void grow(StringMap *map)
+static void grow(StringMap *self)
 {
-    int capacity = map->capacity * 2;
+    int capacity = self->capacity * 2;
     Entry *entries = mem_zalloc(sizeof(Entry) * (size_t)capacity);
-    for (int i = 0; i < map->capacity; i++)
+    for (int i = 0; i < self->capacity; i++)
     {
-        if (map->entries[i].key != NULL)
+        if (self->entries[i].key != NULL)
         {
-            *find_slot(entries, capacity, map->entries[i].key) = map->entries[i];
+            *find_slot(entries, capacity, self->entries[i].key) = self->entries[i];
         }
     }
-    free(map->entries);
-    map->entries = entries;
-    map->capacity = capacity;
+    free(self->entries);
+    self->entries = entries;
+    self->capacity = capacity;
 }
 
-void strmap_set(StringMap *map, const char *key, void *value)
+void strmap_set(StringMap *self, const char *key, void *value)
 {
-    if ((map->count + 1) * 2 > map->capacity)
+    if ((self->count + 1) * 2 > self->capacity)
     {
-        grow(map);
+        grow(self);
     }
-    Entry *entry = find_slot(map->entries, map->capacity, key);
+    Entry *entry = find_slot(self->entries, self->capacity, key);
     if (entry->key == NULL)
     {
         entry->key = mem_strdup(key);
-        map->count++;
+        self->count++;
     }
     entry->value = value;
 }
 
-void *strmap_get(const StringMap *map, const char *key)
+void *strmap_get(const StringMap *self, const char *key)
 {
-    Entry *entry = find_slot(map->entries, map->capacity, key);
+    Entry *entry = find_slot(self->entries, self->capacity, key);
     if (entry->key == NULL)
     {
         return NULL;
@@ -101,12 +101,12 @@ void *strmap_get(const StringMap *map, const char *key)
     return entry->value;
 }
 
-int strmap_contains(const StringMap *map, const char *key)
+int strmap_contains(const StringMap *self, const char *key)
 {
-    return find_slot(map->entries, map->capacity, key)->key != NULL;
+    return find_slot(self->entries, self->capacity, key)->key != NULL;
 }
 
-int strmap_count(const StringMap *map)
+int strmap_count(const StringMap *self)
 {
-    return map->count;
+    return self->count;
 }

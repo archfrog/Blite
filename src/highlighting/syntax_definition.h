@@ -21,9 +21,9 @@ typedef struct SyntaxDefinition
 } SyntaxDefinition;
 
 SyntaxDefinition *syntax_definition_new(const char *name, const char *source);
-void syntax_definition_free(SyntaxDefinition *definition);
+void syntax_definition_free(SyntaxDefinition *self);
 /* Takes ownership of the rule. */
-void syntax_definition_add_rule(SyntaxDefinition *definition, SyntaxRuleDefinition *rule);
-void syntax_definition_forget_compiled_rules(SyntaxDefinition *definition);
+void syntax_definition_add_rule(SyntaxDefinition *self, SyntaxRuleDefinition *rule);
+void syntax_definition_forget_compiled_rules(SyntaxDefinition *self);
 
 #endif

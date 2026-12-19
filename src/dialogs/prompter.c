@@ -14,20 +14,20 @@
 
 Prompter *prompter_new(Editor *editor)
 {
-    Prompter *prompter = mem_zalloc(sizeof(Prompter));
-    prompter->editor = editor;
-    prompt_history_init(&prompter->history);
-    return prompter;
+    Prompter *self = mem_zalloc(sizeof(Prompter));
+    self->editor = editor;
+    prompt_history_init(&self->history);
+    return self;
 }
 
-void prompter_free(Prompter *prompter)
+void prompter_free(Prompter *self)
 {
-    if (prompter == NULL)
+    if (self == NULL)
     {
         return;
     }
-    prompt_history_free(&prompter->history);
-    free(prompter);
+    prompt_history_free(&self->history);
+    free(self);
 }
 
 static int width_of(const int *text, int start, int end)
@@ -40,9 +40,9 @@ static int width_of(const int *text, int start, int end)
     return width;
 }
 
-void prompter_draw_prompt_line(Prompter *prompter, const char *label, const int *answer, int length, int cursor)
+void prompter_draw_prompt_line(Prompter *self, const char *label, const int *answer, int length, int cursor)
 {
-    Screen *screen = prompter->editor->screen;
+    Screen *screen = self->editor->screen;
     int y = screen_height(screen) - 1;
     int width = screen_width(screen);
     screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
@@ -65,9 +65,9 @@ void prompter_draw_prompt_line(Prompter *prompter, const char *label, const int 
     screen_set_overstrike_cursor(screen, 0);
 }
 
-static void insert_quoted_key(Prompter *prompter, PromptAnswer *answer)
+static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
 {
-    InputEvent quoted = input_queue_next(&prompter->editor->input);
+    InputEvent quoted = input_queue_next(&self->editor->input);
     int character = quoted.key == KEY_TAB ? '\t' : quoted.character;
     if (input_event_is_key(&quoted) && character != 0)
     {
@@ -77,14 +77,14 @@ static void insert_quoted_key(Prompter *prompter, PromptAnswer *answer)
     input_event_dispose(&quoted);
 }
 
-char *prompter_ask(Prompter *prompter, const char *label, const char *default_answer, const char *history_kind,
+char *prompter_ask(Prompter *self, const char *label, const char *default_answer, const char *history_kind,
                    int complete_file_names)
 {
-    Editor *editor = prompter->editor;
+    Editor *editor = self->editor;
     Screen *screen = editor->screen;
     PromptAnswer answer;
     prompt_answer_init(&answer, default_answer);
-    StringList *history = prompt_history_for(&prompter->history, history_kind);
+    StringList *history = prompt_history_for(&self->history, history_kind);
     int history_index = history->length;
     char *note = mem_strdup("");
     char *result = NULL;
@@ -101,7 +101,7 @@ char *prompter_ask(Prompter *prompter, const char *label, const char *default_an
             screen_text(screen, 0, screen_height(screen) - 2, sb_text(&text), COLOR_POPUP, screen_width(screen));
             sb_free(&text);
         }
-        prompter_draw_prompt_line(prompter, label, answer.text.data, answer.text.length, answer.cursor);
+        prompter_draw_prompt_line(self, label, answer.text.data, answer.text.length, answer.cursor);
         screen_flush(screen, editor->terminal);
         InputEvent input = input_queue_next(&editor->input);
         note[0] = '\0';
@@ -129,7 +129,7 @@ char *prompter_ask(Prompter *prompter, const char *label, const char *default_an
                 goto done;
             case KEY_ENTER:
                 result = prompt_answer_text(&answer);
-                prompt_history_add(&prompter->history, history_kind, result);
+                prompt_history_add(&self->history, history_kind, result);
                 goto done;
             case KEY_UP:
                 if (history_index > 0)
@@ -187,7 +187,7 @@ char *prompter_ask(Prompter *prompter, const char *label, const char *default_an
         input_event_name(&input, name, sizeof(name));
         if (strcmp(name, "M-q") == 0)
         {
-            insert_quoted_key(prompter, &answer);
+            insert_quoted_key(self, &answer);
             continue;
         }
         prompt_answer_edit(&answer, &input);
@@ -198,13 +198,13 @@ done:
     return result;
 }
 
-int prompter_ask_letter(Prompter *prompter, const char *question, const char *allowed)
+int prompter_ask_letter(Prompter *self, const char *question, const char *allowed)
 {
-    Editor *editor = prompter->editor;
+    Editor *editor = self->editor;
     for (;;)
     {
         editor_renderer_prepare_frame(editor->renderer);
-        prompter_draw_prompt_line(prompter, question, NULL, 0, 0);
+        prompter_draw_prompt_line(self, question, NULL, 0, 0);
         screen_flush(editor->screen, editor->terminal);
         InputEvent input = input_queue_next(&editor->input);
         if (!input_event_is_key(&input))
@@ -231,13 +231,13 @@ int prompter_ask_letter(Prompter *prompter, const char *question, const char *al
     }
 }
 
-int prompter_ask_direction(Prompter *prompter, const char *question, Direction *direction)
+int prompter_ask_direction(Prompter *self, const char *question, Direction *direction)
 {
-    Editor *editor = prompter->editor;
+    Editor *editor = self->editor;
     for (;;)
     {
         editor_renderer_prepare_frame(editor->renderer);
-        prompter_draw_prompt_line(prompter, question, NULL, 0, 0);
+        prompter_draw_prompt_line(self, question, NULL, 0, 0);
         screen_set_cursor_visible(editor->screen, 0);
         screen_flush(editor->screen, editor->terminal);
         InputEvent input = input_queue_next(&editor->input);

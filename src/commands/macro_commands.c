@@ -11,22 +11,22 @@
 
 MacroCommands *macro_commands_new(Editor *editor)
 {
-    MacroCommands *commands = mem_zalloc(sizeof(MacroCommands));
-    commands->editor = editor;
-    return commands;
+    MacroCommands *self = mem_zalloc(sizeof(MacroCommands));
+    self->editor = editor;
+    return self;
 }
 
-void macro_commands_free(MacroCommands *commands)
+void macro_commands_free(MacroCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
-void macro_commands_register(MacroCommands *commands, Keymap *keymap)
+void macro_commands_register(MacroCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "C-r", macros_repeat, commands);
-    keymap_bind(keymap, "F7", macros_remember, commands);
-    keymap_bind(keymap, "S-F7", macros_pause_recording, commands);
-    keymap_bind(keymap, "F8", macros_playback, commands);
+    keymap_bind(keymap, "C-r", macros_repeat, self);
+    keymap_bind(keymap, "F7", macros_remember, self);
+    keymap_bind(keymap, "S-F7", macros_pause_recording, self);
+    keymap_bind(keymap, "F8", macros_playback, self);
 }
 
 void macros_repeat(void *context)

@@ -11,14 +11,14 @@
 typedef struct UndoHistory UndoHistory;
 
 UndoHistory *undo_history_new(void);
-void undo_history_free(UndoHistory *history);
-int undo_history_is_modified(const UndoHistory *history);
-void undo_history_mark_saved(UndoHistory *history);
-void undo_history_mark_unsaved(UndoHistory *history);
+void undo_history_free(UndoHistory *self);
+int undo_history_is_modified(const UndoHistory *self);
+void undo_history_mark_saved(UndoHistory *self);
+void undo_history_mark_unsaved(UndoHistory *self);
 /* Takes ownership of `operation`. */
-void undo_history_record(UndoHistory *history, EditOperation *operation, int command_sequence, CursorPosition cursor_before);
+void undo_history_record(UndoHistory *self, EditOperation *operation, int command_sequence, CursorPosition cursor_before);
 /* The step to undo (moved to the redo list; still owned by the history), or NULL. */
-UndoStep *undo_history_take_undo(UndoHistory *history);
-UndoStep *undo_history_take_redo(UndoHistory *history);
+UndoStep *undo_history_take_undo(UndoHistory *self);
+UndoStep *undo_history_take_redo(UndoHistory *self);
 
 #endif

@@ -10,6 +10,6 @@ typedef struct Indentation
     int column;
 } Indentation;
 
-void indentation_free(Indentation *indentation);
+void indentation_free(Indentation *self);
 
 #endif

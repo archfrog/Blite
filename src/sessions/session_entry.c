@@ -4,39 +4,39 @@
 
 #include "foundation/memory.h"
 
-void session_entry_list_init(SessionEntryList *list)
+void session_entry_list_init(SessionEntryList *self)
 {
-    list->data = NULL;
-    list->length = 0;
-    list->capacity = 0;
+    self->data = NULL;
+    self->length = 0;
+    self->capacity = 0;
 }
 
-void session_entry_list_clear(SessionEntryList *list)
+void session_entry_list_clear(SessionEntryList *self)
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        free(list->data[i].full_path);
+        free(self->data[i].full_path);
     }
-    list->length = 0;
+    self->length = 0;
 }
 
-void session_entry_list_free(SessionEntryList *list)
+void session_entry_list_free(SessionEntryList *self)
 {
-    session_entry_list_clear(list);
-    free(list->data);
-    session_entry_list_init(list);
+    session_entry_list_clear(self);
+    free(self->data);
+    session_entry_list_init(self);
 }
 
-void session_entry_list_add(SessionEntryList *list, const char *full_path, int line, int column, int top_line,
+void session_entry_list_add(SessionEntryList *self, const char *full_path, int line, int column, int top_line,
                             DocumentAccess access)
 {
-    if (list->length >= list->capacity)
+    if (self->length >= self->capacity)
     {
-        list->capacity = mem_grow(list->capacity, list->length + 1);
-        list->data = mem_realloc(list->data, sizeof(SessionEntry) * (size_t)list->capacity);
+        self->capacity = mem_grow(self->capacity, self->length + 1);
+        self->data = mem_realloc(self->data, sizeof(SessionEntry) * (size_t)self->capacity);
     }
-    SessionEntry *entry = &list->data[list->length];
-    list->length++;
+    SessionEntry *entry = &self->data[self->length];
+    self->length++;
     entry->full_path = mem_strdup(full_path);
     entry->line = line;
     entry->column = column;

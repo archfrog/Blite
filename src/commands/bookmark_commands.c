@@ -9,14 +9,14 @@
 
 BookmarkCommands *bookmark_commands_new(Editor *editor)
 {
-    BookmarkCommands *commands = mem_zalloc(sizeof(BookmarkCommands));
-    commands->editor = editor;
-    return commands;
+    BookmarkCommands *self = mem_zalloc(sizeof(BookmarkCommands));
+    self->editor = editor;
+    return self;
 }
 
-void bookmark_commands_free(BookmarkCommands *commands)
+void bookmark_commands_free(BookmarkCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
 #define DROP_FUNCTION(number) \
@@ -36,21 +36,21 @@ DROP_FUNCTION(8)
 DROP_FUNCTION(9)
 DROP_FUNCTION(10)
 
-void bookmark_commands_register(BookmarkCommands *commands, Keymap *keymap)
+void bookmark_commands_register(BookmarkCommands *self, Keymap *keymap)
 {
     static const CommandFunction drops[] = { drop_10, drop_1, drop_2, drop_3, drop_4, drop_5, drop_6, drop_7, drop_8, drop_9 };
     for (int digit = 0; digit <= 9; digit++)
     {
         char name[8];
         snprintf(name, sizeof(name), "M-%d", digit);
-        keymap_bind(keymap, name, drops[digit], commands);
+        keymap_bind(keymap, name, drops[digit], self);
     }
-    keymap_bind(keymap, "M-j", bookmarks_jump, commands);
+    keymap_bind(keymap, "M-j", bookmarks_jump, self);
 }
 
-void bookmarks_drop(BookmarkCommands *commands, int number)
+void bookmarks_drop(BookmarkCommands *self, int number)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     EditorWindow *window = command_window(editor);
     bookmark_table_set(&editor->bookmarks, number, window->document, window->cursor_line, window->cursor_column);
     status_bar_show(&editor->status, "Bookmark dropped.");

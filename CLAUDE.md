@@ -89,7 +89,10 @@ These are Mikael's rules; follow them exactly.
   behavior covered by tests.  If something is knowingly left "good enough for now", say so.
 - **One "class" per `.c`/`.h` pair**, named after the type in snake_case (`StatusBar` lives in `status_bar.c`/`status_bar.h`), in
   folders by area (see the source map in README.md). Functions are prefixed with the class name:
-  `status_bar_draw(StatusBar *status, ...)`.
+  `status_bar_draw(StatusBar *self, ...)`.
+- **The instance pointer of a class's functions is named `self`**: the first parameter (`status_bar_draw(StatusBar *self, ...)`),
+  the object a constructor creates, and the local that a callback or command casts `context` or `base` to. (Not `this`, which is a
+  C++ keyword.) Parameters of other classes keep descriptive names.
 - **Opaque structs** when state is private: `typedef struct Document Document;` in the header, the struct defined in the `.c`, with
   `x_new`/`x_free`. Small value types or structs other code reads directly (EditorWindow, StringBuilder, InputEvent) are public
   with `x_init`/`x_free`.

@@ -190,8 +190,8 @@ CompletionResult file_name_complete(const char *typed)
     return result;
 }
 
-void completion_result_free(CompletionResult *result)
+void completion_result_free(CompletionResult *self)
 {
-    free(result->text);
-    free(result->note);
+    free(self->text);
+    free(self->note);
 }

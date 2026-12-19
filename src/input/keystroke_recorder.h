@@ -11,10 +11,10 @@ typedef struct EventList
     int capacity;
 } EventList;
 
-void event_list_init(EventList *list);
-void event_list_free(EventList *list);
+void event_list_init(EventList *self);
+void event_list_free(EventList *self);
 /* Adds a copy of the event. */
-void event_list_add(EventList *list, const InputEvent *event);
+void event_list_add(EventList *self, const InputEvent *event);
 
 /* Records keystrokes for F7 (remember) and F8 (playback). */
 typedef struct KeystrokeRecorder
@@ -25,13 +25,13 @@ typedef struct KeystrokeRecorder
     int is_paused;
 } KeystrokeRecorder;
 
-void keystroke_recorder_init(KeystrokeRecorder *recorder);
-void keystroke_recorder_free(KeystrokeRecorder *recorder);
-void keystroke_recorder_start(KeystrokeRecorder *recorder);
-void keystroke_recorder_stop(KeystrokeRecorder *recorder);
-void keystroke_recorder_toggle_pause(KeystrokeRecorder *recorder);
-void keystroke_recorder_record(KeystrokeRecorder *recorder, const InputEvent *event);
-void keystroke_recorder_drop_last(KeystrokeRecorder *recorder);
-int keystroke_recorder_has_macro(const KeystrokeRecorder *recorder);
+void keystroke_recorder_init(KeystrokeRecorder *self);
+void keystroke_recorder_free(KeystrokeRecorder *self);
+void keystroke_recorder_start(KeystrokeRecorder *self);
+void keystroke_recorder_stop(KeystrokeRecorder *self);
+void keystroke_recorder_toggle_pause(KeystrokeRecorder *self);
+void keystroke_recorder_record(KeystrokeRecorder *self, const InputEvent *event);
+void keystroke_recorder_drop_last(KeystrokeRecorder *self);
+int keystroke_recorder_has_macro(const KeystrokeRecorder *self);
 
 #endif

@@ -11,6 +11,6 @@ typedef struct CsiSequence
 } CsiSequence;
 
 /* The index-th ';'-separated number (sub-parameters after ':' ignored); `fallback` if missing or 0. */
-int csi_sequence_number(const CsiSequence *sequence, int index, int fallback);
+int csi_sequence_number(const CsiSequence *self, int index, int fallback);
 
 #endif

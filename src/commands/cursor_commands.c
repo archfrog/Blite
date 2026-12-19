@@ -10,42 +10,42 @@
 
 CursorCommands *cursor_commands_new(Editor *editor)
 {
-    CursorCommands *commands = mem_zalloc(sizeof(CursorCommands));
-    commands->editor = editor;
-    return commands;
+    CursorCommands *self = mem_zalloc(sizeof(CursorCommands));
+    self->editor = editor;
+    return self;
 }
 
-void cursor_commands_free(CursorCommands *commands)
+void cursor_commands_free(CursorCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
-void cursor_commands_register(CursorCommands *commands, Keymap *keymap)
+void cursor_commands_register(CursorCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "Up", cursor_up, commands);
-    keymap_bind(keymap, "Down", cursor_down, commands);
-    keymap_bind(keymap, "Left", cursor_left, commands);
-    keymap_bind(keymap, "Right", cursor_right, commands);
-    keymap_bind(keymap, "Home", cursor_home, commands);
-    keymap_bind(keymap, "End", cursor_end, commands);
-    keymap_bind(keymap, "PgUp", cursor_page_up, commands);
-    keymap_bind(keymap, "PgDn", cursor_page_down, commands);
-    keymap_bind(keymap, "C-Home", cursor_top_of_window, commands);
-    keymap_bind(keymap, "C-End", cursor_end_of_window, commands);
-    keymap_bind(keymap, "C-PgUp", cursor_top_of_buffer, commands);
-    keymap_bind(keymap, "C-PgDn", cursor_end_of_buffer, commands);
-    keymap_bind(keymap, "S-Home", cursor_left_side_of_window, commands);
-    keymap_bind(keymap, "S-End", cursor_right_side_of_window, commands);
-    keymap_bind(keymap, "M-Home", cursor_left_side_of_window, commands);
-    keymap_bind(keymap, "M-End", cursor_right_side_of_window, commands);
-    keymap_bind(keymap, "C-Left", cursor_previous_word, commands);
-    keymap_bind(keymap, "C-Right", cursor_next_word, commands);
-    keymap_bind(keymap, "C-d", cursor_scroll_buffer_down, commands);
-    keymap_bind(keymap, "C-e", cursor_scroll_buffer_up, commands);
-    keymap_bind(keymap, "C-t", cursor_line_to_top, commands);
-    keymap_bind(keymap, "C-b", cursor_line_to_bottom, commands);
-    keymap_bind(keymap, "C-c", cursor_center_line, commands);
-    keymap_bind(keymap, "M-g", cursor_go_to_line, commands);
+    keymap_bind(keymap, "Up", cursor_up, self);
+    keymap_bind(keymap, "Down", cursor_down, self);
+    keymap_bind(keymap, "Left", cursor_left, self);
+    keymap_bind(keymap, "Right", cursor_right, self);
+    keymap_bind(keymap, "Home", cursor_home, self);
+    keymap_bind(keymap, "End", cursor_end, self);
+    keymap_bind(keymap, "PgUp", cursor_page_up, self);
+    keymap_bind(keymap, "PgDn", cursor_page_down, self);
+    keymap_bind(keymap, "C-Home", cursor_top_of_window, self);
+    keymap_bind(keymap, "C-End", cursor_end_of_window, self);
+    keymap_bind(keymap, "C-PgUp", cursor_top_of_buffer, self);
+    keymap_bind(keymap, "C-PgDn", cursor_end_of_buffer, self);
+    keymap_bind(keymap, "S-Home", cursor_left_side_of_window, self);
+    keymap_bind(keymap, "S-End", cursor_right_side_of_window, self);
+    keymap_bind(keymap, "M-Home", cursor_left_side_of_window, self);
+    keymap_bind(keymap, "M-End", cursor_right_side_of_window, self);
+    keymap_bind(keymap, "C-Left", cursor_previous_word, self);
+    keymap_bind(keymap, "C-Right", cursor_next_word, self);
+    keymap_bind(keymap, "C-d", cursor_scroll_buffer_down, self);
+    keymap_bind(keymap, "C-e", cursor_scroll_buffer_up, self);
+    keymap_bind(keymap, "C-t", cursor_line_to_top, self);
+    keymap_bind(keymap, "C-b", cursor_line_to_bottom, self);
+    keymap_bind(keymap, "C-c", cursor_center_line, self);
+    keymap_bind(keymap, "M-g", cursor_go_to_line, self);
 }
 
 static Editor *editor_of(void *context)
@@ -114,14 +114,14 @@ void cursor_right(void *context)
 
 void cursor_home(void *context)
 {
-    CursorCommands *commands = context;
-    EditorWindow *window = command_window(commands->editor);
-    commands->home_presses = strcmp(commands->editor->last_command, "Home") == 0 ? commands->home_presses + 1 : 1;
-    if (commands->home_presses == 1)
+    CursorCommands *self = context;
+    EditorWindow *window = command_window(self->editor);
+    self->home_presses = strcmp(self->editor->last_command, "Home") == 0 ? self->home_presses + 1 : 1;
+    if (self->home_presses == 1)
     {
         window->cursor_column = 0;
     }
-    else if (commands->home_presses == 2)
+    else if (self->home_presses == 2)
     {
         window->cursor_line = window->top_line;
         window->cursor_column = 0;
@@ -134,14 +134,14 @@ void cursor_home(void *context)
 
 void cursor_end(void *context)
 {
-    CursorCommands *commands = context;
-    EditorWindow *window = command_window(commands->editor);
-    commands->end_presses = strcmp(commands->editor->last_command, "End") == 0 ? commands->end_presses + 1 : 1;
-    if (commands->end_presses == 2)
+    CursorCommands *self = context;
+    EditorWindow *window = command_window(self->editor);
+    self->end_presses = strcmp(self->editor->last_command, "End") == 0 ? self->end_presses + 1 : 1;
+    if (self->end_presses == 2)
     {
         cursor_end_of_window(context);
     }
-    else if (commands->end_presses >= 3)
+    else if (self->end_presses >= 3)
     {
         window->cursor_line = document_line_count(window->document) - 1;
     }

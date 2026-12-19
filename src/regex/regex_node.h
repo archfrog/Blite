@@ -50,7 +50,7 @@ typedef struct RegexNode
 } RegexNode;
 
 RegexNode *regex_node_new(RegexNodeKind kind);
-void regex_node_add_child(RegexNode *node, RegexNode *child);
-void regex_node_free(RegexNode *node);
+void regex_node_add_child(RegexNode *self, RegexNode *child);
+void regex_node_free(RegexNode *self);
 
 #endif

@@ -4,72 +4,72 @@
 
 #include "memory.h"
 
-void linelist_init(LineList *list)
+void linelist_init(LineList *self)
 {
-    list->data = NULL;
-    list->length = 0;
-    list->capacity = 0;
+    self->data = NULL;
+    self->length = 0;
+    self->capacity = 0;
 }
 
-void linelist_clear(LineList *list)
+void linelist_clear(LineList *self)
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        intlist_free(&list->data[i]);
+        intlist_free(&self->data[i]);
     }
-    list->length = 0;
+    self->length = 0;
 }
 
-void linelist_free(LineList *list)
+void linelist_free(LineList *self)
 {
-    linelist_clear(list);
-    free(list->data);
-    linelist_init(list);
+    linelist_clear(self);
+    free(self->data);
+    linelist_init(self);
 }
 
-static IntList *append_empty(LineList *list)
+static IntList *append_empty(LineList *self)
 {
-    if (list->length >= list->capacity)
+    if (self->length >= self->capacity)
     {
-        list->capacity = mem_grow(list->capacity, list->length + 1);
-        list->data = mem_realloc(list->data, sizeof(IntList) * (size_t)list->capacity);
+        self->capacity = mem_grow(self->capacity, self->length + 1);
+        self->data = mem_realloc(self->data, sizeof(IntList) * (size_t)self->capacity);
     }
-    IntList *line = &list->data[list->length++];
+    IntList *line = &self->data[self->length++];
     intlist_init(line);
     return line;
 }
 
-void linelist_add(LineList *list, const int *code_points, int count)
+void linelist_add(LineList *self, const int *code_points, int count)
 {
-    IntList *line = append_empty(list);
+    IntList *line = append_empty(self);
     intlist_add_range(line, code_points, count);
 }
 
-void linelist_add_moved(LineList *list, IntList *line)
+void linelist_add_moved(LineList *self, IntList *line)
 {
-    IntList *target = append_empty(list);
+    IntList *target = append_empty(self);
     *target = *line;
     intlist_init(line);
 }
 
-void linelist_split(LineList *list, const int *text, int length)
+void linelist_split(LineList *self, const int *text, int length)
 {
     int start = 0;
     for (int i = 0; i < length; i++)
     {
         if (text[i] == '\n')
         {
-            linelist_add(list, text + start, i - start);
+            linelist_add(self, text + start, i - start);
             start = i + 1;
         }
     }
-    linelist_add(list, text + start, length - start);
+    linelist_add(self, text + start, length - start);
 }
 
-void linelist_copy(LineList *target, const LineList *source)
+void linelist_copy(LineList *self, const LineList *source)
 {
     for (int i = 0; i < source->length; i++)
     {
-        linelist_add(target, source->data[i].data, source->data[i].length);
+        linelist_add(self, source->data[i].data, source->data[i].length);
     }
 }

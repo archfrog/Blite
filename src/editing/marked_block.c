@@ -79,38 +79,38 @@ int marked_block_of(const EditorWindow *window, MarkedBlock *block)
     }
 }
 
-int marked_block_is_character_block(const MarkedBlock *block)
+int marked_block_is_character_block(const MarkedBlock *self)
 {
-    return block->kind == MARK_INCLUSIVE || block->kind == MARK_NON_INCLUSIVE;
+    return self->kind == MARK_INCLUSIVE || self->kind == MARK_NON_INCLUSIVE;
 }
 
-int marked_block_first_line(const MarkedBlock *block)
+int marked_block_first_line(const MarkedBlock *self)
 {
-    return block->start.line;
+    return self->start.line;
 }
 
-int marked_block_last_line(const MarkedBlock *block)
+int marked_block_last_line(const MarkedBlock *self)
 {
-    return block->end.line;
+    return self->end.line;
 }
 
-int marked_block_contains_character(const MarkedBlock *block, int line, int index)
+int marked_block_contains_character(const MarkedBlock *self, int line, int index)
 {
-    return marked_block_is_character_block(block) && text_range_contains(block->start, block->end, line, index);
+    return marked_block_is_character_block(self) && text_range_contains(self->start, self->end, line, index);
 }
 
-long long marked_block_character_count(const MarkedBlock *block, const Document *document)
+long long marked_block_character_count(const MarkedBlock *self, const Document *document)
 {
     /* A line block is copied and written with the ending of its last line too. */
-    int last_ending = block->kind == MARK_LINE ? 1 : 0;
-    if (block->start.line == block->end.line)
+    int last_ending = self->kind == MARK_LINE ? 1 : 0;
+    if (self->start.line == self->end.line)
     {
-        return block->end.index - block->start.index + last_ending;
+        return self->end.index - self->start.index + last_ending;
     }
-    long long count = document_line(document, block->start.line)->length - block->start.index + 1;
-    for (int line = block->start.line + 1; line < block->end.line; line++)
+    long long count = document_line(document, self->start.line)->length - self->start.index + 1;
+    for (int line = self->start.line + 1; line < self->end.line; line++)
     {
         count += document_line(document, line)->length + 1;
     }
-    return count + block->end.index + last_ending;
+    return count + self->end.index + last_ending;
 }

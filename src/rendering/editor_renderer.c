@@ -9,40 +9,40 @@
 
 EditorRenderer *editor_renderer_new(Editor *editor)
 {
-    EditorRenderer *renderer = mem_zalloc(sizeof(EditorRenderer));
-    renderer->editor = editor;
-    return renderer;
+    EditorRenderer *self = mem_zalloc(sizeof(EditorRenderer));
+    self->editor = editor;
+    return self;
 }
 
-void editor_renderer_free(EditorRenderer *renderer)
+void editor_renderer_free(EditorRenderer *self)
 {
-    free(renderer);
+    free(self);
 }
 
-int editor_renderer_title_rows(const EditorRenderer *renderer)
+int editor_renderer_title_rows(const EditorRenderer *self)
 {
-    return renderer->editor->settings->show_borders ? 1 : 0;
+    return self->editor->settings->show_borders ? 1 : 0;
 }
 
-int editor_renderer_text_rows(const EditorRenderer *renderer, const EditorWindow *window)
+int editor_renderer_text_rows(const EditorRenderer *self, const EditorWindow *window)
 {
-    int rows = window->height - editor_renderer_title_rows(renderer);
+    int rows = window->height - editor_renderer_title_rows(self);
     return rows < 1 ? 1 : rows;
 }
 
-void editor_renderer_render(EditorRenderer *renderer)
+void editor_renderer_render(EditorRenderer *self)
 {
-    editor_renderer_prepare_frame(renderer);
-    screen_flush(renderer->editor->screen, renderer->editor->terminal);
+    editor_renderer_prepare_frame(self);
+    screen_flush(self->editor->screen, self->editor->terminal);
 }
 
-void editor_renderer_prepare_frame(EditorRenderer *renderer)
+void editor_renderer_prepare_frame(EditorRenderer *self)
 {
-    Editor *editor = renderer->editor;
-    editor_renderer_draw_all(renderer);
+    Editor *editor = self->editor;
+    editor_renderer_draw_all(self);
     EditorWindow *window = editor_current_window(editor);
     screen_set_cursor(editor->screen, window->x + window->cursor_column - window->left_column,
-                      window->y + editor_renderer_title_rows(renderer) + window->cursor_line - window->top_line);
+                      window->y + editor_renderer_title_rows(self) + window->cursor_line - window->top_line);
     screen_set_cursor_visible(editor->screen, 1);
     screen_set_overstrike_cursor(editor->screen, !editor->insert_mode);
 }
@@ -52,10 +52,10 @@ static void free_separator(void *separator)
     free(separator);
 }
 
-void editor_renderer_draw_all(EditorRenderer *renderer)
+void editor_renderer_draw_all(EditorRenderer *self)
 {
-    Editor *editor = renderer->editor;
-    editor_renderer_update_layout(renderer);
+    Editor *editor = self->editor;
+    editor_renderer_update_layout(self);
     screen_clear(editor->screen, COLOR_TEXT);
     WindowManager *windows = editor->windows;
     if (windows->is_zoomed)
@@ -91,9 +91,9 @@ void editor_renderer_draw_all(EditorRenderer *renderer)
                     &editor->input.recorder);
 }
 
-void editor_renderer_update_layout(EditorRenderer *renderer)
+void editor_renderer_update_layout(EditorRenderer *self)
 {
-    Editor *editor = renderer->editor;
+    Editor *editor = self->editor;
     TerminalSize size = terminal_get_size(editor->terminal);
     screen_resize(editor->screen, size.width, size.height);
     window_manager_layout(editor->windows, size.width, size.height - 1);

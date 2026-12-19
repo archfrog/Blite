@@ -48,7 +48,7 @@ typedef struct WindowsConsole
     int event_capacity;
 } WindowsConsole;
 
-static void write_utf8(WindowsConsole *console, const char *text, size_t length)
+static void write_utf8(WindowsConsole *self, const char *text, size_t length)
 {
     int wide_length = MultiByteToWideChar(CP_UTF8, 0, text, (int)length, NULL, 0);
     if (wide_length <= 0)
@@ -70,7 +70,7 @@ static void write_utf8(WindowsConsole *console, const char *text, size_t length)
                 count--; /* don't split a surrogate pair */
             }
         }
-        if (!WriteConsoleW(console->output, wide + offset, (DWORD)count, &written, NULL) || written == 0)
+        if (!WriteConsoleW(self->output, wide + offset, (DWORD)count, &written, NULL) || written == 0)
         {
             break;
         }
@@ -79,79 +79,79 @@ static void write_utf8(WindowsConsole *console, const char *text, size_t length)
     free(wide);
 }
 
-static void write_cursor_color(WindowsConsole *console)
+static void write_cursor_color(WindowsConsole *self)
 {
     StringBuilder sequence;
     sb_init(&sequence);
     sb_append(&sequence, "\x1b]12;");
-    sb_append(&sequence, console->cursor_color);
+    sb_append(&sequence, self->cursor_color);
     sb_append(&sequence, "\x1b\\");
-    write_utf8(console, sequence.data, sequence.length);
+    write_utf8(self, sequence.data, sequence.length);
     sb_free(&sequence);
 }
 
-static int apply_editor_modes(WindowsConsole *console)
+static int apply_editor_modes(WindowsConsole *self)
 {
-    DWORD input_mode = ENABLE_WINDOW_INPUT | ENABLE_EXTENDED_FLAGS | (console->original_input_mode & ENABLE_QUICK_EDIT_MODE);
-    SetConsoleMode(console->input, input_mode);
+    DWORD input_mode = ENABLE_WINDOW_INPUT | ENABLE_EXTENDED_FLAGS | (self->original_input_mode & ENABLE_QUICK_EDIT_MODE);
+    SetConsoleMode(self->input, input_mode);
     DWORD output_mode = ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
-    if (SetConsoleMode(console->output, output_mode | DISABLE_NEWLINE_AUTO_RETURN))
+    if (SetConsoleMode(self->output, output_mode | DISABLE_NEWLINE_AUTO_RETURN))
     {
         return 1;
     }
-    return SetConsoleMode(console->output, output_mode) != 0;
+    return SetConsoleMode(self->output, output_mode) != 0;
 }
 
-static void restore_original_modes(WindowsConsole *console)
+static void restore_original_modes(WindowsConsole *self)
 {
-    SetConsoleMode(console->input, console->original_input_mode);
-    SetConsoleMode(console->output, console->original_output_mode);
+    SetConsoleMode(self->input, self->original_input_mode);
+    SetConsoleMode(self->output, self->original_output_mode);
 }
 
-static void restore_original_cursor(WindowsConsole *console)
+static void restore_original_cursor(WindowsConsole *self)
 {
-    if (console->original_cursor.dwSize != 0)
+    if (self->original_cursor.dwSize != 0)
     {
         CONSOLE_CURSOR_INFO info;
-        info.dwSize = console->original_cursor.dwSize;
+        info.dwSize = self->original_cursor.dwSize;
         info.bVisible = TRUE;
-        SetConsoleCursorInfo(console->output, &info);
+        SetConsoleCursorInfo(self->output, &info);
     }
 }
 
 static void console_close(Terminal *base)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
-    write_utf8(console, leave_sequence, strlen(leave_sequence));
-    restore_original_cursor(console);
-    restore_original_modes(console);
-    SetConsoleOutputCP(console->original_code_page);
+    WindowsConsole *self = (WindowsConsole *)base;
+    write_utf8(self, leave_sequence, strlen(leave_sequence));
+    restore_original_cursor(self);
+    restore_original_modes(self);
+    SetConsoleOutputCP(self->original_code_page);
 }
 
 static void console_suspend(Terminal *base)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
-    write_utf8(console, leave_sequence, strlen(leave_sequence));
-    restore_original_cursor(console);
-    restore_original_modes(console);
+    WindowsConsole *self = (WindowsConsole *)base;
+    write_utf8(self, leave_sequence, strlen(leave_sequence));
+    restore_original_cursor(self);
+    restore_original_modes(self);
 }
 
 static void console_resume(Terminal *base)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
-    apply_editor_modes(console);
-    write_utf8(console, enter_sequence, strlen(enter_sequence));
-    write_cursor_color(console);
+    WindowsConsole *self = (WindowsConsole *)base;
+    apply_editor_modes(self);
+    write_utf8(self, enter_sequence, strlen(enter_sequence));
+    write_cursor_color(self);
 }
 
 static TerminalSize console_get_size(Terminal *base)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
+    WindowsConsole *self = (WindowsConsole *)base;
     TerminalSize size;
     size.width = 80;
     size.height = 25;
     CONSOLE_SCREEN_BUFFER_INFO info;
-    if (!GetConsoleScreenBufferInfo(console->output, &info))
+    if (!GetConsoleScreenBufferInfo(self->output, &info))
     {
         return size;
     }
@@ -172,33 +172,33 @@ static void console_write(Terminal *base, const char *text, size_t length)
 
 static void console_set_cursor_color(Terminal *base, const char *color)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
-    strncpy(console->cursor_color, color, sizeof(console->cursor_color) - 1);
-    console->cursor_color[sizeof(console->cursor_color) - 1] = '\0';
-    write_cursor_color(console);
+    WindowsConsole *self = (WindowsConsole *)base;
+    strncpy(self->cursor_color, color, sizeof(self->cursor_color) - 1);
+    self->cursor_color[sizeof(self->cursor_color) - 1] = '\0';
+    write_cursor_color(self);
 }
 
 static void console_set_cursor_shape(Terminal *base, int overstrike)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
+    WindowsConsole *self = (WindowsConsole *)base;
     CONSOLE_CURSOR_INFO info;
     info.dwSize = overstrike ? OVERSTRIKE_CURSOR_PERCENT : INSERT_CURSOR_PERCENT;
     info.bVisible = TRUE;
-    SetConsoleCursorInfo(console->output, &info);
+    SetConsoleCursorInfo(self->output, &info);
 }
 
-static void queue_event(WindowsConsole *console, InputEvent event)
+static void queue_event(WindowsConsole *self, InputEvent event)
 {
-    if (console->event_count >= console->event_capacity)
+    if (self->event_count >= self->event_capacity)
     {
-        console->event_capacity = mem_grow(console->event_capacity, console->event_count + 1);
-        console->events = mem_realloc(console->events, sizeof(InputEvent) * (size_t)console->event_capacity);
+        self->event_capacity = mem_grow(self->event_capacity, self->event_count + 1);
+        self->events = mem_realloc(self->events, sizeof(InputEvent) * (size_t)self->event_capacity);
     }
-    console->events[console->event_count++] = event;
+    self->events[self->event_count++] = event;
 }
 
 /* Queues a batch of decoded keys, or one paste event if they look like pasted text. */
-static void emit_batch(WindowsConsole *console, InputEvent *batch, int count)
+static void emit_batch(WindowsConsole *self, InputEvent *batch, int count)
 {
     int looks_like_paste = count >= 3 && batch[0].key == KEY_CHARACTER;
     StringBuilder text;
@@ -229,21 +229,21 @@ static void emit_batch(WindowsConsole *console, InputEvent *batch, int count)
     }
     if (looks_like_paste)
     {
-        queue_event(console, input_event_paste(sb_take(&text)));
+        queue_event(self, input_event_paste(sb_take(&text)));
         return;
     }
     sb_free(&text);
     for (int i = 0; i < count; i++)
     {
-        queue_event(console, batch[i]);
+        queue_event(self, batch[i]);
     }
 }
 
-static void read_records(WindowsConsole *console)
+static void read_records(WindowsConsole *self)
 {
     INPUT_RECORD records[RECORDS_PER_READ];
     DWORD count = 0;
-    if (!ReadConsoleInputW(console->input, records, RECORDS_PER_READ, &count))
+    if (!ReadConsoleInputW(self->input, records, RECORDS_PER_READ, &count))
     {
         return;
     }
@@ -254,7 +254,7 @@ static void read_records(WindowsConsole *console)
     {
         if (records[i].EventType == WINDOW_BUFFER_SIZE_EVENT)
         {
-            queue_event(console, input_event_redraw());
+            queue_event(self, input_event_redraw());
             continue;
         }
         if (records[i].EventType != KEY_EVENT)
@@ -278,7 +278,7 @@ static void read_records(WindowsConsole *console)
         }
         else
         {
-            if (!console_key_decoder_decode(&console->decoder, record, &decoded))
+            if (!console_key_decoder_decode(&self->decoder, record, &decoded))
             {
                 continue;
             }
@@ -294,29 +294,29 @@ static void read_records(WindowsConsole *console)
             batch[batch_count++] = decoded;
         }
     }
-    emit_batch(console, batch, batch_count);
+    emit_batch(self, batch, batch_count);
     free(batch);
 }
 
-static int take_event(WindowsConsole *console, InputEvent *event)
+static int take_event(WindowsConsole *self, InputEvent *event)
 {
-    if (console->event_count == 0)
+    if (self->event_count == 0)
     {
         return 0;
     }
-    *event = console->events[0];
-    memmove(console->events, console->events + 1, sizeof(InputEvent) * (size_t)(console->event_count - 1));
-    console->event_count--;
+    *event = self->events[0];
+    memmove(self->events, self->events + 1, sizeof(InputEvent) * (size_t)(self->event_count - 1));
+    self->event_count--;
     return 1;
 }
 
 static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
+    WindowsConsole *self = (WindowsConsole *)base;
     long long deadline = clock_milliseconds() + timeout_ms;
     for (;;)
     {
-        if (take_event(console, event))
+        if (take_event(self, event))
         {
             return 1;
         }
@@ -330,7 +330,7 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             }
             wait = (DWORD)left;
         }
-        if (WaitForSingleObject(console->input, wait) != WAIT_OBJECT_0)
+        if (WaitForSingleObject(self->input, wait) != WAIT_OBJECT_0)
         {
             if (timeout_ms >= 0)
             {
@@ -338,20 +338,20 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             }
             continue;
         }
-        read_records(console);
+        read_records(self);
     }
 }
 
 static void console_destroy(Terminal *base)
 {
-    WindowsConsole *console = (WindowsConsole *)base;
-    for (int i = 0; i < console->event_count; i++)
+    WindowsConsole *self = (WindowsConsole *)base;
+    for (int i = 0; i < self->event_count; i++)
     {
-        input_event_dispose(&console->events[i]);
+        input_event_dispose(&self->events[i]);
     }
-    free(console->events);
-    free(console->shell);
-    free(console);
+    free(self->events);
+    free(self->shell);
+    free(self);
 }
 
 static const TerminalOperations console_operations =
@@ -369,37 +369,37 @@ static const TerminalOperations console_operations =
 
 Terminal *windows_console_open(const char **error)
 {
-    WindowsConsole *console = mem_zalloc(sizeof(WindowsConsole));
-    console->base.operations = &console_operations;
-    console->input = GetStdHandle(STD_INPUT_HANDLE);
-    console->output = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (!GetConsoleMode(console->input, &console->original_input_mode) ||
-        !GetConsoleMode(console->output, &console->original_output_mode))
+    WindowsConsole *self = mem_zalloc(sizeof(WindowsConsole));
+    self->base.operations = &console_operations;
+    self->input = GetStdHandle(STD_INPUT_HANDLE);
+    self->output = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (!GetConsoleMode(self->input, &self->original_input_mode) ||
+        !GetConsoleMode(self->output, &self->original_output_mode))
     {
         *error = "not running in a console window";
-        free(console);
+        free(self);
         return NULL;
     }
     const char *shell = getenv("COMSPEC");
-    console->shell = mem_strdup(shell != NULL && shell[0] != '\0' ? shell : "cmd.exe");
-    console->base.shell_path = console->shell;
-    console->base.needs_bright_cursor_cell = 0;
-    strcpy(console->cursor_color, "#ffffff");
-    console->original_code_page = GetConsoleOutputCP();
+    self->shell = mem_strdup(shell != NULL && shell[0] != '\0' ? shell : "cmd.exe");
+    self->base.shell_path = self->shell;
+    self->base.needs_bright_cursor_cell = 0;
+    strcpy(self->cursor_color, "#ffffff");
+    self->original_code_page = GetConsoleOutputCP();
     SetConsoleOutputCP(65001);
-    GetConsoleCursorInfo(console->output, &console->original_cursor);
-    if (!apply_editor_modes(console))
+    GetConsoleCursorInfo(self->output, &self->original_cursor);
+    if (!apply_editor_modes(self))
     {
-        restore_original_modes(console);
-        SetConsoleOutputCP(console->original_code_page);
+        restore_original_modes(self);
+        SetConsoleOutputCP(self->original_code_page);
         *error = "this console does not support VT sequences (Windows 10 or later required)";
-        free(console->shell);
-        free(console);
+        free(self->shell);
+        free(self);
         return NULL;
     }
-    write_utf8(console, enter_sequence, strlen(enter_sequence));
-    write_cursor_color(console);
-    return &console->base;
+    write_utf8(self, enter_sequence, strlen(enter_sequence));
+    write_cursor_color(self);
+    return &self->base;
 }
 
 #else

@@ -12,8 +12,8 @@ typedef struct CursorCommands
 } CursorCommands;
 
 CursorCommands *cursor_commands_new(Editor *editor);
-void cursor_commands_free(CursorCommands *commands);
-void cursor_commands_register(CursorCommands *commands, Keymap *keymap);
+void cursor_commands_free(CursorCommands *self);
+void cursor_commands_register(CursorCommands *self, Keymap *keymap);
 
 void cursor_up(void *context);
 void cursor_down(void *context);

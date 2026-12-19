@@ -10,8 +10,8 @@ typedef struct MacroCommands
 } MacroCommands;
 
 MacroCommands *macro_commands_new(Editor *editor);
-void macro_commands_free(MacroCommands *commands);
-void macro_commands_register(MacroCommands *commands, Keymap *keymap);
+void macro_commands_free(MacroCommands *self);
+void macro_commands_register(MacroCommands *self, Keymap *keymap);
 
 void macros_repeat(void *context);
 void macros_remember(void *context);

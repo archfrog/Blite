@@ -22,8 +22,8 @@ extern const char *const routine_c_style_pattern;
 extern const char *const routine_qualified_pattern;
 
 RoutineFinder *routine_finder_new(SyntaxHighlighter *highlighter);
-void routine_finder_free(RoutineFinder *finder);
+void routine_finder_free(RoutineFinder *self);
 /* Adds the routines (Routine*, caller frees with routine_free) in line order. */
-void routine_finder_find(RoutineFinder *finder, Document *document, PointerList *routines);
+void routine_finder_find(RoutineFinder *self, Document *document, PointerList *routines);
 
 #endif

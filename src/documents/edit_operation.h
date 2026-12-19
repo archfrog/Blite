@@ -13,7 +13,7 @@ typedef struct EditOperation
 } EditOperation;
 
 EditOperation *edit_operation_new(int is_insertion, TextPosition position, const int *text, int length);
-void edit_operation_free(EditOperation *operation);
-TextPosition edit_operation_end(const EditOperation *operation);
+void edit_operation_free(EditOperation *self);
+TextPosition edit_operation_end(const EditOperation *self);
 
 #endif

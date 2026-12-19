@@ -4,54 +4,54 @@
 
 #include "foundation/utf8.h"
 
-void prompt_answer_init(PromptAnswer *answer, const char *default_answer)
+void prompt_answer_init(PromptAnswer *self, const char *default_answer)
 {
-    intlist_init(&answer->text);
-    utf8_to_code_points(default_answer, &answer->text);
-    answer->cursor = answer->text.length;
-    answer->fresh = 1;
+    intlist_init(&self->text);
+    utf8_to_code_points(default_answer, &self->text);
+    self->cursor = self->text.length;
+    self->fresh = 1;
 }
 
-void prompt_answer_free(PromptAnswer *answer)
+void prompt_answer_free(PromptAnswer *self)
 {
-    intlist_free(&answer->text);
+    intlist_free(&self->text);
 }
 
-char *prompt_answer_text(const PromptAnswer *answer)
+char *prompt_answer_text(const PromptAnswer *self)
 {
-    return utf8_from_code_points(answer->text.data, answer->text.length);
+    return utf8_from_code_points(self->text.data, self->text.length);
 }
 
-void prompt_answer_keep_editing(PromptAnswer *answer)
+void prompt_answer_keep_editing(PromptAnswer *self)
 {
-    answer->fresh = 0;
+    self->fresh = 0;
 }
 
-void prompt_answer_replace(PromptAnswer *answer, const char *text)
+void prompt_answer_replace(PromptAnswer *self, const char *text)
 {
-    intlist_clear(&answer->text);
-    utf8_to_code_points(text, &answer->text);
-    answer->cursor = answer->text.length;
+    intlist_clear(&self->text);
+    utf8_to_code_points(text, &self->text);
+    self->cursor = self->text.length;
 }
 
-void prompt_answer_insert(PromptAnswer *answer, const int *characters, int count)
+void prompt_answer_insert(PromptAnswer *self, const int *characters, int count)
 {
-    intlist_insert_range(&answer->text, answer->cursor, characters, count);
-    answer->cursor += count;
+    intlist_insert_range(&self->text, self->cursor, characters, count);
+    self->cursor += count;
 }
 
-void prompt_answer_type(PromptAnswer *answer, const int *characters, int count)
+void prompt_answer_type(PromptAnswer *self, const int *characters, int count)
 {
-    if (answer->fresh)
+    if (self->fresh)
     {
-        intlist_clear(&answer->text);
-        answer->cursor = 0;
+        intlist_clear(&self->text);
+        self->cursor = 0;
     }
-    prompt_answer_insert(answer, characters, count);
-    answer->fresh = 0;
+    prompt_answer_insert(self, characters, count);
+    self->fresh = 0;
 }
 
-void prompt_answer_edit(PromptAnswer *answer, const InputEvent *input)
+void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
 {
     switch (input->key)
     {
@@ -60,9 +60,9 @@ void prompt_answer_edit(PromptAnswer *answer, const InputEvent *input)
             {
                 return;
             }
-            if (answer->cursor > 0)
+            if (self->cursor > 0)
             {
-                answer->cursor--;
+                self->cursor--;
             }
             break;
         case KEY_RIGHT:
@@ -70,28 +70,28 @@ void prompt_answer_edit(PromptAnswer *answer, const InputEvent *input)
             {
                 return;
             }
-            if (answer->cursor < answer->text.length)
+            if (self->cursor < self->text.length)
             {
-                answer->cursor++;
+                self->cursor++;
             }
             break;
         case KEY_HOME:
-            answer->cursor = 0;
+            self->cursor = 0;
             break;
         case KEY_END:
-            answer->cursor = answer->text.length;
+            self->cursor = self->text.length;
             break;
         case KEY_BACKSPACE:
-            if (answer->cursor > 0)
+            if (self->cursor > 0)
             {
-                intlist_remove_range(&answer->text, answer->cursor - 1, 1);
-                answer->cursor--;
+                intlist_remove_range(&self->text, self->cursor - 1, 1);
+                self->cursor--;
             }
             break;
         case KEY_DELETE:
-            if (answer->cursor < answer->text.length)
+            if (self->cursor < self->text.length)
             {
-                intlist_remove_range(&answer->text, answer->cursor, 1);
+                intlist_remove_range(&self->text, self->cursor, 1);
             }
             break;
         case KEY_CHARACTER:
@@ -100,18 +100,18 @@ void prompt_answer_edit(PromptAnswer *answer, const InputEvent *input)
             input_event_name(input, name, sizeof(name));
             if (strcmp(name, "C-k") == 0 || strcmp(name, "M-k") == 0)
             {
-                intlist_set_length(&answer->text, answer->cursor);
+                intlist_set_length(&self->text, self->cursor);
                 break;
             }
             if (input_event_has_ctrl(input) || input_event_has_alt(input))
             {
                 return;
             }
-            prompt_answer_type(answer, &input->character, 1);
+            prompt_answer_type(self, &input->character, 1);
             return;
         }
         default:
             return;
     }
-    answer->fresh = 0;
+    self->fresh = 0;
 }

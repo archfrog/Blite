@@ -93,25 +93,25 @@ typedef struct Editor
 } Editor;
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);
-void editor_free(Editor *editor);
+void editor_free(Editor *self);
 /*
  * Restores the session's buffers, windows and bookmarks, then opens the command line's files, the first of which is shown in the
  * current window, and then the global file's [startup] files. The session comes from `project` (NULL: no project file). The
  * command line's messages (such as problems with the configuration files) are shown on the status line with any of the editor's
  * own.
  */
-void editor_start(Editor *editor, const CommandLine *command_line, const ConfigFile *project);
-void editor_run(Editor *editor);
-void editor_dispatch(Editor *editor, InputEvent *input);
-void editor_request_quit(Editor *editor);
-void editor_change_colors(Editor *editor, const Theme *theme, ColorDepth depth);
+void editor_start(Editor *self, const CommandLine *command_line, const ConfigFile *project);
+void editor_run(Editor *self);
+void editor_dispatch(Editor *self, InputEvent *input);
+void editor_request_quit(Editor *self);
+void editor_change_colors(Editor *self, const Theme *theme, ColorDepth depth);
 /* Writes the session file (if sessions are on). Returns 0, or -1 with a message in *error (malloc'd). */
-int editor_save_session(Editor *editor, char **error);
-EditorWindow *editor_current_window(const Editor *editor);
-Document *editor_current_document(const Editor *editor);
+int editor_save_session(Editor *self, char **error);
+EditorWindow *editor_current_window(const Editor *self);
+Document *editor_current_document(const Editor *self);
 /* Replaces the scrap (takes ownership). */
-void editor_set_scrap(Editor *editor, Scrap *scrap);
-void editor_set_highlight(Editor *editor, Document *document, TextPosition start, TextPosition end);
-void editor_clear_highlight(Editor *editor);
+void editor_set_scrap(Editor *self, Scrap *scrap);
+void editor_set_highlight(Editor *self, Document *document, TextPosition start, TextPosition end);
+void editor_clear_highlight(Editor *self);
 
 #endif

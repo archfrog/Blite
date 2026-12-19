@@ -16,6 +16,6 @@ typedef struct CompiledPattern
 
 /* Compiles a BRIEF pattern (or plain text); NULL with *error set (static text) if it is invalid. */
 CompiledPattern *compiled_pattern_compile(const char *pattern, const SearchSettings *settings, const char **error);
-void compiled_pattern_free(CompiledPattern *pattern);
+void compiled_pattern_free(CompiledPattern *self);
 
 #endif

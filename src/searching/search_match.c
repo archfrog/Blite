@@ -2,18 +2,18 @@
 
 #include <stdlib.h>
 
-void search_match_free(SearchMatch *match)
+void search_match_free(SearchMatch *self)
 {
-    if (match == NULL)
+    if (self == NULL)
     {
         return;
     }
-    linelist_free(&match->group_texts);
-    intlist_free(&match->group_found);
-    free(match);
+    linelist_free(&self->group_texts);
+    intlist_free(&self->group_found);
+    free(self);
 }
 
-int search_match_is_empty(const SearchMatch *match)
+int search_match_is_empty(const SearchMatch *self)
 {
-    return match->start.line == match->end.line && match->start.index == match->end.index;
+    return self->start.line == self->end.line && self->start.index == self->end.index;
 }

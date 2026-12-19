@@ -7,78 +7,78 @@
 
 WindowManager *window_manager_new(EditorWindow *first_window)
 {
-    WindowManager *manager = mem_zalloc(sizeof(WindowManager));
-    manager->root = tile_node_new(first_window);
-    first_window->node = manager->root;
-    manager->current = first_window;
-    return manager;
+    WindowManager *self = mem_zalloc(sizeof(WindowManager));
+    self->root = tile_node_new(first_window);
+    first_window->node = self->root;
+    self->current = first_window;
+    return self;
 }
 
 WindowManager *window_manager_new_from_tree(TileNode *root, EditorWindow *current, int is_zoomed)
 {
-    WindowManager *manager = mem_zalloc(sizeof(WindowManager));
+    WindowManager *self = mem_zalloc(sizeof(WindowManager));
     root->parent = NULL;
     tile_node_attach_windows(root);
-    manager->root = root;
-    manager->current = current;
-    manager->is_zoomed = is_zoomed && !tile_node_is_leaf(root);
-    return manager;
+    self->root = root;
+    self->current = current;
+    self->is_zoomed = is_zoomed && !tile_node_is_leaf(root);
+    return self;
 }
 
-void window_manager_free(WindowManager *manager)
+void window_manager_free(WindowManager *self)
 {
-    if (manager == NULL)
+    if (self == NULL)
     {
         return;
     }
     PointerList windows;
     ptrlist_init(&windows);
-    window_manager_list_windows(manager, &windows);
+    window_manager_list_windows(self, &windows);
     for (int i = 0; i < windows.length; i++)
     {
         editor_window_free(windows.data[i]);
     }
     ptrlist_free(&windows);
-    tile_node_free(manager->root);
-    free(manager);
+    tile_node_free(self->root);
+    free(self);
 }
 
-int window_manager_has_single_window(const WindowManager *manager)
+int window_manager_has_single_window(const WindowManager *self)
 {
-    return tile_node_is_leaf(manager->root);
+    return tile_node_is_leaf(self->root);
 }
 
-void window_manager_list_windows(const WindowManager *manager, PointerList *windows)
+void window_manager_list_windows(const WindowManager *self, PointerList *windows)
 {
-    tile_node_collect_windows(manager->root, windows);
+    tile_node_collect_windows(self->root, windows);
 }
 
-void window_manager_separators(const WindowManager *manager, PointerList *separators)
+void window_manager_separators(const WindowManager *self, PointerList *separators)
 {
-    tile_node_collect_separators(manager->root, separators);
+    tile_node_collect_separators(self->root, separators);
 }
 
-void window_manager_layout(WindowManager *manager, int width, int height)
+void window_manager_layout(WindowManager *self, int width, int height)
 {
-    if (manager->is_zoomed)
+    if (self->is_zoomed)
     {
-        manager->current->x = 0;
-        manager->current->y = 0;
-        manager->current->width = width;
-        manager->current->height = height;
+        self->current->x = 0;
+        self->current->y = 0;
+        self->current->width = width;
+        self->current->height = height;
     }
     else
     {
-        tile_node_layout(manager->root, 0, 0, width, height);
+        tile_node_layout(self->root, 0, 0, width, height);
     }
 }
 
-EditorWindow *window_manager_window_at(const WindowManager *manager, int x, int y)
+EditorWindow *window_manager_window_at(const WindowManager *self, int x, int y)
 {
     EditorWindow *found = NULL;
     PointerList windows;
     ptrlist_init(&windows);
-    window_manager_list_windows(manager, &windows);
+    window_manager_list_windows(self, &windows);
     for (int i = 0; i < windows.length; i++)
     {
         EditorWindow *window = windows.data[i];
@@ -91,26 +91,26 @@ EditorWindow *window_manager_window_at(const WindowManager *manager, int x, int 
     return found;
 }
 
-EditorWindow *window_manager_neighbor(const WindowManager *manager, const EditorWindow *window, Direction direction)
+EditorWindow *window_manager_neighbor(const WindowManager *self, const EditorWindow *window, Direction direction)
 {
     int cursor_x = clamp(window->x + window->cursor_column - window->left_column, window->x, window->x + window->width - 1);
     int cursor_y = clamp(window->y + 1 + window->cursor_line - window->top_line, window->y, window->y + window->height - 1);
     switch (direction)
     {
         case DIRECTION_UP:
-            return window_manager_window_at(manager, cursor_x, window->y - 1);
+            return window_manager_window_at(self, cursor_x, window->y - 1);
         case DIRECTION_DOWN:
-            return window_manager_window_at(manager, cursor_x, window->y + window->height);
+            return window_manager_window_at(self, cursor_x, window->y + window->height);
         case DIRECTION_LEFT:
-            return window_manager_window_at(manager, window->x - 2, cursor_y);
+            return window_manager_window_at(self, window->x - 2, cursor_y);
         default:
-            return window_manager_window_at(manager, window->x + window->width + 1, cursor_y);
+            return window_manager_window_at(self, window->x + window->width + 1, cursor_y);
     }
 }
 
-TileNode *window_manager_split_at_edge(const WindowManager *manager, const EditorWindow *window, Direction edge)
+TileNode *window_manager_split_at_edge(const WindowManager *self, const EditorWindow *window, Direction edge)
 {
-    (void)manager;
+    (void)self;
     TileNode *child = window->node;
     TileNode *parent = child->parent;
     while (parent != NULL)
@@ -149,28 +149,28 @@ TileNode *window_manager_split_at_edge(const WindowManager *manager, const Edito
     return NULL;
 }
 
-int window_manager_can_split(const WindowManager *manager, Direction side)
+int window_manager_can_split(const WindowManager *self, Direction side)
 {
     if (side == DIRECTION_LEFT || side == DIRECTION_RIGHT)
     {
-        return manager->current->width >= 2 * MINIMUM_WINDOW_WIDTH + 1;
+        return self->current->width >= 2 * MINIMUM_WINDOW_WIDTH + 1;
     }
-    return manager->current->height >= 2 * MINIMUM_WINDOW_HEIGHT;
+    return self->current->height >= 2 * MINIMUM_WINDOW_HEIGHT;
 }
 
-void window_manager_split_current(WindowManager *manager, Direction side)
+void window_manager_split_current(WindowManager *self, Direction side)
 {
-    EditorWindow *old = manager->current;
+    EditorWindow *old = self->current;
     EditorWindow *created = editor_window_new(old->document);
     created->cursor_line = old->cursor_line;
     created->cursor_column = old->cursor_column;
     created->top_line = old->top_line;
     created->left_column = old->left_column;
     tile_node_split(old->node, created, side);
-    manager->current = created;
+    self->current = created;
 }
 
-void window_manager_remove(WindowManager *manager, EditorWindow *window)
+void window_manager_remove(WindowManager *self, EditorWindow *window)
 {
     TileNode *leaf = window->node;
     TileNode *parent = leaf->parent;
@@ -184,7 +184,7 @@ void window_manager_remove(WindowManager *manager, EditorWindow *window)
     if (grandparent == NULL)
     {
         sibling->parent = NULL;
-        manager->root = sibling;
+        self->root = sibling;
     }
     else
     {
@@ -194,18 +194,18 @@ void window_manager_remove(WindowManager *manager, EditorWindow *window)
     parent->second = NULL;
     tile_node_free(parent);
     tile_node_free(leaf);
-    if (manager->current == window)
+    if (self->current == window)
     {
-        manager->current = NULL;
+        self->current = NULL;
     }
     editor_window_free(window);
 }
 
-void window_manager_replace_document(WindowManager *manager, Document *document, Document *replacement)
+void window_manager_replace_document(WindowManager *self, Document *document, Document *replacement)
 {
     PointerList windows;
     ptrlist_init(&windows);
-    window_manager_list_windows(manager, &windows);
+    window_manager_list_windows(self, &windows);
     for (int i = 0; i < windows.length; i++)
     {
         EditorWindow *window = windows.data[i];

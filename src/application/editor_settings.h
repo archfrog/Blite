@@ -27,7 +27,7 @@ typedef struct EditorSettings
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
 } EditorSettings;
 
-void editor_settings_init(EditorSettings *settings);
+void editor_settings_init(EditorSettings *self);
 /*
  * Applies a configuration file's [settings] section (`file_name` names the file in messages):
  *
@@ -46,6 +46,6 @@ void editor_settings_init(EditorSettings *settings);
  * skipped and described in `problems` (short phrases such as "unknown setting tab-size", for the caller to put together); the
  * other settings still apply.
  */
-void editor_settings_read_section(EditorSettings *settings, const KeyValueSection *section, StringList *problems);
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, StringList *problems);
 
 #endif

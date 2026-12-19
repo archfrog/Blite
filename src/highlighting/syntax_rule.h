@@ -25,8 +25,8 @@ typedef struct SyntaxRule
 /* Takes ownership of the regexes. */
 SyntaxRule *syntax_rule_single(unsigned char attribute, Regex *pattern);
 SyntaxRule *syntax_rule_multi(unsigned char attribute, Regex *start, Regex *end, int state_bit);
-void syntax_rule_free(SyntaxRule *rule);
-int syntax_rule_is_multi_line(const SyntaxRule *rule);
-uint64_t syntax_rule_state_mask(const SyntaxRule *rule);
+void syntax_rule_free(SyntaxRule *self);
+int syntax_rule_is_multi_line(const SyntaxRule *self);
+uint64_t syntax_rule_state_mask(const SyntaxRule *self);
 
 #endif

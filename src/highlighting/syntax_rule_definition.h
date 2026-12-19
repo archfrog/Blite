@@ -15,7 +15,7 @@ typedef struct SyntaxRuleDefinition
 
 SyntaxRuleDefinition *syntax_rule_definition_single(SyntaxColor color, int ignore_case, const char *pattern);
 SyntaxRuleDefinition *syntax_rule_definition_multi(SyntaxColor color, int ignore_case, const char *start, const char *end);
-void syntax_rule_definition_free(SyntaxRuleDefinition *rule);
-int syntax_rule_definition_is_multi_line(const SyntaxRuleDefinition *rule);
+void syntax_rule_definition_free(SyntaxRuleDefinition *self);
+int syntax_rule_definition_is_multi_line(const SyntaxRuleDefinition *self);
 
 #endif

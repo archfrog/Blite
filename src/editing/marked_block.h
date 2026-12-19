@@ -21,11 +21,11 @@ typedef struct MarkedBlock
 
 /* Fills `block` from the window's mark; returns 0 if nothing is marked. */
 int marked_block_of(const EditorWindow *window, MarkedBlock *block);
-int marked_block_is_character_block(const MarkedBlock *block);
-int marked_block_first_line(const MarkedBlock *block);
-int marked_block_last_line(const MarkedBlock *block);
-int marked_block_contains_character(const MarkedBlock *block, int line, int index);
+int marked_block_is_character_block(const MarkedBlock *self);
+int marked_block_first_line(const MarkedBlock *self);
+int marked_block_last_line(const MarkedBlock *self);
+int marked_block_contains_character(const MarkedBlock *self, int line, int index);
 /* The number of characters (code points) in a character or line block, counting each line ending in it as one. */
-long long marked_block_character_count(const MarkedBlock *block, const Document *document);
+long long marked_block_character_count(const MarkedBlock *self, const Document *document);
 
 #endif

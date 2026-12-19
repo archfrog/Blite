@@ -12,33 +12,33 @@
 
 BlockCommands *block_commands_new(Editor *editor)
 {
-    BlockCommands *commands = mem_zalloc(sizeof(BlockCommands));
-    commands->editor = editor;
-    return commands;
+    BlockCommands *self = mem_zalloc(sizeof(BlockCommands));
+    self->editor = editor;
+    return self;
 }
 
-void block_commands_free(BlockCommands *commands)
+void block_commands_free(BlockCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
-void block_commands_register(BlockCommands *commands, Keymap *keymap)
+void block_commands_register(BlockCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "M-m", blocks_mark_inclusive, commands);
-    keymap_bind(keymap, "M-a", blocks_mark_non_inclusive, commands);
-    keymap_bind(keymap, "M-c", blocks_mark_columns, commands);
-    keymap_bind(keymap, "M-l", blocks_mark_lines, commands);
-    keymap_bind(keymap, "Pad+", blocks_copy, commands);
-    keymap_bind(keymap, "C-Ins", blocks_copy, commands);
-    keymap_bind(keymap, "Pad-", blocks_cut, commands);
-    keymap_bind(keymap, "S-Del", blocks_cut, commands);
-    keymap_bind(keymap, "Ins", blocks_paste, commands);
-    keymap_bind(keymap, "S-Ins", blocks_paste, commands);
+    keymap_bind(keymap, "M-m", blocks_mark_inclusive, self);
+    keymap_bind(keymap, "M-a", blocks_mark_non_inclusive, self);
+    keymap_bind(keymap, "M-c", blocks_mark_columns, self);
+    keymap_bind(keymap, "M-l", blocks_mark_lines, self);
+    keymap_bind(keymap, "Pad+", blocks_copy, self);
+    keymap_bind(keymap, "C-Ins", blocks_copy, self);
+    keymap_bind(keymap, "Pad-", blocks_cut, self);
+    keymap_bind(keymap, "S-Del", blocks_cut, self);
+    keymap_bind(keymap, "Ins", blocks_paste, self);
+    keymap_bind(keymap, "S-Ins", blocks_paste, self);
 }
 
-static void toggle_mark(BlockCommands *commands, MarkKind kind, const char *message)
+static void toggle_mark(BlockCommands *self, MarkKind kind, const char *message)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
     Mark *mark = document_mark(document);
@@ -78,10 +78,10 @@ void blocks_mark_lines(void *context)
     toggle_mark(context, MARK_LINE, "Line mark set.");
 }
 
-static MarkedBlock current_block(BlockCommands *commands)
+static MarkedBlock current_block(BlockCommands *self)
 {
     MarkedBlock block;
-    marked_block_of(command_window(commands->editor), &block);
+    marked_block_of(command_window(self->editor), &block);
     return block;
 }
 
@@ -132,18 +132,18 @@ static void column_slice(const IntList *line, int first, int last, int tab_width
     linelist_add_moved(lines, &slice);
 }
 
-static Scrap *scrap_of_current_line(BlockCommands *commands)
+static Scrap *scrap_of_current_line(BlockCommands *self)
 {
-    const IntList *line = editor_window_current_line(command_window(commands->editor));
+    const IntList *line = editor_window_current_line(command_window(self->editor));
     LineList lines;
     linelist_init(&lines);
     linelist_add(&lines, line->data, line->length);
     return scrap_of_lines(&lines);
 }
 
-static Scrap *scrap_of(BlockCommands *commands, const MarkedBlock *block)
+static Scrap *scrap_of(BlockCommands *self, const MarkedBlock *block)
 {
-    Document *document = command_document(commands->editor);
+    Document *document = command_document(self->editor);
     LineList lines;
     linelist_init(&lines);
     if (block->kind == MARK_LINE)
@@ -174,17 +174,17 @@ static Scrap *scrap_of(BlockCommands *commands, const MarkedBlock *block)
 
 void blocks_copy(void *context)
 {
-    BlockCommands *commands = context;
-    Editor *editor = commands->editor;
+    BlockCommands *self = context;
+    Editor *editor = self->editor;
     Document *document = command_document(editor);
     if (document_mark(document) == NULL)
     {
-        editor_set_scrap(editor, scrap_of_current_line(commands));
+        editor_set_scrap(editor, scrap_of_current_line(self));
         status_bar_show(&editor->status, "Line copied to scrap.");
         return;
     }
-    MarkedBlock block = current_block(commands);
-    editor_set_scrap(editor, scrap_of(commands, &block));
+    MarkedBlock block = current_block(self);
+    editor_set_scrap(editor, scrap_of(self, &block));
     document_clear_mark(document);
     status_bar_show(&editor->status, "Block copied to scrap.");
 }
@@ -195,19 +195,19 @@ void blocks_cut(void *context)
     {
         return;
     }
-    BlockCommands *commands = context;
-    Editor *editor = commands->editor;
+    BlockCommands *self = context;
+    Editor *editor = self->editor;
     Document *document = command_document(editor);
     if (document_mark(document) == NULL)
     {
-        editor_set_scrap(editor, scrap_of_current_line(commands));
+        editor_set_scrap(editor, scrap_of_current_line(self));
         editing_delete_line(editor->editing);
         status_bar_show(&editor->status, "Line deleted to scrap.");
         return;
     }
-    MarkedBlock block = current_block(commands);
-    editor_set_scrap(editor, scrap_of(commands, &block));
-    blocks_delete_block(commands);
+    MarkedBlock block = current_block(self);
+    editor_set_scrap(editor, scrap_of(self, &block));
+    blocks_delete_block(self);
     status_bar_show(&editor->status, "Block deleted to scrap.");
 }
 
@@ -245,15 +245,15 @@ static void delete_columns(Document *document, int line, int first, int last)
     }
 }
 
-void blocks_delete_block(BlockCommands *commands)
+void blocks_delete_block(BlockCommands *self)
 {
-    EditorWindow *window = command_window(commands->editor);
+    EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     if (document_mark(document) == NULL)
     {
         return;
     }
-    MarkedBlock block = current_block(commands);
+    MarkedBlock block = current_block(self);
     if (block.kind == MARK_LINE)
     {
         delete_lines(document, marked_block_first_line(&block), marked_block_last_line(&block));
@@ -336,8 +336,8 @@ void blocks_paste(void *context)
     {
         return;
     }
-    BlockCommands *commands = context;
-    Editor *editor = commands->editor;
+    BlockCommands *self = context;
+    Editor *editor = self->editor;
     Scrap *scrap = editor->scrap;
     if (scrap == NULL)
     {
@@ -363,10 +363,10 @@ void blocks_paste(void *context)
     status_bar_show(&editor->status, "Scrap inserted.");
 }
 
-void blocks_lines_of_block(BlockCommands *commands, BlockLines *block)
+void blocks_lines_of_block(BlockCommands *self, BlockLines *block)
 {
-    MarkedBlock marked = current_block(commands);
-    Scrap *scrap = scrap_of(commands, &marked);
+    MarkedBlock marked = current_block(self);
+    Scrap *scrap = scrap_of(self, &marked);
     linelist_init(&block->lines);
     if (!scrap_is_character_scrap(scrap))
     {
@@ -387,14 +387,14 @@ void blocks_lines_of_block(BlockCommands *commands, BlockLines *block)
     block->ends_with_line_ending = 0;
 }
 
-void blocks_indent_block(BlockCommands *commands, int direction)
+void blocks_indent_block(BlockCommands *self, int direction)
 {
-    if (!command_can_change(commands->editor))
+    if (!command_can_change(self->editor))
     {
         return;
     }
-    Document *document = command_document(commands->editor);
-    MarkedBlock block = current_block(commands);
+    Document *document = command_document(self->editor);
+    MarkedBlock block = current_block(self);
     int first = marked_block_first_line(&block);
     int last = marked_block_last_line(&block);
     if (marked_block_is_character_block(&block) && block.end.index == 0 && last > first)
@@ -465,20 +465,20 @@ static void change_case_of_range(Document *document, int line, int start, int en
     intlist_free(&converted);
 }
 
-void blocks_change_case(BlockCommands *commands, int to_upper)
+void blocks_change_case(BlockCommands *self, int to_upper)
 {
-    if (!command_can_change(commands->editor))
+    if (!command_can_change(self->editor))
     {
         return;
     }
-    EditorWindow *window = command_window(commands->editor);
+    EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     if (document_mark(document) == NULL)
     {
         change_case_of_range(document, window->cursor_line, 0, editor_window_current_line(window)->length, to_upper);
         return;
     }
-    MarkedBlock block = current_block(commands);
+    MarkedBlock block = current_block(self);
     for (int line = marked_block_first_line(&block); line <= marked_block_last_line(&block) && line < document_line_count(document); line++)
     {
         if (block.kind == MARK_LINE)

@@ -16,11 +16,11 @@ typedef struct InputQueue
     KeystrokeRecorder recorder;
 } InputQueue;
 
-void input_queue_init(InputQueue *queue, Terminal *terminal);
-void input_queue_free(InputQueue *queue);
+void input_queue_init(InputQueue *self, Terminal *terminal);
+void input_queue_free(InputQueue *self);
 /* Plays these keystrokes before reading more input (copies them). */
-void input_queue_play_back(InputQueue *queue, const EventList *keystrokes);
+void input_queue_play_back(InputQueue *self, const EventList *keystrokes);
 /* The next event; the caller owns it (input_event_dispose). */
-InputEvent input_queue_next(InputQueue *queue);
+InputEvent input_queue_next(InputQueue *self);
 
 #endif

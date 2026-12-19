@@ -8,93 +8,93 @@
 #include "memory.h"
 #include "utf8.h"
 
-void sb_init(StringBuilder *sb)
+void sb_init(StringBuilder *self)
 {
-    sb->data = NULL;
-    sb->length = 0;
-    sb->capacity = 0;
+    self->data = NULL;
+    self->length = 0;
+    self->capacity = 0;
 }
 
-void sb_free(StringBuilder *sb)
+void sb_free(StringBuilder *self)
 {
-    free(sb->data);
-    sb_init(sb);
+    free(self->data);
+    sb_init(self);
 }
 
-void sb_clear(StringBuilder *sb)
+void sb_clear(StringBuilder *self)
 {
-    sb->length = 0;
-    if (sb->data != NULL)
+    self->length = 0;
+    if (self->data != NULL)
     {
-        sb->data[0] = '\0';
+        self->data[0] = '\0';
     }
 }
 
-static void reserve(StringBuilder *sb, size_t extra)
+static void reserve(StringBuilder *self, size_t extra)
 {
-    size_t needed = sb->length + extra + 1;
-    if (needed <= sb->capacity)
+    size_t needed = self->length + extra + 1;
+    if (needed <= self->capacity)
     {
         return;
     }
-    size_t capacity = sb->capacity < 32 ? 32 : sb->capacity;
+    size_t capacity = self->capacity < 32 ? 32 : self->capacity;
     while (capacity < needed)
     {
         capacity *= 2;
     }
-    sb->data = mem_realloc(sb->data, capacity);
-    sb->capacity = capacity;
+    self->data = mem_realloc(self->data, capacity);
+    self->capacity = capacity;
 }
 
-void sb_append_n(StringBuilder *sb, const char *text, size_t length)
+void sb_append_n(StringBuilder *self, const char *text, size_t length)
 {
-    reserve(sb, length);
-    memcpy(sb->data + sb->length, text, length);
-    sb->length += length;
-    sb->data[sb->length] = '\0';
+    reserve(self, length);
+    memcpy(self->data + self->length, text, length);
+    self->length += length;
+    self->data[self->length] = '\0';
 }
 
-void sb_append(StringBuilder *sb, const char *text)
+void sb_append(StringBuilder *self, const char *text)
 {
-    sb_append_n(sb, text, strlen(text));
+    sb_append_n(self, text, strlen(text));
 }
 
-void sb_append_char(StringBuilder *sb, char character)
+void sb_append_char(StringBuilder *self, char character)
 {
-    reserve(sb, 1);
-    sb->data[sb->length++] = character;
-    sb->data[sb->length] = '\0';
+    reserve(self, 1);
+    self->data[self->length++] = character;
+    self->data[self->length] = '\0';
 }
 
-void sb_append_repeat(StringBuilder *sb, char character, int count)
+void sb_append_repeat(StringBuilder *self, char character, int count)
 {
     for (int i = 0; i < count; i++)
     {
-        sb_append_char(sb, character);
+        sb_append_char(self, character);
     }
 }
 
-void sb_append_code_point(StringBuilder *sb, int code_point)
+void sb_append_code_point(StringBuilder *self, int code_point)
 {
     char buffer[4];
     int length = utf8_encode(code_point, buffer);
-    sb_append_n(sb, buffer, (size_t)length);
+    sb_append_n(self, buffer, (size_t)length);
 }
 
-void sb_append_code_points(StringBuilder *sb, const int *code_points, int count)
+void sb_append_code_points(StringBuilder *self, const int *code_points, int count)
 {
     for (int i = 0; i < count; i++)
     {
-        sb_append_code_point(sb, code_points[i]);
+        sb_append_code_point(self, code_points[i]);
     }
 }
 
-void sb_append_int(StringBuilder *sb, long value)
+void sb_append_int(StringBuilder *self, long value)
 {
-    sb_append_format(sb, "%ld", value);
+    sb_append_format(self, "%ld", value);
 }
 
-void sb_append_format(StringBuilder *sb, const char *format, ...)
+void sb_append_format(StringBuilder *self, const char *format, ...)
 {
     va_list arguments;
     va_start(arguments, format);
@@ -104,38 +104,38 @@ void sb_append_format(StringBuilder *sb, const char *format, ...)
     va_end(copy);
     if (length > 0)
     {
-        reserve(sb, (size_t)length);
-        vsnprintf(sb->data + sb->length, (size_t)length + 1, format, arguments);
-        sb->length += (size_t)length;
+        reserve(self, (size_t)length);
+        vsnprintf(self->data + self->length, (size_t)length + 1, format, arguments);
+        self->length += (size_t)length;
     }
     va_end(arguments);
 }
 
-void sb_truncate(StringBuilder *sb, size_t length)
+void sb_truncate(StringBuilder *self, size_t length)
 {
-    if (length < sb->length)
+    if (length < self->length)
     {
-        sb->length = length;
-        sb->data[length] = '\0';
+        self->length = length;
+        self->data[length] = '\0';
     }
 }
 
-const char *sb_text(const StringBuilder *sb)
+const char *sb_text(const StringBuilder *self)
 {
-    if (sb->data == NULL)
+    if (self->data == NULL)
     {
         return "";
     }
-    return sb->data;
+    return self->data;
 }
 
-char *sb_take(StringBuilder *sb)
+char *sb_take(StringBuilder *self)
 {
-    char *text = sb->data;
+    char *text = self->data;
     if (text == NULL)
     {
         text = mem_strdup("");
     }
-    sb_init(sb);
+    sb_init(self);
     return text;
 }

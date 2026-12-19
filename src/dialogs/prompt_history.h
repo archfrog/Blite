@@ -11,9 +11,9 @@ typedef struct PromptHistory
     StringList kinds;
 } PromptHistory;
 
-void prompt_history_init(PromptHistory *history);
-void prompt_history_free(PromptHistory *history);
-StringList *prompt_history_for(PromptHistory *history, const char *kind);
-void prompt_history_add(PromptHistory *history, const char *kind, const char *answer);
+void prompt_history_init(PromptHistory *self);
+void prompt_history_free(PromptHistory *self);
+StringList *prompt_history_for(PromptHistory *self, const char *kind);
+void prompt_history_add(PromptHistory *self, const char *kind, const char *answer);
 
 #endif

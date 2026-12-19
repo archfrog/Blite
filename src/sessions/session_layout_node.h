@@ -28,8 +28,8 @@ SessionLayoutNode *session_layout_node_new_split(int side_by_side, double ratio,
 SessionLayoutNode *session_layout_node_new_window(const char *full_path, int line, int column, int top_line, int left_column,
                                                   int is_current);
 /* Frees the node and its children. */
-void session_layout_node_free(SessionLayoutNode *node);
+void session_layout_node_free(SessionLayoutNode *self);
 /* The number of windows in the tree. */
-int session_layout_node_window_count(const SessionLayoutNode *node);
+int session_layout_node_window_count(const SessionLayoutNode *self);
 
 #endif

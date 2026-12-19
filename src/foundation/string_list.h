@@ -9,17 +9,17 @@ typedef struct StringList
     int capacity;
 } StringList;
 
-void strlist_init(StringList *list);
-void strlist_free(StringList *list);
-void strlist_clear(StringList *list);
+void strlist_init(StringList *self);
+void strlist_free(StringList *self);
+void strlist_clear(StringList *self);
 /* Adds a copy of `text`. */
-void strlist_add(StringList *list, const char *text);
+void strlist_add(StringList *self, const char *text);
 /* Adds `text` itself; the list frees it later. */
-void strlist_add_owned(StringList *list, char *text);
-void strlist_insert(StringList *list, int index, const char *text);
-void strlist_remove_at(StringList *list, int index);
-int strlist_index_of(const StringList *list, const char *text);
-void strlist_sort(StringList *list, int (*compare)(const char *a, const char *b));
+void strlist_add_owned(StringList *self, char *text);
+void strlist_insert(StringList *self, int index, const char *text);
+void strlist_remove_at(StringList *self, int index);
+int strlist_index_of(const StringList *self, const char *text);
+void strlist_sort(StringList *self, int (*compare)(const char *a, const char *b));
 /* Ordinal (byte-wise) comparison, the default sort order. */
 int strlist_compare_ordinal(const char *a, const char *b);
 

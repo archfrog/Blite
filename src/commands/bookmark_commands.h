@@ -10,10 +10,10 @@ typedef struct BookmarkCommands
 } BookmarkCommands;
 
 BookmarkCommands *bookmark_commands_new(Editor *editor);
-void bookmark_commands_free(BookmarkCommands *commands);
-void bookmark_commands_register(BookmarkCommands *commands, Keymap *keymap);
+void bookmark_commands_free(BookmarkCommands *self);
+void bookmark_commands_register(BookmarkCommands *self, Keymap *keymap);
 
-void bookmarks_drop(BookmarkCommands *commands, int number);
+void bookmarks_drop(BookmarkCommands *self, int number);
 void bookmarks_jump(void *context);
 
 #endif

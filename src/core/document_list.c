@@ -10,12 +10,12 @@
 
 DocumentList *document_list_new(DocumentHost *host, SyntaxHighlighter *highlighter, const EditorSettings *settings)
 {
-    DocumentList *list = mem_zalloc(sizeof(DocumentList));
-    ptrlist_init(&list->documents);
-    list->host = host;
-    list->highlighter = highlighter;
-    list->settings = settings;
-    return list;
+    DocumentList *self = mem_zalloc(sizeof(DocumentList));
+    ptrlist_init(&self->documents);
+    self->host = host;
+    self->highlighter = highlighter;
+    self->settings = settings;
+    return self;
 }
 
 static void free_document(void *document)
@@ -23,30 +23,30 @@ static void free_document(void *document)
     document_free(document);
 }
 
-void document_list_free(DocumentList *list)
+void document_list_free(DocumentList *self)
 {
-    if (list == NULL)
+    if (self == NULL)
     {
         return;
     }
-    ptrlist_clear_with(&list->documents, free_document);
-    ptrlist_free(&list->documents);
-    free(list);
+    ptrlist_clear_with(&self->documents, free_document);
+    ptrlist_free(&self->documents);
+    free(self);
 }
 
-int document_list_count(const DocumentList *list)
+int document_list_count(const DocumentList *self)
 {
-    return list->documents.length;
+    return self->documents.length;
 }
 
-Document *document_list_get(const DocumentList *list, int index)
+Document *document_list_get(const DocumentList *self, int index)
 {
-    return list->documents.data[index];
+    return self->documents.data[index];
 }
 
-int document_list_index_of(const DocumentList *list, const Document *document)
+int document_list_index_of(const DocumentList *self, const Document *document)
 {
-    return ptrlist_index_of(&list->documents, document);
+    return ptrlist_index_of(&self->documents, document);
 }
 
 char *document_list_new_file_message(const char *file_name)
@@ -59,21 +59,21 @@ char *document_list_new_file_message(const char *file_name)
     return sb_take(&message);
 }
 
-Document *document_list_create_empty(DocumentList *list)
+Document *document_list_create_empty(DocumentList *self)
 {
-    Document *document = document_new(list->host, list->settings->tab_width, list->settings->use_tabs);
-    syntax_highlighter_attach(list->highlighter, document);
-    ptrlist_add(&list->documents, document);
+    Document *document = document_new(self->host, self->settings->tab_width, self->settings->use_tabs);
+    syntax_highlighter_attach(self->highlighter, document);
+    ptrlist_add(&self->documents, document);
     return document;
 }
 
-Document *document_list_find(const DocumentList *list, const char *file_name)
+Document *document_list_find(const DocumentList *self, const char *file_name)
 {
     char *path = fs_full_path(file_name);
     Document *found = NULL;
-    for (int i = 0; i < list->documents.length && found == NULL; i++)
+    for (int i = 0; i < self->documents.length && found == NULL; i++)
     {
-        Document *document = list->documents.data[i];
+        Document *document = self->documents.data[i];
         const char *full = document_full_path(document);
         if (full[0] != '\0' && file_names_same_path(full, path))
         {
@@ -84,15 +84,15 @@ Document *document_list_find(const DocumentList *list, const char *file_name)
     return found;
 }
 
-Document *document_list_open(DocumentList *list, const char *file_name, int *new_file, char **error)
+Document *document_list_open(DocumentList *self, const char *file_name, int *new_file, char **error)
 {
     *new_file = 0;
-    Document *open = document_list_find(list, file_name);
+    Document *open = document_list_find(self, file_name);
     if (open != NULL)
     {
         return open;
     }
-    Document *document = document_new(list->host, list->settings->tab_width, list->settings->use_tabs);
+    Document *document = document_new(self->host, self->settings->tab_width, self->settings->use_tabs);
     const char *reason = NULL;
     if (document_load(document, file_name, &reason) != 0)
     {
@@ -105,19 +105,19 @@ Document *document_list_open(DocumentList *list, const char *file_name, int *new
         document_free(document);
         return NULL;
     }
-    syntax_highlighter_attach(list->highlighter, document);
-    ptrlist_add(&list->documents, document);
+    syntax_highlighter_attach(self->highlighter, document);
+    ptrlist_add(&self->documents, document);
     *new_file = document_is_new(document);
     return document;
 }
 
-int document_list_open_matching(DocumentList *list, const char *specification, PointerList *opened, StringList *messages, char **error)
+int document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error)
 {
     char *name = file_names_expand_home(specification);
     int new_file;
     if (!wildcards_has_wildcards(name) || fs_file_exists(name))
     {
-        Document *document = document_list_open(list, name, &new_file, error);
+        Document *document = document_list_open(self, name, &new_file, error);
         if (document == NULL)
         {
             free(name);
@@ -148,7 +148,7 @@ int document_list_open_matching(DocumentList *list, const char *specification, P
     }
     for (int i = 0; i < matches.length; i++)
     {
-        Document *document = document_list_open(list, matches.data[i], &new_file, error);
+        Document *document = document_list_open(self, matches.data[i], &new_file, error);
         if (document == NULL)
         {
             strlist_free(&matches);
@@ -160,35 +160,35 @@ int document_list_open_matching(DocumentList *list, const char *specification, P
     return 1;
 }
 
-void document_list_remove(DocumentList *list, Document *document)
+void document_list_remove(DocumentList *self, Document *document)
 {
-    ptrlist_remove_at(&list->documents, ptrlist_index_of(&list->documents, document));
+    ptrlist_remove_at(&self->documents, ptrlist_index_of(&self->documents, document));
 }
 
-Document *document_list_neighbor(const DocumentList *list, const Document *document, int step)
+Document *document_list_neighbor(const DocumentList *self, const Document *document, int step)
 {
-    int count = list->documents.length;
-    int index = (ptrlist_index_of(&list->documents, document) + step + count) % count;
-    return list->documents.data[index];
+    int count = self->documents.length;
+    int index = (ptrlist_index_of(&self->documents, document) + step + count) % count;
+    return self->documents.data[index];
 }
 
-void document_list_in_list_order(const DocumentList *list, Document *first, PointerList *ordered)
+void document_list_in_list_order(const DocumentList *self, Document *first, PointerList *ordered)
 {
     ptrlist_add(ordered, first);
-    for (int i = 0; i < list->documents.length; i++)
+    for (int i = 0; i < self->documents.length; i++)
     {
-        if (list->documents.data[i] != first)
+        if (self->documents.data[i] != first)
         {
-            ptrlist_add(ordered, list->documents.data[i]);
+            ptrlist_add(ordered, self->documents.data[i]);
         }
     }
 }
 
-void document_list_modified(const DocumentList *list, PointerList *modified)
+void document_list_modified(const DocumentList *self, PointerList *modified)
 {
-    for (int i = 0; i < list->documents.length; i++)
+    for (int i = 0; i < self->documents.length; i++)
     {
-        Document *document = list->documents.data[i];
+        Document *document = self->documents.data[i];
         if (document_is_modified(document))
         {
             ptrlist_add(modified, document);

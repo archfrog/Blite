@@ -19,10 +19,10 @@ struct UndoHistory
 
 UndoHistory *undo_history_new(void)
 {
-    UndoHistory *history = mem_zalloc(sizeof(UndoHistory));
-    ptrlist_init(&history->undo_steps);
-    ptrlist_init(&history->redo_steps);
-    return history;
+    UndoHistory *self = mem_zalloc(sizeof(UndoHistory));
+    ptrlist_init(&self->undo_steps);
+    ptrlist_init(&self->redo_steps);
+    return self;
 }
 
 static void free_step(void *step)
@@ -30,38 +30,38 @@ static void free_step(void *step)
     undo_step_free(step);
 }
 
-void undo_history_free(UndoHistory *history)
+void undo_history_free(UndoHistory *self)
 {
-    if (history == NULL)
+    if (self == NULL)
     {
         return;
     }
-    ptrlist_clear_with(&history->undo_steps, free_step);
-    ptrlist_clear_with(&history->redo_steps, free_step);
-    ptrlist_free(&history->undo_steps);
-    ptrlist_free(&history->redo_steps);
-    free(history);
+    ptrlist_clear_with(&self->undo_steps, free_step);
+    ptrlist_clear_with(&self->redo_steps, free_step);
+    ptrlist_free(&self->undo_steps);
+    ptrlist_free(&self->redo_steps);
+    free(self);
 }
 
-int undo_history_is_modified(const UndoHistory *history)
+int undo_history_is_modified(const UndoHistory *self)
 {
-    return history->current_state_id != history->saved_state_id;
+    return self->current_state_id != self->saved_state_id;
 }
 
-void undo_history_mark_saved(UndoHistory *history)
+void undo_history_mark_saved(UndoHistory *self)
 {
-    history->saved_state_id = history->current_state_id;
+    self->saved_state_id = self->current_state_id;
 }
 
-void undo_history_mark_unsaved(UndoHistory *history)
+void undo_history_mark_unsaved(UndoHistory *self)
 {
-    history->saved_state_id = -1;
+    self->saved_state_id = -1;
 }
 
-void undo_history_record(UndoHistory *history, EditOperation *operation, int command_sequence, CursorPosition cursor_before)
+void undo_history_record(UndoHistory *self, EditOperation *operation, int command_sequence, CursorPosition cursor_before)
 {
-    ptrlist_clear_with(&history->redo_steps, free_step);
-    UndoStep *last = ptrlist_last(&history->undo_steps);
+    ptrlist_clear_with(&self->redo_steps, free_step);
+    UndoStep *last = ptrlist_last(&self->undo_steps);
     UndoStep *step;
     if (last != NULL && command_sequence != 0 && last->command_sequence == command_sequence)
     {
@@ -71,40 +71,40 @@ void undo_history_record(UndoHistory *history, EditOperation *operation, int com
     {
         next_step_id++;
         step = undo_step_new(next_step_id, command_sequence, cursor_before);
-        ptrlist_add(&history->undo_steps, step);
-        if (history->undo_steps.length > MAX_STEPS)
+        ptrlist_add(&self->undo_steps, step);
+        if (self->undo_steps.length > MAX_STEPS)
         {
             for (int i = 0; i < STEPS_DROPPED_WHEN_FULL; i++)
             {
-                undo_step_free(ptrlist_remove_at(&history->undo_steps, 0));
+                undo_step_free(ptrlist_remove_at(&self->undo_steps, 0));
             }
         }
     }
     ptrlist_add(&step->operations, operation);
-    history->current_state_id = step->id;
+    self->current_state_id = step->id;
 }
 
-UndoStep *undo_history_take_undo(UndoHistory *history)
+UndoStep *undo_history_take_undo(UndoHistory *self)
 {
-    if (history->undo_steps.length == 0)
+    if (self->undo_steps.length == 0)
     {
         return NULL;
     }
-    UndoStep *step = ptrlist_remove_at(&history->undo_steps, history->undo_steps.length - 1);
-    ptrlist_add(&history->redo_steps, step);
-    UndoStep *previous = ptrlist_last(&history->undo_steps);
-    history->current_state_id = previous != NULL ? previous->id : 0;
+    UndoStep *step = ptrlist_remove_at(&self->undo_steps, self->undo_steps.length - 1);
+    ptrlist_add(&self->redo_steps, step);
+    UndoStep *previous = ptrlist_last(&self->undo_steps);
+    self->current_state_id = previous != NULL ? previous->id : 0;
     return step;
 }
 
-UndoStep *undo_history_take_redo(UndoHistory *history)
+UndoStep *undo_history_take_redo(UndoHistory *self)
 {
-    if (history->redo_steps.length == 0)
+    if (self->redo_steps.length == 0)
     {
         return NULL;
     }
-    UndoStep *step = ptrlist_remove_at(&history->redo_steps, history->redo_steps.length - 1);
-    ptrlist_add(&history->undo_steps, step);
-    history->current_state_id = step->id;
+    UndoStep *step = ptrlist_remove_at(&self->redo_steps, self->redo_steps.length - 1);
+    ptrlist_add(&self->undo_steps, step);
+    self->current_state_id = step->id;
     return step;
 }

@@ -34,24 +34,24 @@ struct RoutineFinder
     PointerList general_patterns; /* Regex*, owned */
 };
 
-static void add_general_pattern(RoutineFinder *finder, const char *pattern)
+static void add_general_pattern(RoutineFinder *self, const char *pattern)
 {
     Regex *regex = posix_regex_compile(pattern, 0);
     if (regex != NULL)
     {
-        ptrlist_add(&finder->general_patterns, regex);
+        ptrlist_add(&self->general_patterns, regex);
     }
 }
 
 RoutineFinder *routine_finder_new(SyntaxHighlighter *highlighter)
 {
-    RoutineFinder *finder = mem_zalloc(sizeof(RoutineFinder));
-    finder->highlighter = highlighter;
-    ptrlist_init(&finder->general_patterns);
-    add_general_pattern(finder, routine_keyword_pattern);
-    add_general_pattern(finder, routine_c_style_pattern);
-    add_general_pattern(finder, routine_qualified_pattern);
-    return finder;
+    RoutineFinder *self = mem_zalloc(sizeof(RoutineFinder));
+    self->highlighter = highlighter;
+    ptrlist_init(&self->general_patterns);
+    add_general_pattern(self, routine_keyword_pattern);
+    add_general_pattern(self, routine_c_style_pattern);
+    add_general_pattern(self, routine_qualified_pattern);
+    return self;
 }
 
 static void free_regex(void *regex)
@@ -59,15 +59,15 @@ static void free_regex(void *regex)
     regex_free(regex);
 }
 
-void routine_finder_free(RoutineFinder *finder)
+void routine_finder_free(RoutineFinder *self)
 {
-    if (finder == NULL)
+    if (self == NULL)
     {
         return;
     }
-    ptrlist_clear_with(&finder->general_patterns, free_regex);
-    ptrlist_free(&finder->general_patterns);
-    free(finder);
+    ptrlist_clear_with(&self->general_patterns, free_regex);
+    ptrlist_free(&self->general_patterns);
+    free(self);
 }
 
 static int starts_with_comment(const IntList *text)
@@ -107,10 +107,10 @@ static int is_blank(int character)
 }
 
 /* The declaration: the line without indentation, tabs expanded, a trailing "{" removed; with its colors. */
-static void declaration(RoutineFinder *finder, Document *document, int line, Routine *routine)
+static void declaration(RoutineFinder *self, Document *document, int line, Routine *routine)
 {
     const IntList *text = document_line(document, line);
-    unsigned char *line_colors = syntax_highlighter_colors_of_line(finder->highlighter, document, line);
+    unsigned char *line_colors = syntax_highlighter_colors_of_line(self->highlighter, document, line);
     IntList characters;
     IntList colors;
     intlist_init(&characters);
@@ -167,7 +167,7 @@ static void declaration(RoutineFinder *finder, Document *document, int line, Rou
     intlist_free(&colors);
 }
 
-static Routine *match_line(RoutineFinder *finder, Document *document, int line, const PointerList *patterns)
+static Routine *match_line(RoutineFinder *self, Document *document, int line, const PointerList *patterns)
 {
     const IntList *text = document_line(document, line);
     for (int i = 0; i < patterns->length; i++)
@@ -199,13 +199,13 @@ static Routine *match_line(RoutineFinder *finder, Document *document, int line, 
         routine->line = line;
         routine->index = index;
         routine->name = utf8_from_code_points(text->data + name_start, name_end - name_start);
-        declaration(finder, document, line, routine);
+        declaration(self, document, line, routine);
         return routine;
     }
     return NULL;
 }
 
-void routine_finder_find(RoutineFinder *finder, Document *document, PointerList *routines)
+void routine_finder_find(RoutineFinder *self, Document *document, PointerList *routines)
 {
     PointerList patterns;
     ptrlist_init(&patterns);
@@ -217,7 +217,7 @@ void routine_finder_find(RoutineFinder *finder, Document *document, PointerList 
             ptrlist_add(&patterns, syntax->extra_routine_patterns.data[i]);
         }
     }
-    const PointerList *main = syntax != NULL && syntax->routine_patterns.length > 0 ? &syntax->routine_patterns : &finder->general_patterns;
+    const PointerList *main = syntax != NULL && syntax->routine_patterns.length > 0 ? &syntax->routine_patterns : &self->general_patterns;
     for (int i = 0; i < main->length; i++)
     {
         ptrlist_add(&patterns, main->data[i]);
@@ -225,11 +225,11 @@ void routine_finder_find(RoutineFinder *finder, Document *document, PointerList 
     for (int line = 0; line < document_line_count(document); line++)
     {
         if (starts_with_comment(document_line(document, line)) ||
-            syntax_highlighter_starts_inside_construct(finder->highlighter, document, line))
+            syntax_highlighter_starts_inside_construct(self->highlighter, document, line))
         {
             continue;
         }
-        Routine *routine = match_line(finder, document, line, &patterns);
+        Routine *routine = match_line(self, document, line, &patterns);
         if (routine != NULL)
         {
             ptrlist_add(routines, routine);

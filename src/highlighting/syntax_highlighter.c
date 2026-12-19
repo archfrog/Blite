@@ -28,60 +28,60 @@ typedef struct PaintSpan
 
 SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, int enabled)
 {
-    SyntaxHighlighter *highlighter = mem_zalloc(sizeof(SyntaxHighlighter));
-    highlighter->library = library;
-    highlighter->screen = screen;
-    highlighter->mapper = mapper;
-    highlighter->enabled = enabled;
-    return highlighter;
+    SyntaxHighlighter *self = mem_zalloc(sizeof(SyntaxHighlighter));
+    self->library = library;
+    self->screen = screen;
+    self->mapper = mapper;
+    self->enabled = enabled;
+    return self;
 }
 
-void syntax_highlighter_free(SyntaxHighlighter *highlighter)
+void syntax_highlighter_free(SyntaxHighlighter *self)
 {
-    free(highlighter);
+    free(self);
 }
 
-SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *highlighter)
+SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *self)
 {
-    return highlighter->library;
+    return self->library;
 }
 
-int syntax_highlighter_enabled(const SyntaxHighlighter *highlighter)
+int syntax_highlighter_enabled(const SyntaxHighlighter *self)
 {
-    return highlighter->enabled;
+    return self->enabled;
 }
 
-void syntax_highlighter_set_enabled(SyntaxHighlighter *highlighter, int enabled)
+void syntax_highlighter_set_enabled(SyntaxHighlighter *self, int enabled)
 {
-    highlighter->enabled = enabled;
+    self->enabled = enabled;
 }
 
-void syntax_highlighter_recolor(SyntaxHighlighter *highlighter, SyntaxColorMapper mapper)
+void syntax_highlighter_recolor(SyntaxHighlighter *self, SyntaxColorMapper mapper)
 {
-    highlighter->mapper = mapper;
-    highlighter->has_trailing_whitespace_attribute = 0;
-    syntax_library_forget_compiled_rules(highlighter->library);
+    self->mapper = mapper;
+    self->has_trailing_whitespace_attribute = 0;
+    syntax_library_forget_compiled_rules(self->library);
 }
 
-void syntax_highlighter_attach(SyntaxHighlighter *highlighter, Document *document)
+void syntax_highlighter_attach(SyntaxHighlighter *self, Document *document)
 {
     const char *name = document_file_name(document)[0] == '\0' ? "noname" : document_file_name(document);
     const IntList *first_line = document_line(document, 0);
-    SyntaxDefinition *syntax = syntax_library_detect(highlighter->library, name, first_line->data, first_line->length);
+    SyntaxDefinition *syntax = syntax_library_detect(self->library, name, first_line->data, first_line->length);
     highlight_state_attach(document_highlight(document), syntax);
 }
 
-const char *syntax_highlighter_name_for(const SyntaxHighlighter *highlighter, Document *document)
+const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document *document)
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
-    if (syntax == NULL || !highlighter->enabled)
+    if (syntax == NULL || !self->enabled)
     {
         return "none";
     }
     return syntax->name;
 }
 
-static PointerList *compile_rules(SyntaxHighlighter *highlighter, SyntaxDefinition *syntax)
+static PointerList *compile_rules(SyntaxHighlighter *self, SyntaxDefinition *syntax)
 {
     PointerList *rules = mem_alloc(sizeof(PointerList));
     ptrlist_init(rules);
@@ -89,8 +89,8 @@ static PointerList *compile_rules(SyntaxHighlighter *highlighter, SyntaxDefiniti
     for (int i = 0; i < syntax->rule_definitions.length; i++)
     {
         SyntaxRuleDefinition *definition = syntax->rule_definitions.data[i];
-        char *sequence = syntax_color_mapper_sequence(&highlighter->mapper, &definition->color);
-        unsigned char attribute = screen_add_attribute(highlighter->screen, sequence);
+        char *sequence = syntax_color_mapper_sequence(&self->mapper, &definition->color);
+        unsigned char attribute = screen_add_attribute(self->screen, sequence);
         free(sequence);
         if (syntax_rule_definition_is_multi_line(definition))
         {
@@ -117,11 +117,11 @@ static PointerList *compile_rules(SyntaxHighlighter *highlighter, SyntaxDefiniti
     return rules;
 }
 
-static PointerList *rules_of(SyntaxHighlighter *highlighter, SyntaxDefinition *syntax)
+static PointerList *rules_of(SyntaxHighlighter *self, SyntaxDefinition *syntax)
 {
     if (syntax->compiled_rules == NULL)
     {
-        syntax->compiled_rules = compile_rules(highlighter, syntax);
+        syntax->compiled_rules = compile_rules(self, syntax);
     }
     return syntax->compiled_rules;
 }
@@ -291,17 +291,17 @@ static uint64_t state_at_line(Document *document, const PointerList *rules, int 
 }
 
 /* The color of trailing whitespace: nano's ",green" (a green background), registered with the screen on first use. */
-static unsigned char trailing_whitespace_attribute(SyntaxHighlighter *highlighter)
+static unsigned char trailing_whitespace_attribute(SyntaxHighlighter *self)
 {
-    if (!highlighter->has_trailing_whitespace_attribute)
+    if (!self->has_trailing_whitespace_attribute)
     {
         SyntaxColor color = syntax_color_parse(",green");
-        char *sequence = syntax_color_mapper_sequence(&highlighter->mapper, &color);
-        highlighter->trailing_whitespace_attribute = screen_add_attribute(highlighter->screen, sequence);
-        highlighter->has_trailing_whitespace_attribute = 1;
+        char *sequence = syntax_color_mapper_sequence(&self->mapper, &color);
+        self->trailing_whitespace_attribute = screen_add_attribute(self->screen, sequence);
+        self->has_trailing_whitespace_attribute = 1;
         free(sequence);
     }
-    return highlighter->trailing_whitespace_attribute;
+    return self->trailing_whitespace_attribute;
 }
 
 /* Where the spaces and tabs at the end of a line start; the line's length if there are none. */
@@ -316,20 +316,20 @@ static int trailing_whitespace_start(const IntList *text)
 }
 
 /* Paints the spaces and tabs at the end of a line, over whatever the syntax's rules painted there. */
-static void paint_trailing_whitespace(SyntaxHighlighter *highlighter, const IntList *text, unsigned char *colors)
+static void paint_trailing_whitespace(SyntaxHighlighter *self, const IntList *text, unsigned char *colors)
 {
     int start = trailing_whitespace_start(text);
     if (start < text->length)
     {
-        paint(colors, text->length, start, text->length, trailing_whitespace_attribute(highlighter));
+        paint(colors, text->length, start, text->length, trailing_whitespace_attribute(self));
     }
 }
 
-unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter, Document *document, int line)
+unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Document *document, int line)
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
     const IntList *text = document_line(document, line);
-    if (syntax == NULL || !highlighter->enabled)
+    if (syntax == NULL || !self->enabled)
     {
         /* Trailing whitespace is shown also without syntax coloring. */
         if (trailing_whitespace_start(text) == text->length)
@@ -337,14 +337,14 @@ unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter,
             return NULL;
         }
         unsigned char *colors = mem_zalloc((size_t)text->length);
-        paint_trailing_whitespace(highlighter, text, colors);
+        paint_trailing_whitespace(self, text, colors);
         return colors;
     }
-    PointerList *rules = rules_of(highlighter, syntax);
+    PointerList *rules = rules_of(self, syntax);
     unsigned char *colors = mem_zalloc((size_t)(text->length > 0 ? text->length : 1));
     if (rules->length == 0)
     {
-        paint_trailing_whitespace(highlighter, text, colors);
+        paint_trailing_whitespace(self, text, colors);
         return colors;
     }
     uint64_t state = state_at_line(document, rules, line);
@@ -361,17 +361,17 @@ unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *highlighter,
             apply_single_line_rule(rule, text->data, text->length, colors);
         }
     }
-    paint_trailing_whitespace(highlighter, text, colors);
+    paint_trailing_whitespace(self, text, colors);
     return colors;
 }
 
-int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *highlighter, Document *document, int line)
+int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line)
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
-    if (syntax == NULL || !highlighter->enabled)
+    if (syntax == NULL || !self->enabled)
     {
         return 0;
     }
-    PointerList *rules = rules_of(highlighter, syntax);
+    PointerList *rules = rules_of(self, syntax);
     return state_at_line(document, rules, line) != 0;
 }

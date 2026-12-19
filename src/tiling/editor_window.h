@@ -26,20 +26,20 @@ typedef struct EditorWindow
 } EditorWindow;
 
 EditorWindow *editor_window_new(Document *document);
-void editor_window_free(EditorWindow *window);
-const IntList *editor_window_current_line(const EditorWindow *window);
-int editor_window_cursor_index(const EditorWindow *window);
-CursorPosition editor_window_cursor(const EditorWindow *window);
-int editor_window_contains(const EditorWindow *window, int x, int y);
-void editor_window_move_to(EditorWindow *window, TextPosition position);
-void editor_window_move_to_index(EditorWindow *window, int line, int index);
-void editor_window_move_cursor(EditorWindow *window, CursorPosition position);
-void editor_window_clamp_to_document(EditorWindow *window);
-void editor_window_scroll_to_cursor(EditorWindow *window, int text_rows);
+void editor_window_free(EditorWindow *self);
+const IntList *editor_window_current_line(const EditorWindow *self);
+int editor_window_cursor_index(const EditorWindow *self);
+CursorPosition editor_window_cursor(const EditorWindow *self);
+int editor_window_contains(const EditorWindow *self, int x, int y);
+void editor_window_move_to(EditorWindow *self, TextPosition position);
+void editor_window_move_to_index(EditorWindow *self, int line, int index);
+void editor_window_move_cursor(EditorWindow *self, CursorPosition position);
+void editor_window_clamp_to_document(EditorWindow *self);
+void editor_window_scroll_to_cursor(EditorWindow *self, int text_rows);
 /* Stores the cursor in the document, for when it is shown again. */
-void editor_window_remember_position(EditorWindow *window);
+void editor_window_remember_position(EditorWindow *self);
 /* Shows another document (remembering the position in this one). */
-void editor_window_show(EditorWindow *window, Document *document);
-void editor_window_restore_position(EditorWindow *window);
+void editor_window_show(EditorWindow *self, Document *document);
+void editor_window_restore_position(EditorWindow *self);
 
 #endif

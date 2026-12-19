@@ -11,43 +11,43 @@
 
 SearchCommands *search_commands_new(Editor *editor)
 {
-    SearchCommands *commands = mem_zalloc(sizeof(SearchCommands));
-    commands->editor = editor;
-    search_settings_init(&commands->options);
-    return commands;
+    SearchCommands *self = mem_zalloc(sizeof(SearchCommands));
+    self->editor = editor;
+    search_settings_init(&self->options);
+    return self;
 }
 
-void search_commands_free(SearchCommands *commands)
+void search_commands_free(SearchCommands *self)
 {
-    if (commands == NULL)
+    if (self == NULL)
     {
         return;
     }
-    search_settings_free(&commands->options);
-    free(commands);
+    search_settings_free(&self->options);
+    free(self);
 }
 
-void search_commands_register(SearchCommands *commands, Keymap *keymap)
+void search_commands_register(SearchCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "F5", search_forward, commands);
-    keymap_bind(keymap, "M-s", search_forward, commands);
-    keymap_bind(keymap, "M-F5", search_backward, commands);
-    keymap_bind(keymap, "S-F5", search_again, commands);
-    keymap_bind(keymap, "F6", search_translate_forward, commands);
-    keymap_bind(keymap, "M-t", search_translate_forward, commands);
-    keymap_bind(keymap, "M-F6", search_translate_backward, commands);
-    keymap_bind(keymap, "S-F6", search_translate_again, commands);
-    keymap_bind(keymap, "C-F5", search_toggle_case_sensitivity, commands);
-    keymap_bind(keymap, "C-F6", search_toggle_regular_expressions, commands);
+    keymap_bind(keymap, "F5", search_forward, self);
+    keymap_bind(keymap, "M-s", search_forward, self);
+    keymap_bind(keymap, "M-F5", search_backward, self);
+    keymap_bind(keymap, "S-F5", search_again, self);
+    keymap_bind(keymap, "F6", search_translate_forward, self);
+    keymap_bind(keymap, "M-t", search_translate_forward, self);
+    keymap_bind(keymap, "M-F6", search_translate_backward, self);
+    keymap_bind(keymap, "S-F6", search_translate_again, self);
+    keymap_bind(keymap, "C-F5", search_toggle_case_sensitivity, self);
+    keymap_bind(keymap, "C-F6", search_toggle_regular_expressions, self);
 }
 
-static char *label_of(const SearchCommands *commands, int backward, const char *what)
+static char *label_of(const SearchCommands *self, int backward, const char *what)
 {
     StringBuilder label;
     sb_init(&label);
     sb_append(&label, backward ? "\xE2\x86\x91" : "\xE2\x86\x93"); /* ↑ or ↓ */
     sb_append(&label, what);
-    if (!commands->options.regular_expressions)
+    if (!self->options.regular_expressions)
     {
         sb_append(&label, " (RE off)");
     }
@@ -55,25 +55,25 @@ static char *label_of(const SearchCommands *commands, int backward, const char *
     return sb_take(&label);
 }
 
-static CompiledPattern *compile_or_report(SearchCommands *commands, const char *pattern)
+static CompiledPattern *compile_or_report(SearchCommands *self, const char *pattern)
 {
     const char *error = "invalid pattern";
-    CompiledPattern *compiled = compiled_pattern_compile(pattern, &commands->options, &error);
+    CompiledPattern *compiled = compiled_pattern_compile(pattern, &self->options, &error);
     if (compiled == NULL)
     {
         StringBuilder message;
         sb_init(&message);
         sb_append(&message, "Invalid pattern: ");
         sb_append(&message, error);
-        status_bar_show_error(&commands->editor->status, sb_text(&message));
+        status_bar_show_error(&self->editor->status, sb_text(&message));
         sb_free(&message);
     }
     return compiled;
 }
 
-static void report_not_found(SearchCommands *commands)
+static void report_not_found(SearchCommands *self)
 {
-    Editor *editor = commands->editor;
+    Editor *editor = self->editor;
     if (document_searcher_timed_out(editor->searcher))
     {
         status_bar_show_error(&editor->status, "Search took too long.");
@@ -84,10 +84,10 @@ static void report_not_found(SearchCommands *commands)
     }
 }
 
-static void search(SearchCommands *commands, int backward, int again)
+static void search(SearchCommands *self, int backward, int again)
 {
-    Editor *editor = commands->editor;
-    CompiledPattern *pattern = compile_or_report(commands, commands->options.search_pattern);
+    Editor *editor = self->editor;
+    CompiledPattern *pattern = compile_or_report(self, self->options.search_pattern);
     if (pattern == NULL)
     {
         return;
@@ -118,7 +118,7 @@ static void search(SearchCommands *commands, int backward, int again)
     compiled_pattern_free(pattern);
     if (match == NULL)
     {
-        report_not_found(commands);
+        report_not_found(self);
         return;
     }
     editor_window_move_to(window, match->cursor);
@@ -127,10 +127,10 @@ static void search(SearchCommands *commands, int backward, int again)
     status_bar_show(&editor->status, "Search completed.");
 }
 
-static void ask_and_search(SearchCommands *commands, int backward)
+static void ask_and_search(SearchCommands *self, int backward)
 {
-    char *label = label_of(commands, backward, " Search for");
-    char *pattern = prompter_ask(commands->editor->prompter, label, commands->options.search_pattern, "search", 0);
+    char *label = label_of(self, backward, " Search for");
+    char *pattern = prompter_ask(self->editor->prompter, label, self->options.search_pattern, "search", 0);
     free(label);
     if (pattern == NULL)
     {
@@ -138,15 +138,15 @@ static void ask_and_search(SearchCommands *commands, int backward)
     }
     if (pattern[0] != '\0')
     {
-        search_settings_set(&commands->options.search_pattern, pattern);
+        search_settings_set(&self->options.search_pattern, pattern);
     }
     free(pattern);
-    if (commands->options.search_pattern[0] == '\0')
+    if (self->options.search_pattern[0] == '\0')
     {
         return;
     }
-    commands->options.search_backward = backward;
-    search(commands, backward, 0);
+    self->options.search_backward = backward;
+    search(self, backward, 0);
 }
 
 void search_forward(void *context)
@@ -161,38 +161,38 @@ void search_backward(void *context)
 
 void search_again(void *context)
 {
-    SearchCommands *commands = context;
-    if (commands->options.search_pattern[0] == '\0')
+    SearchCommands *self = context;
+    if (self->options.search_pattern[0] == '\0')
     {
         search_forward(context);
         return;
     }
-    search(commands, commands->options.search_backward, 1);
+    search(self, self->options.search_backward, 1);
 }
 
-static void translate(SearchCommands *commands, int backward)
+static void translate(SearchCommands *self, int backward)
 {
-    if (!command_can_change(commands->editor))
+    if (!command_can_change(self->editor))
     {
         return;
     }
-    CompiledPattern *pattern = compile_or_report(commands, commands->options.translate_pattern);
+    CompiledPattern *pattern = compile_or_report(self, self->options.translate_pattern);
     if (pattern == NULL)
     {
         return;
     }
-    translate_session_run(commands->editor, pattern, &commands->options, backward);
+    translate_session_run(self->editor, pattern, &self->options, backward);
     compiled_pattern_free(pattern);
 }
 
-static void ask_and_translate(SearchCommands *commands, int backward)
+static void ask_and_translate(SearchCommands *self, int backward)
 {
-    if (!command_can_change(commands->editor))
+    if (!command_can_change(self->editor))
     {
         return;
     }
-    char *label = label_of(commands, backward, " Pattern");
-    char *pattern = prompter_ask(commands->editor->prompter, label, commands->options.translate_pattern, "search", 0);
+    char *label = label_of(self, backward, " Pattern");
+    char *pattern = prompter_ask(self->editor->prompter, label, self->options.translate_pattern, "search", 0);
     free(label);
     if (pattern == NULL)
     {
@@ -200,22 +200,22 @@ static void ask_and_translate(SearchCommands *commands, int backward)
     }
     if (pattern[0] != '\0')
     {
-        search_settings_set(&commands->options.translate_pattern, pattern);
+        search_settings_set(&self->options.translate_pattern, pattern);
     }
     free(pattern);
-    if (commands->options.translate_pattern[0] == '\0')
+    if (self->options.translate_pattern[0] == '\0')
     {
         return;
     }
-    char *replacement = prompter_ask(commands->editor->prompter, "Replacement: ", commands->options.replacement, "replace", 0);
+    char *replacement = prompter_ask(self->editor->prompter, "Replacement: ", self->options.replacement, "replace", 0);
     if (replacement == NULL)
     {
         return;
     }
-    search_settings_set(&commands->options.replacement, replacement);
+    search_settings_set(&self->options.replacement, replacement);
     free(replacement);
-    commands->options.translate_backward = backward;
-    translate(commands, backward);
+    self->options.translate_backward = backward;
+    translate(self, backward);
 }
 
 void search_translate_forward(void *context)
@@ -230,26 +230,26 @@ void search_translate_backward(void *context)
 
 void search_translate_again(void *context)
 {
-    SearchCommands *commands = context;
-    if (commands->options.translate_pattern[0] == '\0')
+    SearchCommands *self = context;
+    if (self->options.translate_pattern[0] == '\0')
     {
         search_translate_forward(context);
         return;
     }
-    translate(commands, commands->options.translate_backward);
+    translate(self, self->options.translate_backward);
 }
 
 void search_toggle_case_sensitivity(void *context)
 {
-    SearchCommands *commands = context;
-    commands->options.case_sensitive = !commands->options.case_sensitive;
-    status_bar_show(&commands->editor->status, commands->options.case_sensitive ? "Case sensitivity on." : "Case sensitivity off.");
+    SearchCommands *self = context;
+    self->options.case_sensitive = !self->options.case_sensitive;
+    status_bar_show(&self->editor->status, self->options.case_sensitive ? "Case sensitivity on." : "Case sensitivity off.");
 }
 
 void search_toggle_regular_expressions(void *context)
 {
-    SearchCommands *commands = context;
-    commands->options.regular_expressions = !commands->options.regular_expressions;
-    status_bar_show(&commands->editor->status,
-                    commands->options.regular_expressions ? "Regular expressions on." : "Regular expressions off.");
+    SearchCommands *self = context;
+    self->options.regular_expressions = !self->options.regular_expressions;
+    status_bar_show(&self->editor->status,
+                    self->options.regular_expressions ? "Regular expressions on." : "Regular expressions off.");
 }

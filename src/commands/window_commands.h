@@ -10,11 +10,11 @@ typedef struct WindowCommands
 } WindowCommands;
 
 WindowCommands *window_commands_new(Editor *editor);
-void window_commands_free(WindowCommands *commands);
-void window_commands_register(WindowCommands *commands, Keymap *keymap);
+void window_commands_free(WindowCommands *self);
+void window_commands_register(WindowCommands *self, Keymap *keymap);
 
 void windows_change_window(void *context);
-void windows_switch_to(WindowCommands *commands, Direction direction);
+void windows_switch_to(WindowCommands *self, Direction direction);
 void windows_create_window(void *context);
 void windows_delete_window(void *context);
 void windows_resize_window(void *context);

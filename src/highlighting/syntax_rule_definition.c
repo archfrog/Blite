@@ -6,13 +6,13 @@
 
 static SyntaxRuleDefinition *create(SyntaxColor color, int ignore_case, const char *pattern, const char *start, const char *end)
 {
-    SyntaxRuleDefinition *rule = mem_alloc(sizeof(SyntaxRuleDefinition));
-    rule->color = color;
-    rule->ignore_case = ignore_case;
-    rule->pattern = mem_strdup(pattern);
-    rule->start_pattern = mem_strdup(start);
-    rule->end_pattern = mem_strdup(end);
-    return rule;
+    SyntaxRuleDefinition *self = mem_alloc(sizeof(SyntaxRuleDefinition));
+    self->color = color;
+    self->ignore_case = ignore_case;
+    self->pattern = mem_strdup(pattern);
+    self->start_pattern = mem_strdup(start);
+    self->end_pattern = mem_strdup(end);
+    return self;
 }
 
 SyntaxRuleDefinition *syntax_rule_definition_single(SyntaxColor color, int ignore_case, const char *pattern)
@@ -25,19 +25,19 @@ SyntaxRuleDefinition *syntax_rule_definition_multi(SyntaxColor color, int ignore
     return create(color, ignore_case, "", start, end);
 }
 
-void syntax_rule_definition_free(SyntaxRuleDefinition *rule)
+void syntax_rule_definition_free(SyntaxRuleDefinition *self)
 {
-    if (rule == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(rule->pattern);
-    free(rule->start_pattern);
-    free(rule->end_pattern);
-    free(rule);
+    free(self->pattern);
+    free(self->start_pattern);
+    free(self->end_pattern);
+    free(self);
 }
 
-int syntax_rule_definition_is_multi_line(const SyntaxRuleDefinition *rule)
+int syntax_rule_definition_is_multi_line(const SyntaxRuleDefinition *self)
 {
-    return rule->start_pattern[0] != '\0';
+    return self->start_pattern[0] != '\0';
 }

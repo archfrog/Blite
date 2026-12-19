@@ -16,9 +16,9 @@ typedef struct RoutineListColoring
     int buffer_size;
 } RoutineListColoring;
 
-void routine_list_coloring_init(RoutineListColoring *coloring, const PointerList *routines, int prefix_length);
-void routine_list_coloring_free(RoutineListColoring *coloring);
+void routine_list_coloring_init(RoutineListColoring *self, const PointerList *routines, int prefix_length);
+void routine_list_coloring_free(RoutineListColoring *self);
 /* The PopupColoring interface of this object. */
-PopupColoring routine_list_coloring_as_popup_coloring(RoutineListColoring *coloring);
+PopupColoring routine_list_coloring_as_popup_coloring(RoutineListColoring *self);
 
 #endif

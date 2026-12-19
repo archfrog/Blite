@@ -10,11 +10,11 @@ typedef struct EditingCommands
 } EditingCommands;
 
 EditingCommands *editing_commands_new(Editor *editor);
-void editing_commands_free(EditingCommands *commands);
-void editing_commands_register(EditingCommands *commands, Keymap *keymap);
+void editing_commands_free(EditingCommands *self);
+void editing_commands_register(EditingCommands *self, Keymap *keymap);
 
-void editing_self_insert(EditingCommands *commands, int character);
-void editing_insert_text(EditingCommands *commands, const int *text, int length);
+void editing_self_insert(EditingCommands *self, int character);
+void editing_insert_text(EditingCommands *self, const int *text, int length);
 void editing_enter(void *context);
 void editing_split_line(void *context);
 void editing_open_line(void *context);

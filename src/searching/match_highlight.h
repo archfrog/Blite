@@ -12,6 +12,6 @@ typedef struct MatchHighlight
     TextPosition end;
 } MatchHighlight;
 
-int match_highlight_covers(const MatchHighlight *highlight, const Document *document, int line, int index);
+int match_highlight_covers(const MatchHighlight *self, const Document *document, int line, int index);
 
 #endif

@@ -26,9 +26,9 @@ typedef struct EscapeSequenceParser
     long long lone_escape_time;
 } EscapeSequenceParser;
 
-void escape_parser_init(EscapeSequenceParser *parser, ByteReader read, void *read_context, EventSink emit,
+void escape_parser_init(EscapeSequenceParser *self, ByteReader read, void *read_context, EventSink emit,
                         void *emit_context, unsigned char erase_character);
 /* Handles one byte (and whatever belongs to it). */
-void escape_parser_handle(EscapeSequenceParser *parser, unsigned char byte, int modifiers);
+void escape_parser_handle(EscapeSequenceParser *self, unsigned char byte, int modifiers);
 
 #endif

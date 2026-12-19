@@ -19,7 +19,7 @@ typedef struct SyntaxColorMapper
 
 SyntaxColorMapper syntax_color_mapper(const Theme *theme, ColorDepth depth);
 /* The escape sequence (malloc'd). */
-char *syntax_color_mapper_sequence(const SyntaxColorMapper *mapper, const SyntaxColor *color);
+char *syntax_color_mapper_sequence(const SyntaxColorMapper *self, const SyntaxColor *color);
 /* `foreground` if readable on `background`; otherwise the nearest lighter or darker color that is. */
 int syntax_color_mapper_readable(int foreground, int background, double minimum_contrast);
 

@@ -12,8 +12,8 @@ typedef struct SearchCommands
 } SearchCommands;
 
 SearchCommands *search_commands_new(Editor *editor);
-void search_commands_free(SearchCommands *commands);
-void search_commands_register(SearchCommands *commands, Keymap *keymap);
+void search_commands_free(SearchCommands *self);
+void search_commands_register(SearchCommands *self, Keymap *keymap);
 
 void search_forward(void *context);
 void search_backward(void *context);

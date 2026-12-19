@@ -41,10 +41,10 @@ typedef struct Theme
 } Theme;
 
 /* The escape sequences of the screen parts, in color_attributes.h order. */
-void theme_sequences(const Theme *theme, ColorDepth depth, StringList *sequences);
+void theme_sequences(const Theme *self, ColorDepth depth, StringList *sequences);
 /* The 16-color code for a nano color name used as a foreground; NULL if unknown. */
-const char *theme_basic_foreground_code(const Theme *theme, const char *name);
+const char *theme_basic_foreground_code(const Theme *self, const char *name);
 /* True if the theme leaves text and background to the terminal (mono). */
-int theme_uses_terminal_colors(const Theme *theme);
+int theme_uses_terminal_colors(const Theme *self);
 
 #endif

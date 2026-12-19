@@ -9,38 +9,38 @@
 
 TileNode *tile_node_new(EditorWindow *window)
 {
-    TileNode *node = mem_zalloc(sizeof(TileNode));
-    node->window = window;
-    node->ratio = 0.5;
-    return node;
+    TileNode *self = mem_zalloc(sizeof(TileNode));
+    self->window = window;
+    self->ratio = 0.5;
+    return self;
 }
 
 TileNode *tile_node_new_split(int side_by_side, double ratio, TileNode *first, TileNode *second)
 {
-    TileNode *node = mem_zalloc(sizeof(TileNode));
-    node->side_by_side = side_by_side;
-    node->ratio = ratio;
-    node->first = first;
-    node->second = second;
-    first->parent = node;
-    second->parent = node;
-    return node;
+    TileNode *self = mem_zalloc(sizeof(TileNode));
+    self->side_by_side = side_by_side;
+    self->ratio = ratio;
+    self->first = first;
+    self->second = second;
+    first->parent = self;
+    second->parent = self;
+    return self;
 }
 
-void tile_node_free(TileNode *node)
+void tile_node_free(TileNode *self)
 {
-    if (node == NULL)
+    if (self == NULL)
     {
         return;
     }
-    tile_node_free(node->first);
-    tile_node_free(node->second);
-    free(node);
+    tile_node_free(self->first);
+    tile_node_free(self->second);
+    free(self);
 }
 
-int tile_node_is_leaf(const TileNode *node)
+int tile_node_is_leaf(const TileNode *self)
 {
-    return node->window != NULL;
+    return self->window != NULL;
 }
 
 static int maximum(int a, int b)
@@ -54,168 +54,168 @@ static int round_away(double value)
     return (int)floor(value + 0.5);
 }
 
-int tile_node_minimum_width(const TileNode *node)
+int tile_node_minimum_width(const TileNode *self)
 {
-    if (tile_node_is_leaf(node))
+    if (tile_node_is_leaf(self))
     {
         return MINIMUM_WINDOW_WIDTH;
     }
-    if (node->side_by_side)
+    if (self->side_by_side)
     {
-        return tile_node_minimum_width(node->first) + 1 + tile_node_minimum_width(node->second);
+        return tile_node_minimum_width(self->first) + 1 + tile_node_minimum_width(self->second);
     }
-    return maximum(tile_node_minimum_width(node->first), tile_node_minimum_width(node->second));
+    return maximum(tile_node_minimum_width(self->first), tile_node_minimum_width(self->second));
 }
 
-int tile_node_minimum_height(const TileNode *node)
+int tile_node_minimum_height(const TileNode *self)
 {
-    if (tile_node_is_leaf(node))
+    if (tile_node_is_leaf(self))
     {
         return MINIMUM_WINDOW_HEIGHT;
     }
-    if (!node->side_by_side)
+    if (!self->side_by_side)
     {
-        return tile_node_minimum_height(node->first) + tile_node_minimum_height(node->second);
+        return tile_node_minimum_height(self->first) + tile_node_minimum_height(self->second);
     }
-    return maximum(tile_node_minimum_height(node->first), tile_node_minimum_height(node->second));
+    return maximum(tile_node_minimum_height(self->first), tile_node_minimum_height(self->second));
 }
 
-void tile_node_layout(TileNode *node, int x, int y, int width, int height)
+void tile_node_layout(TileNode *self, int x, int y, int width, int height)
 {
-    node->x = x;
-    node->y = y;
-    node->width = width;
-    node->height = height;
-    if (node->window != NULL)
+    self->x = x;
+    self->y = y;
+    self->width = width;
+    self->height = height;
+    if (self->window != NULL)
     {
-        node->window->x = x;
-        node->window->y = y;
-        node->window->width = width;
-        node->window->height = height;
+        self->window->x = x;
+        self->window->y = y;
+        self->window->width = width;
+        self->window->height = height;
         return;
     }
-    if (node->side_by_side)
+    if (self->side_by_side)
     {
         int available = width - 1;
-        int first_width = round_away(node->ratio * available);
-        first_width = clamp(first_width, tile_node_minimum_width(node->first), available - tile_node_minimum_width(node->second));
+        int first_width = round_away(self->ratio * available);
+        first_width = clamp(first_width, tile_node_minimum_width(self->first), available - tile_node_minimum_width(self->second));
         first_width = clamp(first_width, 1, maximum(1, available - 1));
-        tile_node_layout(node->first, x, y, first_width, height);
-        tile_node_layout(node->second, x + first_width + 1, y, available - first_width, height);
+        tile_node_layout(self->first, x, y, first_width, height);
+        tile_node_layout(self->second, x + first_width + 1, y, available - first_width, height);
     }
     else
     {
-        int first_height = round_away(node->ratio * height);
-        first_height = clamp(first_height, tile_node_minimum_height(node->first), height - tile_node_minimum_height(node->second));
+        int first_height = round_away(self->ratio * height);
+        first_height = clamp(first_height, tile_node_minimum_height(self->first), height - tile_node_minimum_height(self->second));
         first_height = clamp(first_height, 1, maximum(1, height - 1));
-        tile_node_layout(node->first, x, y, width, first_height);
-        tile_node_layout(node->second, x, y + first_height, width, height - first_height);
+        tile_node_layout(self->first, x, y, width, first_height);
+        tile_node_layout(self->second, x, y + first_height, width, height - first_height);
     }
 }
 
-void tile_node_attach_windows(TileNode *node)
+void tile_node_attach_windows(TileNode *self)
 {
-    if (node->window != NULL)
+    if (self->window != NULL)
     {
-        node->window->node = node;
+        self->window->node = self;
         return;
     }
-    tile_node_attach_windows(node->first);
-    tile_node_attach_windows(node->second);
+    tile_node_attach_windows(self->first);
+    tile_node_attach_windows(self->second);
 }
 
-void tile_node_collect_windows(const TileNode *node, PointerList *windows)
+void tile_node_collect_windows(const TileNode *self, PointerList *windows)
 {
-    if (node->window != NULL)
+    if (self->window != NULL)
     {
-        ptrlist_add(windows, node->window);
+        ptrlist_add(windows, self->window);
         return;
     }
-    tile_node_collect_windows(node->first, windows);
-    tile_node_collect_windows(node->second, windows);
+    tile_node_collect_windows(self->first, windows);
+    tile_node_collect_windows(self->second, windows);
 }
 
-void tile_node_collect_separators(const TileNode *node, PointerList *separators)
+void tile_node_collect_separators(const TileNode *self, PointerList *separators)
 {
-    if (tile_node_is_leaf(node))
+    if (tile_node_is_leaf(self))
     {
         return;
     }
-    if (node->side_by_side)
+    if (self->side_by_side)
     {
         Separator *separator = mem_alloc(sizeof(Separator));
-        separator->x = node->first->x + node->first->width;
-        separator->y = node->y;
-        separator->height = node->height;
+        separator->x = self->first->x + self->first->width;
+        separator->y = self->y;
+        separator->height = self->height;
         ptrlist_add(separators, separator);
     }
-    tile_node_collect_separators(node->first, separators);
-    tile_node_collect_separators(node->second, separators);
+    tile_node_collect_separators(self->first, separators);
+    tile_node_collect_separators(self->second, separators);
 }
 
-void tile_node_move_border(TileNode *node, int delta)
+void tile_node_move_border(TileNode *self, int delta)
 {
-    if (node->side_by_side)
+    if (self->side_by_side)
     {
-        int available = node->width - 1;
-        int first_width = clamp(node->first->width + delta, tile_node_minimum_width(node->first),
-                                available - tile_node_minimum_width(node->second));
+        int available = self->width - 1;
+        int first_width = clamp(self->first->width + delta, tile_node_minimum_width(self->first),
+                                available - tile_node_minimum_width(self->second));
         if (available > 0)
         {
-            node->ratio = (double)first_width / available;
+            self->ratio = (double)first_width / available;
         }
     }
     else
     {
-        int first_height = clamp(node->first->height + delta, tile_node_minimum_height(node->first),
-                                 node->height - tile_node_minimum_height(node->second));
-        if (node->height > 0)
+        int first_height = clamp(self->first->height + delta, tile_node_minimum_height(self->first),
+                                 self->height - tile_node_minimum_height(self->second));
+        if (self->height > 0)
         {
-            node->ratio = (double)first_height / node->height;
+            self->ratio = (double)first_height / self->height;
         }
     }
-    tile_node_layout(node, node->x, node->y, node->width, node->height);
+    tile_node_layout(self, self->x, self->y, self->width, self->height);
 }
 
-void tile_node_split(TileNode *node, EditorWindow *new_window, Direction side)
+void tile_node_split(TileNode *self, EditorWindow *new_window, Direction side)
 {
-    EditorWindow *old_window = node->window;
+    EditorWindow *old_window = self->window;
     TileNode *new_leaf = tile_node_new(new_window);
     TileNode *old_leaf = tile_node_new(old_window);
-    new_leaf->parent = node;
-    old_leaf->parent = node;
+    new_leaf->parent = self;
+    old_leaf->parent = self;
     new_window->node = new_leaf;
     old_window->node = old_leaf;
-    node->window = NULL;
-    node->side_by_side = side == DIRECTION_LEFT || side == DIRECTION_RIGHT;
-    node->ratio = 0.5;
+    self->window = NULL;
+    self->side_by_side = side == DIRECTION_LEFT || side == DIRECTION_RIGHT;
+    self->ratio = 0.5;
     if (side == DIRECTION_UP || side == DIRECTION_LEFT)
     {
-        node->first = new_leaf;
-        node->second = old_leaf;
+        self->first = new_leaf;
+        self->second = old_leaf;
     }
     else
     {
-        node->first = old_leaf;
-        node->second = new_leaf;
+        self->first = old_leaf;
+        self->second = new_leaf;
     }
 }
 
-TileNode *tile_node_sibling(const TileNode *node)
+TileNode *tile_node_sibling(const TileNode *self)
 {
-    TileNode *parent = node->parent;
-    return parent->first == node ? parent->second : parent->first;
+    TileNode *parent = self->parent;
+    return parent->first == self ? parent->second : parent->first;
 }
 
-void tile_node_replace_child(TileNode *node, TileNode *child, TileNode *replacement)
+void tile_node_replace_child(TileNode *self, TileNode *child, TileNode *replacement)
 {
-    if (node->first == child)
+    if (self->first == child)
     {
-        node->first = replacement;
+        self->first = replacement;
     }
     else
     {
-        node->second = replacement;
+        self->second = replacement;
     }
-    replacement->parent = node;
+    replacement->parent = self;
 }

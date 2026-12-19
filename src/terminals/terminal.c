@@ -17,52 +17,52 @@ Terminal *terminal_open(const char **error)
 #endif
 }
 
-void terminal_close(Terminal *terminal)
+void terminal_close(Terminal *self)
 {
-    terminal->operations->close(terminal);
+    self->operations->close(self);
 }
 
-void terminal_suspend(Terminal *terminal)
+void terminal_suspend(Terminal *self)
 {
-    terminal->operations->suspend(terminal);
+    self->operations->suspend(self);
 }
 
-void terminal_resume(Terminal *terminal)
+void terminal_resume(Terminal *self)
 {
-    terminal->operations->resume(terminal);
+    self->operations->resume(self);
 }
 
-TerminalSize terminal_get_size(Terminal *terminal)
+TerminalSize terminal_get_size(Terminal *self)
 {
-    return terminal->operations->get_size(terminal);
+    return self->operations->get_size(self);
 }
 
-void terminal_write(Terminal *terminal, const char *text, size_t length)
+void terminal_write(Terminal *self, const char *text, size_t length)
 {
-    terminal->operations->write(terminal, text, length);
+    self->operations->write(self, text, length);
 }
 
-void terminal_write_text(Terminal *terminal, const char *text)
+void terminal_write_text(Terminal *self, const char *text)
 {
-    terminal->operations->write(terminal, text, strlen(text));
+    self->operations->write(self, text, strlen(text));
 }
 
-void terminal_set_cursor_color(Terminal *terminal, const char *color)
+void terminal_set_cursor_color(Terminal *self, const char *color)
 {
-    terminal->operations->set_cursor_color(terminal, color);
+    self->operations->set_cursor_color(self, color);
 }
 
-void terminal_set_cursor_shape(Terminal *terminal, int overstrike)
+void terminal_set_cursor_shape(Terminal *self, int overstrike)
 {
-    terminal->operations->set_cursor_shape(terminal, overstrike);
+    self->operations->set_cursor_shape(self, overstrike);
 }
 
-int terminal_read_event(Terminal *terminal, int timeout_ms, InputEvent *event)
+int terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event)
 {
-    return terminal->operations->read_event(terminal, timeout_ms, event);
+    return self->operations->read_event(self, timeout_ms, event);
 }
 
-void terminal_destroy(Terminal *terminal)
+void terminal_destroy(Terminal *self)
 {
-    terminal->operations->destroy(terminal);
+    self->operations->destroy(self);
 }

@@ -13,8 +13,8 @@ typedef struct SearchSettings
     int translate_backward;
 } SearchSettings;
 
-void search_settings_init(SearchSettings *settings);
-void search_settings_free(SearchSettings *settings);
+void search_settings_init(SearchSettings *self);
+void search_settings_free(SearchSettings *self);
 /* Replaces a string field with a copy of `value`. */
 void search_settings_set(char **field, const char *value);
 

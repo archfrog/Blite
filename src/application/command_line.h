@@ -41,8 +41,8 @@ extern const char *const command_line_usage;
  * Parses the options in BLITE_FLAGS, then applies the [settings] of the global file `global` and then of `project`, then
  * parses `arguments`; each one overrides the ones before it. `global` and `project` are NULL when there is no such file.
  */
-void command_line_parse(CommandLine *command_line, const StringList *arguments, const ConfigFile *global,
+void command_line_parse(CommandLine *self, const StringList *arguments, const ConfigFile *global,
                         const ConfigFile *project);
-void command_line_free(CommandLine *command_line);
+void command_line_free(CommandLine *self);
 
 #endif

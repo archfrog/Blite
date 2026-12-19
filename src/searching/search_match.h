@@ -14,7 +14,7 @@ typedef struct SearchMatch
     IntList group_found;   /* 1 if the group took part in the match */
 } SearchMatch;
 
-void search_match_free(SearchMatch *match);
-int search_match_is_empty(const SearchMatch *match);
+void search_match_free(SearchMatch *self);
+int search_match_is_empty(const SearchMatch *self);
 
 #endif

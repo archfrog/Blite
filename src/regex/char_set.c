@@ -27,29 +27,29 @@ CharSet *char_set_new(void)
     return mem_zalloc(sizeof(CharSet));
 }
 
-void char_set_free(CharSet *set)
+void char_set_free(CharSet *self)
 {
-    if (set == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(set->ranges);
-    free(set->classes);
-    free(set);
+    free(self->ranges);
+    free(self->classes);
+    free(self);
 }
 
-void char_set_add_range(CharSet *set, int first, int last)
+void char_set_add_range(CharSet *self, int first, int last)
 {
-    set->ranges = mem_realloc(set->ranges, sizeof(int) * 2 * (size_t)(set->range_count + 1));
-    set->ranges[2 * set->range_count] = first;
-    set->ranges[2 * set->range_count + 1] = last;
-    set->range_count++;
+    self->ranges = mem_realloc(self->ranges, sizeof(int) * 2 * (size_t)(self->range_count + 1));
+    self->ranges[2 * self->range_count] = first;
+    self->ranges[2 * self->range_count + 1] = last;
+    self->range_count++;
 }
 
-void char_set_add_class(CharSet *set, CharClassKind kind, const char *category, int negated)
+void char_set_add_class(CharSet *self, CharClassKind kind, const char *category, int negated)
 {
-    set->classes = mem_realloc(set->classes, sizeof(ClassItem) * (size_t)(set->class_count + 1));
-    ClassItem *item = &set->classes[set->class_count++];
+    self->classes = mem_realloc(self->classes, sizeof(ClassItem) * (size_t)(self->class_count + 1));
+    ClassItem *item = &self->classes[self->class_count++];
     item->kind = kind;
     item->negated = negated;
     item->category[0] = '\0';
@@ -60,9 +60,9 @@ void char_set_add_class(CharSet *set, CharClassKind kind, const char *category, 
     }
 }
 
-void char_set_negate(CharSet *set)
+void char_set_negate(CharSet *self)
 {
-    set->negated = !set->negated;
+    self->negated = !self->negated;
 }
 
 int char_set_is_word(int code_point)
@@ -98,18 +98,18 @@ static int class_contains(const ClassItem *item, int code_point)
     return item->negated ? !result : result;
 }
 
-static int contains_exactly(const CharSet *set, int code_point)
+static int contains_exactly(const CharSet *self, int code_point)
 {
-    for (int i = 0; i < set->range_count; i++)
+    for (int i = 0; i < self->range_count; i++)
     {
-        if (code_point >= set->ranges[2 * i] && code_point <= set->ranges[2 * i + 1])
+        if (code_point >= self->ranges[2 * i] && code_point <= self->ranges[2 * i + 1])
         {
             return 1;
         }
     }
-    for (int i = 0; i < set->class_count; i++)
+    for (int i = 0; i < self->class_count; i++)
     {
-        if (class_contains(&set->classes[i], code_point))
+        if (class_contains(&self->classes[i], code_point))
         {
             return 1;
         }
@@ -117,15 +117,15 @@ static int contains_exactly(const CharSet *set, int code_point)
     return 0;
 }
 
-int char_set_contains(const CharSet *set, int code_point, int ignore_case)
+int char_set_contains(const CharSet *self, int code_point, int ignore_case)
 {
-    int found = contains_exactly(set, code_point);
+    int found = contains_exactly(self, code_point);
     if (!found && ignore_case)
     {
         int lower = unicode_to_lower(code_point);
         int upper = unicode_to_upper(code_point);
-        found = (lower != code_point && contains_exactly(set, lower)) ||
-                (upper != code_point && contains_exactly(set, upper));
+        found = (lower != code_point && contains_exactly(self, lower)) ||
+                (upper != code_point && contains_exactly(self, upper));
     }
-    return set->negated ? !found : found;
+    return self->negated ? !found : found;
 }

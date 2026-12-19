@@ -38,12 +38,12 @@ typedef struct PopupList
 } PopupList;
 
 PopupList *popup_list_new(Editor *editor);
-void popup_list_free(PopupList *popup);
+void popup_list_free(PopupList *self);
 /*
  * Shows the list until Esc or until the handler closes it. Navigation keys
  * move the selection; other keys go to the handler. `coloring` may be NULL.
  */
-void popup_list_show(PopupList *popup, const char *title, PopupItems items, int selection, const char *hint,
+void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
                      PopupHandler handler, void *context, const PopupColoring *coloring);
 
 #endif

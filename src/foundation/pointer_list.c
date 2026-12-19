@@ -5,70 +5,70 @@
 
 #include "memory.h"
 
-void ptrlist_init(PointerList *list)
+void ptrlist_init(PointerList *self)
 {
-    list->data = NULL;
-    list->length = 0;
-    list->capacity = 0;
+    self->data = NULL;
+    self->length = 0;
+    self->capacity = 0;
 }
 
-void ptrlist_free(PointerList *list)
+void ptrlist_free(PointerList *self)
 {
-    free(list->data);
-    ptrlist_init(list);
+    free(self->data);
+    ptrlist_init(self);
 }
 
-void ptrlist_clear(PointerList *list)
+void ptrlist_clear(PointerList *self)
 {
-    list->length = 0;
+    self->length = 0;
 }
 
-static void reserve(PointerList *list, int capacity)
+static void reserve(PointerList *self, int capacity)
 {
-    if (capacity > list->capacity)
+    if (capacity > self->capacity)
     {
-        list->capacity = mem_grow(list->capacity, capacity);
-        list->data = mem_realloc(list->data, sizeof(void *) * (size_t)list->capacity);
+        self->capacity = mem_grow(self->capacity, capacity);
+        self->data = mem_realloc(self->data, sizeof(void *) * (size_t)self->capacity);
     }
 }
 
-void ptrlist_add(PointerList *list, void *item)
+void ptrlist_add(PointerList *self, void *item)
 {
-    reserve(list, list->length + 1);
-    list->data[list->length++] = item;
+    reserve(self, self->length + 1);
+    self->data[self->length++] = item;
 }
 
-void ptrlist_insert(PointerList *list, int index, void *item)
+void ptrlist_insert(PointerList *self, int index, void *item)
 {
-    reserve(list, list->length + 1);
-    memmove(list->data + index + 1, list->data + index, sizeof(void *) * (size_t)(list->length - index));
-    list->data[index] = item;
-    list->length++;
+    reserve(self, self->length + 1);
+    memmove(self->data + index + 1, self->data + index, sizeof(void *) * (size_t)(self->length - index));
+    self->data[index] = item;
+    self->length++;
 }
 
-void *ptrlist_remove_at(PointerList *list, int index)
+void *ptrlist_remove_at(PointerList *self, int index)
 {
-    void *item = list->data[index];
-    memmove(list->data + index, list->data + index + 1, sizeof(void *) * (size_t)(list->length - index - 1));
-    list->length--;
+    void *item = self->data[index];
+    memmove(self->data + index, self->data + index + 1, sizeof(void *) * (size_t)(self->length - index - 1));
+    self->length--;
     return item;
 }
 
-int ptrlist_remove(PointerList *list, const void *item)
+int ptrlist_remove(PointerList *self, const void *item)
 {
-    int index = ptrlist_index_of(list, item);
+    int index = ptrlist_index_of(self, item);
     if (index >= 0)
     {
-        ptrlist_remove_at(list, index);
+        ptrlist_remove_at(self, index);
     }
     return index;
 }
 
-int ptrlist_index_of(const PointerList *list, const void *item)
+int ptrlist_index_of(const PointerList *self, const void *item)
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        if (list->data[i] == item)
+        if (self->data[i] == item)
         {
             return i;
         }
@@ -76,29 +76,29 @@ int ptrlist_index_of(const PointerList *list, const void *item)
     return -1;
 }
 
-void *ptrlist_get(const PointerList *list, int index)
+void *ptrlist_get(const PointerList *self, int index)
 {
-    if (index < 0 || index >= list->length)
+    if (index < 0 || index >= self->length)
     {
         return NULL;
     }
-    return list->data[index];
+    return self->data[index];
 }
 
-void *ptrlist_last(const PointerList *list)
+void *ptrlist_last(const PointerList *self)
 {
-    if (list->length == 0)
+    if (self->length == 0)
     {
         return NULL;
     }
-    return list->data[list->length - 1];
+    return self->data[self->length - 1];
 }
 
-void ptrlist_clear_with(PointerList *list, void (*destroy)(void *item))
+void ptrlist_clear_with(PointerList *self, void (*destroy)(void *item))
 {
-    for (int i = 0; i < list->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        destroy(list->data[i]);
+        destroy(self->data[i]);
     }
-    list->length = 0;
+    self->length = 0;
 }

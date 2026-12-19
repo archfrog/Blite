@@ -8,44 +8,44 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 
-void status_bar_init(StatusBar *status)
+void status_bar_init(StatusBar *self)
 {
-    status->message = mem_strdup("");
-    status->is_error = 0;
+    self->message = mem_strdup("");
+    self->is_error = 0;
 }
 
-void status_bar_free(StatusBar *status)
+void status_bar_free(StatusBar *self)
 {
-    free(status->message);
-    status->message = NULL;
+    free(self->message);
+    self->message = NULL;
 }
 
-static void set_message(StatusBar *status, const char *message, int is_error)
+static void set_message(StatusBar *self, const char *message, int is_error)
 {
     char *copy = mem_strdup(message);
-    free(status->message);
-    status->message = copy;
-    status->is_error = is_error;
+    free(self->message);
+    self->message = copy;
+    self->is_error = is_error;
 }
 
-void status_bar_show(StatusBar *status, const char *message)
+void status_bar_show(StatusBar *self, const char *message)
 {
-    set_message(status, message, 0);
+    set_message(self, message, 0);
 }
 
-void status_bar_show_error(StatusBar *status, const char *message)
+void status_bar_show_error(StatusBar *self, const char *message)
 {
-    set_message(status, message, 1);
+    set_message(self, message, 1);
 }
 
-void status_bar_clear(StatusBar *status)
+void status_bar_clear(StatusBar *self)
 {
-    set_message(status, "", 0);
+    set_message(self, "", 0);
 }
 
-int status_bar_has_message(const StatusBar *status)
+int status_bar_has_message(const StatusBar *self)
 {
-    return status->message[0] != '\0';
+    return self->message[0] != '\0';
 }
 
 /* Appends a field and the two spaces that follow every field. */
@@ -104,7 +104,7 @@ static void append_fields(const EditorWindow *window, int insert_mode, const Key
     sb_append_format(output, "Char: %d  ", window->cursor_column + 1);
 }
 
-void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow *window, int insert_mode,
+void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, int insert_mode,
                      const KeystrokeRecorder *recorder)
 {
     int y = screen_height(screen) - 1;
@@ -119,15 +119,15 @@ void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow
         screen_text(screen, width - right_width, y, sb_text(&right), COLOR_STATUS, right_width);
     }
     sb_free(&right);
-    if (!status_bar_has_message(status))
+    if (!status_bar_has_message(self))
     {
         return;
     }
-    unsigned char attribute = status->is_error ? COLOR_ERROR : COLOR_STATUS;
+    unsigned char attribute = self->is_error ? COLOR_ERROR : COLOR_STATUS;
     StringBuilder text;
     sb_init(&text);
     sb_append_char(&text, ' ');
-    sb_append(&text, status->message);
+    sb_append(&text, self->message);
     sb_append_char(&text, ' ');
     int max_width = width - right_width;
     if (display_width_of_text(sb_text(&text)) > max_width)

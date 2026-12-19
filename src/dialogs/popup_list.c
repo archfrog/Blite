@@ -22,14 +22,14 @@ PopupResponse popup_response(int close, int selection)
 
 PopupList *popup_list_new(Editor *editor)
 {
-    PopupList *popup = mem_zalloc(sizeof(PopupList));
-    popup->editor = editor;
-    return popup;
+    PopupList *self = mem_zalloc(sizeof(PopupList));
+    self->editor = editor;
+    return self;
 }
 
-void popup_list_free(PopupList *popup)
+void popup_list_free(PopupList *self)
 {
-    free(popup);
+    free(self);
 }
 
 static int widest_item(const StringList *list)
@@ -106,10 +106,10 @@ static void draw_frame(Screen *screen, int x, int y, int width, int height, cons
     }
 }
 
-void popup_list_show(PopupList *popup, const char *title, PopupItems items, int selection, const char *hint,
+void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
                      PopupHandler handler, void *context, const PopupColoring *coloring)
 {
-    Editor *editor = popup->editor;
+    Editor *editor = self->editor;
     Screen *screen = editor->screen;
     int top = 0;
     StringList list;

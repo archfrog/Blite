@@ -7,49 +7,49 @@
 #include "rendering/color_attributes.h"
 #include "routine.h"
 
-void routine_list_coloring_init(RoutineListColoring *coloring, const PointerList *routines, int prefix_length)
+void routine_list_coloring_init(RoutineListColoring *self, const PointerList *routines, int prefix_length)
 {
-    coloring->routines = routines;
-    coloring->prefix_length = prefix_length;
-    coloring->buffer = NULL;
-    coloring->buffer_size = 0;
+    self->routines = routines;
+    self->prefix_length = prefix_length;
+    self->buffer = NULL;
+    self->buffer_size = 0;
 }
 
-void routine_list_coloring_free(RoutineListColoring *coloring)
+void routine_list_coloring_free(RoutineListColoring *self)
 {
-    free(coloring->buffer);
-    coloring->buffer = NULL;
+    free(self->buffer);
+    self->buffer = NULL;
 }
 
 static void colors_of(void *context, int index, const unsigned char **colors, int *count)
 {
-    RoutineListColoring *coloring = context;
-    if (index < 0 || index >= coloring->routines->length)
+    RoutineListColoring *self = context;
+    if (index < 0 || index >= self->routines->length)
     {
         *colors = NULL;
         *count = 0;
         return;
     }
-    const Routine *routine = coloring->routines->data[index];
-    int size = coloring->prefix_length + routine->color_count;
-    if (size > coloring->buffer_size)
+    const Routine *routine = self->routines->data[index];
+    int size = self->prefix_length + routine->color_count;
+    if (size > self->buffer_size)
     {
-        coloring->buffer = mem_realloc(coloring->buffer, (size_t)size);
-        coloring->buffer_size = size;
+        self->buffer = mem_realloc(self->buffer, (size_t)size);
+        self->buffer_size = size;
     }
-    memset(coloring->buffer, COLOR_TITLE, (size_t)coloring->prefix_length);
+    memset(self->buffer, COLOR_TITLE, (size_t)self->prefix_length);
     if (routine->color_count > 0)
     {
-        memcpy(coloring->buffer + coloring->prefix_length, routine->declaration_colors, (size_t)routine->color_count);
+        memcpy(self->buffer + self->prefix_length, routine->declaration_colors, (size_t)routine->color_count);
     }
-    *colors = coloring->buffer;
+    *colors = self->buffer;
     *count = size;
 }
 
-PopupColoring routine_list_coloring_as_popup_coloring(RoutineListColoring *coloring)
+PopupColoring routine_list_coloring_as_popup_coloring(RoutineListColoring *self)
 {
     PopupColoring popup;
-    popup.context = coloring;
+    popup.context = self;
     popup.background_attribute = COLOR_TEXT;
     popup.frame_attribute = COLOR_CURRENT_TITLE;
     popup.colors_of = colors_of;

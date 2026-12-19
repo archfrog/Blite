@@ -6,25 +6,25 @@
 
 EditOperation *edit_operation_new(int is_insertion, TextPosition position, const int *text, int length)
 {
-    EditOperation *operation = mem_alloc(sizeof(EditOperation));
-    operation->is_insertion = is_insertion;
-    operation->position = position;
-    operation->text = mem_intdup(text, length);
-    operation->length = length;
-    return operation;
+    EditOperation *self = mem_alloc(sizeof(EditOperation));
+    self->is_insertion = is_insertion;
+    self->position = position;
+    self->text = mem_intdup(text, length);
+    self->length = length;
+    return self;
 }
 
-void edit_operation_free(EditOperation *operation)
+void edit_operation_free(EditOperation *self)
 {
-    if (operation == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(operation->text);
-    free(operation);
+    free(self->text);
+    free(self);
 }
 
-TextPosition edit_operation_end(const EditOperation *operation)
+TextPosition edit_operation_end(const EditOperation *self)
 {
-    return text_position_after_insertion(operation->position, operation->text, operation->length);
+    return text_position_after_insertion(self->position, self->text, self->length);
 }

@@ -7,61 +7,61 @@
 
 JoinedText *joined_text_new(Document *document)
 {
-    JoinedText *joined = mem_zalloc(sizeof(JoinedText));
-    joined->document_id = document_id(document);
-    joined->version = document_version(document);
-    joined->line_count = document_line_count(document);
-    joined->line_starts = mem_alloc(sizeof(int) * (size_t)joined->line_count);
+    JoinedText *self = mem_zalloc(sizeof(JoinedText));
+    self->document_id = document_id(document);
+    self->version = document_version(document);
+    self->line_count = document_line_count(document);
+    self->line_starts = mem_alloc(sizeof(int) * (size_t)self->line_count);
     IntList text;
     intlist_init(&text);
-    for (int i = 0; i < joined->line_count; i++)
+    for (int i = 0; i < self->line_count; i++)
     {
-        joined->line_starts[i] = text.length;
+        self->line_starts[i] = text.length;
         const IntList *line = document_line(document, i);
         intlist_add_range(&text, line->data, line->length);
-        if (i < joined->line_count - 1)
+        if (i < self->line_count - 1)
         {
             intlist_add(&text, '\n');
         }
     }
-    joined->length = text.length;
-    joined->text = intlist_take(&text);
-    return joined;
+    self->length = text.length;
+    self->text = intlist_take(&text);
+    return self;
 }
 
-void joined_text_free(JoinedText *joined)
+void joined_text_free(JoinedText *self)
 {
-    if (joined == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(joined->text);
-    free(joined->line_starts);
-    free(joined);
+    free(self->text);
+    free(self->line_starts);
+    free(self);
 }
 
-int joined_text_line_start(const JoinedText *joined, int line)
+int joined_text_line_start(const JoinedText *self, int line)
 {
-    return joined->line_starts[line];
+    return self->line_starts[line];
 }
 
-int joined_text_line_end(const JoinedText *joined, int line)
+int joined_text_line_end(const JoinedText *self, int line)
 {
-    if (line + 1 < joined->line_count)
+    if (line + 1 < self->line_count)
     {
-        return joined->line_starts[line + 1] - 1;
+        return self->line_starts[line + 1] - 1;
     }
-    return joined->length;
+    return self->length;
 }
 
-int joined_text_line_at(const JoinedText *joined, int offset)
+int joined_text_line_at(const JoinedText *self, int offset)
 {
     int low = 0;
-    int high = joined->line_count - 1;
+    int high = self->line_count - 1;
     while (low < high)
     {
         int middle = (low + high + 1) / 2;
-        if (joined->line_starts[middle] <= offset)
+        if (self->line_starts[middle] <= offset)
         {
             low = middle;
         }
@@ -73,15 +73,15 @@ int joined_text_line_at(const JoinedText *joined, int offset)
     return low;
 }
 
-TextPosition joined_text_position_at(const JoinedText *joined, int offset)
+TextPosition joined_text_position_at(const JoinedText *self, int offset)
 {
-    int line = joined_text_line_at(joined, offset);
-    return text_position(line, offset - joined->line_starts[line]);
+    int line = joined_text_line_at(self, offset);
+    return text_position(line, offset - self->line_starts[line]);
 }
 
-int joined_text_offset_of(const JoinedText *joined, TextPosition position)
+int joined_text_offset_of(const JoinedText *self, TextPosition position)
 {
-    int line_length = joined_text_line_end(joined, position.line) - joined->line_starts[position.line];
+    int line_length = joined_text_line_end(self, position.line) - self->line_starts[position.line];
     int index = position.index < line_length ? position.index : line_length;
-    return joined->line_starts[position.line] + index;
+    return self->line_starts[position.line] + index;
 }

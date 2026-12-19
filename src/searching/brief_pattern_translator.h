@@ -22,6 +22,6 @@ typedef struct TranslatedPattern
 } TranslatedPattern;
 
 void brief_pattern_translate(const char *pattern, TranslatedPattern *result);
-void translated_pattern_free(TranslatedPattern *result);
+void translated_pattern_free(TranslatedPattern *self);
 
 #endif

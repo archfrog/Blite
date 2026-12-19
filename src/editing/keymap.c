@@ -14,36 +14,36 @@ struct Keymap
 
 Keymap *keymap_new(void)
 {
-    Keymap *keymap = mem_zalloc(sizeof(Keymap));
-    keymap->bindings = strmap_new();
-    ptrlist_init(&keymap->commands);
-    return keymap;
+    Keymap *self = mem_zalloc(sizeof(Keymap));
+    self->bindings = strmap_new();
+    ptrlist_init(&self->commands);
+    return self;
 }
 
-void keymap_free(Keymap *keymap)
+void keymap_free(Keymap *self)
 {
-    if (keymap == NULL)
+    if (self == NULL)
     {
         return;
     }
-    strmap_free(keymap->bindings);
-    ptrlist_clear_with(&keymap->commands, free);
-    ptrlist_free(&keymap->commands);
-    free(keymap);
+    strmap_free(self->bindings);
+    ptrlist_clear_with(&self->commands, free);
+    ptrlist_free(&self->commands);
+    free(self);
 }
 
-void keymap_bind(Keymap *keymap, const char *key_name, CommandFunction function, void *context)
+void keymap_bind(Keymap *self, const char *key_name, CommandFunction function, void *context)
 {
     Command *command = mem_alloc(sizeof(Command));
     command->function = function;
     command->context = context;
-    ptrlist_add(&keymap->commands, command);
-    strmap_set(keymap->bindings, key_name, command);
+    ptrlist_add(&self->commands, command);
+    strmap_set(self->bindings, key_name, command);
 }
 
-int keymap_find(const Keymap *keymap, const char *key_name, Command *command)
+int keymap_find(const Keymap *self, const char *key_name, Command *command)
 {
-    Command *found = strmap_get(keymap->bindings, key_name);
+    Command *found = strmap_get(self->bindings, key_name);
     if (found == NULL)
     {
         command->function = NULL;

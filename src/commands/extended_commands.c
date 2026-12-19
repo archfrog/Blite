@@ -20,19 +20,19 @@
 
 ExtendedCommands *extended_commands_new(Editor *editor)
 {
-    ExtendedCommands *commands = mem_zalloc(sizeof(ExtendedCommands));
-    commands->editor = editor;
-    return commands;
+    ExtendedCommands *self = mem_zalloc(sizeof(ExtendedCommands));
+    self->editor = editor;
+    return self;
 }
 
-void extended_commands_free(ExtendedCommands *commands)
+void extended_commands_free(ExtendedCommands *self)
 {
-    free(commands);
+    free(self);
 }
 
-void extended_commands_register(ExtendedCommands *commands, Keymap *keymap)
+void extended_commands_register(ExtendedCommands *self, Keymap *keymap)
 {
-    keymap_bind(keymap, "F10", extended_execute, commands);
+    keymap_bind(keymap, "F10", extended_execute, self);
 }
 
 static void split_words(const char *line, StringList *words)

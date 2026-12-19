@@ -14,10 +14,10 @@ typedef struct Command
 typedef struct Keymap Keymap;
 
 Keymap *keymap_new(void);
-void keymap_free(Keymap *keymap);
-void keymap_bind(Keymap *keymap, const char *key_name, CommandFunction function, void *context);
+void keymap_free(Keymap *self);
+void keymap_bind(Keymap *self, const char *key_name, CommandFunction function, void *context);
 /* Finds the command for a key; returns 0 if the key is not bound. */
-int keymap_find(const Keymap *keymap, const char *key_name, Command *command);
+int keymap_find(const Keymap *self, const char *key_name, Command *command);
 int command_equals(Command a, Command b);
 
 #endif

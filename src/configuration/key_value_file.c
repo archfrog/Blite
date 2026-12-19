@@ -122,20 +122,20 @@ static int parse_quoted(const char *p, const char *end, StringBuilder *value)
     return p == end;
 }
 
-static KeyValueSection *add_section(KeyValueFile *file, const char *name, int line_number)
+static KeyValueSection *add_section(KeyValueFile *self, const char *name, int line_number)
 {
-    if (file->length >= file->capacity)
+    if (self->length >= self->capacity)
     {
-        file->capacity = mem_grow(file->capacity, file->length + 1);
-        file->sections = mem_realloc(file->sections, sizeof(KeyValueSection) * (size_t)file->capacity);
+        self->capacity = mem_grow(self->capacity, self->length + 1);
+        self->sections = mem_realloc(self->sections, sizeof(KeyValueSection) * (size_t)self->capacity);
     }
-    KeyValueSection *section = &file->sections[file->length++];
+    KeyValueSection *section = &self->sections[self->length++];
     key_value_section_init(section, name, line_number);
     return section;
 }
 
 /* Parses "[name]"; returns 0 if the line is not a valid section line. */
-static int parse_section_line(KeyValueFile *file, const char *start, const char *end, int line_number)
+static int parse_section_line(KeyValueFile *self, const char *start, const char *end, int line_number)
 {
     if (end - start < 3 || end[-1] != ']')
     {
@@ -156,15 +156,15 @@ static int parse_section_line(KeyValueFile *file, const char *start, const char 
         }
     }
     char *name = mem_strndup(name_start, (size_t)(name_end - name_start));
-    add_section(file, name, line_number);
+    add_section(self, name, line_number);
     free(name);
     return 1;
 }
 
 /* Parses "key = value" into the last section; returns 0 if the line is not valid or there is no section yet. */
-static int parse_value_line(KeyValueFile *file, const char *start, const char *end)
+static int parse_value_line(KeyValueFile *self, const char *start, const char *end)
 {
-    if (file->length == 0)
+    if (self->length == 0)
     {
         return 0;
     }
@@ -205,30 +205,30 @@ static int parse_value_line(KeyValueFile *file, const char *start, const char *e
     if (valid)
     {
         char *key = mem_strndup(key_start, (size_t)(key_end - key_start));
-        key_value_section_add(&file->sections[file->length - 1], key, sb_text(&value));
+        key_value_section_add(&self->sections[self->length - 1], key, sb_text(&value));
         free(key);
     }
     sb_free(&value);
     return valid;
 }
 
-static void parse_line(KeyValueFile *file, const char *start, const char *end, int line_number)
+static void parse_line(KeyValueFile *self, const char *start, const char *end, int line_number)
 {
     trim(&start, &end);
     if (start == end || *start == '#' || *start == ';')
     {
         return;
     }
-    int parsed = *start == '[' ? parse_section_line(file, start, end, line_number) : parse_value_line(file, start, end);
+    int parsed = *start == '[' ? parse_section_line(self, start, end, line_number) : parse_value_line(self, start, end);
     if (!parsed)
     {
-        file->skipped_lines++;
+        self->skipped_lines++;
     }
 }
 
 KeyValueFile *key_value_file_parse(const char *text, size_t length)
 {
-    KeyValueFile *file = mem_zalloc(sizeof(KeyValueFile));
+    KeyValueFile *self = mem_zalloc(sizeof(KeyValueFile));
     size_t start = 0;
     int line_number = 1;
     for (size_t i = 0; i <= length; i++)
@@ -237,15 +237,15 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
         {
             continue;
         }
-        int count_before = file->length;
-        parse_line(file, text + start, text + i, line_number);
-        if (file->length > count_before)
+        int count_before = self->length;
+        parse_line(self, text + start, text + i, line_number);
+        if (self->length > count_before)
         {
             /* A new section starts on this line, and the previous one ends where it starts. */
-            file->sections[file->length - 1].text_start = start;
-            if (file->length > 1)
+            self->sections[self->length - 1].text_start = start;
+            if (self->length > 1)
             {
-                file->sections[file->length - 2].text_end = start;
+                self->sections[self->length - 2].text_end = start;
             }
         }
         line_number++;
@@ -255,44 +255,44 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
         }
         start = i + 1;
     }
-    if (file->length > 0)
+    if (self->length > 0)
     {
-        file->sections[file->length - 1].text_end = length;
+        self->sections[self->length - 1].text_end = length;
     }
-    file->text_length = length;
-    return file;
+    self->text_length = length;
+    return self;
 }
 
-void key_value_file_free(KeyValueFile *file)
+void key_value_file_free(KeyValueFile *self)
 {
-    if (file == NULL)
+    if (self == NULL)
     {
         return;
     }
-    for (int i = 0; i < file->length; i++)
+    for (int i = 0; i < self->length; i++)
     {
-        key_value_section_free(&file->sections[i]);
+        key_value_section_free(&self->sections[i]);
     }
-    free(file->sections);
-    free(file);
+    free(self->sections);
+    free(self);
 }
 
-int key_value_file_section_count(const KeyValueFile *file)
+int key_value_file_section_count(const KeyValueFile *self)
 {
-    return file->length;
+    return self->length;
 }
 
-const KeyValueSection *key_value_file_section(const KeyValueFile *file, int index)
+const KeyValueSection *key_value_file_section(const KeyValueFile *self, int index)
 {
-    return &file->sections[index];
+    return &self->sections[index];
 }
 
-size_t key_value_file_preamble_length(const KeyValueFile *file)
+size_t key_value_file_preamble_length(const KeyValueFile *self)
 {
-    return file->length > 0 ? file->sections[0].text_start : file->text_length;
+    return self->length > 0 ? self->sections[0].text_start : self->text_length;
 }
 
-int key_value_file_skipped_lines(const KeyValueFile *file)
+int key_value_file_skipped_lines(const KeyValueFile *self)
 {
-    return file->skipped_lines;
+    return self->skipped_lines;
 }

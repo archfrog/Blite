@@ -40,15 +40,15 @@ struct Terminal
 
 /* Opens the terminal of this platform; NULL (with *error) if standard input is not a terminal. */
 Terminal *terminal_open(const char **error);
-void terminal_close(Terminal *terminal);
-void terminal_suspend(Terminal *terminal);
-void terminal_resume(Terminal *terminal);
-TerminalSize terminal_get_size(Terminal *terminal);
-void terminal_write(Terminal *terminal, const char *text, size_t length);
-void terminal_write_text(Terminal *terminal, const char *text);
-void terminal_set_cursor_color(Terminal *terminal, const char *color);
-void terminal_set_cursor_shape(Terminal *terminal, int overstrike);
-int terminal_read_event(Terminal *terminal, int timeout_ms, InputEvent *event);
-void terminal_destroy(Terminal *terminal);
+void terminal_close(Terminal *self);
+void terminal_suspend(Terminal *self);
+void terminal_resume(Terminal *self);
+TerminalSize terminal_get_size(Terminal *self);
+void terminal_write(Terminal *self, const char *text, size_t length);
+void terminal_write_text(Terminal *self, const char *text);
+void terminal_set_cursor_color(Terminal *self, const char *color);
+void terminal_set_cursor_shape(Terminal *self, int overstrike);
+int terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event);
+void terminal_destroy(Terminal *self);
 
 #endif

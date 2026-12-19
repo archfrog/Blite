@@ -17,30 +17,30 @@ typedef struct DocumentList
 } DocumentList;
 
 DocumentList *document_list_new(DocumentHost *host, SyntaxHighlighter *highlighter, const EditorSettings *settings);
-void document_list_free(DocumentList *list);
-int document_list_count(const DocumentList *list);
-Document *document_list_get(const DocumentList *list, int index);
-int document_list_index_of(const DocumentList *list, const Document *document);
+void document_list_free(DocumentList *self);
+int document_list_count(const DocumentList *self);
+Document *document_list_get(const DocumentList *self, int index);
+int document_list_index_of(const DocumentList *self, const Document *document);
 /* "New file (unable to open NAME)." (malloc'd) */
 char *document_list_new_file_message(const char *file_name);
-Document *document_list_create_empty(DocumentList *list);
+Document *document_list_create_empty(DocumentList *self);
 /* The open document for a file name, or NULL. */
-Document *document_list_find(const DocumentList *list, const char *file_name);
+Document *document_list_find(const DocumentList *self, const char *file_name);
 /*
  * Opens a file (or returns its open document). Returns NULL with a message in
  * *error (malloc'd) if it cannot be read.
  */
-Document *document_list_open(DocumentList *list, const char *file_name, int *new_file, char **error);
+Document *document_list_open(DocumentList *self, const char *file_name, int *new_file, char **error);
 /*
  * Opens a file or every file matching a wildcard pattern; adds the documents
  * to `opened` and notes to `messages`. Returns 0 with *error on a read error.
  */
-int document_list_open_matching(DocumentList *list, const char *specification, PointerList *opened, StringList *messages, char **error);
+int document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error);
 /* Removes a document (not freed). */
-void document_list_remove(DocumentList *list, Document *document);
-Document *document_list_neighbor(const DocumentList *list, const Document *document, int step);
+void document_list_remove(DocumentList *self, Document *document);
+Document *document_list_neighbor(const DocumentList *self, const Document *document, int step);
 /* All documents with `first` first (for the buffer list). */
-void document_list_in_list_order(const DocumentList *list, Document *first, PointerList *ordered);
-void document_list_modified(const DocumentList *list, PointerList *modified);
+void document_list_in_list_order(const DocumentList *self, Document *first, PointerList *ordered);
+void document_list_modified(const DocumentList *self, PointerList *modified);
 
 #endif

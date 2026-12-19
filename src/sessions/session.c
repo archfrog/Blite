@@ -40,10 +40,10 @@ struct Session
 /* ---- paths ---- */
 
 /* A path from the file ("/" separators; relative to the project folder, or "~/..." or absolute) as a full native path. */
-static char *full_path_of(const Session *session, const char *stored_path)
+static char *full_path_of(const Session *self, const char *stored_path)
 {
     char *native = file_names_from_portable(stored_path);
-    char *joined = fs_is_rooted(native) ? mem_strdup(native) : fs_join(session->folder, native);
+    char *joined = fs_is_rooted(native) ? mem_strdup(native) : fs_join(self->folder, native);
     char *full = fs_full_path(joined);
     free(joined);
     free(native);
@@ -54,13 +54,13 @@ static char *full_path_of(const Session *session, const char *stored_path)
  * A full path as the file stores it: relative to the project folder, with "/" separators. (Only files inside the project
  * are recorded; anything else would be written as file_names_to_portable gives it, "~/..." or absolute.)
  */
-static char *stored_path_of(const Session *session, const char *full_path)
+static char *stored_path_of(const Session *self, const char *full_path)
 {
-    if (!fs_is_inside(session->folder, full_path))
+    if (!fs_is_inside(self->folder, full_path))
     {
         return file_names_to_portable(full_path);
     }
-    char *relative = fs_relative_path(session->folder, full_path);
+    char *relative = fs_relative_path(self->folder, full_path);
     for (char *p = relative; *p != '\0'; p++)
     {
         if (*p == fs_separator())
@@ -90,14 +90,14 @@ static int is_session_section(const char *name)
 
 /* ---- bookmarks ---- */
 
-static void clear_bookmarks(Session *session)
+static void clear_bookmarks(Session *self)
 {
     for (int i = 0; i < BOOKMARK_COUNT; i++)
     {
-        free(session->bookmarks[i].full_path);
-        session->bookmarks[i].full_path = NULL;
-        session->bookmarks[i].line = 0;
-        session->bookmarks[i].column = 0;
+        free(self->bookmarks[i].full_path);
+        self->bookmarks[i].full_path = NULL;
+        self->bookmarks[i].line = 0;
+        self->bookmarks[i].column = 0;
     }
 }
 
@@ -119,24 +119,24 @@ static int read_position(const KeyValueSection *section, const char *key, int ma
 }
 
 /* True for a file the session may name: one inside its folder or a subfolder of it. */
-static int is_in_folder_tree(const Session *session, const char *full_path)
+static int is_in_folder_tree(const Session *self, const char *full_path)
 {
-    return fs_is_inside(session->folder, full_path);
+    return fs_is_inside(self->folder, full_path);
 }
 
 /*
  * Reads the path in `key` as a full path (malloc'd); NULL if it is missing or empty, or outside the folder tree (a session
  * from elsewhere must not open files outside the project it belongs to).
  */
-static char *read_path(const Session *session, const KeyValueSection *section, const char *key)
+static char *read_path(const Session *self, const KeyValueSection *section, const char *key)
 {
     const char *stored = key_value_section_get(section, key);
     if (stored == NULL || stored[0] == '\0')
     {
         return NULL;
     }
-    char *full_path = full_path_of(session, stored);
-    if (!is_in_folder_tree(session, full_path))
+    char *full_path = full_path_of(self, stored);
+    if (!is_in_folder_tree(self, full_path))
     {
         free(full_path);
         return NULL;
@@ -170,7 +170,7 @@ static int read_access(const KeyValueSection *section, DocumentAccess *access)
  * A [buffer] section: the file, its cursor and scroll position, and whether it is read-only. Returns 0 (and adds nothing) if it
  * is damaged.
  */
-static int read_buffer(Session *session, const KeyValueSection *section)
+static int read_buffer(Session *self, const KeyValueSection *section)
 {
     int line;
     int column;
@@ -181,17 +181,17 @@ static int read_buffer(Session *session, const KeyValueSection *section)
     {
         return 0;
     }
-    char *path = read_path(session, section, "path");
+    char *path = read_path(self, section, "path");
     if (path == NULL)
     {
         return 0;
     }
-    session_entry_list_add(&session->buffers, path, line, column, top_line, access);
+    session_entry_list_add(&self->buffers, path, line, column, top_line, access);
     free(path);
     return 1;
 }
 
-static int read_bookmark(Session *session, const KeyValueSection *section)
+static int read_bookmark(Session *self, const KeyValueSection *section)
 {
     int number;
     int line;
@@ -201,12 +201,12 @@ static int read_bookmark(Session *session, const KeyValueSection *section)
     {
         return 0;
     }
-    char *path = read_path(session, section, "path");
+    char *path = read_path(self, section, "path");
     if (path == NULL)
     {
         return 0;
     }
-    SessionBookmark *bookmark = &session->bookmarks[number - 1];
+    SessionBookmark *bookmark = &self->bookmarks[number - 1];
     free(bookmark->full_path);
     bookmark->full_path = path;
     bookmark->line = line;
@@ -242,10 +242,10 @@ static int parse_ratio(const char *text, double *ratio)
     return 1;
 }
 
-static SessionLayoutNode *read_layout_node(const Session *session, const KeyValueSection *const *sections, int count, int *index,
+static SessionLayoutNode *read_layout_node(const Session *self, const KeyValueSection *const *sections, int count, int *index,
                                            int depth);
 
-static SessionLayoutNode *read_split(const Session *session, const KeyValueSection *section,
+static SessionLayoutNode *read_split(const Session *self, const KeyValueSection *section,
                                      const KeyValueSection *const *sections, int count, int *index, int depth)
 {
     const char *direction = key_value_section_get(section, "direction");
@@ -258,12 +258,12 @@ static SessionLayoutNode *read_split(const Session *session, const KeyValueSecti
     {
         return NULL;
     }
-    SessionLayoutNode *first = read_layout_node(session, sections, count, index, depth + 1);
+    SessionLayoutNode *first = read_layout_node(self, sections, count, index, depth + 1);
     if (first == NULL)
     {
         return NULL;
     }
-    SessionLayoutNode *second = read_layout_node(session, sections, count, index, depth + 1);
+    SessionLayoutNode *second = read_layout_node(self, sections, count, index, depth + 1);
     if (second == NULL)
     {
         session_layout_node_free(first);
@@ -272,7 +272,7 @@ static SessionLayoutNode *read_split(const Session *session, const KeyValueSecti
     return session_layout_node_new_split(strcmp(direction, "side-by-side") == 0, ratio, first, second);
 }
 
-static SessionLayoutNode *read_window(const Session *session, const KeyValueSection *section)
+static SessionLayoutNode *read_window(const Session *self, const KeyValueSection *section)
 {
     int line;
     int column;
@@ -285,7 +285,7 @@ static SessionLayoutNode *read_window(const Session *session, const KeyValueSect
     {
         return NULL;
     }
-    char *path = read_path(session, section, "path");
+    char *path = read_path(self, section, "path");
     SessionLayoutNode *node = session_layout_node_new_window(path != NULL ? path : "", line, column, top_line, left_column,
                                                              is_current);
     free(path);
@@ -293,7 +293,7 @@ static SessionLayoutNode *read_window(const Session *session, const KeyValueSect
 }
 
 /* Reads the layout node at sections[*index] (a [split] followed by its two halves, or a [window]); NULL if it is damaged. */
-static SessionLayoutNode *read_layout_node(const Session *session, const KeyValueSection *const *sections, int count, int *index,
+static SessionLayoutNode *read_layout_node(const Session *self, const KeyValueSection *const *sections, int count, int *index,
                                            int depth)
 {
     if (*index >= count || depth > MAX_LAYOUT_DEPTH)
@@ -303,20 +303,20 @@ static SessionLayoutNode *read_layout_node(const Session *session, const KeyValu
     const KeyValueSection *section = sections[(*index)++];
     if (strcmp(section->name, "split") == 0)
     {
-        return read_split(session, section, sections, count, index, depth);
+        return read_split(self, section, sections, count, index, depth);
     }
-    return read_window(session, section);
+    return read_window(self, section);
 }
 
 /* The layout from its [split] and [window] sections (in file order), or NULL if there is none or it is damaged. */
-static SessionLayoutNode *read_layout(const Session *session, const KeyValueSection *const *sections, int count)
+static SessionLayoutNode *read_layout(const Session *self, const KeyValueSection *const *sections, int count)
 {
     if (count == 0)
     {
         return NULL;
     }
     int index = 0;
-    SessionLayoutNode *root = read_layout_node(session, sections, count, &index, 0);
+    SessionLayoutNode *root = read_layout_node(self, sections, count, &index, 0);
     if (root != NULL && index != count)
     {
         /* Sections left over: the tree does not add up. */
@@ -344,23 +344,23 @@ static const KeyValueSection *current_format_section(const KeyValueFile *file)
     return NULL;
 }
 
-static void read_file(Session *session, const KeyValueFile *file)
+static void read_file(Session *self, const KeyValueFile *file)
 {
     const KeyValueSection *first = current_format_section(file);
     if (first == NULL)
     {
         return; /* no session yet (a new, empty file), or one from another version: it is replaced at exit */
     }
-    char *current = read_path(session, first, "current");
+    char *current = read_path(self, first, "current");
     if (current != NULL)
     {
-        free(session->current_path);
-        session->current_path = current;
+        free(self->current_path);
+        self->current_path = current;
     }
     int is_zoomed;
     if (key_value_section_get_yes_no(first, "zoomed", &is_zoomed) == KEY_VALUE_VALID)
     {
-        session->is_zoomed = is_zoomed;
+        self->is_zoomed = is_zoomed;
     }
     int count = key_value_file_section_count(file);
     const KeyValueSection **layout_sections = mem_alloc(sizeof(KeyValueSection *) * (size_t)count);
@@ -370,11 +370,11 @@ static void read_file(Session *session, const KeyValueFile *file)
         const KeyValueSection *section = key_value_file_section(file, i);
         if (strcmp(section->name, "buffer") == 0)
         {
-            read_buffer(session, section);
+            read_buffer(self, section);
         }
         else if (strcmp(section->name, "bookmark") == 0)
         {
-            read_bookmark(session, section);
+            read_bookmark(self, section);
         }
         else if (strcmp(section->name, "split") == 0 || strcmp(section->name, "window") == 0)
         {
@@ -382,7 +382,7 @@ static void read_file(Session *session, const KeyValueFile *file)
         }
         /* Other sections (settings, or from a later Blite) are not the session's; session_save keeps them. */
     }
-    session->layout = read_layout(session, layout_sections, layout_count);
+    self->layout = read_layout(self, layout_sections, layout_count);
     free(layout_sections);
 }
 
@@ -392,57 +392,57 @@ Session *session_new(const ConfigFile *project)
     {
         return NULL; /* no project, or a file that could not be read and so must never be written */
     }
-    Session *session = mem_zalloc(sizeof(Session));
-    session->folder = mem_strdup(config_file_folder(project));
-    session->path = mem_strdup(config_file_path(project));
-    session->current_path = mem_strdup("");
-    session_entry_list_init(&session->buffers);
-    read_file(session, config_file_contents(project));
-    return session;
+    Session *self = mem_zalloc(sizeof(Session));
+    self->folder = mem_strdup(config_file_folder(project));
+    self->path = mem_strdup(config_file_path(project));
+    self->current_path = mem_strdup("");
+    session_entry_list_init(&self->buffers);
+    read_file(self, config_file_contents(project));
+    return self;
 }
 
-void session_free(Session *session)
+void session_free(Session *self)
 {
-    if (session == NULL)
+    if (self == NULL)
     {
         return;
     }
-    free(session->folder);
-    free(session->path);
-    free(session->current_path);
-    session_entry_list_free(&session->buffers);
-    session_layout_node_free(session->layout);
-    clear_bookmarks(session);
-    free(session);
+    free(self->folder);
+    free(self->path);
+    free(self->current_path);
+    session_entry_list_free(&self->buffers);
+    session_layout_node_free(self->layout);
+    clear_bookmarks(self);
+    free(self);
 }
 
-const SessionEntryList *session_buffers(const Session *session)
+const SessionEntryList *session_buffers(const Session *self)
 {
-    return &session->buffers;
+    return &self->buffers;
 }
 
-const char *session_current_path(const Session *session)
+const char *session_current_path(const Session *self)
 {
-    return session->current_path;
+    return self->current_path;
 }
 
-const SessionLayoutNode *session_layout(const Session *session)
+const SessionLayoutNode *session_layout(const Session *self)
 {
-    return session->layout;
+    return self->layout;
 }
 
-int session_is_zoomed(const Session *session)
+int session_is_zoomed(const Session *self)
 {
-    return session->is_zoomed;
+    return self->is_zoomed;
 }
 
-const SessionBookmark *session_bookmark(const Session *session, int number)
+const SessionBookmark *session_bookmark(const Session *self, int number)
 {
-    if (number < 1 || number > BOOKMARK_COUNT || session->bookmarks[number - 1].full_path == NULL)
+    if (number < 1 || number > BOOKMARK_COUNT || self->bookmarks[number - 1].full_path == NULL)
     {
         return NULL;
     }
-    return &session->bookmarks[number - 1];
+    return &self->bookmarks[number - 1];
 }
 
 /* ---- updating ---- */
@@ -451,61 +451,61 @@ const SessionBookmark *session_bookmark(const Session *session, int number)
  * True if the session remembers the document: a file that exists on disk (not an unnamed buffer or a file never saved), inside
  * the session's folder tree.
  */
-static int is_remembered(const Session *session, const Document *document)
+static int is_remembered(const Session *self, const Document *document)
 {
     const char *path = document_full_path(document);
-    return path[0] != '\0' && is_in_folder_tree(session, path) && fs_file_exists(path);
+    return path[0] != '\0' && is_in_folder_tree(self, path) && fs_file_exists(path);
 }
 
-static SessionLayoutNode *layout_of(const Session *session, const TileNode *node, const EditorWindow *current)
+static SessionLayoutNode *layout_of(const Session *self, const TileNode *node, const EditorWindow *current)
 {
     if (tile_node_is_leaf(node))
     {
         const EditorWindow *window = node->window;
-        const char *path = is_remembered(session, window->document) ? document_full_path(window->document) : "";
+        const char *path = is_remembered(self, window->document) ? document_full_path(window->document) : "";
         return session_layout_node_new_window(path, window->cursor_line, window->cursor_column, window->top_line,
                                               window->left_column, window == current);
     }
-    return session_layout_node_new_split(node->side_by_side, node->ratio, layout_of(session, node->first, current),
-                                         layout_of(session, node->second, current));
+    return session_layout_node_new_split(node->side_by_side, node->ratio, layout_of(self, node->first, current),
+                                         layout_of(self, node->second, current));
 }
 
-void session_update(Session *session, const PointerList *documents, const Document *current, const WindowManager *windows,
+void session_update(Session *self, const PointerList *documents, const Document *current, const WindowManager *windows,
                     const BookmarkTable *bookmarks)
 {
-    session_entry_list_clear(&session->buffers);
+    session_entry_list_clear(&self->buffers);
     /* If the current document is not remembered (a file outside the project, say), the previous one stays current if open. */
     const char *current_path = "";
     for (int i = 0; i < documents->length; i++)
     {
         Document *document = documents->data[i];
-        if (!is_remembered(session, document))
+        if (!is_remembered(self, document))
         {
             continue;
         }
         const char *path = document_full_path(document);
         CursorPosition cursor = document_saved_cursor(document);
         int top = document_saved_top_line(document);
-        session_entry_list_add(&session->buffers, path, cursor.line, cursor.column, top, document_access(document));
-        if (document == current || (current_path[0] == '\0' && file_names_same_path(path, session->current_path)))
+        session_entry_list_add(&self->buffers, path, cursor.line, cursor.column, top, document_access(document));
+        if (document == current || (current_path[0] == '\0' && file_names_same_path(path, self->current_path)))
         {
             current_path = path;
         }
     }
     char *new_current_path = mem_strdup(current_path);
-    free(session->current_path);
-    session->current_path = new_current_path;
-    session_layout_node_free(session->layout);
-    session->layout = window_manager_has_single_window(windows) ? NULL : layout_of(session, windows->root, windows->current);
-    session->is_zoomed = windows->is_zoomed && session->layout != NULL;
+    free(self->current_path);
+    self->current_path = new_current_path;
+    session_layout_node_free(self->layout);
+    self->layout = window_manager_has_single_window(windows) ? NULL : layout_of(self, windows->root, windows->current);
+    self->is_zoomed = windows->is_zoomed && self->layout != NULL;
 
-    clear_bookmarks(session);
+    clear_bookmarks(self);
     for (int number = 1; number <= BOOKMARK_COUNT; number++)
     {
         const Bookmark *bookmark = &bookmarks->bookmarks[number - 1];
-        if (bookmark->document != NULL && is_remembered(session, bookmark->document))
+        if (bookmark->document != NULL && is_remembered(self, bookmark->document))
         {
-            SessionBookmark *remembered = &session->bookmarks[number - 1];
+            SessionBookmark *remembered = &self->bookmarks[number - 1];
             remembered->full_path = mem_strdup(document_full_path(bookmark->document));
             remembered->line = bookmark->line;
             remembered->column = bookmark->column;
@@ -515,9 +515,9 @@ void session_update(Session *session, const PointerList *documents, const Docume
 
 /* ---- writing ---- */
 
-static void write_path(const Session *session, KeyValueWriter *writer, const char *key, const char *full_path)
+static void write_path(const Session *self, KeyValueWriter *writer, const char *key, const char *full_path)
 {
-    char *stored = stored_path_of(session, full_path);
+    char *stored = stored_path_of(self, full_path);
     key_value_writer_string(writer, key, stored);
     free(stored);
 }
@@ -528,10 +528,10 @@ static void write_position(KeyValueWriter *writer, const char *key, int value)
     key_value_writer_int(writer, key, value + 1);
 }
 
-static void write_buffer(const Session *session, KeyValueWriter *writer, const SessionEntry *entry)
+static void write_buffer(const Session *self, KeyValueWriter *writer, const SessionEntry *entry)
 {
     key_value_writer_section(writer, "buffer");
-    write_path(session, writer, "path", entry->full_path);
+    write_path(self, writer, "path", entry->full_path);
     write_position(writer, "line", entry->line);
     write_position(writer, "column", entry->column);
     write_position(writer, "top", entry->top_line);
@@ -558,21 +558,21 @@ static void write_ratio(KeyValueWriter *writer, double ratio)
     key_value_writer_word(writer, "ratio", text);
 }
 
-static void write_layout(const Session *session, KeyValueWriter *writer, const SessionLayoutNode *node)
+static void write_layout(const Session *self, KeyValueWriter *writer, const SessionLayoutNode *node)
 {
     if (node->is_split)
     {
         key_value_writer_section(writer, "split");
         key_value_writer_word(writer, "direction", node->side_by_side ? "side-by-side" : "stacked");
         write_ratio(writer, node->ratio);
-        write_layout(session, writer, node->first);
-        write_layout(session, writer, node->second);
+        write_layout(self, writer, node->first);
+        write_layout(self, writer, node->second);
         return;
     }
     key_value_writer_section(writer, "window");
     if (node->full_path[0] != '\0')
     {
-        write_path(session, writer, "path", node->full_path);
+        write_path(self, writer, "path", node->full_path);
     }
     write_position(writer, "line", node->line);
     write_position(writer, "column", node->column);
@@ -608,34 +608,34 @@ static void write_kept_text(KeyValueWriter *writer, const KeyValueFile *file, co
     }
 }
 
-static void write_session(const Session *session, KeyValueWriter *writer)
+static void write_session(const Session *self, KeyValueWriter *writer)
 {
     key_value_writer_section(writer, "session");
     key_value_writer_int(writer, "version", SESSION_FORMAT_VERSION);
-    if (session->current_path[0] != '\0')
+    if (self->current_path[0] != '\0')
     {
-        write_path(session, writer, "current", session->current_path);
+        write_path(self, writer, "current", self->current_path);
     }
-    if (session->is_zoomed)
+    if (self->is_zoomed)
     {
         key_value_writer_yes_no(writer, "zoomed", 1);
     }
-    for (int i = 0; i < session->buffers.length; i++)
+    for (int i = 0; i < self->buffers.length; i++)
     {
-        write_buffer(session, writer, &session->buffers.data[i]);
+        write_buffer(self, writer, &self->buffers.data[i]);
     }
-    if (session->layout != NULL)
+    if (self->layout != NULL)
     {
-        write_layout(session, writer, session->layout);
+        write_layout(self, writer, self->layout);
     }
     for (int number = 1; number <= BOOKMARK_COUNT; number++)
     {
-        const SessionBookmark *bookmark = session_bookmark(session, number);
+        const SessionBookmark *bookmark = session_bookmark(self, number);
         if (bookmark != NULL)
         {
             key_value_writer_section(writer, "bookmark");
             key_value_writer_int(writer, "number", number);
-            write_path(session, writer, "path", bookmark->full_path);
+            write_path(self, writer, "path", bookmark->full_path);
             write_position(writer, "line", bookmark->line);
             write_position(writer, "column", bookmark->column);
         }
@@ -650,32 +650,32 @@ static char *error_message(const char *action, const char *path)
     return sb_take(&message);
 }
 
-int session_save(const Session *session, char **error)
+int session_save(const Session *self, char **error)
 {
     *error = NULL;
-    if (!fs_file_exists(session->path))
+    if (!fs_file_exists(self->path))
     {
         return 0; /* deleted while Blite ran: a session is only kept on request */
     }
     size_t length;
-    char *text = fs_read_all(session->path, &length);
+    char *text = fs_read_all(self->path, &length);
     if (text == NULL)
     {
-        *error = error_message("read", session->path); /* what it holds now is unknown: never overwrite it */
+        *error = error_message("read", self->path); /* what it holds now is unknown: never overwrite it */
         return -1;
     }
     KeyValueFile *file = key_value_file_parse(text, length);
     KeyValueWriter writer;
     key_value_writer_init(&writer);
     write_kept_text(&writer, file, text);
-    write_session(session, &writer);
+    write_session(self, &writer);
     key_value_file_free(file);
     free(text);
-    const char *path = session->path;
+    const char *path = self->path;
     StringBuilder temporary_name;
     sb_init(&temporary_name);
     sb_append_format(&temporary_name, "%s.%lu.tmp", CONFIG_FILE_PROJECT_NAME, process_id());
-    char *temporary = fs_join(session->folder, sb_text(&temporary_name));
+    char *temporary = fs_join(self->folder, sb_text(&temporary_name));
     sb_free(&temporary_name);
     int result = 0;
     if (fs_write_all(temporary, key_value_writer_text(&writer), key_value_writer_length(&writer)) != 0)
