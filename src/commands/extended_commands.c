@@ -164,6 +164,25 @@ static void set_tabs(Editor *editor, const char *argument)
     status_bar_show(&editor->status, message);
 }
 
+/* Moves the cursor to the beginning of a locked block, or to its end if it is at the beginning. */
+static void go_to_other_end(EditorWindow *window)
+{
+    MarkedBlock block;
+    if (!marked_block_of(window, &block))
+    {
+        return;
+    }
+    if (block.kind == MARK_COLUMN)
+    {
+        int is_at_start = window->cursor_line == block.start.line && window->cursor_column == block.first_column;
+        window->cursor_line = is_at_start ? block.end.line : block.start.line;
+        window->cursor_column = is_at_start ? block.last_column : block.first_column;
+        return;
+    }
+    TextPosition cursor = text_position(window->cursor_line, editor_window_cursor_index(window));
+    editor_window_move_to(window, text_position_compare(cursor, block.start) == 0 ? block.end : block.start);
+}
+
 static void swap_anchor(Editor *editor)
 {
     EditorWindow *window = command_window(editor);
@@ -171,6 +190,11 @@ static void swap_anchor(Editor *editor)
     if (mark == NULL)
     {
         status_bar_show_error(&editor->status, "No marked block.");
+        return;
+    }
+    if (mark->is_locked)
+    {
+        go_to_other_end(window);
         return;
     }
     int line = mark->line;
@@ -472,7 +496,7 @@ static void run(Editor *editor, const char *command, const char *argument)
     }
     else if (strcmp(command, "block_search") == 0)
     {
-        status_bar_show_error(&editor->status, "block_search is not supported.");
+        status_bar_show(&editor->status, "Search and translate always stay inside a marked block.");
     }
     else
     {

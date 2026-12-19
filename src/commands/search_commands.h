@@ -4,7 +4,11 @@
 #include "core/editor.h"
 #include "searching/search_settings.h"
 
-/* Search (F5, Alt+F5, Shift+F5) and translate (F6, Alt+F6, Shift+F6) with BRIEF patterns. */
+/*
+ * Search (F5, Alt+F5, Shift+F5) and translate (F6, Alt+F6, Shift+F6) with BRIEF patterns. Both stay inside a marked block if
+ * there is one, and lock it (see marked_block_lock) so that it stays when they move the cursor; without one they use the whole
+ * buffer.
+ */
 typedef struct SearchCommands
 {
     Editor *editor;

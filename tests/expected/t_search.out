@@ -109,8 +109,8 @@ block columns, marked upward: 'aa aa aa\naa XX aa\naa XX aa\naa aa aa\n' Transla
 block columns, one by one: 'aa aa aa\naa aX aa\naa aX aa\naa aa aa\n' Translation complete, 2 occurrences changed.
 block columns, backward, one by one: 'aa aa aa\naa Xa aa\naa Xa aa\naa aa aa\n' Translation complete, 2 occurrences changed.
 block columns, only one: 'aa aa aa\naa aX aa\naa aa aa\naa aa aa\n' Translation complete, 1 occurrence changed.
-block columns, not found: 'aa bb aa\naa bb aa\naa bb aa\naa bb aa\n' Pattern not found.
-block columns, match crossing the edge: 'aa aa aa\naa aa aa\naa aa aa\naa aa aa\n' Pattern not found.
+block columns, not found: 'aa bb aa\naa bb aa\naa bb aa\naa bb aa\n' Pattern not found in the block.
+block columns, match crossing the edge: 'aa aa aa\naa aa aa\naa aa aa\naa aa aa\n' Pattern not found in the block.
 block columns, deleting: 'aa aa aa\naa  aa\naa  aa\naa aa aa\n' Translation complete, 4 occurrences changed.
 block columns, short lines: 'aa XX aa\naaaXX\naa\n\naa XX aa\n' Translation complete, 6 occurrences changed.
 block columns, new lines: 'aa aa aa\naa X\nYX\nY aa\naa X\nYX\nY aa\naa aa aa\n' Translation complete, 4 occurrences changed.
@@ -118,4 +118,24 @@ block columns, new lines, backward: 'aa aa aa\naa X\nYX\nY aa\naa X\nYX\nY aa\na
 block columns, last line: 'aa aa\naa XX' Translation complete, 2 occurrences changed.
 block columns, tabs: 'a\ta\tX\na\ta\tX\n' Translation complete, 2 occurrences changed.
 block columns, wide: '漢XX字\n漢XX字\n' Translation complete, 4 occurrences changed.
-block undo: ok
+block undo and again: ok
+search in lines, forward: 2:1 ['2:4', '2:7', '3:1', '3:4', '3:7', '3:7'] Pattern not found in the block.
+search in lines, backward: 3:7 ['3:4', '3:1', '2:7', '2:4', '2:1', '2:1'] Pattern not found in the block.
+search in inclusive, forward: 2:4 ['2:7', '3:1', '3:4', '3:4', '3:4', '3:4'] Pattern not found in the block.
+search in inclusive, backward: 3:4 ['3:1', '2:7', '2:4', '2:4', '2:4', '2:4'] Pattern not found in the block.
+search in non-inclusive, forward: 2:4 ['2:7', '3:1', '3:1', '3:1', '3:1', '3:1'] Pattern not found in the block.
+search in non-inclusive, backward: 3:1 ['2:7', '2:4', '2:4', '2:4', '2:4', '2:4'] Pattern not found in the block.
+search in columns, forward: 2:4 ['3:4', '3:4', '3:4', '3:4', '3:4', '3:4'] Pattern not found in the block.
+search in columns, backward: 3:4 ['2:4', '2:4', '2:4', '2:4', '2:4', '2:4'] Pattern not found in the block.
+search in columns, marked upward, forward: 2:4 ['3:4', '3:4', '3:4', '3:4', '3:4', '3:4'] Pattern not found in the block.
+search in columns, marked upward, backward: 3:4 ['2:4', '2:4', '2:4', '2:4', '2:4', '2:4'] Pattern not found in the block.
+mistakes in lines: {2: '1-110', 3: '1-110'} 2:5 ['2:5']
+mistakes in inclusive: {2: '2-8', 3: '1-5'} 2:5 ['2:5']
+mistakes in non-inclusive: {2: '2-8', 3: '1-4'} 2:5 ['2:5']
+mistakes in columns: {2: '4-5', 3: '4-5'} 2:5 ['2:5']
+mistakes in columns, marked upward: {2: '4-5', 3: '4-5'} 2:5 ['2:5']
+after removing the mark: 1:1 ['1:4', '1:7', '2:1', '2:4'] Search completed.
+copied after a search: ['two', 'three', 'one', 'two', 'three', 'four']
+lines, changed: [{2: '1-110', 3: '1-110', 4: '1-110'}, {3: '1-110', 4: '1-110', 5: '1-110'}, {2: '1-110', 3: '1-110', 4: '1-110'}, {2: '1-110', 3: '1-110'}, {1: '1-110', 2: '1-110'}, {1: '1-110'}, {}] False
+characters, changed: [{2: '5-7'}, {2: '5-9'}, {2: '7-11'}, {3: '7-11'}, {3: '7-11'}, {1: '20-24'}]
+search without a block: 2:1 4:7 Pattern not found.

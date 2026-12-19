@@ -15,7 +15,7 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Tiled windows: split, resize, delete and zoom them, with or without borders
 * Inclusive, non-inclusive, line and column blocks, and a scrap to copy, cut and paste them with
 * Indenting and outdenting a marked block
-* Search and translate, forward and backward, with BRIEF's regular expressions; translate can be limited to a marked block
+* Search and translate, forward and backward, with BRIEF's regular expressions; both stay inside a marked block if there is one
 * Undo and redo
 * Ten bookmarks
 * Go to line, and go to routine (Ctrl+G)
@@ -33,7 +33,7 @@ These features of BRIEF v3.1 are not supported:
 * Language templates
 * Word wrap and paragraph reformatting
 * Printing (Alt+P)
-* Block search, and the restore command
+* Extending a marked block by searching (a search stays inside the block), and the restore command
 * The mouse
 
 Blite also has features of its own:
@@ -374,8 +374,10 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   and paste, and without a mark they act on the current line. Del deletes the block, Alt+W writes it to a file, Tab and Shift+Tab
   indent and outdent it.
 * **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as
-  in BRIEF, and `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks `Change [Yes|No|Global|One]?` and works only
-  inside a marked block if there is one. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular expressions.
+  in BRIEF, and `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks `Change [Yes|No|Global|One]?` for each
+  match. If a block is marked, search and translate stay inside it; without a mark they use the whole buffer. The first search or
+  translate locks the block: it stays the same when the cursor moves, so you can search it again, also after a mistake. Press the
+  mark key again (Alt+L for a line block) to remove it. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular expressions.
 * **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder of
   the current file (type `exit` to return).

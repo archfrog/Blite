@@ -42,7 +42,7 @@ static void toggle_mark(BlockCommands *self, MarkKind kind, const char *message)
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
     Mark *mark = document_mark(document);
-    if (mark == NULL)
+    if (mark == NULL || (mark->is_locked && mark->kind != kind))
     {
         document_set_mark(document, kind, window->cursor_line, window->cursor_column);
         status_bar_show(&editor->status, message);

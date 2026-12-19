@@ -4,9 +4,11 @@
 #include <string.h>
 
 #include "command_group.h"
+#include "editing/marked_block.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "searching/compiled_pattern.h"
+#include "searching/search_bounds.h"
 #include "translate_session.h"
 
 SearchCommands *search_commands_new(Editor *editor)
@@ -71,7 +73,7 @@ static CompiledPattern *compile_or_report(SearchCommands *self, const char *patt
     return compiled;
 }
 
-static void report_not_found(SearchCommands *self)
+static void report_not_found(SearchCommands *self, const MarkedBlock *block)
 {
     Editor *editor = self->editor;
     if (document_searcher_timed_out(editor->searcher))
@@ -80,8 +82,72 @@ static void report_not_found(SearchCommands *self)
     }
     else
     {
-        status_bar_show_error(&editor->status, "Pattern not found.");
+        status_bar_show_error(&editor->status, block != NULL ? "Pattern not found in the block." : "Pattern not found.");
     }
+}
+
+/* Finds the next match in the lines of a column block, from `from` on. */
+static SearchMatch *find_in_columns(DocumentSearcher *searcher, Document *document, const CompiledPattern *pattern,
+                                    TextPosition from, int backward, const MarkedBlock *block)
+{
+    const JoinedText *joined = document_searcher_text_of(searcher, document);
+    int step = backward ? -1 : 1;
+    for (int line = from.line; line >= marked_block_first_line(block) && line <= marked_block_last_line(block); line += step)
+    {
+        SearchBounds bounds = search_bounds_of_block(block, document, joined, line);
+        TextPosition start = from;
+        if (line != from.line)
+        {
+            start = joined_text_position_at(joined, backward ? bounds.end : bounds.start);
+        }
+        SearchMatch *match = document_searcher_find(searcher, document, pattern, start, backward, &bounds);
+        if (match != NULL || document_searcher_timed_out(searcher))
+        {
+            return match;
+        }
+    }
+    return NULL;
+}
+
+/* Finds the next match in `block`, or in the whole document if it is NULL. */
+static SearchMatch *find(DocumentSearcher *searcher, Document *document, const CompiledPattern *pattern, TextPosition from,
+                         int backward, const MarkedBlock *block)
+{
+    if (block == NULL)
+    {
+        return document_searcher_find(searcher, document, pattern, from, backward, NULL);
+    }
+    if (block->kind == MARK_COLUMN)
+    {
+        return find_in_columns(searcher, document, pattern, from, backward, block);
+    }
+    SearchBounds bounds = search_bounds_of_block(block, document, document_searcher_text_of(searcher, document), 0);
+    return document_searcher_find(searcher, document, pattern, from, backward, &bounds);
+}
+
+/* Steps past the match that the cursor is on; returns 0 at the end of the document. */
+static int step_forward(const Document *document, TextPosition *position)
+{
+    if (position->index < document_line(document, position->line)->length)
+    {
+        position->index++;
+        return 1;
+    }
+    if (position->line + 1 < document_line_count(document))
+    {
+        *position = text_position(position->line + 1, 0);
+        return 1;
+    }
+    return 0;
+}
+
+/* Where a search in a block starts: at its beginning, or at its end when searching backward. */
+static TextPosition start_of_search(DocumentSearcher *searcher, Document *document, const MarkedBlock *block, int backward)
+{
+    const JoinedText *joined = document_searcher_text_of(searcher, document);
+    int line = backward ? marked_block_last_line(block) : marked_block_first_line(block);
+    SearchBounds bounds = search_bounds_of_block(block, document, joined, line);
+    return joined_text_position_at(joined, backward ? bounds.end : bounds.start);
 }
 
 static void search(SearchCommands *self, int backward, int again)
@@ -94,31 +160,27 @@ static void search(SearchCommands *self, int backward, int again)
     }
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
-    int line = window->cursor_line;
-    int index = editor_window_cursor_index(window);
-    if (again && !backward)
+    TextPosition from = text_position(window->cursor_line, editor_window_cursor_index(window));
+    const Mark *mark = document_mark(document);
+    /* Only a locked block has been searched before; in another one, the cursor is at its end. */
+    int goes_on = again && (mark == NULL || mark->is_locked);
+    MarkedBlock marked;
+    const MarkedBlock *block = marked_block_of(window, &marked) ? &marked : NULL;
+    if (block != NULL)
     {
-        if (index < document_line(document, line)->length)
+        marked_block_lock(window);
+        if (!goes_on || !marked_block_contains_position(block, from))
         {
-            index++;
-        }
-        else if (line + 1 < document_line_count(document))
-        {
-            line++;
-            index = 0;
-        }
-        else
-        {
-            status_bar_show_error(&editor->status, "Pattern not found.");
-            compiled_pattern_free(pattern);
-            return;
+            goes_on = 0;
+            from = start_of_search(editor->searcher, document, block, backward);
         }
     }
-    SearchMatch *match = document_searcher_find(editor->searcher, document, pattern, text_position(line, index), backward, NULL);
+    int can_search = !goes_on || backward || step_forward(document, &from);
+    SearchMatch *match = can_search ? find(editor->searcher, document, pattern, from, backward, block) : NULL;
     compiled_pattern_free(pattern);
     if (match == NULL)
     {
-        report_not_found(self);
+        report_not_found(self, block);
         return;
     }
     editor_window_move_to(window, match->cursor);

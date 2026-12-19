@@ -40,6 +40,25 @@ static void character_block(Document *document, MarkKind kind, CursorPosition fi
     }
 }
 
+static TextPosition existing_position(Document *document, TextPosition position)
+{
+    int line = clamp(position.line, 0, document_line_count(document) - 1);
+    return text_position(line, clamp(position.index, 0, document_line(document, line)->length));
+}
+
+static void locked_block(Document *document, const Mark *mark, MarkedBlock *block)
+{
+    block->kind = mark->kind;
+    block->start = existing_position(document, mark->locked_start);
+    block->end = existing_position(document, mark->locked_end);
+    block->first_column = mark->locked_first_column;
+    block->last_column = mark->locked_last_column;
+    if (mark->kind == MARK_LINE)
+    {
+        block->end.index = document_line(document, block->end.line)->length;
+    }
+}
+
 int marked_block_of(const EditorWindow *window, MarkedBlock *block)
 {
     Document *document = window->document;
@@ -47,6 +66,11 @@ int marked_block_of(const EditorWindow *window, MarkedBlock *block)
     if (mark == NULL)
     {
         return 0;
+    }
+    if (mark->is_locked)
+    {
+        locked_block(document, mark, block);
+        return 1;
     }
     CursorPosition anchor = cursor_position(clamp(mark->line, 0, document_line_count(document) - 1), mark->column);
     CursorPosition cursor = editor_window_cursor(window);
@@ -79,6 +103,21 @@ int marked_block_of(const EditorWindow *window, MarkedBlock *block)
     }
 }
 
+void marked_block_lock(EditorWindow *window)
+{
+    MarkedBlock block;
+    if (!marked_block_of(window, &block))
+    {
+        return;
+    }
+    Mark *mark = document_mark(window->document);
+    mark->is_locked = 1;
+    mark->locked_start = block.start;
+    mark->locked_end = block.end;
+    mark->locked_first_column = block.first_column;
+    mark->locked_last_column = block.last_column;
+}
+
 int marked_block_is_character_block(const MarkedBlock *self)
 {
     return self->kind == MARK_INCLUSIVE || self->kind == MARK_NON_INCLUSIVE;
@@ -92,6 +131,15 @@ int marked_block_first_line(const MarkedBlock *self)
 int marked_block_last_line(const MarkedBlock *self)
 {
     return self->end.line;
+}
+
+int marked_block_contains_position(const MarkedBlock *self, TextPosition position)
+{
+    if (!marked_block_is_character_block(self))
+    {
+        return position.line >= self->start.line && position.line <= self->end.line;
+    }
+    return text_position_compare(position, self->start) >= 0 && text_position_compare(position, self->end) <= 0;
 }
 
 int marked_block_contains_character(const MarkedBlock *self, int line, int index)

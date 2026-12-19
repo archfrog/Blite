@@ -263,11 +263,13 @@ void document_set_mark(Document *self, MarkKind kind, int line, int column)
     self->mark.kind = kind;
     self->mark.line = line;
     self->mark.column = column;
+    self->mark.is_locked = 0;
 }
 
 void document_clear_mark(Document *self)
 {
     self->has_mark = 0;
+    self->mark.is_locked = 0;
 }
 
 CursorPosition document_saved_cursor(const Document *self)
@@ -342,6 +344,7 @@ static void touch(Document *self, int line)
 static void insert_without_undo(Document *self, TextPosition at, const int *text, int length)
 {
     touch(self, at.line);
+    mark_adjust_for_insertion(&self->mark, at, text_position_after_insertion(at, text, length));
     int newlines = 0;
     for (int i = 0; i < length; i++)
     {
@@ -404,6 +407,10 @@ void document_text_between(const Document *self, TextPosition start, TextPositio
 static void delete_without_undo(Document *self, TextPosition start, TextPosition end, IntList *removed)
 {
     touch(self, start.line);
+    if (self->has_mark && !mark_adjust_for_deletion(&self->mark, start, end))
+    {
+        document_clear_mark(self);
+    }
     if (removed != NULL)
     {
         document_text_between(self, start, end, removed);

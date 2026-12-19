@@ -92,6 +92,8 @@
 - The bundled syntax files are now those of GNU nano 9.4 (from 9.2): nano's own configuration files know its new options.
 - Syntax coloring for some 80 more languages and file types, such as Kotlin, Swift, TOML, Dockerfile, nginx and Verilog, from
   Galen Guyer's collection <https://github.com/galenguyer/nano-syntax-highlighting>.
+- Search (F5) stays inside a marked block if there is one, as translate (F6) does. Both lock the block: it stays the same when the
+  cursor moves, so that it can be searched again, until the mark is removed with the mark key. A search no longer extends a block.
 - Translate (F6) in a marked column block changes only the columns; it changed the whole lines.
 
 ## Blite 1.6.1 (2026.12.12) C99

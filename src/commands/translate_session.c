@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "characters/display_width.h"
 #include "dialogs/prompter.h"
 #include "editing/marked_block.h"
 #include "searching/replacement_builder.h"
+#include "searching/search_bounds.h"
 
 typedef struct TranslateSession
 {
@@ -20,11 +20,10 @@ typedef struct TranslateSession
     TextPosition position;
     int has_bounds;
     SearchBounds bounds;
-    int has_columns;     /* a column block is translated: `bounds` is the part of it on one line at a time */
-    MarkedBlock columns;
-    int line;            /* the line that `bounds` is on */
-    int lines_below;     /* the lines of the document below it when its turn came: a replacement may add lines above them */
-    int lines_left;      /* the lines of the block still to come */
+    MarkedBlock block;
+    int line;        /* column blocks are translated a line at a time: the line that `bounds` is on */
+    int lines_below; /* the lines of the document below it when its turn came: a replacement may add lines above them */
+    int lines_left;  /* the lines of the block still to come */
     int replace_all;
     int return_to_start;
     int found_any;
@@ -33,38 +32,25 @@ typedef struct TranslateSession
     TextPosition cursor_after_last_change;
 } TranslateSession;
 
-/* Limits the search to the characters of a line that are wholly inside the column block (none, if the line is too short). */
-static void limit_to_columns(TranslateSession *self, int line)
+/* Limits the search to the marked block, or to the part of a column block on `line`. */
+static void limit_to_block(TranslateSession *self, int line)
 {
-    Document *document = self->document;
-    const IntList *text = document_line(document, line);
-    ColumnLocation first = document_locate(document, line, self->columns.first_column);
-    int start = first.offset > 0 ? first.index + 1 : first.index;
-    int end = document_locate(document, line, self->columns.last_column + 1).index;
-    start = start < text->length ? start : text->length;
-    end = end < text->length ? end : text->length;
-    while (end > start && end < text->length && text->data[end] != '\t' && display_width_of(text->data[end]) == 0)
-    {
-        end++; /* keep combining marks with their character */
-    }
-    end = end > start ? end : start;
-    JoinedText *joined = document_searcher_text_of(self->editor->searcher, document);
-    self->bounds.start = joined_text_offset_of(joined, text_position(line, start));
-    self->bounds.end = joined_text_offset_of(joined, text_position(line, end));
-    self->position = text_position(line, self->backward ? end : start);
+    const JoinedText *joined = document_searcher_text_of(self->editor->searcher, self->document);
+    self->bounds = search_bounds_of_block(&self->block, self->document, joined, line);
+    self->position = joined_text_position_at(joined, self->backward ? self->bounds.end : self->bounds.start);
     self->line = line;
-    self->lines_below = document_line_count(document) - 1 - line;
+    self->lines_below = document_line_count(self->document) - 1 - line;
 }
 
 /* Goes on to the next line of a column block; returns 0 if there are no more. */
 static int next_line_of_columns(TranslateSession *self)
 {
-    if (!self->has_columns || self->lines_left == 0)
+    if (self->lines_left == 0)
     {
         return 0;
     }
     self->lines_left--;
-    limit_to_columns(self, self->backward ? self->line - 1 : document_line_count(self->document) - self->lines_below);
+    limit_to_block(self, self->backward ? self->line - 1 : document_line_count(self->document) - self->lines_below);
     return 1;
 }
 
@@ -84,35 +70,19 @@ static SearchMatch *find_next(TranslateSession *self)
 
 static void limit_to_marked_block(TranslateSession *self)
 {
-    MarkedBlock block;
-    if (!marked_block_of(self->window, &block))
+    if (!marked_block_of(self->window, &self->block))
     {
         return;
     }
+    marked_block_lock(self->window);
     self->has_bounds = 1;
-    if (block.kind == MARK_COLUMN)
+    int first = marked_block_first_line(&self->block);
+    int last = marked_block_last_line(&self->block);
+    if (self->block.kind == MARK_COLUMN)
     {
-        int first = marked_block_first_line(&block);
-        int last = marked_block_last_line(&block);
-        self->has_columns = 1;
-        self->columns = block;
         self->lines_left = last - first;
-        limit_to_columns(self, self->backward ? last : first);
-        document_clear_mark(self->document);
-        return;
     }
-    TextPosition start = block.start;
-    TextPosition end = block.end;
-    if (!marked_block_is_character_block(&block))
-    {
-        start = text_position(marked_block_first_line(&block), 0);
-        end = text_position(marked_block_last_line(&block), document_line(self->document, marked_block_last_line(&block))->length);
-    }
-    JoinedText *joined = document_searcher_text_of(self->editor->searcher, self->document);
-    self->bounds.start = joined_text_offset_of(joined, start);
-    self->bounds.end = joined_text_offset_of(joined, end);
-    self->position = self->backward ? end : start;
-    document_clear_mark(self->document);
+    limit_to_block(self, self->backward ? last : first);
 }
 
 static int ask(TranslateSession *self, const SearchMatch *match)
@@ -204,7 +174,9 @@ static void finish(TranslateSession *self)
         editor_window_move_cursor(self->window, self->original_cursor);
         if (!status_bar_has_message(&editor->status))
         {
-            status_bar_show_error(&editor->status, document_searcher_timed_out(editor->searcher) ? "Search took too long." : "Pattern not found.");
+            const char *not_found = self->has_bounds ? "Pattern not found in the block." : "Pattern not found.";
+            status_bar_show_error(&editor->status,
+                                  document_searcher_timed_out(editor->searcher) ? "Search took too long." : not_found);
         }
         return;
     }
@@ -235,7 +207,6 @@ void translate_session_run(Editor *editor, const CompiledPattern *pattern, const
     session.original_cursor = editor_window_cursor(session.window);
     session.position = text_position(session.window->cursor_line, editor_window_cursor_index(session.window));
     session.has_bounds = 0;
-    session.has_columns = 0;
     session.line = 0;
     session.lines_below = 0;
     session.lines_left = 0;
