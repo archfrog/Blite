@@ -82,9 +82,25 @@ int main(int argc, char **argv)
     ConfigFile *global = read_global_file();
     char *folder = fs_current_directory();
     ConfigFile *project = config_file_find_project(folder);
-    free(folder);
     CommandLine command_line;
     command_line_parse(&command_line, &arguments, global, project);
+    if (command_line.action == START_EDIT && command_line.new_session)
+    {
+        if (config_file_create_project(folder) != 0)
+        {
+            fprintf(stderr, "blite: cannot create " CONFIG_FILE_PROJECT_NAME " in %s: %s\n", folder, fs_last_error());
+            command_line.action = START_FAILED;
+        }
+        else
+        {
+            /* The new project replaces one in a folder above, and so do its settings. */
+            config_file_free(project);
+            project = config_file_find_project(folder);
+            command_line_free(&command_line);
+            command_line_parse(&command_line, &arguments, global, project);
+        }
+    }
+    free(folder);
     strlist_free(&arguments);
     int result = 0;
     switch (command_line.action)
@@ -104,6 +120,9 @@ int main(int argc, char **argv)
         }
         case START_REPORT_ERROR:
             fprintf(stderr, "blite: %s\n", command_line.error_message);
+            result = 2;
+            break;
+        case START_FAILED:
             result = 2;
             break;
         default:

@@ -3,7 +3,7 @@ import os, shutil
 d='/tmp/t5'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 open(d+'/u.txt','wb').write('æøå line one\r\n    indented: 日本\r\nthird\r\n'.encode())
 open(d+'/l1.txt','wb').write(b'caf\xe9 latin1\n')
-e = Ed(['-b','u.txt','l1.txt'], cwd=d)
+e = Ed(['--no-backups','u.txt','l1.txt'], cwd=d)
 # autoindent on Enter
 e.send('down','end','enter'); e.type('next')
 assert e.line(3) == '    next', repr(e.line(3))
@@ -34,14 +34,14 @@ e.send(alt('h')); print(e.line(5)); e.send('esc')
 # file completion in Alt-E
 e.send(alt('e')); e.type('u'); e.send('tab'); print('complete:', e.status()); e.send('esc')
 e.send(alt('x')); print('exit', e.wait_exit())
-# vertical ruler (-r 10): column 10 gets the ruler's background, text keeps its syntax color, also below the end of the file;
-# a column block is drawn over it; F10 ruler moves and removes it; a bad -r is reported
+# vertical ruler (--ruler 10): column 10 gets the ruler's background, text keeps its syntax color, also below the end of the file;
+# a column block is drawn over it; F10 ruler moves and removes it; a bad --ruler is reported
 open(d+'/r.c','w').write('int main(void) /* comment */\n{\n}\n')
-e = Ed(['--colors','256','-r','10','--no-session','r.c'], cwd=d, cols=60, rows=10); e.pump(0.4)
+e = Ed(['--colors','256','--ruler','10','--no-restore','r.c'], cwd=d, cols=60, rows=10); e.pump(0.4)
 def cells(y, xs): return [(e.screen.buffer[y][x].data, e.screen.buffer[y][x].fg, e.screen.buffer[y][x].bg) for x in xs]
 print('ruler:', cells(1, (8, 9, 10)), cells(6, (9,)))
 e.send(alt('c'), 'down', *['right'] * 12); print('ruler+block:', cells(1, (9,)), cells(2, (9,)), cells(3, (9,))); e.send(alt('c'))
 e.send('f10'); e.type('ruler 20\r'); print(e.status()[:30], cells(1, (9, 19)))
 e.send('f10'); e.type('ruler off\r'); print(e.status()[:30], cells(1, (19,)))
 e.send(alt('x')); print('exit', e.wait_exit())
-e = Ed(['-r','x','--no-session'], cwd=d); e.pump(0.4); print(e.line(0))
+e = Ed(['--ruler','x','--no-restore'], cwd=d); e.pump(0.4); print(e.line(0))

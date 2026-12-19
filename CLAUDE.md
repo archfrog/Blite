@@ -139,9 +139,9 @@ Alt+H help text and README.md with it.
   `syntax_title.c`; nothing for nano's `default` syntax or with coloring off). When it is too wide the syntax goes first, then
   `file_names_shorten` puts `…` for middle folders. No path for a buffer without a file.
 - **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
-  every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default, `-s` toggles it,
-  `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or extension), where they mean
-  something.
+  every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default,
+  `--strip-trailing`, `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or
+  extension), where they mean something.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
@@ -150,16 +150,19 @@ Alt+H help text and README.md with it.
 - **Read-only buffers:** every command that changes text or saves starts with `command_can_change` (or checks
   `document_is_read_only`); a new one must too. The session's `read-only` is `true` (asked for) or `disk` (the file's permissions,
   checked again at every start), and absent otherwise.
-- **The project file** `.blite.cfg` makes a folder a project; only the user creates it (`touch .blite.cfg`). Blite uses the first
-  one found going up from the folder it starts in (`src/configuration/project_file.h`); without one there are no project
-  settings, no session, and nothing is written. One deleted while Blite runs is not created again, and one Blite cannot read is
-  never written.
+- **The project file** `.blite.cfg` makes a folder a project; the user creates it, or asks Blite to with `--new-session` (`-s`);
+  Blite never creates it otherwise. Blite uses the first one found going up from the folder it starts in
+  (`src/configuration/project_file.h`); without one there are no project settings, no session, and nothing is written. One deleted
+  while Blite runs is not created again, and one Blite cannot read is never written.
 - **Settings** come from `BLITE_FLAGS` (renamed from BRIEF's `BFLAGS` to avoid clashes with other BRIEF clones; `BFLAGS` is not
   read), then the global `~/.config/blite/blite.cfg` (on Windows under `%USERPROFILE%`; `$XDG_CONFIG_HOME/blite` on Linux if
   set; `src/configuration/user_folder.h`), then the project file's `[settings]`, then the command line, each overriding the one
   before. `BLITE_FLAGS` comes first because the global file is meant to replace it. Both files use named keys read by
   `editor_settings_read_section`. Blite never writes or creates the global file, and it holds no session. No per-file-type
   settings yet. Blite writes configuration files with LF only.
+- **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-s` new session, `-n`
+  no restore, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values follow a space or `=`. The settings have
+  the same names (`restore-session` for `--restore`). `--new-session` is refused in `BLITE_FLAGS`.
 - **`[startup]`** in the global file lists files (`open = "~/..."`) opened at every start, always: also when a session is
   restored and files are named on the command line. Few will use it (Mikael: a global TODO.md). Only in the global file.
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,

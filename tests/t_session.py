@@ -189,13 +189,13 @@ e = Ed(['closed.txt', 'sub dir/other file.c', 'new.txt'], cwd=d, cols=80, rows=2
 print('12', titles(), '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
-# 13. A deleted buffer is gone from the project file; --no-session leaves the saved session as it was.
+# 13. A deleted buffer is gone from the project file; --no-restore leaves the saved session as it was.
 e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
 e.send('cminus'); e.send(alt('x')); e.wait_exit()
 before = open(session).read()
 print('13 buffers kept:', re.findall(r'\[buffer\]\npath = (.*)', before), '| [file]:', '[file]' in before)
-e = Ed(['--no-session', outside + '/big.log'], cwd=d, cols=80, rows=20); e.pump(0.5)
-print('13 --no-session buffers:', buffer_list())
+e = Ed(['--no-restore', outside + '/big.log'], cwd=d, cols=80, rows=20); e.pump(0.5)
+print('13 --no-restore buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 print('13 session untouched:', open(session).read() == before)
 shutil.rmtree(outside, ignore_errors=True)
@@ -217,3 +217,44 @@ e = Ed(['asked.txt'], cwd=d, cols=130, rows=20); e.pump(0.5)
 print('14', access(), end=' ')
 e.send('f10'); e.type('read_only off\r'); print(access(), end=' ')
 e.send(alt('x')); e.wait_exit(); print(read_only_fields())
+
+# 15. --new-session makes the current folder a project, also inside another project (whose settings then no longer apply); it
+#     keeps a file that is there, and creates nothing with an error, with --help or from BLITE_FLAGS.
+import subprocess
+def run(args, **env):
+    r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=inner, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                       env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', **dict({'BLITE_FLAGS': ''}, **env)))
+    return r.returncode, (r.stderr or r.stdout).split('\n')[0].replace(inner, 'INNER')
+def ruler():
+    e.send('f10'); e.type('ruler\r')
+    return re.sub(r'\s{3,}.*$', '', e.status().strip())
+inner = d + '/inner'
+os.makedirs(inner)
+inner_cfg = inner + '/.blite.cfg'
+open(inner + '/in.txt', 'w').write('text\n')
+open(session, 'w').write('[settings]\nruler = 40\n')
+for args, env in ((['-s', '--bad'], {}), (['-s', '--help'], {}), ([], {'BLITE_FLAGS': '-s'})):
+    print('15', args, env, run(args, **env), 'created:', os.path.exists(inner_cfg))
+e = Ed(['in.txt'], cwd=inner, cols=100, rows=12); print('15 outer project:', ruler()); e.close()
+e = Ed(['-s', 'in.txt'], cwd=inner, cols=100, rows=12); print('15 new project:', ruler())
+e.send(alt('x')); e.wait_exit()
+print('15', re.findall(r'path = (.*)', open(inner_cfg).read()), '| outer unchanged:', open(session).read() == '[settings]\nruler = 40\n')
+open(inner_cfg, 'a').write('[settings]\nruler = 50\n')
+e = Ed(['--new-session'], cwd=inner, cols=100, rows=12); print('15 again:', e.line(0).strip('═ '), '|', ruler())
+e.send(alt('x')); e.wait_exit()
+os.remove(inner_cfg); os.chmod(inner, 0o555)
+try:
+    print('15 read-only folder:', run(['-s']))
+finally:
+    os.chmod(inner, 0o755)
+
+# 16. restore-session = no neither restores nor saves; --restore overrides it, and -n overrides a file without it.
+text = '[settings]\nrestore-session = no\n[session]\nversion = 2\n[buffer]\npath = "in.txt"\n'
+open(inner_cfg, 'w').write(text)
+for args in ([], ['--restore']):
+    open(inner_cfg, 'w').write(text)
+    e = Ed(args, cwd=inner, cols=100, rows=12)
+    print('16', args, repr(e.line(0).strip('═ ')), end=' ')
+    e.send(alt('x')); e.wait_exit(); print('file unchanged:', open(inner_cfg).read() == text)
+open(inner_cfg, 'w').write(text.replace('= no', '= yes'))
+e = Ed(['-n'], cwd=inner, cols=100, rows=12); print('16 -n', repr(e.line(0).strip('═ '))); e.close()

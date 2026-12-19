@@ -5,9 +5,9 @@
 #include "foundation/string_list.h"
 #include "rendering/color_depth.h"
 
-/* The largest column -r and F10 ruler accept. */
+/* The largest column --ruler and F10 ruler accept. */
 #define EDITOR_SETTINGS_MAX_RULER_COLUMN 9999
-/* The largest tab width -T accepts. */
+/* The largest tab width --tab-width accepts. */
 #define EDITOR_SETTINGS_MAX_TAB_WIDTH 32
 
 /* The options: from BLITE_FLAGS, then the global and the project file's [settings], then the command line. */
@@ -22,27 +22,29 @@ typedef struct EditorSettings
     int has_color_depth;     /* --colors given */
     ColorDepth color_depth;
     int syntax_coloring;
-    int use_session;
+    int use_session;         /* --restore: restore and save the project's session */
     int show_borders;
-    int ruler_column;        /* -r: the 1-based column drawn as a vertical ruler; 0 for none */
+    int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
 } EditorSettings;
 
 void editor_settings_init(EditorSettings *settings);
 /*
  * Applies a configuration file's [settings] section (`file_name` names the file in messages):
  *
- *     tab-width = 1..32            -T
- *     use-tabs = yes | no          no: insert spaces instead of tab characters (-t)
- *     auto-indent = yes | no       no: -n
- *     backups = yes | no           .bak files (-b)
- *     strip-trailing = yes | no    remove trailing whitespace when saving (-s)
- *     syntax-coloring = yes | no   -y
- *     ruler = 1..9999 | off        -r
+ *     tab-width = 1..32
+ *     use-tabs = yes | no          no: insert spaces instead of tab characters
+ *     auto-indent = yes | no
+ *     backups = yes | no           .bak files
+ *     strip-trailing = yes | no    remove trailing whitespace when saving
+ *     syntax-coloring = yes | no
+ *     restore-session = yes | no   restore and save the project's session (--restore)
+ *     ruler = 1..9999 | off
  *     theme = brief | dark | light | mono
  *     colors = 16 | 256
  *
- * A setting that is not given keeps its value. An unknown key or a bad value is skipped and described in `problems` (short
- * phrases such as "unknown setting tab-size", for the caller to put together); the other settings still apply.
+ * The options have the same names, unless noted. A setting that is not given keeps its value. An unknown key or a bad value is
+ * skipped and described in `problems` (short phrases such as "unknown setting tab-size", for the caller to put together); the
+ * other settings still apply.
  */
 void editor_settings_read_section(EditorSettings *settings, const KeyValueSection *section, StringList *problems);
 

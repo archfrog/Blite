@@ -187,7 +187,7 @@ static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int
 }
 
 /*
- * Draws the ruler (-r) on one row: the cell's own color with the ruler's background in 256 colors (`overlay`), or the ruler's
+ * Draws the ruler (--ruler) on one row: the cell's own color with the ruler's background in 256 colors (`overlay`), or the ruler's
  * color when `overlay` is NULL. A marked block and the search highlight stay on top.
  */
 static void paint_ruler(Editor *editor, EditorWindow *window, int y, const char *overlay)

@@ -26,10 +26,10 @@ if not os.path.exists(BIG):
             f.write('    public static int Method%d(int value) { return value * %d; } // comment %d\n' % (i, i, i))
 best=9
 for i in range(5):
-    e,t=spawn(binary,['--no-session',HARNESS])
+    e,t=spawn(binary,['--no-restore',HARNESS])
     best=min(best,wait_for(e, lambda: 'import' in e.text(), t)); m=mem(e.pid); e.close()
 print('  small file: on screen in %.0f ms, peak memory %.1f MB' % (best*1000, m/1024))
-e,t=spawn(binary,['--no-session',BIG])
+e,t=spawn(binary,['--no-restore',BIG])
 d=wait_for(e, lambda: 'Method1(' in e.text(), t); print('  18 MB / 200,000 lines: on screen in %.2f s' % d)
 t=time.time(); e.send('\x1b[6;5~', wait=0)
 print('  Ctrl+PgDn to end: %.2f s' % wait_for(e, lambda: 'Method199999' in e.text(), t))

@@ -153,7 +153,18 @@ column = 1
 leftover files: []
 12 ══════ /tmp/t_session/closed.txt ═══════│───── /tmp/t_session/my file.txt ────── | buffers: ['closed.txt', 'my file.txt', 'other file.c', 'new.txt']
 13 buffers kept: ['"my file.txt"', '"sub dir/other file.c"'] | [file]: False
-13 --no-session buffers: ['big.log']
+13 --no-restore buffers: ['big.log']
 13 session untouched: True
 14 RO [('free.txt', ''), ('disk.txt', 'disk'), ('asked.txt', 'true')]
 14 RO RW [('free.txt', ''), ('disk.txt', ''), ('asked.txt', '')]
+15 ['-s', '--bad'] {} (2, 'blite: unknown option --bad (see blite --help)') created: False
+15 ['-s', '--help'] {} (0, 'Blite — BRIEF Lite, a BRIEF-style console editor') created: False
+15 [] {'BLITE_FLAGS': '-s'} (2, 'blite: --new-session cannot be used in BLITE_FLAGS') created: False
+15 outer project: Ruler at column 40.
+15 new project: No ruler.
+15 ['"in.txt"'] | outer unchanged: True
+15 again: /tmp/t_session/inner/in.txt | Ruler at column 50.
+15 read-only folder: (2, 'blite: cannot create .blite.cfg in INNER: Permission denied')
+16 [] '' file unchanged: True
+16 ['--restore'] '/tmp/t_session/inner/in.txt' file unchanged: False
+16 -n ''

@@ -15,6 +15,7 @@ typedef enum StartAction
     START_SHOW_VERSION,
     START_CHECK_SYNTAX,
     START_REPORT_ERROR,
+    START_FAILED,            /* something failed and has been reported */
 } StartAction;
 
 /*
@@ -28,6 +29,7 @@ typedef struct CommandLine
     StringList files;
     int start_line;
     int read_only;           /* --readonly: the files of the command line open read-only */
+    int new_session;         /* --new-session: make the current folder a project */
     char error_message[160];
     StringList messages;     /* problems found in the configuration files, to show when the editor starts */
     StringList startup;      /* the global file's [startup] files: as written ("~/notes/TODO.md"), maybe wildcards */

@@ -12,7 +12,7 @@ def snap(e):
     return t
 def scenario(binary, name, args, cwd, steps, env=None, cols=100, rows=30):
     os.environ['BL_BIN']=binary
-    e=Ed(['--no-session']+args, cwd=cwd, cols=cols, rows=rows, env=env); e.pump(0.8)
+    e=Ed(args, cwd=cwd, cols=cols, rows=rows, env=env); e.pump(0.8)
     shots=[]
     for s in steps:
         if isinstance(s, float): time.sleep(s); e.pump(0.1)
@@ -29,7 +29,7 @@ S=[
  ('help+marks', ['main.rs'], os.path.join(HERE,'fixtures','s2'), [alt('h'),'pgdn','pgdn','SNAP','esc',alt('c'),'down','right','right','right','SNAP','kp+','end','ins','SNAP',alt('a'),'down','SNAP','del','SNAP']),
  ('f10', ['Program.cs'], os.path.join(HERE,'fixtures','s1'), ['f10','tabs 5','enter','SNAP','f10','syntax off','enter','SNAP','f10','syntax python','enter','SNAP','f10','toupper','enter','SNAP','f10','bogus','enter','SNAP']),
  ('overstrike+virtual', ['t.py'], os.path.join(HERE,'fixtures','s2'), ['end','right','right','right','down','SNAP','X','SNAP',alt('i'),'home','abc','SNAP','bksp','bksp','SNAP','enter','SNAP']),
- ('mono+borders', ['--mono','main.rs'], os.path.join(HERE,'fixtures','s2'), ['SNAP','\x1b[1;3P','SNAP']),
+ ('mono+borders', ['--theme','mono','main.rs'], os.path.join(HERE,'fixtures','s2'), ['SNAP','\x1b[1;3P','SNAP']),
  ('exit prompt', ['t.py'], os.path.join(HERE,'fixtures','s2'), ['x', alt('x'), 'SNAP', 'n', ctrl('k'), 'SNAP', alt('w'), 'SNAP']),
 ]
 if 'OLD_BIN' not in os.environ or 'NEW_BIN' not in os.environ:

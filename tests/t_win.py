@@ -3,7 +3,7 @@ import os, shutil
 d='/tmp/t3'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 open(d+'/one.c','w').write('\n'.join(f'one line {i}' for i in range(1,60))+'\n')
 open(d+'/two.c','w').write('\n'.join(f'two line {i}' for i in range(1,60))+'\n')
-e = Ed(['-b','one.c','two.c'], cwd=d)
+e = Ed(['--no-backups','one.c','two.c'], cwd=d)
 e.send('f3','down')          # split horizontally, new window below
 e.send('f3','right')         # split the new window vertically
 e.send(alt('n'))             # next buffer in this window

@@ -1,13 +1,21 @@
 # Changelog
 
 ## Blite 1.7.0 (2026.12.16) C99
-- A vertical ruler: `-r N` (also in `BLITE_FLAGS`) draws column N in a color of its own on every row, like nano's guide stripe, so
-  you can see where to break long lines.  F10 `ruler N`, `ruler off` and `ruler` change and show it while editing.  In 256 colors
-  the text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
+- New command-line options, GNU style: `--readonly`, `--new-session`, `--no-restore`, `--tab-width N`, `--ruler N`, `--theme NAME`,
+  `--colors N`, and `--use-tabs`, `--auto-indent`, `--backups`, `--strip-trailing`, `--syntax-coloring` and `--restore`, each with
+  a `--no-` form.  Only `-r` (`--readonly`), `-s` (`--new-session`), `-n` (`--no-restore`), `-h` and `-v` are short.  **The old
+  options `-b`, `-t`, `-T`, `-y`, `-?`, `--mono` (use `--theme mono`) and `--no-session` (use `--no-restore`) are gone, and `-n`
+  and `-s` mean something else**, also in `BLITE_FLAGS`.  A bad or missing value is reported.
+- `--new-session` (`-s`) makes the current folder a project: it creates an empty `.blite.cfg` there, unless there is one.
+- `--no-restore` (`-n`), or `restore-session = no` in a `[settings]` section, neither restores nor saves the session.
+- A vertical ruler: `--ruler N` (also in `BLITE_FLAGS`) draws column N in a color of its own on every row, like nano's guide
+  stripe, so you can see where to break long lines.  F10 `ruler N`, `ruler off` and `ruler` change and show it while editing.  In
+  256 colors the text in the ruler column keeps its syntax colors; a marked block and the search highlight are drawn over it.
 - The environment variable `BFLAGS` is now `BLITE_FLAGS`, so it cannot clash with other BRIEF-like editors; `BFLAGS` is no longer
   read.
 - Projects: a folder becomes a project when you create the file `.blite.cfg` in it (`touch .blite.cfg`).  Blite uses the first one
-  it finds in the folder it starts in or a folder above, so the project is the same anywhere in it.  Blite never creates the file.
+  it finds in the folder it starts in or a folder above, so the project is the same anywhere in it.  Blite creates the file only
+  when asked to with `--new-session`.
 - A global configuration file, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`), holds your own
   settings in a `[settings]` section: `tab-width`, `use-tabs`, `auto-indent`, `backups`, `syntax-coloring`, `ruler`, `theme` and
   `colors`.  Blite only reads it.
@@ -35,11 +43,11 @@
 - The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder) leaves
   the old session intact; the failure is reported when Blite exits.  Buffers of the session that can no longer be read are reported
   at start.
-- Numbers too large for an `int` in `-T`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
+- Numbers too large for an `int` in `--tab-width`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 - Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
 - Trailing spaces and tabs are always shown on a green background: in every syntax, nano's included, in files without a syntax,
-  and with syntax coloring off (`-y`). It used to depend on the syntax file, and Markdown and many of nano's syntaxes had no such
+  and with syntax coloring off. It used to depend on the syntax file, and Markdown and many of nano's syntaxes had no such
   rule.
 - The status line's fields have a new order, each followed by two spaces and without padding: `Ovr`, `Rec` or `Paused` while on,
   the encoding, the line endings, `RO` or `RW`, `Size` while a block is marked, `Line`, and `Char` (before: `Col`).  The asterisk
@@ -49,8 +57,8 @@
   and the name of its syntax, as in `/home/me/TEST.md* (Markdown)`;
   a buffer without a file has no title instead of `[No file]`. A path too wide for the window keeps its first folder and the last
   ones that fit, with `…` in between.
-- Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown
-  and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
+- Saving can remove trailing spaces and tabs: `--strip-trailing`, or `strip-trailing = yes` in a `[settings]` section (off by
+  default). Markdown and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
 - Read-only buffers, to avoid changing documentation, logs and the like by accident: `--readonly` opens the files named on the
   command line read-only, files you cannot write open read-only by themselves, and F10 `read_only on|off` changes the current
   buffer.  The status line shows `RO` or `RW`, and the session remembers it (`read-only = true`, or `disk` when it is the file that

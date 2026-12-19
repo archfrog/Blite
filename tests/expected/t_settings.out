@@ -24,3 +24,25 @@
 10 no session buffers, current: /tmp/t_settings_home/todo.md (Markdown)
 10 session paths: []
 10 alone: /tmp/t_settings_home/todo.md (Markdown) | Blite 1.7.0 — BRIEF 
+11 ['--ruler'] (2, 'blite: --ruler needs a value')
+11 ['--ruler=x'] (2, 'blite: --ruler must be a column from 1 to 9999, or off')
+11 ['--ruler', '10000'] (2, 'blite: --ruler must be a column from 1 to 9999, or off')
+11 ['--ruler='] (2, 'blite: --ruler must be a column from 1 to 9999, or off')
+11 ['--tab-width', '0'] (2, 'blite: --tab-width must be 1 to 32')
+11 ['--tab-width=99999999999'] (2, 'blite: --tab-width must be 1 to 32')
+11 ['--theme=zz'] (2, 'blite: unknown theme zz (known: brief, dark, light, mono)')
+11 ['--colors', '24'] (2, 'blite: --colors must be 16 or 256')
+11 ['--no-ruler'] (2, 'blite: unknown option --no-ruler (see blite --help)')
+11 ['--backups=no'] (2, 'blite: unknown option --backups=no (see blite --help)')
+11 ['--no-readonly'] (2, 'blite: unknown option --no-readonly (see blite --help)')
+11 ['--rulers=5'] (2, 'blite: unknown option --rulers=5 (see blite --help)')
+11 ['-b'] (2, 'blite: unknown option -b (see blite --help)')
+11 ['-T4'] (2, 'blite: unknown option -T4 (see blite --help)')
+11 ['--no-session'] (2, 'blite: unknown option --no-session (see blite --help)')
+11 ['--mono'] (2, 'blite: unknown option --mono (see blite --help)')
+11 BLITE_FLAGS (2, 'blite: BLITE_FLAGS: unknown option -T4 (see blite --help)')
+11 ['--ruler=20']  Ruler at column 20.
+11 ['--ruler', '30']  Ruler at column 30.
+11 ['--ruler=off'] --ruler=20 No ruler.
+11 tabs on, indent off: b'\tx\ny\n'
+11 --: D/-b

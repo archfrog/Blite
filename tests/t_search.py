@@ -2,7 +2,7 @@ from harness import *
 import os, shutil
 d='/tmp/t4'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 open(d+'/s.txt','w').write('Today, she sells sea shells by the sea shore.\nlookout cookin\nHi world, hi world\n')
-e = Ed(['-b','s.txt'], cwd=d)
+e = Ed(['--no-backups','s.txt'], cwd=d)
 e.send('f5'); e.type('s*e'); e.send('enter')
 print(e.status(), e.cursor())
 e.send('sf5'); print('again', e.cursor())

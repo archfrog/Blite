@@ -12,7 +12,7 @@
 
 /*
  * A Blite configuration file, read once at start. Both kinds are key = value files (see key_value_file.h) that only the user
- * creates; Blite never does:
+ * creates, the project file also by asking Blite to with --new-session:
  *
  *   - the global file, ~/.config/blite/blite.cfg, holds the user's own [settings]. Blite only reads it.
  *   - a project file, ".blite.cfg" in a project's top folder, may override [settings] for the project and holds its session
@@ -29,6 +29,11 @@ ConfigFile *config_file_read(const char *path);
  * none.
  */
 ConfigFile *config_file_find_project(const char *folder);
+/*
+ * Creates an empty project file in `folder`; one that is already there is left as it is. Returns 0, or -1 if it could not be
+ * created (see fs_last_error).
+ */
+int config_file_create_project(const char *folder);
 void config_file_free(ConfigFile *file);
 /* The folder that holds the file. */
 const char *config_file_folder(const ConfigFile *file);

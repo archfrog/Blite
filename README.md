@@ -13,20 +13,34 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
 
     blite [options] [+line] [file ...]
 
-    -t          insert spaces instead of tab characters (as in BRIEF)
-    -b          toggle automatic backup (.bak) files (default on)
-    -s          toggle removing trailing whitespace when saving (default off)
-    -T N        tab width (default 8: stops at 9, 17, 25 ...)
-    -r N        show a vertical ruler at column N (0: none)
-    -n          no autoindent
-    -y          toggle syntax coloring (default on)
-    --theme NAME  color theme: brief (the default), dark, light or mono
-    --colors N  16 or 256 colors (default: worked out from TERM; 256 on Windows)
-    --mono      same as --theme mono
+    +N                     go to line N of the first file
+    -r, --readonly         open the files named here read-only
+    -s, --new-session      make the current folder a project that keeps a session:
+                           create .blite.cfg in it, unless it has one
+    -n, --no-restore       don't restore or save the project's session
+    -h, --help             this help
+    -v, --version          version
 
-    --readonly  open the files named here read-only
-    --no-session  don't restore or save the project's session
-    --check-syntax  report syntax-file patterns that cannot be used
+    --tab-width N          tab width (default 8: stops at 9, 17, 25 ...)
+    --ruler N              show a vertical ruler at column N (off: none)
+    --theme NAME           color theme: brief (white on blue, the default),
+                           dark (nano's colors), light, or mono (the terminal's own)
+    --colors N             16 or 256 colors (default: from TERM; 256 on Windows)
+
+    Each of these also has a --no- form, such as --no-backups:
+    --use-tabs             insert tab characters, not spaces (default on)
+    --auto-indent          indent a new line as the one above (default on)
+    --backups              keep the old version of a saved file as .bak (default on)
+    --strip-trailing       remove trailing whitespace when saving (default off;
+                           Markdown, diff and patch files keep theirs)
+    --syntax-coloring      color the text by its syntax (default on)
+    --restore              restore and save the project's session (default on)
+
+    --check-syntax         report syntax-file patterns that cannot be used
+    --                     the rest are file names, also if they start with -
+
+Only the options you are likely to type often have a short form. A value can follow a space or `=`: `--ruler 132` or
+`--ruler=132`.  The old DOS-style options (`-t`, `-b`, `-T4` and so on) are gone since Blite 1.7.
 
 Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before Blite 1.7), and settings in your global
 `blite.cfg` and a project's `.blite.cfg` (see [Configuration files](#configuration-files)).  Press **Alt+H** in the editor for the
@@ -75,40 +89,42 @@ alternatively put `colors = 256` in your global `blite.cfg` on the server. Insid
 
 ## Ruler
 
-`-r N` draws a vertical ruler at column N, as nano's guide stripe does, so you can see where to break long lines: with `-r 132`,
-text in column 132 or beyond is past the ruler.  The ruler column gets a background of its own in each theme (reverse video in
-mono), and in 256 colors the text in it keeps its syntax colors.  A marked block and the search highlight are drawn over it.  Put
-`ruler = 132` in the `[settings]` of your global `blite.cfg` (or a project's `.blite.cfg`) to always have it, and use **F10**
-`ruler 132`, `ruler off` or `ruler` (shows the current column) while editing.
+`--ruler N` draws a vertical ruler at column N, as nano's guide stripe does, so you can see where to break long lines: with
+`--ruler 132`, text in column 132 or beyond is past the ruler.  The ruler column gets a background of its own in each theme
+(reverse video in mono), and in 256 colors the text in it keeps its syntax colors.  A marked block and the search highlight are
+drawn over it.  Put `ruler = 132` in the `[settings]` of your global `blite.cfg` (or a project's `.blite.cfg`) to always have it,
+and use **F10** `ruler 132`, `ruler off` or `ruler` (shows the current column) while editing.
 
 ## Configuration files
 
-Blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start comments).  You create
-them; Blite never does, and without them it simply uses its defaults.
+Blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start comments).  Blite
+never creates them on its own, and without them it simply uses its defaults.
 
 * **The global file**, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`; on Linux
   `$XDG_CONFIG_HOME/blite/blite.cfg` if that is set), holds your own settings.  Blite only reads it.
-* **A project file**, `.blite.cfg`, makes a folder a project: create it in the project's top folder (`touch .blite.cfg`).  Blite
-  looks for it in the folder you start it in and then in each folder above, and uses the first one it finds, so the project is the
-  same anywhere in it.  It can override your settings for the project, and Blite keeps the project's session in it.
+* **A project file**, `.blite.cfg`, makes a folder a project: start `blite -s` (`--new-session`) in the project's top folder to
+  create it, or create an empty one yourself.  One that is there is kept as it is.  Blite looks for it in the folder you start it
+  in and then in each folder above, and uses the first one it finds, so the project is the same anywhere in it.  It can override
+  your settings for the project, and Blite keeps the project's session in it.
 
 Blite writes the files it writes with LF line ends only; it reads files with CRLF too.
 
 ### Settings
 
 A `[settings]` section sets options.  They are applied in this order, each overriding the ones before: `BLITE_FLAGS`, the global
-file, the project file, and last the options on the command line.
+file, the project file, and last the options on the command line.  The settings have the names of the long options.
 
     [settings]
-    tab-width = 4            # -T 4
-    use-tabs = no            # insert spaces instead of tab characters (-t)
-    auto-indent = yes        # no: -n
-    backups = no             # .bak files (-b)
-    strip-trailing = yes     # remove trailing whitespace when saving (-s)
-    syntax-coloring = yes    # -y
-    ruler = 132              # -r 132; off for none
-    theme = dark             # --theme
-    colors = 256             # --colors
+    tab-width = 4
+    use-tabs = no            # insert spaces instead of tab characters
+    auto-indent = yes        # indent a new line as the one above
+    backups = no             # .bak files
+    strip-trailing = yes     # remove trailing whitespace when saving
+    syntax-coloring = yes
+    restore-session = yes    # no: neither restore nor save the project's session (--no-restore)
+    ruler = 132              # off for none
+    theme = dark
+    colors = 256
 
 Leave out what you don't want to change.  An unknown setting or a bad value is reported on the status line when Blite starts, named
 by the file it is in, and the other settings still apply.  Settings are read when Blite starts.
@@ -140,8 +156,8 @@ forgotten, and opens at the top the next time.  Only files inside the project fo
 ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open your
 other files.  Start `blite` anywhere in the project to get it all back.  Files you name on the command line are added to the
 session's buffers, and the first one is shown in the current window; `+N` sets its line.  Paths are stored relative to the project
-folder, so a project can be moved. `--no-session` neither reads nor writes the session (the project settings still apply).  If you
-delete `.blite.cfg`, Blite does not create it again.
+folder, so a project can be moved. `-n` (`--no-restore`), or `restore-session = no` in a `[settings]` section, neither reads nor
+writes the session (the project settings still apply).  If you delete `.blite.cfg`, Blite does not create it again.
 
 The session is one section per item:
 
@@ -281,8 +297,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
 ## What works like BRIEF
 
 * **Virtual cursor.** The cursor moves freely past the end of a line and into tab space. Up and down keep the column. Typing in
-  virtual space fills the gap with tabs and spaces (or spaces only with `-t`). Over virtual space the cursor changes shape where
-  the terminal supports it.
+  virtual space fills the gap with tabs and spaces (or spaces only with `--no-use-tabs`). Over virtual space the cursor changes
+  shape where the terminal supports it.
 * **Buffers.** You can load any number of files. Alt+E edits a file (Tab completes the name), Alt+B opens the buffer list, Alt+N /
   Alt+Minus switch buffers, Ctrl+Minus deletes a buffer, Alt+R reads a file in and Alt+O renames the output file. Each buffer
   remembers its last position. D in the buffer list deletes the selected buffer, also one that is shown: the next buffer in the
@@ -322,9 +338,9 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
   too.
 
-The language is chosen by file name, or by the first line (e.g. `#!/bin/sh`). Alt+F shows which syntax is active. **F10**
-`syntax off`, `syntax on` or `syntax NAME` (e.g. `syntax csharp`) switches it for the current buffer, and `-y` starts with coloring
-off.
+The language is chosen by file name, or by the first line (e.g. `#!/bin/sh`). Alt+F shows which syntax is active. **F10** `syntax
+off`, `syntax on` or `syntax NAME` (e.g. `syntax csharp`) switches it for the current buffer, and `--no-syntax-coloring` starts
+with coloring off.
 
 The colors nano's files ask for are adjusted to the theme so they stay readable (see Themes and colors above).
 
@@ -334,8 +350,8 @@ Files are read as UTF-8, including combining marks, and double-width CJK and emo
 UTF-8 is treated as Latin-1 and written back byte for byte. Line endings (LF, CRLF or CR), a UTF-8 BOM and a missing final newline
 are all preserved. A file is read as CR only if it has no LF at all.
 
-Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `-s` or
-`strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
+Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `--strip-trailing`
+or `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
 
 Each window's top border shows the full path of its file, followed by `*` when the buffer is modified and the name of its syntax:

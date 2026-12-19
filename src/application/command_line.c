@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,24 +20,31 @@ const char *const command_line_usage =
     "Files may be wildcard patterns such as *.cs or src/**/*.cs.\n"
     "In a project, its last session is restored first (see .blite.cfg).\n"
     "\n"
-    "  +N          go to line N of the first file\n"
-    "  -t          insert spaces instead of tab characters (as in BRIEF)\n"
-    "  -b          toggle automatic backup (.bak) files (default on)\n"
-    "  -s          toggle removing trailing whitespace when saving (default off;\n"
-    "              Markdown, diff and patch files keep theirs)\n"
-    "  -T N        tab width (default 8: stops at 9, 17, 25 ...)\n"
-    "  -r N        show a vertical ruler at column N (0: none)\n"
-    "  -n          no autoindent\n"
-    "  -y          toggle syntax coloring (default on)\n"
-    "  --theme NAME  color theme: brief (white on blue, the default),\n"
-    "              dark (nano's colors), light, or mono (the terminal's own)\n"
-    "  --colors N  16 or 256 colors (default: from TERM; 256 on Windows)\n"
-    "  --mono      same as --theme mono\n"
-    "  --readonly  open the files named here read-only\n"
-    "  --no-session  don't restore or save the project's session\n"
-    "  --check-syntax  report syntax-file patterns that cannot be used\n"
-    "  -h          this help\n"
-    "  -v          version\n"
+    "  +N                     go to line N of the first file\n"
+    "  -r, --readonly         open the files named here read-only\n"
+    "  -s, --new-session      make the current folder a project that keeps a session:\n"
+    "                         create .blite.cfg in it, unless it has one\n"
+    "  -n, --no-restore       don't restore or save the project's session\n"
+    "  -h, --help             this help\n"
+    "  -v, --version          version\n"
+    "\n"
+    "  --tab-width N          tab width (default 8: stops at 9, 17, 25 ...)\n"
+    "  --ruler N              show a vertical ruler at column N (off: none)\n"
+    "  --theme NAME           color theme: brief (white on blue, the default),\n"
+    "                         dark (nano's colors), light, or mono (the terminal's own)\n"
+    "  --colors N             16 or 256 colors (default: from TERM; 256 on Windows)\n"
+    "\n"
+    "Each of these also has a --no- form, such as --no-backups:\n"
+    "  --use-tabs             insert tab characters, not spaces (default on)\n"
+    "  --auto-indent          indent a new line as the one above (default on)\n"
+    "  --backups              keep the old version of a saved file as .bak (default on)\n"
+    "  --strip-trailing       remove trailing whitespace when saving (default off;\n"
+    "                         Markdown, diff and patch files keep theirs)\n"
+    "  --syntax-coloring      color the text by its syntax (default on)\n"
+    "  --restore              restore and save the project's session (default on)\n"
+    "\n"
+    "  --check-syntax         report syntax-file patterns that cannot be used\n"
+    "  --                     the rest are file names, also if they start with -\n"
     "\n"
     "Options can also be given in the BLITE_FLAGS environment variable, and\n"
     "settings in ~/.config/blite/blite.cfg and the project file .blite.cfg,\n"
@@ -56,58 +64,60 @@ static int parse_int(const char *text, int *value)
     return 1;
 }
 
-static void set_tab_width(CommandLine *command_line, const char *text)
-{
-    int width;
-    if (parse_int(text, &width) && width > 0 && width <= EDITOR_SETTINGS_MAX_TAB_WIDTH)
-    {
-        command_line->settings.tab_width = width;
-    }
-}
-
-static void report_error(CommandLine *command_line, const char *message)
+static void report_error(CommandLine *command_line, const char *format, ...)
 {
     command_line->action = START_REPORT_ERROR;
-    snprintf(command_line->error_message, sizeof(command_line->error_message), "%s", message);
+    va_list arguments;
+    va_start(arguments, format);
+    vsnprintf(command_line->error_message, sizeof(command_line->error_message), format, arguments);
+    va_end(arguments);
 }
 
-/* Handles the column of "-r N"; returns 0 (with an error) for a bad value. */
-static int set_ruler_column(CommandLine *command_line, const char *text)
+/* ---- options with a value; each returns 0 (with an error) for a bad one ---- */
+
+static int set_tab_width(CommandLine *command_line, const char *value)
 {
-    int column;
-    if (!parse_int(text, &column) || column < 0 || column > EDITOR_SETTINGS_MAX_RULER_COLUMN)
+    int width;
+    if (!parse_int(value, &width) || width < 1 || width > EDITOR_SETTINGS_MAX_TAB_WIDTH)
     {
-        StringBuilder message;
-        sb_init(&message);
-        sb_append_format(&message, "-r needs a column number from 1 to %d (0: no ruler)", EDITOR_SETTINGS_MAX_RULER_COLUMN);
-        report_error(command_line, sb_text(&message));
-        sb_free(&message);
+        report_error(command_line, "--tab-width must be 1 to %d", EDITOR_SETTINGS_MAX_TAB_WIDTH);
+        return 0;
+    }
+    command_line->settings.tab_width = width;
+    return 1;
+}
+
+static int set_ruler_column(CommandLine *command_line, const char *value)
+{
+    int column = 0;
+    if (strcmp(value, "off") != 0 &&
+        (!parse_int(value, &column) || column < 0 || column > EDITOR_SETTINGS_MAX_RULER_COLUMN))
+    {
+        report_error(command_line, "--ruler must be a column from 1 to %d, or off", EDITOR_SETTINGS_MAX_RULER_COLUMN);
         return 0;
     }
     command_line->settings.ruler_column = column;
     return 1;
 }
 
-/* Handles "--theme NAME" and "--colors N"; returns 0 (with an error) for a bad value. */
-static int set_value(CommandLine *command_line, const char *option, const char *value)
+static int set_theme(CommandLine *command_line, const char *value)
 {
-    if (strcmp(option, "--theme") == 0)
+    const Theme *theme = themes_find(value);
+    if (theme == NULL)
     {
-        const Theme *theme = themes_find(value);
-        if (theme == NULL)
-        {
-            StringBuilder message;
-            sb_init(&message);
-            sb_append_format(&message, "unknown theme %s (known: ", value);
-            themes_names(&message);
-            sb_append_char(&message, ')');
-            report_error(command_line, sb_text(&message));
-            sb_free(&message);
-            return 0;
-        }
-        snprintf(command_line->settings.theme_name, sizeof(command_line->settings.theme_name), "%s", theme->name);
-        return 1;
+        StringBuilder names;
+        sb_init(&names);
+        themes_names(&names);
+        report_error(command_line, "unknown theme %s (known: %s)", value, sb_text(&names));
+        sb_free(&names);
+        return 0;
     }
+    snprintf(command_line->settings.theme_name, sizeof(command_line->settings.theme_name), "%s", theme->name);
+    return 1;
+}
+
+static int set_colors(CommandLine *command_line, const char *value)
+{
     ColorDepth depth;
     if (!color_depth_parse(value, &depth))
     {
@@ -119,16 +129,97 @@ static int set_value(CommandLine *command_line, const char *option, const char *
     return 1;
 }
 
-/* Returns 0 when parsing stops (an action other than editing, or an error). */
-static int parse_option(CommandLine *command_line, const char *argument)
+typedef struct ValueOption
 {
-    EditorSettings *settings = &command_line->settings;
-    if (strcmp(argument, "-h") == 0 || strcmp(argument, "--help") == 0 || strcmp(argument, "-?") == 0)
+    const char *name;
+    int (*set)(CommandLine *command_line, const char *value);
+} ValueOption;
+
+static const ValueOption value_options[] = {
+    { "--tab-width", set_tab_width },
+    { "--ruler", set_ruler_column },
+    { "--theme", set_theme },
+    { "--colors", set_colors },
+};
+
+/* The option with a value that `argument` is: "--ruler" or "--ruler=132"; NULL if it is none of them. */
+static const ValueOption *find_value_option(const char *argument)
+{
+    size_t length = strcspn(argument, "=");
+    for (size_t i = 0; i < sizeof value_options / sizeof value_options[0]; i++)
+    {
+        if (strlen(value_options[i].name) == length && strncmp(argument, value_options[i].name, length) == 0)
+        {
+            return &value_options[i];
+        }
+    }
+    return NULL;
+}
+
+/* ---- options without a value ---- */
+
+/* Handles "--backups", "--no-backups" and the other on/off options; returns 0 if `argument` is none of them. */
+static int parse_switch(EditorSettings *settings, const char *argument)
+{
+    const struct
+    {
+        const char *name;
+        int *value;
+    } switches[] = {
+        { "use-tabs", &settings->use_tabs },
+        { "auto-indent", &settings->auto_indent },
+        { "backups", &settings->create_backups },
+        { "strip-trailing", &settings->strip_trailing },
+        { "syntax-coloring", &settings->syntax_coloring },
+        { "restore", &settings->use_session },
+    };
+    if (strncmp(argument, "--", 2) != 0)
+    {
+        return 0;
+    }
+    const char *name = argument + 2;
+    int value = 1;
+    if (strncmp(name, "no-", 3) == 0)
+    {
+        name += 3;
+        value = 0;
+    }
+    for (size_t i = 0; i < sizeof switches / sizeof switches[0]; i++)
+    {
+        if (strcmp(name, switches[i].name) == 0)
+        {
+            *switches[i].value = value;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int is_option(const char *argument, const char *short_form, const char *long_form)
+{
+    return strcmp(argument, short_form) == 0 || strcmp(argument, long_form) == 0;
+}
+
+/* Handles an argument that takes no value; returns 0 when parsing stops (an action other than editing, or an error). */
+static int parse_argument(CommandLine *command_line, const char *argument)
+{
+    int line;
+    if (argument[0] == '+' && argument[1] != '\0' && parse_int(argument + 1, &line))
+    {
+        command_line->start_line = line;
+        return 1;
+    }
+    if (argument[0] != '-' || argument[1] == '\0')
+    {
+        strlist_add(&command_line->files, argument);
+        return 1;
+    }
+    if (is_option(argument, "-h", "--help"))
     {
         command_line->action = START_SHOW_HELP;
         return 0;
     }
-    if (strcmp(argument, "-v") == 0 || strcmp(argument, "--version") == 0)
+    if (is_option(argument, "-v", "--version"))
     {
         command_line->action = START_SHOW_VERSION;
         return 0;
@@ -138,72 +229,22 @@ static int parse_option(CommandLine *command_line, const char *argument)
         command_line->action = START_CHECK_SYNTAX;
         return 0;
     }
-    if (strcmp(argument, "-t") == 0)
-    {
-        settings->use_tabs = 0;
-        return 1;
-    }
-    if (strcmp(argument, "-n") == 0)
-    {
-        settings->auto_indent = 0;
-        return 1;
-    }
-    if (strcmp(argument, "-b") == 0)
-    {
-        settings->create_backups = !settings->create_backups;
-        return 1;
-    }
-    if (strcmp(argument, "-s") == 0)
-    {
-        settings->strip_trailing = !settings->strip_trailing;
-        return 1;
-    }
-    if (strcmp(argument, "-y") == 0)
-    {
-        settings->syntax_coloring = !settings->syntax_coloring;
-        return 1;
-    }
-    if (strcmp(argument, "--mono") == 0 || strcmp(argument, "-mono") == 0)
-    {
-        snprintf(settings->theme_name, sizeof(settings->theme_name), "%s", theme_mono.name);
-        return 1;
-    }
-    if (strcmp(argument, "--readonly") == 0)
+    if (is_option(argument, "-r", "--readonly"))
     {
         command_line->read_only = 1;
         return 1;
     }
-    if (strcmp(argument, "--no-session") == 0)
+    if (is_option(argument, "-s", "--new-session"))
     {
-        settings->use_session = 0;
+        command_line->new_session = 1;
         return 1;
     }
-    if (strncmp(argument, "-T", 2) == 0 && strlen(argument) > 2)
+    if (parse_switch(&command_line->settings, strcmp(argument, "-n") == 0 ? "--no-restore" : argument))
     {
-        set_tab_width(command_line, argument + 2);
         return 1;
     }
-    if (strncmp(argument, "-r", 2) == 0 && strlen(argument) > 2)
-    {
-        return set_ruler_column(command_line, argument + 2);
-    }
-    int line;
-    if (argument[0] == '+' && argument[1] != '\0' && parse_int(argument + 1, &line))
-    {
-        command_line->start_line = line;
-        return 1;
-    }
-    if (argument[0] == '-' && argument[1] != '\0')
-    {
-        StringBuilder message;
-        sb_init(&message);
-        sb_append_format(&message, "unknown option %s", argument);
-        report_error(command_line, sb_text(&message));
-        sb_free(&message);
-        return 0;
-    }
-    strlist_add(&command_line->files, argument);
-    return 1;
+    report_error(command_line, "unknown option %s (see blite --help)", argument);
+    return 0;
 }
 
 /* Parses a list of arguments; returns 0 if parsing stopped (an action other than editing, or an error). */
@@ -220,42 +261,26 @@ static int parse_arguments(CommandLine *command_line, const StringList *argument
             }
             return 1;
         }
-        if (strcmp(argument, "-T") == 0 && i + 1 < arguments->length)
+        const ValueOption *option = find_value_option(argument);
+        if (option == NULL)
         {
-            i++;
-            set_tab_width(command_line, arguments->data[i]);
-            continue;
-        }
-        if (strcmp(argument, "-r") == 0 && i + 1 < arguments->length)
-        {
-            i++;
-            if (!set_ruler_column(command_line, arguments->data[i]))
+            if (!parse_argument(command_line, argument))
             {
                 return 0;
             }
             continue;
         }
-        if ((strcmp(argument, "--theme") == 0 || strcmp(argument, "--colors") == 0) && i + 1 < arguments->length)
+        const char *equals = strchr(argument, '=');
+        if (equals == NULL && i + 1 >= arguments->length)
+        {
+            report_error(command_line, "%s needs a value", option->name);
+            return 0;
+        }
+        if (equals == NULL)
         {
             i++;
-            if (!set_value(command_line, argument, arguments->data[i]))
-            {
-                return 0;
-            }
-            continue;
         }
-        if (strncmp(argument, "--theme=", 8) == 0 || strncmp(argument, "--colors=", 9) == 0)
-        {
-            const char *equals = strchr(argument, '=');
-            char option[16];
-            snprintf(option, sizeof(option), "%.*s", (int)(equals - argument), argument);
-            if (!set_value(command_line, option, equals + 1))
-            {
-                return 0;
-            }
-            continue;
-        }
-        if (!parse_option(command_line, argument))
+        if (!option->set(command_line, equals != NULL ? equals + 1 : arguments->data[i]))
         {
             return 0;
         }
@@ -289,6 +314,32 @@ static void read_flags(StringList *flags)
         }
         p = end;
     }
+}
+
+/*
+ * Parses the options in BLITE_FLAGS; returns 0 if parsing stopped. --new-session is refused there: it would make every folder
+ * Blite starts in a project.
+ */
+static int parse_flags(CommandLine *command_line)
+{
+    StringList flags;
+    strlist_init(&flags);
+    read_flags(&flags);
+    int go_on = parse_arguments(command_line, &flags);
+    strlist_free(&flags);
+    if (command_line->action == START_REPORT_ERROR)
+    {
+        char message[sizeof(command_line->error_message)];
+        snprintf(message, sizeof(message), "%s", command_line->error_message);
+        report_error(command_line, COMMAND_LINE_FLAGS_VARIABLE ": %s", message);
+        return 0;
+    }
+    if (command_line->new_session)
+    {
+        report_error(command_line, "--new-session cannot be used in " COMMAND_LINE_FLAGS_VARIABLE);
+        return 0;
+    }
+    return go_on;
 }
 
 /*
@@ -394,13 +445,9 @@ void command_line_parse(CommandLine *command_line, const StringList *arguments, 
     strlist_init(&command_line->startup);
     command_line->start_line = 0;
     command_line->read_only = 0;
+    command_line->new_session = 0;
     command_line->error_message[0] = '\0';
-    StringList flags;
-    strlist_init(&flags);
-    read_flags(&flags);
-    int go_on = parse_arguments(command_line, &flags);
-    strlist_free(&flags);
-    if (!go_on)
+    if (!parse_flags(command_line))
     {
         return;
     }

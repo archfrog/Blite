@@ -17,4 +17,4 @@ ruler+block: [('v', '00005f', 'afd7d7')] [(' ', '00005f', 'afd7d7')] [(' ', 'bcb
  Ruler at column 20.      UTF- [('v', '5fff5f', '0000af'), ('o', '00afaf', '0000d7')]
  No ruler.                UTF- [('o', '00afaf', '0000af')]
 exit True
-blite: -r needs a column number from 1 to 9999 (0: no ruler)
+blite: --ruler must be a column from 1 to 9999, or off

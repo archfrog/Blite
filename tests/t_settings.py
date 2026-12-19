@@ -40,22 +40,22 @@ def report(label, name, keys):
 
 
 # 1. Defaults: no project file, and the old BFLAGS is not read.
-start(['one.txt'], cwd=d + '/sub', env={'BFLAGS': '-t -T4 -r10'})
+start(['one.txt'], cwd=d + '/sub', env={'BFLAGS': '--no-use-tabs --tab-width=4 --ruler=10'})
 report('1 defaults', 'one.txt', ['\t', 'x', 'enter', 'y'])
 
 # 2. BLITE_FLAGS alone.
-start(['two.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '-t -T4 -r10 --theme dark'})
+start(['two.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--no-use-tabs --tab-width=4 --ruler 10 --theme dark'})
 report('2 BLITE_FLAGS', 'two.txt', ['\t', 'x', 'enter', 'y'])
 
 # 3. A project's [settings], found from a subfolder, override BLITE_FLAGS.
 open(cfg, 'w').write('# project\n[settings]\ntab-width = 2\nuse-tabs = no\nauto-indent = no\nruler = 20\ntheme = light\n'
                      'colors = 16\n')
-start(['three.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '-T4 -r10 --theme dark'})
+start(['three.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--tab-width=4 --ruler=10 --theme dark'})
 report('3 project', 'three.txt', ['\t', 'x', 'enter', 'y'])
 
-# 4. The command line overrides both; -t and -n set as they always do, a later [settings] section wins over an earlier one.
+# 4. The command line overrides both; a later [settings] section wins over an earlier one.
 open(cfg, 'a').write('[settings]\ntab-width = 3\nruler = off\nuse-tabs = yes\n')
-start(['-T', '6', '--theme', 'mono', 'four.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '-T4'})
+start(['--tab-width', '6', '--theme', 'mono', 'four.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--tab-width=4'})
 report('4 command line', 'four.txt', ['\t', 'x'])
 
 # 5. Backups: on by default, off in the project.
@@ -72,10 +72,10 @@ def backups_made(project_settings):
 
 print('5 default:', backups_made(''), '| backups = no:', backups_made('[settings]\nbackups = no\n'))
 
-# 6. Bad settings are reported and skipped; the good ones still apply. --no-session does not turn settings off.
+# 6. Bad settings are reported and skipped; the good ones still apply. --no-restore does not turn settings off.
 open(cfg, 'w').write('[settings]\ntab-width = 40\nuse-tabs = maybe\nruler = 12\nthme = dark\ntheme = purple\ncolors = 24\n'
                      'bad line\n')
-start(['--no-session', 'six.txt'], cwd=d + '/sub', cols=250)
+start(['--no-restore', 'six.txt'], cwd=d + '/sub', cols=250)
 for part in re.sub(r'\s{3,}UTF-8.*$', '', e.status().strip()).split('; '):
     print('6', part)
 print('6 ruler still set:', f10('ruler'))
@@ -110,10 +110,10 @@ print('8 global, no files:', e.status().strip()[:40])
 e.send(alt('x')); e.wait_exit()
 start(['eight.txt'], cwd=d + '/sub', env=GLOBAL)
 report('8 global', 'eight.txt', ['\t', 'x'])
-start(['nine.txt'], cwd=d + '/sub', env=dict(GLOBAL, BLITE_FLAGS='-r40 -t'))
+start(['nine.txt'], cwd=d + '/sub', env=dict(GLOBAL, BLITE_FLAGS='--ruler=40 --no-use-tabs'))
 report('8 + BLITE_FLAGS', 'nine.txt', ['\t', 'x'])
 open(cfg, 'w').write('[settings]\nruler = 50\ntheme = light\n')
-start(['ten.txt'], cwd=d + '/sub', env=dict(GLOBAL, BLITE_FLAGS='-r40'))
+start(['ten.txt'], cwd=d + '/sub', env=dict(GLOBAL, BLITE_FLAGS='--ruler=40'))
 report('8 + project', 'ten.txt', ['\t', 'x'])
 print('8 global file unchanged:', open(global_cfg).read() == global_text)
 
@@ -157,3 +157,23 @@ start([], cwd=d + '/sub', env=STARTUP)
 print('10 alone:', e.line(0).strip('═ '), '|', e.status().strip()[:20])
 e.send(alt('x')); e.wait_exit()
 shutil.rmtree(home, ignore_errors=True)
+
+# 11. Options: both ways to give a value, the --no- forms, "--", and an error for a bad one, an old one or a missing value.
+import subprocess
+if os.path.exists(cfg):
+    os.remove(cfg)
+def option_error(args, flags=''):
+    r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=d, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                       env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS=flags))
+    return r.returncode, r.stderr.strip()
+for args in (['--ruler'], ['--ruler=x'], ['--ruler', '10000'], ['--ruler='], ['--tab-width', '0'], ['--tab-width=99999999999'],
+             ['--theme=zz'], ['--colors', '24'], ['--no-ruler'], ['--backups=no'], ['--no-readonly'], ['--rulers=5'],
+             ['-b'], ['-T4'], ['--no-session'], ['--mono']):
+    print('11', args, option_error(args))
+print('11 BLITE_FLAGS', option_error([], '-T4'))
+for args, flags in ((['--ruler=20'], ''), (['--ruler', '30'], ''), (['--ruler=off'], '--ruler=20')):
+    start(args, env={'BLITE_FLAGS': flags}); print('11', args, flags, f10('ruler')); e.close()
+os.makedirs(d + '/sub', exist_ok=True)
+start(['--use-tabs', '--tab-width=4', 'eleven.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--no-use-tabs --no-auto-indent'})
+print('11 tabs on, indent off:', typed_bytes('eleven.txt', ['\t', 'x', 'enter', 'y']))
+start(['--', '-b']); print('11 --:', e.line(0).strip('═ ').replace(d, 'D')); e.close()

@@ -78,5 +78,5 @@ const char *const help_text =
     "                       read_only [on|off]  (RO or RW on the status line),\n"
     "                       syntax [on|off|NAME]  (coloring; Alt+F shows the current one),\n"
     "                       theme [brief|dark|light|mono], colors [16|256],\n"
-    "                       ruler [N|off]  (vertical ruler at column N, as -r N)\n"
+    "                       ruler [N|off]  (vertical ruler at column N, as --ruler N)\n"
     "  Alt+H                This help      Alt+V  Version";

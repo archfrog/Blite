@@ -2,7 +2,7 @@ from harness import *
 import os, shutil
 d='/tmp/t2'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 open(d+'/a.txt','w').write('alpha beta\n\tgamma\nlast\n')
-e = Ed(['-b','a.txt'], cwd=d)
+e = Ed(['--no-backups','a.txt'], cwd=d)
 # virtual space typing on 'last' line
 e.send('down','down','end','right','right','right'); e.type('Z')
 assert e.line(3) == 'last   Z', repr(e.line(3))
@@ -31,7 +31,7 @@ print("ok basic")
 # The kitty keyboard protocol's "disambiguate" level, as Alacritty sends it: the keypad's keys as CSI code u, Ctrl and Alt
 # combinations as CSI code;modifiers u, Esc as CSI 27 u.
 open(d+'/k.txt','w').write('one\ntwo\n')
-e = Ed(['-b','k.txt'], cwd=d)
+e = Ed(['--no-backups','k.txt'], cwd=d)
 e.send('\x1b[57400u', '\x1b[57409u', '\x1b[57410u')  # keypad 1 . /
 assert e.line(1) == '1./one', repr(e.line(1))
 e.send('\x1b[57411u'); assert e.line(1) == 'one', repr(e.line(1))  # keypad * undoes the typing
@@ -54,7 +54,7 @@ print("ok kitty keyboard protocol")
 # Alt+L, lines x columns for Alt+C.
 open(d+'/m.txt','w').write('abcdef\nghijkl\nmnop\n')
 def block_size(keys):
-    e = Ed(['-b','m.txt'], cwd=d)
+    e = Ed(['--no-backups','m.txt'], cwd=d)
     e.send(*keys)
     status = e.status()
     e.close()
@@ -72,11 +72,11 @@ assert '  Ovr  UTF-8  LF  RW  Size: 2  Line: 1  Char: 2' in block_size([alt('i')
 status = block_size([alt('m'), 'right', alt('m')]); assert 'Size' not in status, status
 print("ok block size")
 
-# Trailing whitespace: always shown on a green background (every syntax, nano's default, -y); removed when saving only with -s
+# Trailing whitespace: always shown on a green background (every syntax, nano's default, --no-syntax-coloring); removed when saving only with --strip-trailing
 # or strip-trailing = yes, and never in Markdown or diff/patch files.
 def trailing_colors(name, data, args=[]):
     open(d+'/'+name,'w').write(data)
-    e = Ed(['-b'] + args + [name], cwd=d)
+    e = Ed(['--no-backups'] + args + [name], cwd=d)
     row = e.screen.buffer[1]
     colors = [row[i].bg for i in range(len(data.rstrip('\n')) + 1)]
     e.close()
@@ -86,33 +86,33 @@ assert green[6] == green[7] != green[5] == green[8], green
 assert trailing_colors('w.md', 'text  \n')[4] == green[6]
 assert trailing_colors('w.rb', 'x = 1\t \n')[5] == green[6]   # nano's ruby.nanorc has no such rule
 assert trailing_colors('w.txt', 'text  \n')[4] == green[6]  # nano's default syntax
-assert trailing_colors('w.c', 'int x;  \n', ['-y']) == green  # also with syntax coloring off
+assert trailing_colors('w.c', 'int x;  \n', ['--no-syntax-coloring']) == green  # also with syntax coloring off
 def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
     if os.path.exists(d+'/.blite.cfg'):
         os.remove(d+'/.blite.cfg')
     if cfg is not None:
         open(d+'/.blite.cfg','w').write(cfg)
     open(d+'/'+name,'wb').write(data)
-    e = Ed(['-b'] + args + [name], cwd=d)
+    e = Ed(['--no-backups'] + args + [name], cwd=d)
     e.send(*keys)
     e.close()
     return open(d+'/'+name,'rb').read()
 trailing = b'int x;  \n\t\n  y = 1;\t \nz'
 stripped = b'int x;\n\n  y = 1;\nz'
 assert saved('s.c', trailing) == trailing
-assert saved('s.c', trailing, args=['-s']) == stripped
-assert saved('s.txt', b'a \r\nb\t\r\n', args=['-s']) == b'a\r\nb\r\n'
-assert saved('s.c', b'caf\xe9  \n', args=['-s']) == b'caf\xe9\n'  # Latin-1
-assert saved('s.md', trailing, args=['-s']) == trailing
-assert saved('S.MARKDOWN', trailing, args=['-s']) == trailing
-assert saved('s.patch', b' a\n \n+b \n', args=['-s']) == b' a\n \n+b \n'
-assert saved('s.diff', b' a\n \n', args=['-s']) == b' a\n \n'
+assert saved('s.c', trailing, args=['--strip-trailing']) == stripped
+assert saved('s.txt', b'a \r\nb\t\r\n', args=['--strip-trailing']) == b'a\r\nb\r\n'
+assert saved('s.c', b'caf\xe9  \n', args=['--strip-trailing']) == b'caf\xe9\n'  # Latin-1
+assert saved('s.md', trailing, args=['--strip-trailing']) == trailing
+assert saved('S.MARKDOWN', trailing, args=['--strip-trailing']) == trailing
+assert saved('s.patch', b' a\n \n+b \n', args=['--strip-trailing']) == b' a\n \n+b \n'
+assert saved('s.diff', b' a\n \n', args=['--strip-trailing']) == b' a\n \n'
 assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n') == stripped
-assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n', args=['-s']) == trailing
+assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n', args=['--no-strip-trailing']) == trailing
 os.remove(d+'/.blite.cfg')
 # Undo after saving brings the whitespace back into the buffer, which is then modified.
 open(d+'/u.c','w').write('int x;  \n')
-e = Ed(['-b', '-s', 'u.c'], cwd=d)
+e = Ed(['--no-backups', '--strip-trailing', 'u.c'], cwd=d)
 e.send(alt('w')); assert e.line(1) == 'int x;' and '*' not in e.line(0), (e.line(1), e.line(0))
 e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and 'u.c* (C)' in e.line(0), e.line(0)
 e.close()
@@ -124,7 +124,7 @@ deep = d + '/deep/folder/with/many/levels'
 os.makedirs(deep, exist_ok=True)
 open(deep + '/main.c', 'w').write('x\n')
 def title(cols, keys=[], args=['main.c'], cwd=deep):
-    e = Ed(['-b'] + args, cwd=cwd, cols=cols)
+    e = Ed(['--no-backups'] + args, cwd=cwd, cols=cols)
     e.send(*keys)
     text = e.screen.display[0].strip('═ ')
     e.close()
@@ -144,13 +144,13 @@ assert title(50) == '/tmp/t2/deep/folder/with/many/levels/main.c', title(50)
 for name, syntax in {'T.md': ' (Markdown)', 'T.cs': ' (C#)', 'T.py': ' (Python)', 'T.sh': ' (Shell)', 'T.txt': ''}.items():
     open(d + '/' + name, 'w').write('x\n')
     assert title(100, args=[name], cwd=d) == d + '/' + name + syntax, title(100, args=[name], cwd=d)
-assert title(100, args=['-y', 'T.md'], cwd=d) == d + '/T.md'  # coloring off
+assert title(100, args=['--no-syntax-coloring', 'T.md'], cwd=d) == d + '/T.md'  # coloring off
 print("ok window title")
 
 # Line endings: a file with CRs and no LF has CR line ends; all kinds are written back as they were.
 def line_endings(data, keys=[]):
     open(d+'/e.txt','wb').write(data)
-    e = Ed(['-b','e.txt'], cwd=d)
+    e = Ed(['--no-backups','e.txt'], cwd=d)
     e.send(*keys)
     lines, status = [e.line(1), e.line(2)], e.status()
     e.send(alt('w'))
@@ -185,7 +185,7 @@ def buffers():
     """The names in the open buffer list."""
     return [m.group(1) for line in e.screen.display for m in [re.search(r'\d\) [ *] (\[No file\]|\S+) ', line)] if m]
 def title_of(row=0): return e.screen.display[row].strip('═─ ')
-e = Ed(['-b','b1','b2','b3','b4'], cwd=d)
+e = Ed(['--no-backups','b1','b2','b3','b4'], cwd=d)
 e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
 e.send('d'); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
 e.send('end', 'd'); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown
@@ -196,7 +196,7 @@ e.type('x'); assert title_of() == '*' and e.line(1) == 'x', title_of()  # the em
 e.send('cminus', 'n'); assert e.line(1) == 'x', e.line(1)
 e.send('cminus', 'y'); assert title_of() == '' and e.line(1) == '', title_of()
 e.close()
-e = Ed(['-b','b1','b2','b3'], cwd=d)
+e = Ed(['--no-backups','b1','b2','b3'], cwd=d)
 e.type('changed '); e.send(alt('b')); e.type('ddd')  # modified: asked about, however long D is held
 assert 'has not been saved' in e.status(), e.status()
 e.send('n'); assert buffers() == ['b1', 'b2', 'b3'], buffers()
@@ -206,7 +206,7 @@ e.send(alt('n'), 'cminus'); assert title_of() == d+'/b2', title_of()  # Ctrl+Min
 e.send('cminus'); assert title_of() == '' and 'Buffer deleted' in e.status(), (title_of(), e.status())  # the last one
 e.close()
 assert open(d+'/b1').read() == 'file 1\n'
-e = Ed(['-b','b1','b2','b3'], cwd=d)  # two windows: deleting the other window's buffer leaves the current one alone
+e = Ed(['--no-backups','b1','b2','b3'], cwd=d)  # two windows: deleting the other window's buffer leaves the current one alone
 e.send('f3', 'down', alt('n'))
 rows = [i for i, line in enumerate(e.screen.display) if '═══' in line or '───' in line]
 assert [title_of(i) for i in rows] == [d+'/b1', d+'/b2'], [title_of(i) for i in rows]
@@ -221,7 +221,7 @@ print("ok deleting buffers")
 # Read-only buffers: no command changes the text, the modified flag or the file; moving, marking, copying and searching work.
 text = 'alpha beta\n\tgamma delta\nepsilon\n'
 open(d+'/ro.txt','w').write(text); open(d+'/rw.txt','w').write('other\n')
-e = Ed(['-b','--readonly','ro.txt','new.txt'], cwd=d)
+e = Ed(['--no-backups','--readonly','ro.txt','new.txt'], cwd=d)
 def field(): return re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1)
 def unchanged(what):
     assert [e.line(i) for i in (1, 2, 3)] == ['alpha beta', '        gamma delta', 'epsilon'], (what, e.screen.display[1:5])
@@ -252,7 +252,7 @@ e.send(alt('w'), 'f10'); e.type('read_only\r'); assert field() == 'RO', e.screen
 e.close()
 assert open(d+'/ro.txt').read() == 'x' + text
 os.chmod(d+'/ro.txt', 0o444)
-e = Ed(['-b','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.screen.display[-1]  # the file itself
+e = Ed(['--no-backups','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.screen.display[-1]  # the file itself
 e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]
 e.close(); os.chmod(d+'/ro.txt', 0o644)
 print("ok read-only buffers")
@@ -272,7 +272,7 @@ for expected, args, keys in [
         ('UTF-8  LF  RW  Line: 1  Char: 2  ', ['long.txt'], ['x']),
         ('Latin-1  CRLF  RO  Line: 1  Char: 1  ', ['--readonly', 'latin.txt'], []),
         ('UTF-8 BOM  CR  RW  Size: 1  Line: 1  Char: 1  ', ['bom.txt'], [alt('m')])]:
-    e = Ed(['-b'] + args, cwd=d)
+    e = Ed(['--no-backups'] + args, cwd=d)
     e.send(*keys)
     row = e.screen.display[-1]
     e.close()
