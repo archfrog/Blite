@@ -14,8 +14,8 @@
 - Project settings: a `[settings]` section in a project's `.blite.cfg` overrides them for the project.  Settings are applied in
   the order `BLITE_FLAGS`, global file, project file, command line, each overriding the ones before.  Unknown settings and bad
   values are reported at start, named by their file.
-- `[startup]` in the global `blite.cfg` names files to open at every start (`open = "~/notes/TODO.md"`), after the command
-  line's files or the session's buffers.
+- `[startup]` in the global `blite.cfg` names files to open at every start (`open = "~/notes/TODO.md"`), after the
+  session's buffers and the command line's files.
 - Paths in the configuration files use `/` on every system and `~` for the home folder.
 - On Windows, your own syntax files are also read from `%USERPROFILE%\.config\blite\syntax`, ahead of the folder next to
   `blite.exe` and `%APPDATA%\blite\syntax`.
@@ -28,8 +28,10 @@
   project file that came with someone else's project cannot open other files.
 - The session also restores the window layout (splits, sizes, each window's file and position, the current window and zoom) and the
   bookmarks.
-- The session remembers the cursor position of every file edited in the project that still exists, with no limit of 200, including
-  buffers deleted with Ctrl+Minus before exit.
+- The session is always restored, also when you name files on the command line: they are added to its buffers, and the first one is
+  shown in the current window.  Before, opening a single file replaced the session's buffers with it at exit.
+- The session remembers only the open buffers.  It no longer keeps the cursor positions of closed files, so a deleted buffer is
+  gone from the project file, which does not grow over time.
 - The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder) leaves
   the old session intact; the failure is reported when Blite exits.  Buffers of the session that can no longer be read are reported
   at start.

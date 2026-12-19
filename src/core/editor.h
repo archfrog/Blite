@@ -95,9 +95,10 @@ typedef struct Editor
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);
 void editor_free(Editor *editor);
 /*
- * Opens the command line's files (or, without any, the session's buffers), then the global file's [startup] files, and
- * creates the first window. The session comes from `project` (NULL: no project file). The command line's messages (such as
- * problems with the configuration files) are shown on the status line with any of the editor's own.
+ * Restores the session's buffers, windows and bookmarks, then opens the command line's files, the first of which is shown in the
+ * current window, and then the global file's [startup] files. The session comes from `project` (NULL: no project file). The
+ * command line's messages (such as problems with the configuration files) are shown on the status line with any of the editor's
+ * own.
  */
 void editor_start(Editor *editor, const CommandLine *command_line, const ConfigFile *project);
 void editor_run(Editor *editor);

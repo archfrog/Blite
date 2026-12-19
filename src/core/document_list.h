@@ -7,8 +7,6 @@
 #include "foundation/string_list.h"
 #include "highlighting/syntax_highlighter.h"
 
-struct Session;
-
 /* The buffers: opened files and new documents, in the order they were opened. Owns the documents. */
 typedef struct DocumentList
 {
@@ -16,7 +14,6 @@ typedef struct DocumentList
     DocumentHost *host;
     SyntaxHighlighter *highlighter;
     const EditorSettings *settings;
-    struct Session *session; /* restores cursor positions of opened files; may be NULL */
 } DocumentList;
 
 DocumentList *document_list_new(DocumentHost *host, SyntaxHighlighter *highlighter, const EditorSettings *settings);

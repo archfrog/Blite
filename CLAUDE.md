@@ -154,17 +154,17 @@ Alt+H help text and README.md with it.
   `editor_settings_read_section`. Blite never writes or creates the global file, and it holds no session. No per-file-type
   settings yet. Blite writes configuration files with LF only.
 - **`[startup]`** in the global file lists files (`open = "~/..."`) opened at every start, always: also when a session is
-  restored or files are named on the command line. Few will use it (Mikael: a global TODO.md). Only in the global file.
+  restored and files are named on the command line. Few will use it (Mikael: a global TODO.md). Only in the global file.
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,
   `file_names_from_portable`); session paths are relative to the project folder.
 - **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
   `BLITE_FLAGS`.
-- **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every
-  other section (and the comments before the first one) as the file holds them then. The session is key = value, format
-  version 2, described in `src/sessions/session.h` and `key_value_file.h`. Every edited file that
-  still exists is recorded, with no count limit, wherever its cursor is, but only files inside the project folder tree: paths
-  leading outside it are neither written nor read. A later change must keep reading version 2, or raise the version. Blite
-  1.6's `.blite-session` files are not read.
+- **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every other
+  section (and the comments before the first one) as the file holds them then. The session is key = value, format version 2,
+  described in `src/sessions/session.h` and `key_value_file.h`. It is always restored; files named on the command line are added to
+  its buffers, the first one shown in the current window. Only open buffers are recorded (nothing about closed or deleted ones),
+  and only files inside the project folder tree: paths leading outside it are neither written nor read. A later change must keep
+  reading version 2, or raise the version. Blite 1.6's `.blite-session` files are not read.
 - **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by Blite itself, on the command line and in Alt+E, identically on Linux and
   Windows.
 

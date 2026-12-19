@@ -16,7 +16,6 @@
 #include "foundation/utf8.h"
 #include "highlighting/syntax_definition.h"
 #include "platform/file_system.h"
-#include "sessions/session.h"
 
 FileCommands *file_commands_new(Editor *editor)
 {
@@ -451,10 +450,6 @@ static void remove_document(FileCommands *commands, Document *document)
     Document *replacement = document_list_remove(editor->documents, document);
     window_manager_replace_document(editor->windows, document, replacement);
     bookmark_table_remove_document(&editor->bookmarks, document);
-    if (editor->session != NULL)
-    {
-        session_remember(editor->session, document);
-    }
     if (editor->has_highlight && editor->highlight.document == document)
     {
         editor_clear_highlight(editor);

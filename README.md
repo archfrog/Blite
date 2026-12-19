@@ -121,7 +121,7 @@ to-do list you always want at hand.
     open = "~/notes/TODO.md"
     open = "~/notes/*.md"
 
-They are opened after the files on the command line or the session's buffers, and the window shows them only when there is
+They are opened after the session's buffers and the files on the command line, and the window shows them only when there is
 nothing else to show.  `~` is your home folder (`%USERPROFILE%` on Windows), and paths use `/` on Windows too; a path must start
 with `~` or be a full path.  Wildcards work as on the command line.  A file that does not exist is reported rather than created.
 `[startup]` is read only from the global file.
@@ -134,13 +134,13 @@ relative to the project folder.
 ### Sessions
 
 When you exit, Blite writes the session into `.blite.cfg`.  It records the open buffers and which one was current, the windows (how
-they are split and sized, which file each shows and where, and whether one is zoomed), the bookmarks, and the cursor position in
-every file of the project you have edited that still exists.  Only files inside the project folder and its subfolders are recorded,
-and Blite ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open
-your other files.  Start `blite` without file names, anywhere in the project, to get it all back.  Files you name on the command
-line open where you left them; `+N` still wins.  Paths are stored relative to the project folder, so a project can be moved.
-`--no-session` neither reads nor writes the session (the project settings still apply).  If you delete `.blite.cfg`, Blite does not
-create it again.
+they are split and sized, which file each shows and where, and whether one is zoomed) and the bookmarks.  A buffer you delete is
+forgotten, and opens at the top the next time.  Only files inside the project folder and its subfolders are recorded, and Blite
+ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open your
+other files.  Start `blite` anywhere in the project to get it all back.  Files you name on the command line are added to the
+session's buffers, and the first one is shown in the current window; `+N` sets its line.  Paths are stored relative to the project
+folder, so a project can be moved. `--no-session` neither reads nor writes the session (the project settings still apply).  If you
+delete `.blite.cfg`, Blite does not create it again.
 
 The session is one section per item:
 
@@ -156,7 +156,7 @@ The session is one section per item:
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
 columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
-At exit Blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]`, `[bookmark]` and `[file]`),
+At exit Blite rewrites only the session's sections (`[session]`, `[buffer]`, `[split]`, `[window]` and `[bookmark]`),
 reading the file again first: `[settings]` and every other section, and the comments before the first section, are kept as the file
 holds them then, so changes you made to them while Blite ran are not lost.  They move ahead of the session.  Comments inside the
 session's sections are not kept.  Blite writes a new file and then replaces the old one with it, so a failed save (a full disk, a

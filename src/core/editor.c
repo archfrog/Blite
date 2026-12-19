@@ -198,6 +198,11 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
             strlist_add_owned(messages, error);
         }
         free(relative);
+        if (document != NULL)
+        {
+            document_set_saved_cursor(document, cursor_position(entry->line, entry->column));
+            document_set_saved_top_line(document, entry->top_line);
+        }
         if (document != NULL && (current == NULL || file_names_same_path(entry->full_path, session_current_path(session))))
         {
             current = document;
@@ -336,14 +341,9 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
     if (editor->settings->use_session)
     {
         editor->session = session_new(project);
-        editor->documents->session = editor->session;
     }
-    Document *first = NULL;
-    int restores_session = file_specifications->length == 0 && editor->session != NULL;
-    if (restores_session)
-    {
-        first = restore_session_buffers(editor, &messages);
-    }
+    Document *first = editor->session != NULL ? restore_session_buffers(editor, &messages) : NULL;
+    Document *first_named = NULL; /* the first file of the command line */
     for (int i = 0; i < file_specifications->length; i++)
     {
         PointerList opened;
@@ -353,11 +353,15 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
         {
             strlist_add_owned(&messages, error);
         }
-        if (first == NULL && opened.length > 0)
+        if (first_named == NULL && opened.length > 0)
         {
-            first = opened.data[0];
+            first_named = opened.data[0];
         }
         ptrlist_free(&opened);
+    }
+    if (first == NULL)
+    {
+        first = first_named;
     }
     Document *first_startup = open_startup_files(editor, &command_line->startup, &messages);
     if (first == NULL)
@@ -369,7 +373,7 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
         first = document_list_count(editor->documents) > 0 ? document_list_get(editor->documents, 0)
                                                            : document_list_create_empty(editor->documents);
     }
-    if (restores_session)
+    if (editor->session != NULL)
     {
         editor->windows = restore_windows(editor, first);
         restore_bookmarks(editor);
@@ -381,6 +385,10 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
         editor->windows = window_manager_new(first_window);
     }
     EditorWindow *window = editor->windows->current;
+    if (first_named != NULL && window->document != first_named)
+    {
+        editor_window_show(window, first_named);
+    }
     if (start_line > 0)
     {
         window->cursor_line = clamp(start_line - 1, 0, document_line_count(window->document) - 1);

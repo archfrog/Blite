@@ -1,6 +1,6 @@
 1 exit True
 # BRIEF Lite project file.  blite finds it in the folder it starts in or a folder above.
-# The session sections ([session], [buffer], [split], [window], [bookmark], [file]) are
+# The session sections ([session], [buffer], [split], [window], [bookmark]) are
 # rewritten by blite at exit; other sections and these comments are kept.  Lines and
 # columns count from 1.
 
@@ -51,18 +51,12 @@ number = 3
 path = "my file.txt"
 line = 8
 column = 3
-
-[file]
-path = "closed.txt"
-line = 3
-column = 2
-top = 1
 leftover files: []
 2  Session restored: 3 buffers.                   UTF-8 LF  Line: 3     Col: 1 | ═════════════════════ /tmp/t_session/sub dir/other file.c ══════════════════════
 2 unzoomed: ────── /tmp/t_session/my file.txt ──────│═ /tmp/t_session/sub dir/other file.c ═
 2 bookmark 3 -> -8 LF  Line: 8     Col: 3
 2 buffers: ['my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
-3 closed.txt at -8 LF  Line: 3     Col: 2
+3 closed.txt at -8 LF  Line: 1     Col: 1 | buffers: ['closed.txt', 'my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
 4 Blite 1.7.0 — BRIEF Lite.  Alt+H for hel | ════════════════════════════════════════════════════════════════════════════════
 4 rewritten: ['', '[session]', 'version = 2']
 4 .blite-session untouched: True
@@ -96,7 +90,7 @@ leftover files: []
 7 Session restored: 1 buffer.    | windows: ['/tmp/t_session/my file.txt', '/tmp/t_session/my file.txt']
 7 buffers: ['my file.txt']
 7 bookmark 1 -> No such bookmark.             
-7 paths now: ['path = "my file.txt"']
+7 paths now: ['current = "my file.txt"', 'path = "my file.txt"', 'current = yes', 'path = "my file.txt"']
 7 outside named: False
 # my project
 
@@ -126,3 +120,38 @@ leftover files: []
 9 deleted while running: False
 10 Cannot read PATH (Permission denied); it is not used.                       UTF-8 LF  Line
 10 kept: '[settings]\ntab-width = 4\n'
+11  Session restored: 2 buffers.                   UTF-8 LF  Line: 9     Col: 1 | /tmp/t_session_outside/big.log | buffers: ['big.log', 'closed.txt', 'my file.txt']
+# BRIEF Lite project file.  blite finds it in the folder it starts in or a folder above.
+# The session sections ([session], [buffer], [split], [window], [bookmark]) are
+# rewritten by blite at exit; other sections and these comments are kept.  Lines and
+# columns count from 1.
+
+[settings]
+tab-width = 4
+
+[session]
+version = 2
+current = "my file.txt"
+
+[buffer]
+path = "closed.txt"
+line = 2
+column = 1
+top = 1
+
+[buffer]
+path = "my file.txt"
+line = 7
+column = 1
+top = 1
+
+[bookmark]
+number = 2
+path = "closed.txt"
+line = 3
+column = 1
+leftover files: []
+12 ══════ /tmp/t_session/closed.txt ═══════│───── /tmp/t_session/my file.txt ────── | buffers: ['closed.txt', 'my file.txt', 'other file.c', 'new.txt']
+13 buffers kept: ['"my file.txt"', '"sub dir/other file.c"'] | [file]: False
+13 --no-session buffers: ['big.log']
+13 session untouched: True

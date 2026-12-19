@@ -31,7 +31,6 @@ struct Session
     char *folder;                  /* the project folder: the one holding the project file */
     char *path;                    /* the project file */
     SessionEntryList buffers;
-    SessionEntryList positions;    /* the buffers first, then other files, most recently open first */
     char *current_path;
     SessionLayoutNode *layout;     /* NULL: a single window */
     int is_zoomed;
@@ -72,7 +71,10 @@ static char *stored_path_of(const Session *session, const char *full_path)
     return relative;
 }
 
-/* True for the sections the session reads and rewrites; every other section of the file is kept as it was. */
+/*
+ * True for the sections the session rewrites; every other section of the file is kept as it was. [file] held the positions of
+ * closed files before the release of Blite 1.7; it is no longer read or written, and is listed so that saving removes it.
+ */
 static int is_session_section(const char *name)
 {
     static const char *const names[] = { "session", "buffer", "file", "bookmark", "split", "window" };
@@ -142,8 +144,8 @@ static char *read_path(const Session *session, const KeyValueSection *section, c
     return full_path;
 }
 
-/* A [buffer] or [file] section: the file and its cursor and scroll position. Returns 0 (and adds nothing) if it is damaged. */
-static int read_entry(Session *session, const KeyValueSection *section, int is_buffer)
+/* A [buffer] section: the file and its cursor and scroll position. Returns 0 (and adds nothing) if it is damaged. */
+static int read_buffer(Session *session, const KeyValueSection *section)
 {
     int line;
     int column;
@@ -158,11 +160,7 @@ static int read_entry(Session *session, const KeyValueSection *section, int is_b
     {
         return 0;
     }
-    if (is_buffer)
-    {
-        session_entry_list_add(&session->buffers, path, line, column, top_line);
-    }
-    session_entry_list_add(&session->positions, path, line, column, top_line);
+    session_entry_list_add(&session->buffers, path, line, column, top_line);
     free(path);
     return 1;
 }
@@ -344,9 +342,9 @@ static void read_file(Session *session, const KeyValueFile *file)
     for (int i = 0; i < count; i++)
     {
         const KeyValueSection *section = key_value_file_section(file, i);
-        if (strcmp(section->name, "buffer") == 0 || strcmp(section->name, "file") == 0)
+        if (strcmp(section->name, "buffer") == 0)
         {
-            read_entry(session, section, strcmp(section->name, "buffer") == 0);
+            read_buffer(session, section);
         }
         else if (strcmp(section->name, "bookmark") == 0)
         {
@@ -373,7 +371,6 @@ Session *session_new(const ConfigFile *project)
     session->path = mem_strdup(config_file_path(project));
     session->current_path = mem_strdup("");
     session_entry_list_init(&session->buffers);
-    session_entry_list_init(&session->positions);
     read_file(session, config_file_contents(project));
     return session;
 }
@@ -388,7 +385,6 @@ void session_free(Session *session)
     free(session->path);
     free(session->current_path);
     session_entry_list_free(&session->buffers);
-    session_entry_list_free(&session->positions);
     session_layout_node_free(session->layout);
     clear_bookmarks(session);
     free(session);
@@ -423,32 +419,6 @@ const SessionBookmark *session_bookmark(const Session *session, int number)
     return &session->bookmarks[number - 1];
 }
 
-static const SessionEntry *find(const Session *session, const char *full_path)
-{
-    for (int i = 0; i < session->positions.length; i++)
-    {
-        if (file_names_same_path(session->positions.data[i].full_path, full_path))
-        {
-            return &session->positions.data[i];
-        }
-    }
-    return NULL;
-}
-
-void session_restore_position(const Session *session, Document *document)
-{
-    if (document_full_path(document)[0] == '\0')
-    {
-        return;
-    }
-    const SessionEntry *entry = find(session, document_full_path(document));
-    if (entry != NULL)
-    {
-        document_set_saved_cursor(document, cursor_position(entry->line, entry->column));
-        document_set_saved_top_line(document, entry->top_line);
-    }
-}
-
 /* ---- updating ---- */
 
 /*
@@ -459,18 +429,6 @@ static int is_remembered(const Session *session, const Document *document)
 {
     const char *path = document_full_path(document);
     return path[0] != '\0' && is_in_folder_tree(session, path) && fs_file_exists(path);
-}
-
-static int list_contains(const SessionEntryList *list, const char *full_path)
-{
-    for (int i = 0; i < list->length; i++)
-    {
-        if (file_names_same_path(list->data[i].full_path, full_path))
-        {
-            return 1;
-        }
-    }
-    return 0;
 }
 
 static SessionLayoutNode *layout_of(const Session *session, const TileNode *node, const EditorWindow *current)
@@ -486,32 +444,12 @@ static SessionLayoutNode *layout_of(const Session *session, const TileNode *node
                                          layout_of(session, node->second, current));
 }
 
-void session_remember(Session *session, const Document *document)
-{
-    if (!is_remembered(session, document))
-    {
-        return;
-    }
-    const char *path = document_full_path(document);
-    for (int i = session->positions.length - 1; i >= 0; i--)
-    {
-        if (file_names_same_path(session->positions.data[i].full_path, path))
-        {
-            session_entry_list_remove_at(&session->positions, i);
-        }
-    }
-    CursorPosition cursor = document_saved_cursor(document);
-    session_entry_list_insert(&session->positions, 0, path, cursor.line, cursor.column, document_saved_top_line(document));
-}
-
 void session_update(Session *session, const PointerList *documents, const Document *current, const WindowManager *windows,
                     const BookmarkTable *bookmarks)
 {
     session_entry_list_clear(&session->buffers);
-    free(session->current_path);
-    session->current_path = mem_strdup("");
-    SessionEntryList updated;
-    session_entry_list_init(&updated);
+    /* If the current document is not remembered (a file outside the project, say), the previous one stays current if open. */
+    const char *current_path = "";
     for (int i = 0; i < documents->length; i++)
     {
         Document *document = documents->data[i];
@@ -523,26 +461,14 @@ void session_update(Session *session, const PointerList *documents, const Docume
         CursorPosition cursor = document_saved_cursor(document);
         int top = document_saved_top_line(document);
         session_entry_list_add(&session->buffers, path, cursor.line, cursor.column, top);
-        session_entry_list_add(&updated, path, cursor.line, cursor.column, top);
-        if (document == current)
+        if (document == current || (current_path[0] == '\0' && file_names_same_path(path, session->current_path)))
         {
-            free(session->current_path);
-            session->current_path = mem_strdup(path);
+            current_path = path;
         }
     }
-    /* Keep the positions of files that are no longer open, most recently open first, as long as the files exist. */
-    for (int i = 0; i < session->positions.length; i++)
-    {
-        const SessionEntry *old = &session->positions.data[i];
-        if (!list_contains(&updated, old->full_path) && is_in_folder_tree(session, old->full_path) &&
-            fs_file_exists(old->full_path))
-        {
-            session_entry_list_add(&updated, old->full_path, old->line, old->column, old->top_line);
-        }
-    }
-    session_entry_list_free(&session->positions);
-    session->positions = updated;
-
+    char *new_current_path = mem_strdup(current_path);
+    free(session->current_path);
+    session->current_path = new_current_path;
     session_layout_node_free(session->layout);
     session->layout = window_manager_has_single_window(windows) ? NULL : layout_of(session, windows->root, windows->current);
     session->is_zoomed = windows->is_zoomed && session->layout != NULL;
@@ -576,9 +502,9 @@ static void write_position(KeyValueWriter *writer, const char *key, int value)
     key_value_writer_int(writer, key, value + 1);
 }
 
-static void write_entry(const Session *session, KeyValueWriter *writer, const char *section, const SessionEntry *entry)
+static void write_buffer(const Session *session, KeyValueWriter *writer, const SessionEntry *entry)
 {
-    key_value_writer_section(writer, section);
+    key_value_writer_section(writer, "buffer");
     write_path(session, writer, "path", entry->full_path);
     write_position(writer, "line", entry->line);
     write_position(writer, "column", entry->column);
@@ -637,7 +563,7 @@ static void write_kept_text(KeyValueWriter *writer, const KeyValueFile *file, co
     if (!key_value_writer_block(writer, text, key_value_file_preamble_length(file)))
     {
         key_value_writer_comment(writer, "BRIEF Lite project file.  blite finds it in the folder it starts in or a folder above.");
-        key_value_writer_comment(writer, "The session sections ([session], [buffer], [split], [window], [bookmark], [file]) are");
+        key_value_writer_comment(writer, "The session sections ([session], [buffer], [split], [window], [bookmark]) are");
         key_value_writer_comment(writer, "rewritten by blite at exit; other sections and these comments are kept.  Lines and");
         key_value_writer_comment(writer, "columns count from 1.");
     }
@@ -666,7 +592,7 @@ static void write_session(const Session *session, KeyValueWriter *writer)
     }
     for (int i = 0; i < session->buffers.length; i++)
     {
-        write_entry(session, writer, "buffer", &session->buffers.data[i]);
+        write_buffer(session, writer, &session->buffers.data[i]);
     }
     if (session->layout != NULL)
     {
@@ -682,14 +608,6 @@ static void write_session(const Session *session, KeyValueWriter *writer)
             write_path(session, writer, "path", bookmark->full_path);
             write_position(writer, "line", bookmark->line);
             write_position(writer, "column", bookmark->column);
-        }
-    }
-    for (int i = 0; i < session->positions.length; i++)
-    {
-        const SessionEntry *entry = &session->positions.data[i];
-        if (!list_contains(&session->buffers, entry->full_path))
-        {
-            write_entry(session, writer, "file", entry);
         }
     }
 }

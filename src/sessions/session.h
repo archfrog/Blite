@@ -17,13 +17,13 @@
  * there is no session.
  *
  * The session holds the open buffers and the current one, the window layout (splits, sizes, zoom, and each window's file and
- * position), the bookmarks, and the cursor position of every file edited in the project that still exists. Only files inside
- * the project folder or its subfolders are recorded, and a path in the file that leads outside them is ignored, so a session
+ * position) and the bookmarks. Nothing is kept about a file whose buffer was deleted. Only files inside the project folder or its
+ * subfolders are recorded, and a path in the file that leads outside them is ignored, so a session
  * cannot open files elsewhere. Paths are stored relative to the project folder with "/" separators, so a project can be moved.
  *
- * The session is the file's [session] section with "version = 2" and its [buffer], [file], [bookmark], [split] and [window]
+ * The session is the file's [session] section with "version = 2" and its [buffer], [bookmark], [split] and [window]
  * sections; a file without such a [session] section (a new, empty one, or one from another version) has no session yet. A
- * damaged [buffer], [file] or [bookmark] section is skipped on its own; a damaged layout ([split] and [window] sections) is
+ * damaged [buffer] or [bookmark] section is skipped on its own; a damaged layout ([split] and [window] sections) is
  * dropped as a whole. Saving rewrites the session's sections and keeps every other section, and the comments before the first
  * section, as the file holds them at that moment. Comments within the session's sections are not kept.
  */
@@ -40,13 +40,10 @@ const SessionLayoutNode *session_layout(const Session *session);
 int session_is_zoomed(const Session *session);
 /* Bookmark `number` (1..BOOKMARK_COUNT), or NULL if it is not set. */
 const SessionBookmark *session_bookmark(const Session *session, int number);
-/* Puts the remembered cursor position into a document being opened. */
-void session_restore_position(const Session *session, Document *document);
-/* Remembers the saved cursor position of a document whose buffer is being deleted (if it is a file on disk). */
-void session_remember(Session *session, const Document *document);
 /*
  * Remembers the open documents (Document*) and their saved cursor positions, the current document, the window layout and
- * the bookmarks. Documents without a file on disk are left out.
+ * the bookmarks. Documents without a file on disk are left out; if `current` is one of them, the previous current document stays
+ * the current one, if it is still open.
  */
 void session_update(Session *session, const PointerList *documents, const Document *current, const WindowManager *windows,
                     const BookmarkTable *bookmarks);

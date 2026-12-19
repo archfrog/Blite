@@ -53,9 +53,9 @@ e.send(alt('j')); e.type('3'); e.send('enter'); print('2 bookmark 3 ->', e.statu
 print('2 buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
-# 3. The closed file's position comes back when it is opened again.
+# 3. A closed file is forgotten, so it opens at the top; named on the command line it is added to the restored session.
 e = Ed(['closed.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
-print('3 closed.txt at', e.status()[-25:].strip())
+print('3 closed.txt at', e.status()[-25:].strip(), '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
 # 4. A session of another version is ignored, and replaced at exit; blite 1.6's .blite-session is neither read nor touched.
@@ -165,3 +165,37 @@ try:
 finally:
     os.chmod(session, 0o644)
 print('10 kept:', repr(open(session).read()))
+
+# 11. A file named on the command line never costs the session its buffers: one outside the project is shown in the current window
+#     but not recorded, and the buffer that was current stays the session's. [file] sections from before are dropped.
+shutil.rmtree(outside, ignore_errors=True)
+os.makedirs(outside)
+open(outside + '/big.log', 'w').write('log\n' * 30)
+open(session, 'w').write('[settings]\ntab-width = 4\n[session]\nversion = 2\ncurrent = "my file.txt"\n'
+                         '[buffer]\npath = "closed.txt"\nline = 2\n[buffer]\npath = "my file.txt"\nline = 7\n'
+                         '[bookmark]\nnumber = 2\npath = "closed.txt"\nline = 3\n'
+                         '[file]\npath = "sub dir/other file.c"\nline = 4\n')
+e = Ed(['+9', outside + '/big.log'], cwd=d, cols=80, rows=20); e.pump(0.5)
+print('11', e.status(), '|', titles().strip('═ '), '| buffers:', buffer_list())
+e.send(alt('x')); e.wait_exit()
+show_session()
+
+# 12. With a split, a named file takes the current window and leaves the other alone; a buffer already open is not opened twice.
+open(session, 'w').write('[session]\nversion = 2\ncurrent = "my file.txt"\n'
+                         '[buffer]\npath = "closed.txt"\n[buffer]\npath = "my file.txt"\nline = 7\n'
+                         '[split]\ndirection = side-by-side\n[window]\npath = "my file.txt"\nline = 7\ncurrent = yes\n'
+                         '[window]\npath = "my file.txt"\nline = 20\n')
+e = Ed(['closed.txt', 'sub dir/other file.c', 'new.txt'], cwd=d, cols=80, rows=20); e.pump(0.5)
+print('12', titles(), '| buffers:', buffer_list())
+e.send(alt('x')); e.wait_exit()
+
+# 13. A deleted buffer is gone from the project file; --no-session leaves the saved session as it was.
+e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e.send('cminus'); e.send(alt('x')); e.wait_exit()
+before = open(session).read()
+print('13 buffers kept:', re.findall(r'\[buffer\]\npath = (.*)', before), '| [file]:', '[file]' in before)
+e = Ed(['--no-session', outside + '/big.log'], cwd=d, cols=80, rows=20); e.pump(0.5)
+print('13 --no-session buffers:', buffer_list())
+e.send(alt('x')); e.wait_exit()
+print('13 session untouched:', open(session).read() == before)
+shutil.rmtree(outside, ignore_errors=True)

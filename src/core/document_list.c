@@ -6,7 +6,6 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
-#include "sessions/session.h"
 #include "wildcards.h"
 
 DocumentList *document_list_new(DocumentHost *host, SyntaxHighlighter *highlighter, const EditorSettings *settings)
@@ -107,10 +106,6 @@ Document *document_list_open(DocumentList *list, const char *file_name, int *new
         return NULL;
     }
     syntax_highlighter_attach(list->highlighter, document);
-    if (list->session != NULL)
-    {
-        session_restore_position(list->session, document);
-    }
     ptrlist_add(&list->documents, document);
     *new_file = document_is_new(document);
     return document;

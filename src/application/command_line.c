@@ -17,7 +17,7 @@ const char *const command_line_usage =
     "usage: blite [options] [+line] [file ...]\n"
     "\n"
     "Files may be wildcard patterns such as *.cs or src/**/*.cs.\n"
-    "Without files, the last session of the project is restored (see .blite.cfg).\n"
+    "In a project, its last session is restored first (see .blite.cfg).\n"
     "\n"
     "  +N          go to line N of the first file\n"
     "  -t          insert spaces instead of tab characters (as in BRIEF)\n"
