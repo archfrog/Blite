@@ -1,0 +1,25 @@
+brief The current line is highlighted.
+0000d7x16 00af00x2 0000d7x22
+0000afx40
+The current line is not highlighted.
+dark The current line is highlighted.
+1c1c1cx16 00af00x2 1c1c1cx22
+000000x40
+The current line is not highlighted.
+light The current line is highlighted.
+eeeeeex16 00af00x2 eeeeeex22
+ffffffx40
+The current line is not highlighted.
+columns afd7d7x3 0000d7x13 00af00x2 0000d7x22
+match 0000d7x4 ffd700x3 0000d7x33
+tab 0000d7x40 '→·······return 3;' True
+ruler brief 0000d7x16 00af00x2 0000d7x11 0000afx1 0000d7x10 | 0000afx29 0000d7x1 0000afx10
+ruler dark 1c1c1cx16 00af00x2 1c1c1cx11 303030x1 1c1c1cx10 | 000000x29 303030x1 000000x10
+ruler light eeeeeex16 00af00x2 eeeeeex11 e4e4e4x1 eeeeeex10 | ffffffx29 e4e4e4x1 ffffffx10
+wide 0000afx2 0000d7x38 中文 four
+borders 0000afx1 0000d7x16 00af00x2 0000d7x20 0000afx1
+two 0000afx17 00af00x2 0000afx2 0000d7x16 00af00x2 0000afx1
+two 0000afx1 0000d7x16 00af00x2 0000d7x1 0000afx17 00af00x2 0000afx1
+ Needs 256 colors, and a theme other tha
+ Needs 256 colors, and a theme other tha
+ok current line

@@ -21,6 +21,7 @@ typedef struct EditorSettings
     int strip_trailing;      /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
     int strip_empty_lines;   /* remove empty lines at the end of the file when saving (not diff or patch files) */
     int show_tabs;           /* --show-tabs: draw tab characters as an arrow and dots */
+    int highlight_line;      /* --highlight-line: a background for the line with the cursor, in 256 colors */
     char theme_name[16];     /* --theme: brief, dark, light or mono */
     int has_color_depth;     /* --colors given */
     ColorDepth color_depth;
@@ -49,6 +50,7 @@ int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
  *     strip-trailing = yes | no    remove trailing whitespace when saving
  *     strip-empty-lines = yes | no remove empty lines at the end of the file when saving
  *     show-tabs = yes | no         draw tab characters as an arrow and dots
+ *     highlight-line = yes | no    a background of its own for the line with the cursor
  *     syntax-coloring = yes | no
  *     borders = yes | no           borders on all sides of the windows
  *     restore-session = yes | no   restore and save the project's session (--restore)

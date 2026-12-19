@@ -45,6 +45,7 @@ Blite also has features of its own:
 * UTF-8, with double-width and combining characters; LF, CRLF and CR line endings are kept as they are
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
 * Reloading files that other programs have changed
+* Highlighting the line with the cursor, if you want that
 * Showing tabs (if you want) and trailing whitespace, and removing it when saving if you want that
 * Wildcards in file names, such as `src/**/*.c`
 
@@ -97,6 +98,8 @@ page. Copy the executable to any folder.
     --strip-empty-lines    remove empty lines at the end of the file when saving
                            (default off; diff and patch files keep theirs)
     --show-tabs            show tab characters as an arrow and dots (default off)
+    --highlight-line       highlight the line with the cursor (default off; needs
+                           256 colors)
     --syntax-coloring      color the text by its syntax (default on)
     --borders              borders on all sides of the windows (default on; off: titles)
     --restore              restore and save the project's session (default on)
@@ -165,6 +168,11 @@ text, the cursor and copying work as without it. They have a dim color in each t
 tabs at the end of a line. Spaces are not shown. Put `show-tabs = yes` in the `[settings]` of your global `blite.cfg` to always
 have it, and use **F10** `show_tabs on` or `show_tabs off` while editing.
 
+`--highlight-line` gives the line with the cursor a slightly different background, in the current window only. The text keeps its
+syntax colors, and a marked block, search matches and trailing spaces keep theirs. It needs 256 colors and a theme other than
+`mono`; otherwise nothing is highlighted. Put `highlight-line = yes` in the `[settings]` of your global `blite.cfg` to always have
+it, and use **F10** `highlight_line on` or `highlight_line off` while editing.
+
 ## Configuration files
 
 Blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start
@@ -194,6 +202,7 @@ file, the project file, and last the options on the command line.  The settings 
     strip-trailing = yes     # remove trailing whitespace when saving
     strip-empty-lines = yes  # remove empty lines at the end of the file when saving
     show-tabs = yes          # tab characters as an arrow and dots
+    highlight-line = yes     # a background of its own for the line with the cursor
     syntax-coloring = yes
     borders = yes            # on all sides of the windows; no: only the titles
     restore-session = yes    # no: neither restore nor save the project's session (--no-restore)
@@ -398,9 +407,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   such as PowerShell, or else CMD.EXE.
 * **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every punctuation character; the same
   character repeated, such as `==` or `----`, is one stop. Ctrl+Backspace and Alt+Backspace delete to the same stops.
-* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `autoindent`, `toupper`, `tolower`, `sort`,
-  `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`,
-  `theme`, `colors` and `ruler`.
+* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `toupper`, `tolower`,
+  `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus
+  `syntax`, `theme`, `colors` and `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
   whole lines by the text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and
   `sort reverse` sorts backwards; they can be combined. The order is that of the Unicode characters: capital letters come before

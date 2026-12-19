@@ -1,6 +1,7 @@
 #include "window_painter.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "characters/display_width.h"
 #include "color_attributes.h"
@@ -213,6 +214,38 @@ static void paint_ruler(Editor *editor, EditorWindow *window, int y, const char 
     screen_set_attribute(screen, x, y, attribute);
 }
 
+/*
+ * Gives the row with the cursor the background of COLOR_CURRENT_LINE (`overlay`) over the window's whole width. A marked block,
+ * the search highlight and backgrounds from the syntax stay on top, and the text keeps its colors. The cell at `skipped_x` is left
+ * out (-1: none).
+ */
+static void paint_current_line(Editor *editor, const EditorWindow *window, int y, const char *overlay, int skipped_x)
+{
+    Screen *screen = editor->screen;
+    if (skipped_x > window->x && screen_is_wide_right_half(screen, skipped_x, y))
+    {
+        skipped_x--;
+    }
+    for (int x = window->x; x < window->x + window->width; x++)
+    {
+        unsigned char attribute = screen_attribute_at(screen, x, y);
+        if (x == skipped_x || attribute == COLOR_BLOCK || attribute == COLOR_SEARCH_MATCH ||
+            syntax_highlighter_has_background(editor->highlighter, attribute))
+        {
+            continue;
+        }
+        if (attribute == COLOR_TEXT)
+        {
+            attribute = COLOR_CURRENT_LINE;
+        }
+        else
+        {
+            attribute = screen_add_overlay_attribute(screen, attribute, overlay, attribute);
+        }
+        screen_set_attribute(screen, x, y, attribute);
+    }
+}
+
 void window_painter_paint_text(Editor *editor, EditorWindow *window, int is_current)
 {
     editor_window_clamp_to_document(window);
@@ -223,9 +256,18 @@ void window_painter_paint_text(Editor *editor, EditorWindow *window, int is_curr
     StringBuilder ruler_overlay;
     sb_init(&ruler_overlay);
     int has_overlay = ui_color_append_background(&editor->theme->ui_colors[COLOR_RULER], editor->color_depth, &ruler_overlay);
+    StringBuilder line_overlay;
+    sb_init(&line_overlay);
+    int has_line = is_current && editor->settings->highlight_line &&
+                   ui_color_append_background(&editor->theme->ui_colors[COLOR_CURRENT_LINE], editor->color_depth, &line_overlay);
+    /* Where the line crosses a ruler with the same background, that one cell keeps the text's, so that the ruler is still seen. */
+    int leaves_gap = has_line && editor->settings->ruler_column > 0 &&
+                     strcmp(sb_text(&line_overlay), sb_text(&ruler_overlay)) == 0;
+    int gap_x = leaves_gap ? window->x + editor->settings->ruler_column - 1 - window->left_column : -1;
     for (int row = 0; row < text_rows; row++)
     {
         int line = window->top_line + row;
+        int is_highlighted = has_line && line == window->cursor_line;
         int y = window->y + EDITOR_WINDOW_TITLE_ROWS + row;
         screen_fill(editor->screen, window->x, y, window->width, ' ', COLOR_TEXT);
         if (line < document_line_count(window->document))
@@ -236,10 +278,15 @@ void window_painter_paint_text(Editor *editor, EditorWindow *window, int is_curr
                 paint_line_or_column_block(editor, window, line, y, &block);
             }
         }
-        if (editor->settings->ruler_column > 0)
+        if (is_highlighted)
+        {
+            paint_current_line(editor, window, y, sb_text(&line_overlay), gap_x);
+        }
+        if (editor->settings->ruler_column > 0 && !(is_highlighted && leaves_gap))
         {
             paint_ruler(editor, window, y, has_overlay ? sb_text(&ruler_overlay) : NULL);
         }
     }
+    sb_free(&line_overlay);
     sb_free(&ruler_overlay);
 }

@@ -9,6 +9,8 @@
   character repeated, such as `==` or `----`, is one stop.
 - Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show-tabs = yes` in a `[settings]`
   section, or F10 `show_tabs on` (off by default).
+- The line with the cursor can be highlighted, in 256 colors: `--highlight-line`, `highlight-line = yes` in a `[settings]`
+  section, or F10 `highlight_line on` (off by default).
 - F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked; with a column block by the text in its columns.
   `sort nocase` ignores case, and `sort reverse` sorts backwards.
 - Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip-empty-lines = yes` in a `[settings]`

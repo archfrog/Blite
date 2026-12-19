@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the nineteen `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -157,6 +157,9 @@ Alt+H help text and README.md with it.
   BRIEF varied it by language, Blite doesn't.
 - **Visible tabs** (`--show-tabs`, `show-tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
+- **The current line's highlight** (`--highlight-line`, `highlight-line`, F10 `highlight_line`; from SlickEdit): off by default,
+  only in the current window, and only in 256 colors with a theme that has its own background, as 16 colors have no subtle one.
+  Blocks, matches, backgrounds from the syntax and the ruler are drawn over it.
 - **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip-empty-lines`): off by
   default, never in diff/patch files, but also in Markdown. Pasting columns into the last line adds one for the cursor, on
   purpose.

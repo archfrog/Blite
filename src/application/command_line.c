@@ -47,6 +47,8 @@ const char *const command_line_usage =
     "  --strip-empty-lines    remove empty lines at the end of the file when saving\n"
     "                         (default off; diff and patch files keep theirs)\n"
     "  --show-tabs            show tab characters as an arrow and dots (default off)\n"
+    "  --highlight-line       highlight the line with the cursor (default off; needs\n"
+    "                         256 colors)\n"
     "  --syntax-coloring      color the text by its syntax (default on)\n"
     "  --borders              borders on all sides of the windows (default on; off: titles)\n"
     "  --restore              restore and save the project's session (default on)\n"
@@ -194,6 +196,7 @@ static int parse_switch(EditorSettings *settings, const char *argument)
         { "strip-trailing", &settings->strip_trailing },
         { "strip-empty-lines", &settings->strip_empty_lines },
         { "show-tabs", &settings->show_tabs },
+        { "highlight-line", &settings->highlight_line },
         { "syntax-coloring", &settings->syntax_coloring },
         { "borders", &settings->show_borders },
         { "restore", &settings->use_session },

@@ -369,6 +369,23 @@ static void set_color_depth(Editor *editor, const char *argument)
     sb_free(&message);
 }
 
+static void set_highlight_line(Editor *editor, const char *argument)
+{
+    editor->settings->highlight_line = on_off(argument, editor->settings->highlight_line);
+    if (!editor->settings->highlight_line)
+    {
+        status_bar_show(&editor->status, "The current line is not highlighted.");
+    }
+    else if (editor->color_depth == COLOR_DEPTH_16 || theme_uses_terminal_colors(editor->theme))
+    {
+        status_bar_show(&editor->status, "Needs 256 colors, and a theme other than mono.");
+    }
+    else
+    {
+        status_bar_show(&editor->status, "The current line is highlighted.");
+    }
+}
+
 static void set_ruler(Editor *editor, const char *argument)
 {
     if (argument[0] != '\0')
@@ -529,6 +546,10 @@ static void run(Editor *editor, const char *command, const char *argument)
     else if (strcmp(command, "colors") == 0)
     {
         set_color_depth(editor, argument);
+    }
+    else if (strcmp(command, "highlight_line") == 0)
+    {
+        set_highlight_line(editor, argument);
     }
     else if (strcmp(command, "ruler") == 0)
     {
