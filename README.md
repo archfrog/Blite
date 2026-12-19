@@ -120,11 +120,11 @@ itself. Names starting with `.` only match patterns that start with `.`. Alt+E a
 `--theme` picks one of three color themes (or mono):
 
 | Theme | Look |
-|---|---|
+|:--|:--|
 | `brief` (default) | Light gray text on BRIEF blue, white window titles, a cyan status line |
 | `dark` | nano's default look: light gray on black, with reverse-video status line and selection |
 | `light` | Dark text on white, as in most Linux desktop editors; nano's colors are darkened to suit |
-| `mono` | The terminal's own text and background colors, with reverse video for the bars (old `--mono`) |
+| `mono` | The terminal's own text and background colors, with reverse video for the bars |
 
 To make a theme your default, put `theme = dark` in the `[settings]` of your global `blite.cfg` (see [Configuration
 files](#configuration-files)).  **F10** `theme dark` switches theme while editing, and `theme` alone shows the current one.
