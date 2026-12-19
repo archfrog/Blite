@@ -65,9 +65,24 @@ All of them are part of the executable. [SYNTAXES.md](SYNTAXES.md) has the notic
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
 550 KB, syntax coloring for all the languages above included.
 
-Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the Releases
-page. Copy the executable to any folder.
+## Installation
 
+Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the [Releases
+page](https://github.com/archfrog/Blite/releases). Unpack the archive and copy the executable, `blite` or `blite.exe`, to a folder
+in your `PATH`, such as `~/.local/bin` on Linux. There is nothing else to install, except for the clipboard on Linux. To build
+Blite yourself, see [Building](#building).
+
+**The clipboard on Linux** needs one small program, which Blite runs to copy to and paste from other programs:
+
+| Desktop | Package | Arch, CachyOS | Debian, Ubuntu | Fedora |
+| :-- | :-- | :-- | :-- | :-- |
+| Wayland | `wl-clipboard` | `sudo pacman -S wl-clipboard` | `sudo apt install wl-clipboard` | `sudo dnf install wl-clipboard` |
+| X11 | `xclip` | `sudo pacman -S xclip` | `sudo apt install xclip` | `sudo dnf install xclip` |
+
+`echo $XDG_SESSION_TYPE` tells which of the two you have. Everything else works without them, and so does copying and pasting
+within Blite. Blite then asks the terminal to set the clipboard (OSC 52), as it also does over SSH. Not all terminals do that,
+tmux only with `set -g set-clipboard on`, and only up to 75,000 bytes, and what other programs have copied can then only be pasted
+with the terminal's own key, often Ctrl+Shift+V. Windows needs nothing for the clipboard.
 
 ## Running
 
@@ -413,10 +428,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   character repeated, such as `==` or `----`, is one stop. Ctrl+Backspace and Alt+Backspace delete to the same stops.
 * **The clipboard.** What you copy (Keypad +) or cut (Keypad -) also goes to the system's clipboard, and Ins pastes what was
   copied last, in Blite or in another program. Blocks copied in the same Blite are pasted as what they were: characters, lines or
-  columns. On Windows this needs nothing else. On Linux it needs `wl-copy` and `wl-paste` (the package `wl-clipboard`) under
-  Wayland, or `xclip` under X11. Without them, and over SSH, Blite asks the terminal to set the clipboard (OSC 52), up to 75,000
-  bytes. Not all terminals do that, tmux only with `set -g set-clipboard on`, and Ins then only pastes what was copied in Blite.
-  `--no-clipboard`, or `clipboard = no` in a `[settings]` section, keeps Blite's scrap to itself.
+  columns. On Linux this needs `wl-clipboard` or `xclip` (see [Installation](#installation)). `--no-clipboard`, or `clipboard =
+  no` in a `[settings]` section, keeps Blite's scrap to itself.
 * **Completion.** Tab completes file names (Alt+E and the other questions about files) as far as all matching names agree. When it
   can't get any further, it opens a list: the arrow keys (or Tab and Shift+Tab) select, typing more of the name shortens the list,
   Enter chooses, and Esc goes back to what you had typed. At the F10 question, Tab does the same for the commands and for what can
