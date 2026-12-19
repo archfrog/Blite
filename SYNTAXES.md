@@ -93,9 +93,9 @@ These files have longer notices.
 
 ### `more-syntax/Brewfile.nanorc`
 
-> Brewfile.nanorc\
-> Syntax highlighting for Homebrew Brewfiles\
-> Author: tomkyle (https://github.com/tomkyle)
+> - Brewfile.nanorc
+> - Syntax highlighting for Homebrew Brewfiles
+> - Author: tomkyle (https://github.com/tomkyle)
 
 ### `more-syntax/git.nanorc`
 
@@ -110,26 +110,26 @@ These files have longer notices.
 
 > Syntax highlighting for Hashicorp Terraform / HCL files.
 >
-> See:  https://github.com/hashicorp/hcl\
-> Original author:  John Boero\
-> License:  GPLv3 or newer
+> - See: https://github.com/hashicorp/hcl
+> - Original author: John Boero
+> - License: GPLv3 or newer
 
 ### `more-syntax/jrnl.nanorc`
 
 > Syntax highlighting for Jrnl/Markdown files.
 >
-> Original authors:  Ryan Westlund and Benno Schulenberg\
-> Copied Markdown and Modified for jrnl.sh:  Bruce DuPlanty\
-> License:  GPL version 3 or newer
+> - Original authors: Ryan Westlund and Benno Schulenberg
+> - Copied Markdown and Modified for jrnl.sh: Bruce DuPlanty
+> - License: GPL version 3 or newer
 
 ### `more-syntax/kotlin.nanorc`
 
-> Nano syntax file\
-> Language:     Kotlin\
-> Maintainer:   Bjarne Holen <bjarneholen@gmail.com>\
-> Edited by:    Ritiek Malhotra <ritiekmalhotra123@gmail.com>\
-> Last Change:  2017 May 24\
-> Copyright (c) 2014, Bjarne Holen
+> - Nano syntax file
+> - Language: Kotlin
+> - Maintainer: Bjarne Holen <bjarneholen@gmail.com>
+> - Edited by: Ritiek Malhotra <ritiekmalhotra123@gmail.com>
+> - Last Change: 2017 May 24
+> - Copyright (c) 2014, Bjarne Holen
 
 ### `more-syntax/toml.nanorc`
 
@@ -137,17 +137,17 @@ These files have longer notices.
 >
 > Copyright (c) 2017 Uninteresting Account
 >
-> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
-> files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
-> modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software
-> is furnished to do so, subject to the following conditions:
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+> (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify,
+> merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
 >
 > The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 >
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
 > OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-> LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
-> IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+> LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+> CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### `more-syntax/x11basic.nanorc`
 
@@ -161,8 +161,8 @@ These files have longer notices.
 
 > Syntax highlighting for Ada.
 >
-> Original author:  Andreas K. Foerster\
-> License:  GPL version 3 or newer
+> - Original author: Andreas K. Foerster
+> - License: GPL version 3 or newer
 >
 > Language reference: http://www.ada-auth.org/standards/12rm/html/RM-TTL.html
 
@@ -170,5 +170,5 @@ These files have longer notices.
 
 > Syntax highlighting for Rust.
 >
-> Copyright 2015 Luke Francl.\
-> Licensed under GPL version 3 or newer.
+> - Copyright 2015 Luke Francl.
+> - Licensed under GPL version 3 or newer.

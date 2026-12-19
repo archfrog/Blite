@@ -125,7 +125,7 @@ def markdown(text):
 
 
 def quotation(lines):
-    """A notice as a Markdown quotation: paragraphs are filled, but a short line, such as "Language: Kotlin", stays a line."""
+    """A notice as a Markdown quotation: paragraphs are filled, but short lines, such as "Language: Kotlin", become a list."""
     paragraphs = [[]]
     for line in lines:
         if not line.strip('=-'):
@@ -139,8 +139,12 @@ def quotation(lines):
             pieces[-1].append(markdown(line))
             if len(line) < 60:
                 pieces.append([])
-        texts = [textwrap.wrap(' '.join(piece), LONGEST_LINE - 4, break_on_hyphens=False) for piece in pieces if piece]
-        filled = [line for text in texts[:-1] for line in text[:-1] + [text[-1] + '\\']] + texts[-1]
+        pieces = [' '.join(' '.join(piece).split()) for piece in pieces if piece]
+        bullet = '- ' if len(pieces) > 1 else ''
+        filled = []
+        for piece in pieces:
+            filled += textwrap.wrap(piece, LONGEST_LINE - 2, initial_indent=bullet, subsequent_indent=' ' * len(bullet),
+                                    break_on_hyphens=False)
         out.append('\n'.join('> ' + line for line in filled))
     return '\n>\n'.join(out)
 
