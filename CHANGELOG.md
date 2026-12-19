@@ -48,6 +48,9 @@
   ones that fit, with `…` in between.
 - Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown
   and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
+- A buffer shown in a window can be deleted from the buffer list: the window shows the next buffer in the list, so you can hold D
+  down to delete them all.  Blite asks about modified ones.  Deleting the last buffer leaves an empty one without a file, also with
+  Ctrl+Minus.
 - Files with CR line endings (classic Mac OS) are read and written as such instead of showing as one long line; the status line
   and Alt+F say `CR`. F10 `line_ending [lf|crlf|cr]` shows or changes a buffer's line endings.
 

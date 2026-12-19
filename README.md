@@ -280,7 +280,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
   the terminal supports it.
 * **Buffers.** You can load any number of files. Alt+E edits a file (Tab completes the name), Alt+B opens the buffer list, Alt+N /
   Alt+Minus switch buffers, Ctrl+Minus deletes a buffer, Alt+R reads a file in and Alt+O renames the output file. Each buffer
-  remembers its last position.
+  remembers its last position. D in the buffer list deletes the selected buffer, also one that is shown: the next buffer in the
+  list takes its place, so holding D down deletes one after the other, stopping to ask about modified ones. Deleting the last
+  buffer leaves an empty one without a file.
 * **Windows.** F3+arrow splits the current window toward the arrow. Any window can be split again, either way, as often as you
   like. F1+arrow (or Shift+arrow) changes window. F2+arrow picks an edge, the arrows move it and Enter finishes. F4+arrow deletes
   the window across that edge. Alt+F2 or Ctrl+Z zooms, and Alt+F1 toggles borders.

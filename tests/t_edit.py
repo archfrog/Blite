@@ -169,3 +169,45 @@ assert 'lf, crlf or cr' in line_endings(b'a\n', keys=f10('line_ending mac'))[1]
 open(d+'/cr.txt','wb').write(b'in1\rin2\r')
 assert line_endings(b'x\n', keys=[alt('r'), 'cr.txt', 'enter'])[2] == b'in1\nin2\nx\n'  # Alt+R converts
 print("ok line endings")
+
+# Deleting buffers: one that is shown is replaced by the next in the buffer list (round to the first), the last one by an empty
+# buffer without a file; a modified one is asked about, where the D of a held key is no answer.
+import re
+for n in ('1', '2', '3', '4'):
+    open(d+'/b'+n,'w').write('file '+n+'\n')
+def buffers():
+    """The names in the open buffer list."""
+    return [m.group(1) for line in e.screen.display for m in [re.search(r'\d\) [ *] (\[No file\]|\S+) ', line)] if m]
+def title_of(row=0): return e.screen.display[row].strip('═─ ')
+e = Ed(['-b','b1','b2','b3','b4'], cwd=d)
+e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
+e.send('d'); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
+e.send('end', 'd'); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown
+e.send('home'); e.type('dddd'); assert buffers() == ['[No file]'], buffers()  # a held key
+e.send('esc'); assert title_of() == '' and e.line(1) == '', (title_of(), e.line(1))
+e.send('cminus'); assert 'No buffer to delete' in e.status(), e.status()
+e.type('x'); assert title_of() == '*' and e.line(1) == 'x', title_of()  # the empty buffer is usable
+e.send('cminus', 'n'); assert e.line(1) == 'x', e.line(1)
+e.send('cminus', 'y'); assert title_of() == '' and e.line(1) == '', title_of()
+e.close()
+e = Ed(['-b','b1','b2','b3'], cwd=d)
+e.type('changed '); e.send(alt('b')); e.type('ddd')  # modified: asked about, however long D is held
+assert 'has not been saved' in e.status(), e.status()
+e.send('n'); assert buffers() == ['b1', 'b2', 'b3'], buffers()
+e.send('d', 'y'); assert buffers() == ['b2', 'b3'], buffers()
+e.send('esc'); assert title_of() == d+'/b2', title_of()
+e.send(alt('n'), 'cminus'); assert title_of() == d+'/b2', title_of()  # Ctrl+Minus: round to the first
+e.send('cminus'); assert title_of() == '' and 'Buffer deleted' in e.status(), (title_of(), e.status())  # the last one
+e.close()
+assert open(d+'/b1').read() == 'file 1\n'
+e = Ed(['-b','b1','b2','b3'], cwd=d)  # two windows: deleting the other window's buffer leaves the current one alone
+e.send('f3', 'down', alt('n'))
+rows = [i for i, line in enumerate(e.screen.display) if '═══' in line or '───' in line]
+assert [title_of(i) for i in rows] == [d+'/b1', d+'/b2'], [title_of(i) for i in rows]
+e.send(alt('b')); assert buffers() == ['b2', 'b1', 'b3'], buffers()
+e.send('down', 'd', 'esc')
+assert [title_of(i) for i in rows] == [d+'/b3', d+'/b2'], [title_of(i) for i in rows]
+e.send(alt('b')); e.type('ddd'); e.send('esc')  # both windows end up with the empty buffer
+assert [title_of(i) for i in rows] == ['', ''], [title_of(i) for i in rows]
+e.send(alt('x')); assert e.wait_exit()
+print("ok deleting buffers")

@@ -160,11 +160,9 @@ int document_list_open_matching(DocumentList *list, const char *specification, P
     return 1;
 }
 
-Document *document_list_remove(DocumentList *list, Document *document)
+void document_list_remove(DocumentList *list, Document *document)
 {
-    int index = ptrlist_index_of(&list->documents, document);
-    ptrlist_remove_at(&list->documents, index);
-    return list->documents.data[index % list->documents.length];
+    ptrlist_remove_at(&list->documents, ptrlist_index_of(&list->documents, document));
 }
 
 Document *document_list_neighbor(const DocumentList *list, const Document *document, int step)

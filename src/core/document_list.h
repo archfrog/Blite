@@ -36,8 +36,8 @@ Document *document_list_open(DocumentList *list, const char *file_name, int *new
  * to `opened` and notes to `messages`. Returns 0 with *error on a read error.
  */
 int document_list_open_matching(DocumentList *list, const char *specification, PointerList *opened, StringList *messages, char **error);
-/* Removes a document (not freed) and returns the one to show instead. */
-Document *document_list_remove(DocumentList *list, Document *document);
+/* Removes a document (not freed). */
+void document_list_remove(DocumentList *list, Document *document);
 Document *document_list_neighbor(const DocumentList *list, const Document *document, int step);
 /* All documents with `first` first (for the buffer list). */
 void document_list_in_list_order(const DocumentList *list, Document *first, PointerList *ordered);

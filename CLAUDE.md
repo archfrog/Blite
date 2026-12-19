@@ -142,7 +142,8 @@ Alt+H help text and README.md with it.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
-- **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns).
+- **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
+  buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
 - **The project file** `.blite.cfg` makes a folder a project; only the user creates it (`touch .blite.cfg`). Blite uses the first
   one found going up from the folder it starts in (`src/configuration/project_file.h`); without one there are no project
   settings, no session, and nothing is written. One deleted while Blite runs is not created again, and one Blite cannot read is

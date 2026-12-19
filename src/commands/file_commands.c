@@ -444,10 +444,26 @@ static int confirm_delete(FileCommands *commands, Document *document)
     return 0;
 }
 
-static void remove_document(FileCommands *commands, Document *document)
+/* True if the only buffer is an unchanged one without a file: what deleting the last buffer leaves. */
+static int has_only_an_empty_buffer(const Editor *editor)
+{
+    if (document_list_count(editor->documents) > 1)
+    {
+        return 0;
+    }
+    const Document *only = document_list_get(editor->documents, 0);
+    return document_file_name(only)[0] == '\0' && !document_is_modified(only);
+}
+
+/*
+ * Deletes a buffer; windows showing it show `next` instead. `next` is the buffer itself when it is the only one, which gives a
+ * new buffer without a file.
+ */
+static void remove_document(FileCommands *commands, Document *document, Document *next)
 {
     Editor *editor = commands->editor;
-    Document *replacement = document_list_remove(editor->documents, document);
+    Document *replacement = next != document ? next : document_list_create_empty(editor->documents);
+    document_list_remove(editor->documents, document);
     window_manager_replace_document(editor->windows, document, replacement);
     bookmark_table_remove_document(&editor->bookmarks, document);
     if (editor->has_highlight && editor->highlight.document == document)
@@ -461,9 +477,9 @@ void files_delete_current_buffer(void *context)
 {
     FileCommands *commands = context;
     Editor *editor = commands->editor;
-    if (document_list_count(editor->documents) < 2)
+    if (has_only_an_empty_buffer(editor))
     {
-        status_bar_show_error(&editor->status, "Can't delete the only buffer.");
+        status_bar_show_error(&editor->status, "No buffer to delete.");
         return;
     }
     Document *document = command_document(editor);
@@ -471,7 +487,7 @@ void files_delete_current_buffer(void *context)
     {
         return;
     }
-    remove_document(commands, document);
+    remove_document(commands, document, document_list_neighbor(editor->documents, document, 1));
     status_bar_show(&editor->status, "Buffer deleted.");
 }
 
@@ -531,23 +547,6 @@ static void buffer_list_items(void *context, StringList *items)
     ptrlist_free(&ordered);
 }
 
-static int is_shown_in_a_window(const Editor *editor, const Document *document)
-{
-    PointerList windows;
-    ptrlist_init(&windows);
-    window_manager_list_windows(editor->windows, &windows);
-    int shown = 0;
-    for (int i = 0; i < windows.length; i++)
-    {
-        if (((EditorWindow *)windows.data[i])->document == document)
-        {
-            shown = 1;
-        }
-    }
-    ptrlist_free(&windows);
-    return shown;
-}
-
 static PopupResponse handle_buffer_list_key(void *context, const InputEvent *input, int selection)
 {
     FileCommands *commands = context;
@@ -556,6 +555,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     ptrlist_init(&ordered);
     document_list_in_list_order(editor->documents, command_document(editor), &ordered);
     Document *document = ordered.data[selection];
+    Document *next = ordered.data[(selection + 1) % ordered.length];
     ptrlist_free(&ordered);
     char name[48];
     input_event_name(input, name, sizeof(name));
@@ -566,14 +566,10 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     }
     if (strcmp(name, "d") == 0 || strcmp(name, "D") == 0 || strcmp(name, "C--") == 0 || input->key == KEY_DELETE)
     {
-        if (is_shown_in_a_window(editor, document))
+        /* The selection stays on its row, where the next buffer moves up, so holding the key deletes one after the other. */
+        if (!has_only_an_empty_buffer(editor) && confirm_delete(commands, document))
         {
-            status_bar_show_error(&editor->status, "Can't delete a buffer that is in a window.");
-            return popup_response(1, selection);
-        }
-        if (confirm_delete(commands, document))
-        {
-            remove_document(commands, document);
+            remove_document(commands, document, next);
         }
         return popup_response(0, selection);
     }

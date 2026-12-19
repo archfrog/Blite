@@ -35,3 +35,4 @@ ok block size
 ok trailing whitespace
 ok window title
 ok line endings
+ok deleting buffers
