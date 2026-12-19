@@ -372,7 +372,7 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   the windows off and on; the titles stay.
 * **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C (column) marks; Esc, or the same key again, removes
   the mark. Keypad +, Keypad − and Ins copy, cut and paste, and without a mark they act on the current line. Del deletes the
-  block, Alt+W writes it to a file, Tab and Shift+Tab indent and outdent it.
+  block, Alt+W writes it to a file, Tab and Shift+Tab indent and outdent it. Undoing a cut or a deletion brings back the mark too.
 * **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as
   in BRIEF, and `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks `Change [Yes|No|Global|One]?` for each
   match. If a block is marked, search and translate stay inside it; without a mark they use the whole buffer. The first search or

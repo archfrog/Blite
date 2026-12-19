@@ -272,6 +272,20 @@ void document_clear_mark(Document *self)
     self->mark.is_locked = 0;
 }
 
+void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor)
+{
+    document_clear_mark(self);
+    UndoStep *step = undo_history_step_of(self->history, self->host->command_sequence(self->host->context));
+    if (step == NULL || !step->has_mark_before)
+    {
+        return;
+    }
+    /* In played-back keystrokes, which are one step, the cursor may have moved to the block's other end after it started. */
+    int is_whole_block = step->mark_before.is_locked ||
+                         (cursor.line == step->cursor_before.line && cursor.column == step->cursor_before.column);
+    step->removed_mark = is_whole_block;
+}
+
 CursorPosition document_saved_cursor(const Document *self)
 {
     return self->saved_cursor;
@@ -436,11 +450,13 @@ void document_insert(Document *self, TextPosition at, const int *text, int lengt
     {
         return;
     }
+    int has_mark = self->has_mark;
+    Mark mark = self->mark; /* the change may move it */
     insert_without_undo(self, at, text, length);
     EditOperation *operation = edit_operation_new(1, at, text, length);
     undo_history_record(self->history, operation,
                         self->host->command_sequence(self->host->context),
-                        self->host->command_start_cursor(self->host->context));
+                        self->host->command_start_cursor(self->host->context), has_mark ? &mark : NULL);
 }
 
 void document_insert_at(Document *self, int line, int index, const int *text, int length)
@@ -454,6 +470,8 @@ void document_delete(Document *self, TextPosition start, TextPosition end, IntLi
     {
         return;
     }
+    int has_mark = self->has_mark;
+    Mark mark = self->mark; /* the change may move it */
     IntList text;
     intlist_init(&text);
     delete_without_undo(self, start, end, &text);
@@ -465,7 +483,7 @@ void document_delete(Document *self, TextPosition start, TextPosition end, IntLi
     intlist_free(&text);
     undo_history_record(self->history, operation,
                         self->host->command_sequence(self->host->context),
-                        self->host->command_start_cursor(self->host->context));
+                        self->host->command_start_cursor(self->host->context), has_mark ? &mark : NULL);
 }
 
 void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, IntList *removed)
@@ -515,6 +533,11 @@ int document_undo(Document *self, CursorPosition *cursor_before)
         }
     }
     *cursor_before = step->cursor_before;
+    if (step->removed_mark)
+    {
+        self->has_mark = 1;
+        self->mark = step->mark_before;
+    }
     return 1;
 }
 
@@ -539,6 +562,10 @@ int document_redo(Document *self, TextPosition *position_after)
             delete_without_undo(self, operation->position, edit_operation_end(operation), NULL);
             *position_after = operation->position;
         }
+    }
+    if (step->removed_mark)
+    {
+        document_clear_mark(self);
     }
     return 1;
 }

@@ -4,6 +4,7 @@
 #include "cursor_position.h"
 #include "edit_operation.h"
 #include "foundation/pointer_list.h"
+#include "mark.h"
 
 /* The changes made by one command sequence, undone together. */
 typedef struct UndoStep
@@ -11,10 +12,14 @@ typedef struct UndoStep
     int id;
     int command_sequence;
     CursorPosition cursor_before;
+    int has_mark_before;
+    Mark mark_before;       /* the mark when the first change was made */
+    int removed_mark;       /* the step deleted the marked block: undoing it brings back the mark, and redoing it removes it */
     PointerList operations; /* EditOperation*, owned */
 } UndoStep;
 
-UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before);
+/* `mark_before` is NULL if nothing was marked. */
+UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before, const Mark *mark_before);
 void undo_step_free(UndoStep *self);
 
 #endif

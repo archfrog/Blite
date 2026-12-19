@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twelve `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the fourteen `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.

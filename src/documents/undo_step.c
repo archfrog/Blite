@@ -4,12 +4,17 @@
 
 #include "foundation/memory.h"
 
-UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before)
+UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before, const Mark *mark_before)
 {
-    UndoStep *self = mem_alloc(sizeof(UndoStep));
+    UndoStep *self = mem_zalloc(sizeof(UndoStep));
     self->id = id;
     self->command_sequence = command_sequence;
     self->cursor_before = cursor_before;
+    if (mark_before != NULL)
+    {
+        self->has_mark_before = 1;
+        self->mark_before = *mark_before;
+    }
     ptrlist_init(&self->operations);
     return self;
 }

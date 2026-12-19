@@ -58,19 +58,21 @@ void undo_history_mark_unsaved(UndoHistory *self)
     self->saved_state_id = -1;
 }
 
-void undo_history_record(UndoHistory *self, EditOperation *operation, int command_sequence, CursorPosition cursor_before)
+UndoStep *undo_history_step_of(UndoHistory *self, int command_sequence)
+{
+    UndoStep *last = ptrlist_last(&self->undo_steps);
+    return last != NULL && command_sequence != 0 && last->command_sequence == command_sequence ? last : NULL;
+}
+
+void undo_history_record(UndoHistory *self, EditOperation *operation, int command_sequence, CursorPosition cursor_before,
+                         const Mark *mark_before)
 {
     ptrlist_clear_with(&self->redo_steps, free_step);
-    UndoStep *last = ptrlist_last(&self->undo_steps);
-    UndoStep *step;
-    if (last != NULL && command_sequence != 0 && last->command_sequence == command_sequence)
-    {
-        step = last;
-    }
-    else
+    UndoStep *step = undo_history_step_of(self, command_sequence);
+    if (step == NULL)
     {
         next_step_id++;
-        step = undo_step_new(next_step_id, command_sequence, cursor_before);
+        step = undo_step_new(next_step_id, command_sequence, cursor_before, mark_before);
         ptrlist_add(&self->undo_steps, step);
         if (self->undo_steps.length > MAX_STEPS)
         {

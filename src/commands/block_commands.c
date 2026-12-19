@@ -266,6 +266,7 @@ void blocks_delete_block(BlockCommands *self)
         return;
     }
     MarkedBlock block = current_block(self);
+    CursorPosition cursor = editor_window_cursor(window);
     if (block.kind == MARK_LINE)
     {
         delete_lines(document, marked_block_first_line(&block), marked_block_last_line(&block));
@@ -287,7 +288,7 @@ void blocks_delete_block(BlockCommands *self)
         document_delete(document, block.start, block.end, NULL);
         editor_window_move_to(window, block.start);
     }
-    document_clear_mark(document);
+    document_clear_mark_of_deleted_block(document, cursor);
 }
 
 static void paste_lines(Editor *editor, const Scrap *scrap)

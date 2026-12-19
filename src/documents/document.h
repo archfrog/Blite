@@ -65,6 +65,11 @@ int document_id(const Document *self);
 Mark *document_mark(Document *self);
 void document_set_mark(Document *self, MarkKind kind, int line, int column);
 void document_clear_mark(Document *self);
+/*
+ * Removes the mark after the current command deleted its block, so that undo brings it back. `cursor` is where the cursor was
+ * before the deletion: the other end of the block.
+ */
+void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor);
 
 CursorPosition document_saved_cursor(const Document *self);
 void document_set_saved_cursor(Document *self, CursorPosition cursor);

@@ -34,6 +34,8 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_watch.py` | Files changed while Blite waits for input: every way to write a file, slow and constant writing, links, deleted folders, typing meanwhile |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
+| `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |
+| `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
 | `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks), files named on the command line added to it, deleted buffers forgotten, read-only buffers, odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, `--new-session` and `--no-restore`, and writing nothing without the file or when it cannot be read |
 | `t_settings.py` | Settings: the global `blite.cfg`, `BLITE_FLAGS` (the old `BFLAGS` ignored), a project's `[settings]` found from a subfolder, the command line winning over both, several `[settings]` sections, backups, bad settings reported in one message, `[settings]` edited while Blite runs kept by the session save, `--syntax-folder` and its setting, and the global `[startup]` files (with `~`, wildcards, missing files, and never recorded in a project's session) |
