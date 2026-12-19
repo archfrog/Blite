@@ -19,6 +19,7 @@ typedef struct EditorSettings
     int create_backups;
     int auto_reload;         /* read files changed by other programs again (see FileReloader) */
     int strip_trailing;      /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
+    int strip_empty_lines;   /* remove empty lines at the end of the file when saving (not diff or patch files) */
     char theme_name[16];     /* --theme: brief, dark, light or mono */
     int has_color_depth;     /* --colors given */
     ColorDepth color_depth;
@@ -45,6 +46,7 @@ int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
  *     backups = yes | no           .bak files
  *     auto-reload = yes | no       read files changed by other programs again
  *     strip-trailing = yes | no    remove trailing whitespace when saving
+ *     strip-empty-lines = yes | no remove empty lines at the end of the file when saving
  *     syntax-coloring = yes | no
  *     borders = yes | no           borders on all sides of the windows
  *     restore-session = yes | no   restore and save the project's session (--restore)

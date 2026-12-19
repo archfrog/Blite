@@ -100,6 +100,11 @@ void document_delete_range(Document *self, int start_line, int start_index, int 
  * number of lines changed.
  */
 int document_strip_trailing_whitespace(Document *self);
+/*
+ * Removes the empty lines at the end, with undo (as above). The last line that is left ends with a line ending if it did before.
+ * Returns the number of lines removed.
+ */
+int document_strip_empty_last_lines(Document *self);
 /* The text between two positions, lines joined with '\n'. */
 void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text);
 int document_undo(Document *self, CursorPosition *cursor_before);

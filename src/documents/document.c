@@ -542,6 +542,25 @@ int document_strip_trailing_whitespace(Document *self)
     return changed;
 }
 
+int document_strip_empty_last_lines(Document *self)
+{
+    int last = document_line_count(self) - 1;
+    int kept = last;
+    while (kept > 0 && document_line(self, kept)->length == 0)
+    {
+        kept--;
+    }
+    if (self->missing_final_newline && kept < last)
+    {
+        kept++; /* an empty last line without an ending of its own is what gives the line before it one */
+    }
+    if (kept < last)
+    {
+        document_delete_range(self, kept, document_line(self, kept)->length, last, 0, NULL);
+    }
+    return last - kept;
+}
+
 int document_undo(Document *self, CursorPosition *cursor_before)
 {
     UndoStep *step = undo_history_take_undo(self->history);

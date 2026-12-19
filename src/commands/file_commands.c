@@ -218,33 +218,85 @@ static int ends_with_ignoring_case(const char *text, const char *suffix)
     return 1;
 }
 
-/*
- * True for the files whose trailing whitespace means something and is kept when saving: Markdown (two trailing spaces are a
- * line break) and diff/patch files (an unchanged empty line is a single space). Decided by the buffer's syntax, and by the file
- * name too, so that it holds when the syntax file is missing or a user's own syntax has another name.
- */
-static int keeps_trailing_whitespace(Document *document)
+typedef struct FileKind
 {
-    static const char *const syntaxes[] = { "markdown", "Markdown", "patch" };
-    static const char *const extensions[] = {
-        ".md", ".mkd", ".mkdn", ".mdown", ".mdx", ".markdown", ".diff", ".patch", ".debdiff", ".rej",
-    };
+    const char *const *syntaxes;   /* names of syntaxes, NULL after the last one */
+    const char *const *extensions; /* also NULL after the last one */
+} FileKind;
+
+static int is_of_kind(Document *document, const FileKind *kind)
+{
     const SyntaxDefinition *syntax = document_highlight(document)->syntax;
-    for (size_t i = 0; syntax != NULL && i < sizeof syntaxes / sizeof syntaxes[0]; i++)
+    for (int i = 0; syntax != NULL && kind->syntaxes[i] != NULL; i++)
     {
-        if (strcmp(syntax->name, syntaxes[i]) == 0)
+        if (strcmp(syntax->name, kind->syntaxes[i]) == 0)
         {
             return 1;
         }
     }
-    for (size_t i = 0; i < sizeof extensions / sizeof extensions[0]; i++)
+    for (int i = 0; kind->extensions[i] != NULL; i++)
     {
-        if (ends_with_ignoring_case(document_file_name(document), extensions[i]))
+        if (ends_with_ignoring_case(document_file_name(document), kind->extensions[i]))
         {
             return 1;
         }
     }
     return 0;
+}
+
+/* By the syntax and by the extension, as the syntax can be off or chosen by the user. */
+static int is_markdown(Document *document)
+{
+    static const char *const syntaxes[] = { "markdown", "Markdown", NULL };
+    static const char *const extensions[] = { ".md", ".mkd", ".mkdn", ".mdown", ".mdx", ".markdown", NULL };
+    static const FileKind markdown = { syntaxes, extensions };
+    return is_of_kind(document, &markdown);
+}
+
+static int is_patch(Document *document)
+{
+    static const char *const syntaxes[] = { "patch", NULL };
+    static const char *const extensions[] = { ".diff", ".patch", ".debdiff", ".rej", NULL };
+    static const FileKind patch = { syntaxes, extensions };
+    return is_of_kind(document, &patch);
+}
+
+/* Moves cursors that were on lines that are gone to the last line. */
+static void clamp_windows_of(Editor *editor, const Document *document)
+{
+    PointerList windows;
+    ptrlist_init(&windows);
+    window_manager_list_windows(editor->windows, &windows);
+    for (int i = 0; i < windows.length; i++)
+    {
+        EditorWindow *window = windows.data[i];
+        if (window->document == document)
+        {
+            editor_window_clamp_to_document(window);
+        }
+    }
+    ptrlist_free(&windows);
+}
+
+/*
+ * Removes what the settings say before saving. In Markdown, two spaces at the end of a line are a line break; in a patch, an
+ * unchanged empty line is a single space, and every line counts.
+ */
+static void strip_before_saving(Editor *editor, Document *document)
+{
+    const EditorSettings *settings = editor->settings;
+    if ((!settings->strip_trailing && !settings->strip_empty_lines) || is_patch(document))
+    {
+        return;
+    }
+    if (settings->strip_trailing && !is_markdown(document))
+    {
+        document_strip_trailing_whitespace(document);
+    }
+    if (settings->strip_empty_lines && document_strip_empty_last_lines(document) > 0)
+    {
+        clamp_windows_of(editor, document);
+    }
 }
 
 int files_save(FileCommands *self, Document *document)
@@ -276,10 +328,7 @@ int files_save(FileCommands *self, Document *document)
             return 0;
         }
     }
-    if (editor->settings->strip_trailing && !keeps_trailing_whitespace(document))
-    {
-        document_strip_trailing_whitespace(document);
-    }
+    strip_before_saving(editor, document);
     char *error = NULL;
     if (document_save(document, editor->settings->create_backups, &error) != 0)
     {

@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the fifteen `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the sixteen `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -152,6 +152,9 @@ Alt+H help text and README.md with it.
   every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default,
   `--strip-trailing`, `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or
   extension), where they mean something.
+- **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip-empty-lines`): off by
+  default, never in diff/patch files, but also in Markdown. Pasting columns into the last line adds one for the cursor, on
+  purpose.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

@@ -94,6 +94,8 @@ page. Copy the executable to any folder.
     --auto-reload          read files changed by other programs again (default on)
     --strip-trailing       remove trailing whitespace when saving (default off;
                            Markdown, diff and patch files keep theirs)
+    --strip-empty-lines    remove empty lines at the end of the file when saving
+                           (default off; diff and patch files keep theirs)
     --syntax-coloring      color the text by its syntax (default on)
     --borders              borders on all sides of the windows (default on; off: titles)
     --restore              restore and save the project's session (default on)
@@ -184,6 +186,7 @@ file, the project file, and last the options on the command line.  The settings 
     backups = no             # .bak files
     auto-reload = yes        # read files changed by other programs again
     strip-trailing = yes     # remove trailing whitespace when saving
+    strip-empty-lines = yes  # remove empty lines at the end of the file when saving
     syntax-coloring = yes
     borders = yes            # on all sides of the windows; no: only the titles
     restore-session = yes    # no: neither restore nor save the project's session (--no-restore)
@@ -436,6 +439,10 @@ are all preserved. A file is read as CR only if it has no LF at all.
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `--strip-trailing`
 or `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
+
+With `--strip-empty-lines` or `strip-empty-lines = yes`, saving removes empty lines at the end of the file, except in diff and
+patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if `strip-trailing` is on too.
+Undo brings these back as well.
 
 When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A
 buffer you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come

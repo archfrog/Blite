@@ -5,6 +5,8 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip-empty-lines = yes` in a `[settings]`
+  section (off by default, and never in diff and patch files).
 
 ## Blite 2.0.0 (2026.12.19) C99
 This is the first public release of Blite with binaries: ready-to-run programs for Linux and Windows, on x64 and ARM64.

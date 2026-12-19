@@ -11,8 +11,8 @@
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
-    "tab-width", "use-tabs", "auto-indent", "backups", "auto-reload", "strip-trailing", "syntax-coloring", "borders",
-    "restore-session", "ruler", "theme", "colors", "syntax-folder",
+    "tab-width", "use-tabs", "auto-indent", "backups", "auto-reload", "strip-trailing", "strip-empty-lines", "syntax-coloring",
+    "borders", "restore-session", "ruler", "theme", "colors", "syntax-folder",
 };
 
 void editor_settings_init(EditorSettings *self)
@@ -23,6 +23,7 @@ void editor_settings_init(EditorSettings *self)
     self->create_backups = 1;
     self->auto_reload = 1;
     self->strip_trailing = 0;
+    self->strip_empty_lines = 0;
     strcpy(self->theme_name, THEMES_DEFAULT_NAME);
     self->has_color_depth = 0;
     self->color_depth = COLOR_DEPTH_16;
@@ -195,6 +196,7 @@ void editor_settings_read_section(EditorSettings *self, const KeyValueSection *s
     read_yes_no(section, "backups", &self->create_backups, problems);
     read_yes_no(section, "auto-reload", &self->auto_reload, problems);
     read_yes_no(section, "strip-trailing", &self->strip_trailing, problems);
+    read_yes_no(section, "strip-empty-lines", &self->strip_empty_lines, problems);
     read_yes_no(section, "syntax-coloring", &self->syntax_coloring, problems);
     read_yes_no(section, "borders", &self->show_borders, problems);
     read_yes_no(section, "restore-session", &self->use_session, problems);
