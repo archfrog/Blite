@@ -4,10 +4,13 @@
 #include "core/editor.h"
 
 /*
- * Draws one window: its title line (double line when current), the text
- * with syntax colors, the marked block and the search highlight, tabs
- * expanded and control characters shown as letters.
+ * Draws one window's text with syntax colors, the marked block, the search highlight and the ruler, tabs expanded and control
+ * characters shown as letters.
  */
-void window_painter_paint(Editor *editor, EditorWindow *window, int is_current);
+void window_painter_paint_text(Editor *editor, EditorWindow *window, int is_current);
+/* Draws the line across the title row (double when current), for windows without borders on all sides (see window_borders.h). */
+void window_painter_paint_title_line(Editor *editor, const EditorWindow *window, int is_current);
+/* Writes the title on the title row. */
+void window_painter_paint_title(Editor *editor, EditorWindow *window, int is_current);
 
 #endif

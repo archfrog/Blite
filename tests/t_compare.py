@@ -1,4 +1,4 @@
-import os, sys, time, re
+import os, subprocess, sys, time, re
 from harness import *
 HERE=os.path.dirname(os.path.abspath(__file__))
 def snap(e):
@@ -12,7 +12,9 @@ def snap(e):
     return t
 def scenario(binary, name, args, cwd, steps, env=None, cols=100, rows=30):
     os.environ['BL_BIN']=binary
-    e=Ed(args, cwd=cwd, cols=cols, rows=rows, env=env); e.pump(0.8)
+    # A build from before 1.7.0's borders has no such option, and looks like one without borders.
+    known = subprocess.run([binary, '--no-borders', '--version'], capture_output=True).returncode == 0
+    e=Ed(args, cwd=cwd, cols=cols, rows=rows, env=env, options='--no-borders' if known else ''); e.pump(0.8)
     shots=[]
     for s in steps:
         if isinstance(s, float): time.sleep(s); e.pump(0.1)

@@ -65,7 +65,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the nine `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the ten `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -141,6 +141,10 @@ Alt+H help text and README.md with it.
 - **Window title:** the file's full path, then `*` if modified, then the syntax: `/home/me/TEST.md* (Markdown)` (names in
   `syntax_title.c`; nothing for nano's `default` syntax or with coloring off). When it is too wide the syntax goes first, then
   `file_names_shorten` puts `…` for middle folders. No path for a buffer without a file.
+- **Window borders** on all sides by default, as in BRIEF: neighbors share the border between them, and the current window has a
+  double line all around (`window_borders.c`). Alt+F1, `--no-borders` and `borders = no` leave only the title rows and a line
+  between side-by-side windows, so the titles are always there. The test harness starts Blite with `--no-borders`, except in
+  `t_borders`.
 - **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
   every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default,
   `--strip-trailing`, `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or

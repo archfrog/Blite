@@ -21,7 +21,8 @@ def alt(c): return '\x1b' + c
 def ctrl(c): return chr(ord(c.lower()) - 96)
 
 class Ed:
-    def __init__(self, args, cols=100, rows=30, cwd=None, env=None):
+    def __init__(self, args, cols=100, rows=30, cwd=None, env=None, options='--no-borders'):
+        """Starts Blite. `options` go first in BLITE_FLAGS: without borders, the text is at the screen's left edge."""
         self.cols, self.rows = cols, rows
         self.screen = pyte.Screen(cols, rows)
         self.stream = pyte.ByteStream(self.screen)
@@ -31,6 +32,7 @@ class Ed:
             # Not the user's own configuration: no global blite.cfg or syntax files, no BLITE_FLAGS (a test can set them).
             e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS='')
             if env: e.update(env)
+            e['BLITE_FLAGS'] = (options + ' ' + e['BLITE_FLAGS']).strip()
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)
         self.pid, self.fd = pid, fd
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))

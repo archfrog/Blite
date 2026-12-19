@@ -29,6 +29,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_saving.py` | Trailing whitespace shown and removed on save, CR line endings, files of a single line ending, empty files |
 | `t_status.py` | Block size and the other status line fields, the window title |
 | `t_buffers.py` | Deleting buffers, read-only buffers |
+| `t_borders.py` | Borders on all sides: layouts and junctions, the current window, zoom, Alt+F1, small terminals, text and cursor inside them |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |

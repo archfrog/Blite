@@ -67,7 +67,7 @@ const char *const help_text =
     "  F3 + arrow           Create window: split current window toward arrow\n"
     "  F4 + arrow           Delete the window on the other side of an edge\n"
     "  Alt+F2, Ctrl+Z       Zoom / unzoom current window\n"
-    "  Alt+F1               Border toggle\n"
+    "  Alt+F1               Borders on all sides of the windows on/off\n"
     "\n"
     "OTHER\n"
     "  F7 / Shift+F7 / F8   Remember / pause / play back keystrokes\n"

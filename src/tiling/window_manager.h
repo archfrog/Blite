@@ -26,7 +26,8 @@ int window_manager_has_single_window(const WindowManager *self);
 void window_manager_list_windows(const WindowManager *self, PointerList *windows);
 /* Fills `separators` with malloc'd Separator* (free them). */
 void window_manager_separators(const WindowManager *self, PointerList *separators);
-void window_manager_layout(WindowManager *self, int width, int height);
+/* Lays out the windows (the current one alone when zoomed) in an area of the screen. */
+void window_manager_layout(WindowManager *self, int x, int y, int width, int height);
 EditorWindow *window_manager_window_at(const WindowManager *self, int x, int y);
 EditorWindow *window_manager_neighbor(const WindowManager *self, const EditorWindow *window, Direction direction);
 /* The split whose border is on the given edge of the window, or NULL. */

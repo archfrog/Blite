@@ -34,6 +34,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     --strip-trailing       remove trailing whitespace when saving (default off;
                            Markdown, diff and patch files keep theirs)
     --syntax-coloring      color the text by its syntax (default on)
+    --borders              borders on all sides of the windows (default on; off: titles)
     --restore              restore and save the project's session (default on)
 
     --check-syntax         report syntax-file patterns that cannot be used
@@ -121,6 +122,7 @@ file, the project file, and last the options on the command line.  The settings 
     backups = no             # .bak files
     strip-trailing = yes     # remove trailing whitespace when saving
     syntax-coloring = yes
+    borders = yes            # on all sides of the windows; no: only the titles
     restore-session = yes    # no: neither restore nor save the project's session (--no-restore)
     ruler = 132              # off for none
     theme = dark
@@ -277,7 +279,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands`, `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
 | `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, `line_ending`, positions and marks |
 | `tiling/` | `editor_window`, `tile_node` (the split tree), `window_manager` |
-| `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
+| `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `window_borders`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
 | `editing/` | `marked_block`, `scrap`, `bookmark_table`, `keymap` |
 | `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
 | `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
@@ -306,7 +308,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
   buffer leaves an empty one without a file.
 * **Windows.** F3+arrow splits the current window toward the arrow. Any window can be split again, either way, as often as you
   like. F1+arrow (or Shift+arrow) changes window. F2+arrow picks an edge, the arrows move it and Enter finishes. F4+arrow deletes
-  the window across that edge. Alt+F2 or Ctrl+Z zooms, and Alt+F1 toggles borders.
+  the window across that edge. Alt+F2 or Ctrl+Z zooms, and Alt+F1 turns the borders around
+  the windows off and on; the titles stay.
 * **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C (column) marks. Keypad +, Keypad − and Ins copy, cut
   and paste, and without a mark they act on the current line. Del deletes the block, Alt+W writes it to a file, Tab and Shift+Tab
   indent and outdent it.
@@ -353,6 +356,11 @@ are all preserved. A file is read as CR only if it has no LF at all.
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `--strip-trailing`
 or `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
+
+Each window has a border on all sides, shared with its neighbors, and the current window's is a double line.  Alt+F1 turns the
+borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves two more columns
+and one more row for text and makes it easier to copy text with the terminal's mouse.  `--no-borders`, or `borders = no` in a
+`[settings]` section, starts without them.
 
 Each window's top border shows the full path of its file, followed by `*` when the buffer is modified and the name of its syntax:
 `/home/me/TEST.md* (Markdown)`. A buffer without a file shows no path. A window too narrow for all of it leaves out the syntax; a

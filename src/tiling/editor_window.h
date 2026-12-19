@@ -7,6 +7,9 @@
 
 struct TileNode;
 
+/* The rows of a window above its text: the title line. */
+#define EDITOR_WINDOW_TITLE_ROWS 1
+
 /*
  * A window on the screen showing a document, with its own cursor and
  * scroll position. The first row is the title line; the text is below it.

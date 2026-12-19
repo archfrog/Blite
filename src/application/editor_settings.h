@@ -23,7 +23,7 @@ typedef struct EditorSettings
     ColorDepth color_depth;
     int syntax_coloring;
     int use_session;         /* --restore: restore and save the project's session */
-    int show_borders;
+    int show_borders;        /* --borders: borders on all sides of the windows, not only titles */
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
 } EditorSettings;
 
@@ -37,6 +37,7 @@ void editor_settings_init(EditorSettings *self);
  *     backups = yes | no           .bak files
  *     strip-trailing = yes | no    remove trailing whitespace when saving
  *     syntax-coloring = yes | no
+ *     borders = yes | no           borders on all sides of the windows
  *     restore-session = yes | no   restore and save the project's session (--restore)
  *     ruler = 1..9999 | off
  *     theme = brief | dark | light | mono

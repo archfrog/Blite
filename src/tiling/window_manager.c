@@ -58,18 +58,18 @@ void window_manager_separators(const WindowManager *self, PointerList *separator
     tile_node_collect_separators(self->root, separators);
 }
 
-void window_manager_layout(WindowManager *self, int width, int height)
+void window_manager_layout(WindowManager *self, int x, int y, int width, int height)
 {
     if (self->is_zoomed)
     {
-        self->current->x = 0;
-        self->current->y = 0;
+        self->current->x = x;
+        self->current->y = y;
         self->current->width = width;
         self->current->height = height;
     }
     else
     {
-        tile_node_layout(self->root, 0, 0, width, height);
+        tile_node_layout(self->root, x, y, width, height);
     }
 }
 
@@ -94,7 +94,7 @@ EditorWindow *window_manager_window_at(const WindowManager *self, int x, int y)
 EditorWindow *window_manager_neighbor(const WindowManager *self, const EditorWindow *window, Direction direction)
 {
     int cursor_x = clamp(window->x + window->cursor_column - window->left_column, window->x, window->x + window->width - 1);
-    int cursor_y = clamp(window->y + 1 + window->cursor_line - window->top_line, window->y, window->y + window->height - 1);
+    int cursor_y = clamp(window->y + EDITOR_WINDOW_TITLE_ROWS + window->cursor_line - window->top_line, window->y, window->y + window->height - 1);
     switch (direction)
     {
         case DIRECTION_UP:

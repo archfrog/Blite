@@ -5,6 +5,7 @@
 #include "color_attributes.h"
 #include "foundation/memory.h"
 #include "tiling/separator.h"
+#include "window_borders.h"
 #include "window_painter.h"
 
 EditorRenderer *editor_renderer_new(Editor *editor)
@@ -19,14 +20,10 @@ void editor_renderer_free(EditorRenderer *self)
     free(self);
 }
 
-int editor_renderer_title_rows(const EditorRenderer *self)
-{
-    return self->editor->settings->show_borders ? 1 : 0;
-}
-
 int editor_renderer_text_rows(const EditorRenderer *self, const EditorWindow *window)
 {
-    int rows = window->height - editor_renderer_title_rows(self);
+    (void)self;
+    int rows = window->height - EDITOR_WINDOW_TITLE_ROWS;
     return rows < 1 ? 1 : rows;
 }
 
@@ -42,7 +39,7 @@ void editor_renderer_prepare_frame(EditorRenderer *self)
     editor_renderer_draw_all(self);
     EditorWindow *window = editor_current_window(editor);
     screen_set_cursor(editor->screen, window->x + window->cursor_column - window->left_column,
-                      window->y + editor_renderer_title_rows(self) + window->cursor_line - window->top_line);
+                      window->y + EDITOR_WINDOW_TITLE_ROWS + window->cursor_line - window->top_line);
     screen_set_cursor_visible(editor->screen, 1);
     screen_set_overstrike_cursor(editor->screen, !editor->insert_mode);
 }
@@ -52,41 +49,72 @@ static void free_separator(void *separator)
     free(separator);
 }
 
+/* True if the windows have borders on all sides: if turned on, and the terminal is not too small for them. */
+static int has_borders(const EditorRenderer *self, TerminalSize size)
+{
+    return self->editor->settings->show_borders && size.width >= MINIMUM_WINDOW_WIDTH + 2 &&
+           size.height >= MINIMUM_WINDOW_HEIGHT + 2; /* the bottom border and the status line */
+}
+
+/* Without borders, side-by-side windows still have a line between them. */
+static void draw_separators(EditorRenderer *self)
+{
+    Editor *editor = self->editor;
+    PointerList separators;
+    ptrlist_init(&separators);
+    window_manager_separators(editor->windows, &separators);
+    for (int i = 0; i < separators.length; i++)
+    {
+        Separator *separator = separators.data[i];
+        for (int k = 0; k < separator->height; k++)
+        {
+            screen_set(editor->screen, separator->x, separator->y + k, 0x2502, COLOR_SEPARATOR); /* │ */
+        }
+    }
+    ptrlist_clear_with(&separators, free_separator);
+    ptrlist_free(&separators);
+}
+
 void editor_renderer_draw_all(EditorRenderer *self)
 {
     Editor *editor = self->editor;
     editor_renderer_update_layout(self);
     screen_clear(editor->screen, COLOR_TEXT);
     WindowManager *windows = editor->windows;
+    PointerList shown;
+    ptrlist_init(&shown);
     if (windows->is_zoomed)
     {
-        window_painter_paint(editor, windows->current, 1);
+        ptrlist_add(&shown, windows->current);
     }
     else
     {
-        PointerList list;
-        ptrlist_init(&list);
-        window_manager_list_windows(windows, &list);
-        for (int i = 0; i < list.length; i++)
-        {
-            EditorWindow *window = list.data[i];
-            window_painter_paint(editor, window, window == windows->current);
-        }
-        ptrlist_free(&list);
-        PointerList separators;
-        ptrlist_init(&separators);
-        window_manager_separators(windows, &separators);
-        for (int i = 0; i < separators.length; i++)
-        {
-            Separator *separator = separators.data[i];
-            for (int k = 0; k < separator->height; k++)
-            {
-                screen_set(editor->screen, separator->x, separator->y + k, 0x2502, COLOR_SEPARATOR); /* │ */
-            }
-        }
-        ptrlist_clear_with(&separators, free_separator);
-        ptrlist_free(&separators);
+        window_manager_list_windows(windows, &shown);
     }
+    for (int i = 0; i < shown.length; i++)
+    {
+        window_painter_paint_text(editor, shown.data[i], shown.data[i] == windows->current);
+    }
+    if (has_borders(self, terminal_get_size(editor->terminal)))
+    {
+        window_borders_draw(editor->screen, &shown, windows->current);
+    }
+    else
+    {
+        for (int i = 0; i < shown.length; i++)
+        {
+            window_painter_paint_title_line(editor, shown.data[i], shown.data[i] == windows->current);
+        }
+        if (!windows->is_zoomed)
+        {
+            draw_separators(self);
+        }
+    }
+    for (int i = 0; i < shown.length; i++)
+    {
+        window_painter_paint_title(editor, shown.data[i], shown.data[i] == windows->current);
+    }
+    ptrlist_free(&shown);
     status_bar_draw(&editor->status, editor->screen, editor_current_window(editor), editor->insert_mode,
                     &editor->input.recorder);
 }
@@ -96,5 +124,12 @@ void editor_renderer_update_layout(EditorRenderer *self)
     Editor *editor = self->editor;
     TerminalSize size = terminal_get_size(editor->terminal);
     screen_resize(editor->screen, size.width, size.height);
-    window_manager_layout(editor->windows, size.width, size.height - 1);
+    if (has_borders(self, size))
+    {
+        window_manager_layout(editor->windows, 1, 0, size.width - 2, size.height - 2);
+    }
+    else
+    {
+        window_manager_layout(editor->windows, 0, 0, size.width, size.height - 1);
+    }
 }

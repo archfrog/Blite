@@ -49,6 +49,9 @@
 - Trailing spaces and tabs are always shown on a green background: in every syntax, nano's included, in files without a syntax,
   and with syntax coloring off. It used to depend on the syntax file, and Markdown and many of nano's syntaxes had no such
   rule.
+- Windows have borders on all sides, as in BRIEF: neighbors share them, and the current window has a double line all around.
+  Alt+F1 turns them off and on; without them Blite looks as before, with only the titles and a line between side-by-side windows.
+  `--no-borders`, or `borders = no` in a `[settings]` section, starts without them.
 - The status line's fields have a new order, each followed by two spaces and without padding: `Ovr`, `Rec` or `Paused` while on,
   the encoding, the line endings, `RO` or `RW`, `Size` while a block is marked, `Line`, and `Char` (before: `Col`).  The asterisk
   for a modified buffer is now only in the window title.

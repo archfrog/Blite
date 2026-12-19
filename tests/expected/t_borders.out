@@ -1,0 +1,150 @@
+----- one window cursor (1, 1)
+╔════════════════════ /tmp/t9/a.c (C) ═════════════════════╗
+║int a;                                                    ║
+║        return;                                           ║
+║int a;                                                    ║
+║        return;                                           ║
+╚══════════════════════════════════════════════════════════╝
+----- left cursor (1, 1)
+╔══════ /tmp/t9/b.c (C) ══════╗───── /tmp/t9/a.c (C) ──────┐
+║int b;                       ║int a;                      │
+║        return;              ║        return;             │
+║int b;                       ║int a;                      │
+║        return;              ║        return;             │
+║int b;                       ║int a;                      │
+╚═════════════════════════════╝────────────────────────────┘
+----- up cursor (1, 1)
+╔════════════════════ /tmp/t9/b.c (C) ═════════════════════╗
+║int b;                                                    ║
+║        return;                                           ║
+║int b;                                                    ║
+╚════════════════════ /tmp/t9/a.c (C) ═════════════════════╝
+│int a;                                                    │
+│        return;                                           │
+│int a;                                                    │
+└──────────────────────────────────────────────────────────┘
+----- three windows cursor (8, 31)
+┌────── /tmp/t9/a.c (C) ──────┬───── /tmp/t9/b.c (C) ──────┐
+│int a;                       │int b;                      │
+│        return;              │        return;             │
+│int a;                       │int b;                      │
+│        return;              │        return;             │
+│int a;                       │int b;                      │
+│        return;              │        return;             │
+│int a;                       ╔═════ /tmp/t9/c.c (C) ══════╗
+│        return;              ║int c;                      ║
+│int a;                       ║        return;             ║
+│        return;              ║int c;                      ║
+│int a;                       ║        return;             ║
+│        return;              ║int c;                      ║
+│int a;                       ║        return;             ║
+└─────────────────────────────╚════════════════════════════╝
+----- the left one current cursor (1, 1)
+╔══════ /tmp/t9/a.c (C) ══════╗───── /tmp/t9/b.c (C) ──────┐
+║int a;                       ║int b;                      │
+║        return;              ║        return;             │
+║int a;                       ║int b;                      │
+║        return;              ║        return;             │
+║int a;                       ║int b;                      │
+║        return;              ║        return;             │
+║int a;                       ╟───── /tmp/t9/c.c (C) ──────┤
+║        return;              ║int c;                      │
+║int a;                       ║        return;             │
+║        return;              ║int c;                      │
+║int a;                       ║        return;             │
+║        return;              ║int c;                      │
+║int a;                       ║        return;             │
+╚═════════════════════════════╝────────────────────────────┘
+----- the top one current cursor (1, 1)
+╔════════════════════ /tmp/t9/a.c (C) ═════════════════════╗
+║int a;                                                    ║
+║        return;                                           ║
+║int a;                                                    ║
+║        return;                                           ║
+║int a;                                                    ║
+║        return;                                           ║
+╚══════ /tmp/t9/b.c (C) ══════╤═════ /tmp/t9/c.c (C) ══════╝
+│int b;                       │int c;                      │
+│        return;              │        return;             │
+│int b;                       │int c;                      │
+│        return;              │        return;             │
+│int b;                       │int c;                      │
+│        return;              │        return;             │
+└─────────────────────────────┴────────────────────────────┘
+----- four windows cursor (8, 1)
+┌────── /tmp/t9/a.c (C) ──────┬───── /tmp/t9/a.c (C) ──────┐
+│int a;                       │int a;                      │
+│        return;              │        return;             │
+│int a;                       │int a;                      │
+│        return;              │        return;             │
+│int a;                       │int a;                      │
+│        return;              │        return;             │
+╔══════ /tmp/t9/a.c (C) ══════╗───── /tmp/t9/a.c (C) ──────┤
+║int a;                       ║int a;                      │
+║        return;              ║        return;             │
+║int a;                       ║int a;                      │
+║        return;              ║        return;             │
+║int a;                       ║int a;                      │
+║        return;              ║        return;             │
+╚═════════════════════════════╝────────────────────────────┘
+----- resized cursor (1, 34)
+┌─────── /tmp/t9/a.c (C) ────────╔════ /tmp/t9/a.c (C) ════╗
+│int a;                          ║int a;                   ║
+│        return;                 ║        return;          ║
+│int a;                          ║int a;                   ║
+│        return;                 ║        return;          ║
+└────────────────────────────────╚═════════════════════════╝
+----- deleted cursor (1, 1)
+╔════════════════════ /tmp/t9/a.c (C) ═════════════════════╗
+║int a;                                                    ║
+║        return;                                           ║
+║int a;                                                    ║
+║        return;                                           ║
+╚══════════════════════════════════════════════════════════╝
+----- zoomed cursor (1, 1)
+╔════════════════════ /tmp/t9/b.c (C) ═════════════════════╗
+║int b;                                                    ║
+║        return;                                           ║
+║int b;                                                    ║
+║        return;                                           ║
+╚══════════════════════════════════════════════════════════╝
+----- Alt+F1 cursor (1, 31)
+────── /tmp/t9/a.c (C) ───────│══════ /tmp/t9/b.c (C) ══════
+int a;                        │int b;
+        return;               │        return;
+int a;                        │int b;
+        return;               │        return;
+int a;                        │int b;
+----- Alt+F1 twice cursor (1, 31)
+┌────── /tmp/t9/a.c (C) ──────╔═════ /tmp/t9/b.c (C) ══════╗
+│int a;                       ║int b;                      ║
+│        return;              ║        return;             ║
+│int a;                       ║int b;                      ║
+│        return;              ║        return;             ║
+└─────────────────────────────╚════════════════════════════╝
+----- modified, narrow cursor (1, 2)
+╔═ /tmp/t9/a.c* (C) ═╗
+║xint a;             ║
+║        return;     ║
+║int a;              ║
+╚════════════════════╝
+----- too small for borders cursor (1, 0)
+═ /tmp/t9/a.c ══
+int a;
+        return;
+int a;
+----- just large enough cursor (1, 1)
+╔═ /tmp/t9/a.c ═╗
+║int a;         ║
+╚═══════════════╝
+----- --no-borders cursor (1, 0)
+═════════════════════ /tmp/t9/a.c (C) ══════════════════════
+int a;
+        return;
+int a;
+        return;
+borders = no | int a;
+borders = yes | ║int a;                                                    ║
+end of file (4, 16) ║                                                          ║ | ╚══
+Page Down UTF-8  LF  RW  Line: 14  Char: 1
+moving [(8, 1), (8, 31), (1, 31), (1, 1), (8, 1)]

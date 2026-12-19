@@ -29,16 +29,20 @@ static char *syntax_suffix(const Editor *editor, Document *document)
     return sb_take(&suffix);
 }
 
+void window_painter_paint_title_line(Editor *editor, const EditorWindow *window, int is_current)
+{
+    int line = is_current ? 0x2550 : 0x2500; /* ═ or ─ */
+    screen_fill(editor->screen, window->x, window->y, window->width, line, is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE);
+}
+
 /*
- * The top border, with the full path of the window's file in the middle, "*" after it if the buffer is modified, and the name of
- * its syntax. If the window is too narrow, the syntax is left out first and then the path is shortened (see file_names_shorten).
+ * The full path of the window's file in the middle of the title row, "*" after it if the buffer is modified, and the name of its
+ * syntax. If the window is too narrow, the syntax is left out first and then the path is shortened (see file_names_shorten).
  * A buffer without a file shows only the asterisk.
  */
-static void paint_title(Editor *editor, EditorWindow *window, int is_current)
+void window_painter_paint_title(Editor *editor, EditorWindow *window, int is_current)
 {
-    int border = is_current ? 0x2550 : 0x2500; /* ═ or ─ */
     unsigned char attribute = is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE;
-    screen_fill(editor->screen, window->x, window->y, window->width, border, attribute);
     Document *document = window->document;
     const char *path = document_full_path(document);
     int modified = document_is_modified(document);
@@ -219,16 +223,11 @@ static void paint_ruler(Editor *editor, EditorWindow *window, int y, const char 
     screen_set_attribute(screen, x, y, attribute);
 }
 
-void window_painter_paint(Editor *editor, EditorWindow *window, int is_current)
+void window_painter_paint_text(Editor *editor, EditorWindow *window, int is_current)
 {
     editor_window_clamp_to_document(window);
     int text_rows = editor_renderer_text_rows(editor->renderer, window);
     editor_window_scroll_to_cursor(window, text_rows);
-    int title_rows = editor_renderer_title_rows(editor->renderer);
-    if (title_rows > 0)
-    {
-        paint_title(editor, window, is_current);
-    }
     MarkedBlock block;
     int has_block = is_current && marked_block_of(window, &block);
     StringBuilder ruler_overlay;
@@ -237,7 +236,7 @@ void window_painter_paint(Editor *editor, EditorWindow *window, int is_current)
     for (int row = 0; row < text_rows; row++)
     {
         int line = window->top_line + row;
-        int y = window->y + title_rows + row;
+        int y = window->y + EDITOR_WINDOW_TITLE_ROWS + row;
         screen_fill(editor->screen, window->x, y, window->width, ' ', COLOR_TEXT);
         if (line < document_line_count(window->document))
         {
