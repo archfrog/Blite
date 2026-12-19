@@ -38,6 +38,11 @@ InputEvent input_event_redraw(void)
     return make(INPUT_REDRAW, KEY_CHARACTER, 0, MODIFIER_NONE);
 }
 
+InputEvent input_event_focus(void)
+{
+    return make(INPUT_FOCUS, KEY_CHARACTER, 0, MODIFIER_NONE);
+}
+
 InputEvent input_event_clone(const InputEvent *self)
 {
     InputEvent copy = *self;

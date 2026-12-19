@@ -11,6 +11,7 @@
 #include "commands/editing_commands.h"
 #include "commands/extended_commands.h"
 #include "commands/file_commands.h"
+#include "commands/file_reloader.h"
 #include "commands/general_commands.h"
 #include "commands/macro_commands.h"
 #include "commands/navigation_commands.h"
@@ -118,6 +119,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     self->blocks = block_commands_new(self);
     self->search = search_commands_new(self);
     self->files = file_commands_new(self);
+    self->reloader = file_reloader_new(self);
     self->window_commands = window_commands_new(self);
     self->macros = macro_commands_new(self);
     self->bookmark_commands = bookmark_commands_new(self);
@@ -150,6 +152,7 @@ void editor_free(Editor *self)
     block_commands_free(self->blocks);
     search_commands_free(self->search);
     file_commands_free(self->files);
+    file_reloader_free(self->reloader);
     window_commands_free(self->window_commands);
     macro_commands_free(self->macros);
     bookmark_commands_free(self->bookmark_commands);
@@ -474,6 +477,11 @@ void editor_run(Editor *self)
         InputEvent input = input_queue_next(&self->input);
         editor_dispatch(self, &input);
         input_event_dispose(&input);
+        if (self->input.focus_gained && !self->quit_requested)
+        {
+            self->input.focus_gained = 0;
+            file_reloader_check_all(self->reloader);
+        }
     }
 }
 
@@ -536,6 +544,13 @@ EditorWindow *editor_current_window(const Editor *self)
 Document *editor_current_document(const Editor *self)
 {
     return self->windows->current->document;
+}
+
+void editor_begin_undo_step(Editor *self, CursorPosition cursor)
+{
+    self->command_sequence++;
+    self->command_start_cursor = cursor;
+    self->last_command[0] = '\0';
 }
 
 void editor_set_scrap(Editor *self, Scrap *scrap)

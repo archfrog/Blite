@@ -119,6 +119,22 @@ int fs_directory_exists(const char *path)
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
 }
 
+FileStamp fs_file_stamp(const char *path)
+{
+    FileStamp stamp = { 0, 0, 0 };
+    WIN32_FILE_ATTRIBUTE_DATA data;
+    wchar_t *wide_path = wide(path);
+    BOOL found = GetFileAttributesExW(wide_path, GetFileExInfoStandard, &data);
+    free(wide_path);
+    if (found && (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+    {
+        stamp.exists = 1;
+        stamp.modified = ((long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
+        stamp.size = ((long long)data.nFileSizeHigh << 32) | data.nFileSizeLow;
+    }
+    return stamp;
+}
+
 int fs_copy_file(const char *from, const char *to)
 {
     wchar_t *wide_from = wide(from);
@@ -232,6 +248,19 @@ int fs_directory_exists(const char *path)
 {
     struct stat info;
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
+}
+
+FileStamp fs_file_stamp(const char *path)
+{
+    FileStamp stamp = { 0, 0, 0 };
+    struct stat info;
+    if (stat(path, &info) == 0 && !S_ISDIR(info.st_mode))
+    {
+        stamp.exists = 1;
+        stamp.modified = (long long)info.st_mtim.tv_sec * 1000000000LL + info.st_mtim.tv_nsec;
+        stamp.size = (long long)info.st_size;
+    }
+    return stamp;
 }
 
 int fs_copy_file(const char *from, const char *to)
@@ -449,6 +478,27 @@ int fs_delete_file(const char *path)
     }
     return 0;
 #endif
+}
+
+char *fs_fixed_path(const char *path)
+{
+#ifdef _WIN32
+    return fs_full_path(path);
+#else
+    if (fs_is_rooted(path))
+    {
+        return mem_strdup(path);
+    }
+    char *folder = fs_current_directory();
+    char *fixed = fs_join(folder, path);
+    free(folder);
+    return fixed;
+#endif
+}
+
+int fs_same_stamp(const FileStamp *a, const FileStamp *b)
+{
+    return a->exists == b->exists && a->modified == b->modified && a->size == b->size;
 }
 
 char *fs_read_all(const char *path, size_t *length)

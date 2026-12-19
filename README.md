@@ -31,6 +31,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     --use-tabs             insert tab characters, not spaces (default on)
     --auto-indent          indent a new line as the one above (default on)
     --backups              keep the old version of a saved file as .bak (default on)
+    --auto-reload          read files changed by other programs again (default on)
     --strip-trailing       remove trailing whitespace when saving (default off;
                            Markdown, diff and patch files keep theirs)
     --syntax-coloring      color the text by its syntax (default on)
@@ -121,6 +122,7 @@ file, the project file, and last the options on the command line.  The settings 
     use-tabs = no            # insert spaces instead of tab characters
     auto-indent = yes        # indent a new line as the one above
     backups = no             # .bak files
+    auto-reload = yes        # read files changed by other programs again
     strip-trailing = yes     # remove trailing whitespace when saving
     syntax-coloring = yes
     borders = yes            # on all sides of the windows; no: only the titles
@@ -277,7 +279,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `application/` | `command_line` (options and BLITE_FLAGS), `editor_settings` (the options, and reading `[settings]`) |
 | `configuration/` | `config_file` (reading `blite.cfg` and finding `.blite.cfg`), `user_folder` (`~/.config/blite`), `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
 | `core/` | `editor` (owns everything, main loop, key dispatch), `document_list`, `wildcards`, `file_names` |
-| `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands`, `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
+| `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands` (+ `file_reloader`), `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
 | `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, `line_ending`, positions and marks |
 | `tiling/` | `editor_window`, `tile_node` (the split tree), `window_manager` |
 | `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `window_borders`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
@@ -358,6 +360,12 @@ are all preserved. A file is read as CR only if it has no LF at all.
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `--strip-trailing`
 or `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
+
+When another program changes a file that is open in Blite, Blite reads it again: when you come back to Blite's window or from the
+Alt+Z shell, and before saving. A buffer you have changed yourself is only reloaded if you say so (Blite asks), and Alt+U takes
+any reload back. A file that has been deleted is reported, and its buffer keeps the text. `--no-auto-reload`, or `auto-reload =
+no` in a `[settings]` section, turns this off. The terminal has to tell Blite that its window has the focus: most do, but tmux
+only with `set -g focus-events on`, and the Linux console not at all.
 
 Each window has a border on all sides, shared with its neighbors, and the current window's is a double line.  Alt+F1 turns the
 borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves two more columns

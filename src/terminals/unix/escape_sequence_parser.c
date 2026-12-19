@@ -553,6 +553,11 @@ static void dispatch_csi(EscapeSequenceParser *self, const CsiSequence *sequence
         case 'Z':
             emit_key(self, KEY_TAB, MODIFIER_SHIFT);
             return;
+        case 'I':
+            self->emit(self->emit_context, input_event_focus());
+            return;
+        case 'O':
+            return; /* the window lost the focus */
         case 'u':
             emit_from_key_code(self, csi_sequence_number(sequence, 0, 0), modifiers);
             return;
@@ -584,7 +589,7 @@ static void handle_late_csi(EscapeSequenceParser *self)
 {
     CsiSequence sequence;
     read_csi(self, &sequence);
-    int is_key = sequence.is_complete && sequence.final_byte != 0 && strchr("ABCDHFPQRSZ~u^$@", sequence.final_byte) != NULL;
+    int is_key = sequence.is_complete && sequence.final_byte != 0 && strchr("ABCDHFIOPQRSZ~u^$@", sequence.final_byte) != NULL;
     if (!is_key)
     {
         emit_character(self, '[', MODIFIER_NONE);

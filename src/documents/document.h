@@ -104,8 +104,33 @@ int document_prepare_insert(Document *self, int line, int column);
 void document_split_tab_at(Document *self, int line, int column);
 
 /* ---- files ---- */
+/* Whether the document's file is still as Blite last read or wrote it. */
+typedef enum DocumentFileState
+{
+    DOCUMENT_FILE_SAME,
+    DOCUMENT_FILE_CHANGED, /* also: a file that was missing is there now */
+    DOCUMENT_FILE_MISSING, /* it has been deleted or renamed */
+} DocumentFileState;
+
+/* The lines that a reload replaced: the old lines first_line..old_end_line - 1 are now first_line..new_end_line - 1. */
+typedef struct DocumentReload
+{
+    int first_line;
+    int old_end_line;
+    int new_end_line;
+} DocumentReload;
+
 /* Loads a file (a missing file makes a new document). Returns 0, or -1 with *error set (static text). */
 int document_load(Document *self, const char *file_name, const char **error);
+/* Looks at the file on disk (reading it only if its time or size differs); a document without a file is always the same. */
+DocumentFileState document_file_state(Document *self);
+/* Takes the file on disk as known, without reading it into the document: its state is "same" until it changes again. */
+void document_accept_file(Document *self);
+/*
+ * Reads the document's file again and makes the text the same as the file's, as one change that undo takes back; the document is
+ * then not modified. Returns 0 with the replaced lines in *reload, or -1 with *error set (static text) and nothing changed.
+ */
+int document_reload(Document *self, DocumentReload *reload, const char **error);
 /* Encodes the given lines as the file would be written. */
 void document_encode(const Document *self, const IntList *lines, int line_count, int final_line_ending, StringBuilder *output);
 /* Saves; returns 0 or -1 with a message in *error (malloc'd, caller frees). */

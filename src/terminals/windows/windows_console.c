@@ -257,6 +257,14 @@ static void read_records(WindowsConsole *self)
             queue_event(self, input_event_redraw());
             continue;
         }
+        if (records[i].EventType == FOCUS_EVENT)
+        {
+            if (records[i].Event.FocusEvent.bSetFocus)
+            {
+                queue_event(self, input_event_focus());
+            }
+            continue;
+        }
         if (records[i].EventType != KEY_EVENT)
         {
             continue;

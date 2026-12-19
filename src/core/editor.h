@@ -36,6 +36,7 @@ struct EditingCommands;
 struct BlockCommands;
 struct SearchCommands;
 struct FileCommands;
+struct FileReloader;
 struct WindowCommands;
 struct MacroCommands;
 struct BookmarkCommands;
@@ -74,6 +75,7 @@ typedef struct Editor
     struct BlockCommands *blocks;
     struct SearchCommands *search;
     struct FileCommands *files;
+    struct FileReloader *reloader;
     struct WindowCommands *window_commands;
     struct MacroCommands *macros;
     struct BookmarkCommands *bookmark_commands;
@@ -109,6 +111,11 @@ void editor_change_colors(Editor *self, const Theme *theme, ColorDepth depth);
 int editor_save_session(Editor *self, char **error);
 EditorWindow *editor_current_window(const Editor *self);
 Document *editor_current_document(const Editor *self);
+/*
+ * Begins a new undo step for a change that is not a command's own, with the cursor that undo goes back to. What the user types
+ * next is a step of its own again.
+ */
+void editor_begin_undo_step(Editor *self, CursorPosition cursor);
 /* Replaces the scrap (takes ownership). */
 void editor_set_scrap(Editor *self, Scrap *scrap);
 void editor_set_highlight(Editor *self, Document *document, TextPosition start, TextPosition end);

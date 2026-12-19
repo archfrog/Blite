@@ -11,6 +11,7 @@
 #include "core/file_names.h"
 #include "dialogs/popup_list.h"
 #include "documents/file_codec.h"
+#include "file_reloader.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
@@ -266,6 +267,14 @@ int files_save(FileCommands *self, Document *document)
         free(expanded);
         free(name);
         syntax_highlighter_attach(editor->highlighter, document);
+    }
+    else
+    {
+        ReloadResult reloaded = file_reloader_check_before_saving(editor->reloader, document);
+        if (reloaded == RELOAD_DONE || reloaded == RELOAD_CANCELED)
+        {
+            return 0;
+        }
     }
     if (editor->settings->strip_trailing && !keeps_trailing_whitespace(document))
     {

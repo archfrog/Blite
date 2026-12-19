@@ -68,6 +68,10 @@ void prompter_draw_prompt_line(Prompter *self, const char *label, const int *ans
 static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
 {
     InputEvent quoted = input_queue_next(&self->editor->input);
+    while (quoted.kind == INPUT_REDRAW)
+    {
+        quoted = input_queue_next(&self->editor->input);
+    }
     int character = quoted.key == KEY_TAB ? '\t' : quoted.character;
     if (input_event_is_key(&quoted) && character != 0)
     {

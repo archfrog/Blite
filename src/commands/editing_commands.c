@@ -598,6 +598,11 @@ void editing_quote(void *context)
     status_bar_show(&editor->status, "Quote:");
     editor_renderer_render(editor->renderer);
     InputEvent input = input_queue_next(&editor->input);
+    while (input.kind == INPUT_REDRAW)
+    {
+        editor_renderer_render(editor->renderer);
+        input = input_queue_next(&editor->input);
+    }
     status_bar_clear(&editor->status);
     if (!input_event_is_key(&input))
     {

@@ -6,6 +6,7 @@
 #include "characters/character_class.h"
 #include "edit_operation.h"
 #include "file_codec.h"
+#include "foundation/line_list.h"
 #include "foundation/memory.h"
 #include "platform/file_system.h"
 #include "undo_history.h"
@@ -19,6 +20,7 @@ struct Document
     int line_capacity;
     char *file_name;
     char *full_path;
+    char *disk_path;            /* for reading and writing the file; see fs_fixed_path */
     LineEnding line_ending;
     DocumentAccess access;
     int is_latin1;
@@ -35,8 +37,23 @@ struct Document
     CursorPosition saved_cursor;
     int saved_top_line;
     int backup_done;
+    FileStamp file_stamp;       /* of the file as last read or written */
+    unsigned long long file_hash;
     HighlightState highlight;
 };
+
+/* The contents of a file as a document has them. */
+typedef struct FileText
+{
+    LineList lines; /* owned; at least one */
+    LineEnding line_ending;
+    int is_latin1;
+    int has_byte_order_mark;
+    int missing_final_newline;
+    int keeps_empty_line;
+    FileStamp stamp;
+    unsigned long long hash;
+} FileText;
 
 static void reserve_lines(Document *self, int count)
 {
@@ -84,6 +101,7 @@ Document *document_new(DocumentHost *host, int tab_width, int use_tabs)
     self->access = DOCUMENT_READ_WRITE;
     self->file_name = mem_strdup("");
     self->full_path = mem_strdup("");
+    self->disk_path = mem_strdup("");
     highlight_state_init(&self->highlight);
     insert_empty_lines(self, 0, 1);
     return self;
@@ -100,6 +118,7 @@ void document_free(Document *self)
     undo_history_free(self->history);
     free(self->file_name);
     free(self->full_path);
+    free(self->disk_path);
     highlight_state_free(&self->highlight);
     free(self);
 }
@@ -141,6 +160,10 @@ void document_rename(Document *self, const char *file_name)
     self->file_name = copy;
     free(self->full_path);
     self->full_path = file_name[0] == '\0' ? mem_strdup("") : fs_full_path(file_name);
+    free(self->disk_path);
+    self->disk_path = file_name[0] == '\0' ? mem_strdup("") : fs_fixed_path(file_name);
+    memset(&self->file_stamp, 0, sizeof(self->file_stamp)); /* nothing is known about the new file */
+    self->file_hash = 0;
 }
 
 LineEnding document_line_ending(const Document *self)
@@ -587,62 +610,257 @@ void document_split_tab_at(Document *self, int line, int column)
 
 /* ---- files ---- */
 
-int document_load(Document *self, const char *file_name, const char **error)
+/* A 64-bit FNV-1a hash, to tell a file with new contents from one that was only written again. */
+static unsigned long long hash_of(const char *data, size_t length)
 {
-    document_rename(self, file_name);
-    if (fs_directory_exists(file_name))
+    unsigned long long hash = 14695981039346656037ULL;
+    for (size_t i = 0; i < length; i++)
     {
-        *error = "is a directory";
-        return -1;
+        hash = (hash ^ (unsigned char)data[i]) * 1099511628211ULL;
     }
-    if (!fs_file_exists(file_name))
+    return hash;
+}
+
+static void split_lines(FileText *self, const DecodedText *decoded)
+{
+    int last_character = self->line_ending == LINE_ENDING_CR ? '\r' : '\n'; /* of a line ending */
+    int start = 0;
+    for (int i = 0; i <= decoded->length; i++)
     {
-        self->is_new = 1;
-        return 0;
+        if (i == decoded->length || decoded->code_points[i] == last_character)
+        {
+            int end = i;
+            if (self->line_ending == LINE_ENDING_CRLF && end > start && decoded->code_points[end - 1] == '\r')
+            {
+                end--;
+            }
+            linelist_add(&self->lines, decoded->code_points + start, end - start);
+            start = i + 1;
+        }
     }
+}
+
+/* Reads and decodes a file; returns 0 (free text->lines), or -1 with *error set (static text). */
+static int read_file(const char *path, FileText *text, const char **error)
+{
+    /* Before reading: if the file is written to meanwhile, its stamp is another one afterwards. */
+    text->stamp = fs_file_stamp(path);
     size_t length;
-    char *data = fs_read_all(file_name, &length);
+    char *data = fs_read_all(path, &length);
     if (data == NULL)
     {
         *error = fs_last_error();
         return -1;
     }
     DecodedText decoded = file_codec_decode(data, length);
-    self->is_latin1 = decoded.is_latin1;
-    self->has_byte_order_mark = decoded.has_byte_order_mark;
-    self->line_ending = line_ending_detect(data, length);
-    self->access = fs_is_read_only(file_name) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
+    text->hash = hash_of(data, length);
+    text->is_latin1 = decoded.is_latin1;
+    text->has_byte_order_mark = decoded.has_byte_order_mark;
+    text->line_ending = line_ending_detect(data, length);
+    text->missing_final_newline = 0;
     free(data);
-
-    remove_lines(self, 0, self->line_count);
-    int last_character = self->line_ending == LINE_ENDING_CR ? '\r' : '\n'; /* of a line ending */
-    int start = 0;
-    for (int i = 0; i <= decoded.length; i++)
+    linelist_init(&text->lines);
+    split_lines(text, &decoded);
+    LineList *lines = &text->lines;
+    if (lines->length > 1 && lines->data[lines->length - 1].length == 0)
     {
-        if (i == decoded.length || decoded.code_points[i] == last_character)
-        {
-            insert_empty_lines(self, self->line_count, 1);
-            IntList *line = &self->lines[self->line_count - 1];
-            int end = i;
-            if (self->line_ending == LINE_ENDING_CRLF && end > start && decoded.code_points[end - 1] == '\r')
-            {
-                end--;
-            }
-            intlist_add_range(line, decoded.code_points + start, end - start);
-            start = i + 1;
-        }
-    }
-    if (self->line_count > 1 && self->lines[self->line_count - 1].length == 0)
-    {
-        remove_lines(self, self->line_count - 1, 1);
+        intlist_free(&lines->data[--lines->length]);
     }
     else if (decoded.length > 0)
     {
-        self->missing_final_newline = 1;
+        text->missing_final_newline = 1;
     }
-    self->keeps_empty_line = decoded.length > 0 && self->line_count == 1 && !self->missing_final_newline &&
-                             character_leading_blanks(self->lines[0].data, self->lines[0].length) == self->lines[0].length;
+    text->keeps_empty_line = decoded.length > 0 && lines->length == 1 && !text->missing_final_newline &&
+                             character_leading_blanks(lines->data[0].data, lines->data[0].length) == lines->data[0].length;
     free(decoded.code_points);
+    return 0;
+}
+
+/* Takes over all that is known about the file except its lines. */
+static void take_file_properties(Document *self, const FileText *text)
+{
+    self->line_ending = text->line_ending;
+    self->is_latin1 = text->is_latin1;
+    self->has_byte_order_mark = text->has_byte_order_mark;
+    self->missing_final_newline = text->missing_final_newline;
+    self->keeps_empty_line = text->keeps_empty_line;
+    self->file_stamp = text->stamp;
+    self->file_hash = text->hash;
+    self->is_new = 0;
+    if (self->access != DOCUMENT_READ_ONLY)
+    {
+        self->access = fs_is_read_only(self->disk_path) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
+    }
+}
+
+int document_load(Document *self, const char *file_name, const char **error)
+{
+    document_rename(self, file_name);
+    if (fs_directory_exists(self->disk_path))
+    {
+        *error = "is a directory";
+        return -1;
+    }
+    if (!fs_file_exists(self->disk_path))
+    {
+        self->is_new = 1;
+        return 0;
+    }
+    FileText text;
+    if (read_file(self->disk_path, &text, error) != 0)
+    {
+        return -1;
+    }
+    take_file_properties(self, &text);
+    remove_lines(self, 0, self->line_count);
+    insert_empty_lines(self, 0, text.lines.length);
+    for (int i = 0; i < text.lines.length; i++)
+    {
+        intlist_add_range(&self->lines[i], text.lines.data[i].data, text.lines.data[i].length);
+    }
+    linelist_free(&text.lines);
+    return 0;
+}
+
+DocumentFileState document_file_state(Document *self)
+{
+    if (self->disk_path[0] == '\0')
+    {
+        return DOCUMENT_FILE_SAME;
+    }
+    FileStamp stamp = fs_file_stamp(self->disk_path);
+    if (fs_same_stamp(&stamp, &self->file_stamp))
+    {
+        return DOCUMENT_FILE_SAME;
+    }
+    if (!stamp.exists)
+    {
+        return DOCUMENT_FILE_MISSING;
+    }
+    if (self->file_stamp.exists && stamp.size != self->file_stamp.size)
+    {
+        return DOCUMENT_FILE_CHANGED;
+    }
+    size_t length;
+    char *data = fs_read_all(self->disk_path, &length);
+    int is_same = data != NULL && hash_of(data, length) == self->file_hash;
+    free(data);
+    if (is_same)
+    {
+        self->file_stamp = stamp; /* only written again, or back after it was missing */
+        return DOCUMENT_FILE_SAME;
+    }
+    return DOCUMENT_FILE_CHANGED;
+}
+
+void document_accept_file(Document *self)
+{
+    self->file_stamp = fs_file_stamp(self->disk_path);
+    if (!self->file_stamp.exists)
+    {
+        return; /* the hash stays, so the same file is recognized if it comes back */
+    }
+    size_t length;
+    char *data = fs_read_all(self->disk_path, &length);
+    self->file_hash = data != NULL ? hash_of(data, length) : 0;
+    free(data);
+}
+
+static int is_same_line(const IntList *a, const IntList *b)
+{
+    return a->length == b->length && (a->length == 0 || memcmp(a->data, b->data, sizeof(int) * (size_t)a->length) == 0);
+}
+
+/* The lines that differ: what is left without the equal lines at the beginning and at the end. */
+static DocumentReload find_changed_lines(const Document *self, const LineList *lines)
+{
+    int old_count = self->line_count;
+    int new_count = lines->length;
+    int shortest = old_count < new_count ? old_count : new_count;
+    int first = 0;
+    while (first < shortest && is_same_line(&self->lines[first], &lines->data[first]))
+    {
+        first++;
+    }
+    int last = 0;
+    while (last < shortest - first && is_same_line(&self->lines[old_count - 1 - last], &lines->data[new_count - 1 - last]))
+    {
+        last++;
+    }
+    DocumentReload reload;
+    reload.first_line = first;
+    reload.old_end_line = old_count - last;
+    reload.new_end_line = new_count - last;
+    return reload;
+}
+
+/* Replaces the changed lines, as ordinary changes with undo. */
+static void replace_changed_lines(Document *self, const DocumentReload *reload, const LineList *lines)
+{
+    int first = reload->first_line;
+    int has_old = reload->old_end_line > first;
+    int has_new = reload->new_end_line > first;
+    if (!has_old && !has_new)
+    {
+        return;
+    }
+    IntList text;
+    intlist_init(&text);
+    for (int i = first; i < reload->new_end_line; i++)
+    {
+        if (i > first)
+        {
+            intlist_add(&text, '\n');
+        }
+        intlist_add_range(&text, lines->data[i].data, lines->data[i].length);
+    }
+    TextPosition start = text_position(first, 0);
+    if (has_old && has_new)
+    {
+        int last = reload->old_end_line - 1;
+        document_delete(self, start, text_position(last, self->lines[last].length), NULL);
+    }
+    else if (has_old && first > 0)
+    {
+        /* Whole lines are gone, with the line ending before them. */
+        int last = reload->old_end_line - 1;
+        document_delete(self, text_position(first - 1, self->lines[first - 1].length),
+                        text_position(last, self->lines[last].length), NULL);
+    }
+    else if (has_old)
+    {
+        document_delete(self, start, text_position(reload->old_end_line, 0), NULL);
+    }
+    else if (first > 0)
+    {
+        /* Only new lines, after the line before them. */
+        int newline = '\n';
+        intlist_insert_range(&text, 0, &newline, 1);
+        start = text_position(first - 1, self->lines[first - 1].length);
+    }
+    else
+    {
+        intlist_add(&text, '\n');
+    }
+    if (has_new)
+    {
+        document_insert(self, start, text.data, text.length);
+    }
+    intlist_free(&text);
+}
+
+int document_reload(Document *self, DocumentReload *reload, const char **error)
+{
+    FileText text;
+    if (read_file(self->disk_path, &text, error) != 0)
+    {
+        return -1;
+    }
+    *reload = find_changed_lines(self, &text.lines);
+    replace_changed_lines(self, reload, &text.lines);
+    take_file_properties(self, &text);
+    undo_history_mark_saved(self->history);
+    linelist_free(&text.lines);
     return 0;
 }
 
@@ -672,13 +890,13 @@ int document_save(Document *self, int create_backup, char **error)
     }
     if (create_backup && !self->backup_done)
     {
-        if (fs_file_exists(self->file_name))
+        if (fs_file_exists(self->disk_path))
         {
             StringBuilder backup;
             sb_init(&backup);
-            sb_append(&backup, self->file_name);
+            sb_append(&backup, self->disk_path);
             sb_append(&backup, ".bak");
-            int failed = fs_copy_file(self->file_name, sb_text(&backup)) != 0;
+            int failed = fs_copy_file(self->disk_path, sb_text(&backup)) != 0;
             sb_free(&backup);
             if (failed)
             {
@@ -693,12 +911,14 @@ int document_save(Document *self, int create_backup, char **error)
         }
         self->backup_done = 1;
     }
-    if (fs_write_all(self->file_name, data.data != NULL ? data.data : "", data.length) != 0)
+    if (fs_write_all(self->disk_path, data.data != NULL ? data.data : "", data.length) != 0)
     {
         *error = mem_strdup(fs_last_error());
         sb_free(&data);
         return -1;
     }
+    self->file_stamp = fs_file_stamp(self->disk_path);
+    self->file_hash = hash_of(data.data != NULL ? data.data : "", data.length);
     sb_free(&data);
     undo_history_mark_saved(self->history);
     self->is_new = 0;

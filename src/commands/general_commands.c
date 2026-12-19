@@ -5,6 +5,7 @@
 
 #include "dialogs/help_text.h"
 #include "dialogs/popup_list.h"
+#include "file_reloader.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
@@ -129,6 +130,7 @@ void general_shell(void *context)
     free(folder);
     terminal_resume(terminal);
     screen_invalidate(editor->screen);
+    file_reloader_check_all(editor->reloader);
     if (failed)
     {
         StringBuilder message;

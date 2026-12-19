@@ -6,6 +6,7 @@ void input_queue_init(InputQueue *self, Terminal *terminal)
     event_list_init(&self->playback);
     self->playback_position = 0;
     keystroke_recorder_init(&self->recorder);
+    self->focus_gained = 0;
 }
 
 void input_queue_free(InputQueue *self)
@@ -46,6 +47,11 @@ InputEvent input_queue_next(InputQueue *self)
     InputEvent received;
     if (terminal_read_event(self->terminal, -1, &received))
     {
+        if (received.kind == INPUT_FOCUS)
+        {
+            self->focus_gained = 1;
+            return input_event_redraw();
+        }
         keystroke_recorder_record(&self->recorder, &received);
         return received;
     }

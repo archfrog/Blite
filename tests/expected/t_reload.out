@@ -1,0 +1,34 @@
+2 a.txt has changed on disk and was reloaded. ['one', '2', 'three'] Line: 1  Char: 2 False
+2 undo ['one', 'two'] True
+2 redo ['one', '2', 'three']
+3 inserted above Line: 33  Char: 1 True
+3 deleted above Line: 27  Char: 1 True
+3 appended ['Line:', '47', 'Char:', '5'] more
+3 nearly all gone Line: 1  Char: 5 ['x', '']
+3 empty Line: 1  Char: 5 [''] a.txt has changed on disk and was reloaded.
+3 back ['back']
+4 all 225 changes shown
+4 undone and written
+5 a.txt changed on disk and in Blite.  Reload it [yn]?
+5 y: a.txt reloaded.  Undo brings your own text back. ['theirs again', ''] False
+5 undo: ['mine more one', 'two'] True
+5 typed and undone: ['mine more one']
+6 y: a.txt reloaded, not written.  Undo brings your own text back.
+6 unmodified: a.txt has changed on disk and was reloaded, not written. ['third']
+7 b.txt changed on disk and in Blite.  Reload it [yn]?
+7 2 files have changed on disk and were reloaded. new c | new c
+7 new a
+7 my b
+8 a.txt no longer exists on disk. ['one']
+8 later.txt has changed on disk and was reloaded. ['here now']
+9 a.txt has changed on disk and was reloaded. ['from the shell']
+10 ['log 1', 'log 2'] ['UTF-8', 'CRLF', 'RO', 'Line:', '1', 'Char:', '1']
+10 b'ycaf\xe9\r\nx'
+11 File: b.txt ['one']
+11 ['two'] a.txt has changed on disk and was reloaded.
+11 '        two' True
+12 ['--no-auto-reload'] ['one']
+12 [] ['one']
+12 ['--auto-reload'] ['two']
+13 ['changed']
+13 ['far']

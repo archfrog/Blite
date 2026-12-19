@@ -14,6 +14,17 @@ int fs_file_exists(const char *path);
 /* True for an existing file the user cannot write: by its permissions on Linux, by its read-only attribute on Windows. */
 int fs_is_read_only(const char *path);
 int fs_directory_exists(const char *path);
+
+/* What tells whether a file has been changed, without reading it. */
+typedef struct FileStamp
+{
+    int exists;         /* 0 for a missing file or a folder; the other fields are then 0 too */
+    long long modified; /* when the file was last written, in the platform's own unit */
+    long long size;
+} FileStamp;
+
+FileStamp fs_file_stamp(const char *path);
+int fs_same_stamp(const FileStamp *a, const FileStamp *b);
 /* Reads a whole file; returns a malloc'd buffer (NUL-terminated) or NULL. */
 char *fs_read_all(const char *path, size_t *length);
 /* Writes a whole file; an existing file keeps its permissions. Returns 0 on success, else an errno-style code. */
@@ -29,6 +40,11 @@ const char *fs_last_error(void);
 
 /* The absolute form of a path (does not need to exist); malloc'd. */
 char *fs_full_path(const char *path);
+/*
+ * A path that finds the same file also when the current folder changes; malloc'd. Unlike fs_full_path it keeps ".." on Linux,
+ * where "link/.." is the folder above the one the link points to.
+ */
+char *fs_fixed_path(const char *path);
 /* Changes the current folder; returns 0 or -1 (see fs_last_error). */
 int fs_change_directory(const char *path);
 /* Deletes a file; returns 0 or -1 (see fs_last_error). */

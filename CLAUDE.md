@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the ten `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the eleven `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -154,6 +154,9 @@ Alt+H help text and README.md with it.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
+- **Files changed by other programs** (`file_reloader.c`, as in SlickEdit): an unmodified buffer is reloaded, for a modified one
+  the user is asked. Checked when the terminal reports the focus, after Alt+Z and before saving, never by waking up. A reload is
+  one undo step. On by default; `--no-auto-reload` and `auto-reload = no` turn off all of it, the questions too.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
 - **Read-only buffers:** every command that changes text or saves starts with `command_can_change` (or checks

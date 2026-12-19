@@ -45,6 +45,10 @@
 - The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder) leaves
   the old session intact; the failure is reported when Blite exits.  Buffers of the session that can no longer be read are reported
   at start.
+- Files changed by other programs are read again when you come back to Blite's window or from the Alt+Z shell, and before saving.
+  If you have changed the buffer too, Blite asks first. Alt+U takes a reload back, and the cursor stays on its text.
+  `--no-auto-reload`, or `auto-reload = no` in a `[settings]` section, turns it off.
+- A file opened by a relative name is saved where it was opened also after F10 `cd`; it was written to the new folder before.
 - Alt+Z starts the shell in the folder of the current file instead of the one Blite was started in, which is still used for a
   buffer without a file.
 - Numbers too large for an `int` in `--tab-width`, `+N` and F10 `goto_line` are rejected instead of wrapping around.

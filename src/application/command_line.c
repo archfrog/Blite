@@ -38,6 +38,7 @@ const char *const command_line_usage =
     "  --use-tabs             insert tab characters, not spaces (default on)\n"
     "  --auto-indent          indent a new line as the one above (default on)\n"
     "  --backups              keep the old version of a saved file as .bak (default on)\n"
+    "  --auto-reload          read files changed by other programs again (default on)\n"
     "  --strip-trailing       remove trailing whitespace when saving (default off;\n"
     "                         Markdown, diff and patch files keep theirs)\n"
     "  --syntax-coloring      color the text by its syntax (default on)\n"
@@ -170,6 +171,7 @@ static int parse_switch(EditorSettings *settings, const char *argument)
         { "use-tabs", &settings->use_tabs },
         { "auto-indent", &settings->auto_indent },
         { "backups", &settings->create_backups },
+        { "auto-reload", &settings->auto_reload },
         { "strip-trailing", &settings->strip_trailing },
         { "syntax-coloring", &settings->syntax_coloring },
         { "borders", &settings->show_borders },
