@@ -216,6 +216,26 @@ static void delete_file(Editor *editor, const char *argument)
     status_bar_show(&editor->status, "File deleted.");
 }
 
+/* Changes the current buffer's line endings ("lf", "crlf" or "cr"); without an argument, only shows them. */
+static void set_line_ending(Editor *editor, const char *argument)
+{
+    Document *document = editor_current_document(editor);
+    if (argument[0] != '\0')
+    {
+        LineEnding line_ending;
+        if (!line_ending_parse(argument, &line_ending))
+        {
+            status_bar_show_error(&editor->status, "Line endings are lf, crlf or cr.");
+            return;
+        }
+        document_set_line_ending(document, line_ending);
+        document_mark_modified(document);
+    }
+    char message[32];
+    snprintf(message, sizeof(message), "Line endings: %s.", line_ending_name(document_line_ending(document)));
+    status_bar_show(&editor->status, message);
+}
+
 static void set_syntax(Editor *editor, const char *argument)
 {
     SyntaxHighlighter *highlighter = editor->highlighter;
@@ -399,9 +419,12 @@ static void run(Editor *editor, const char *command, const char *argument)
     }
     else if (strcmp(command, "crlf") == 0)
     {
-        document_set_crlf(document, on_off(argument, document_uses_crlf(document)));
-        document_mark_modified(document);
-        status_bar_show(&editor->status, document_uses_crlf(document) ? "Line endings: CRLF." : "Line endings: LF.");
+        int crlf = on_off(argument, document_line_ending(document) == LINE_ENDING_CRLF);
+        set_line_ending(editor, line_ending_name(crlf ? LINE_ENDING_CRLF : LINE_ENDING_LF));
+    }
+    else if (strcmp(command, "line_ending") == 0)
+    {
+        set_line_ending(editor, argument);
     }
     else if (strcmp(command, "syntax") == 0)
     {

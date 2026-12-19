@@ -18,7 +18,7 @@ struct Document
     int line_capacity;
     char *file_name;
     char *full_path;
-    int uses_crlf;
+    LineEnding line_ending;
     int is_latin1;
     int has_byte_order_mark;
     int missing_final_newline;
@@ -34,15 +34,6 @@ struct Document
     int backup_done;
     HighlightState highlight;
 };
-
-int document_default_crlf(void)
-{
-#ifdef _WIN32
-    return 1;
-#else
-    return 0;
-#endif
-}
 
 static void reserve_lines(Document *document, int count)
 {
@@ -86,7 +77,7 @@ Document *document_new(DocumentHost *host, int tab_width, int use_tabs)
     document->history = undo_history_new();
     document->tab_width = tab_width;
     document->use_tabs = use_tabs;
-    document->uses_crlf = document_default_crlf();
+    document->line_ending = line_ending_default();
     document->file_name = mem_strdup("");
     document->full_path = mem_strdup("");
     highlight_state_init(&document->highlight);
@@ -148,14 +139,14 @@ void document_rename(Document *document, const char *file_name)
     document->full_path = file_name[0] == '\0' ? mem_strdup("") : fs_full_path(file_name);
 }
 
-int document_uses_crlf(const Document *document)
+LineEnding document_line_ending(const Document *document)
 {
-    return document->uses_crlf;
+    return document->line_ending;
 }
 
-void document_set_crlf(Document *document, int crlf)
+void document_set_line_ending(Document *document, LineEnding line_ending)
 {
-    document->uses_crlf = crlf;
+    document->line_ending = line_ending;
 }
 
 int document_is_latin1(const Document *document)
@@ -577,28 +568,6 @@ void document_split_tab_at(Document *document, int line, int column)
 
 /* ---- files ---- */
 
-static int detect_crlf(const char *data, size_t length)
-{
-    int crlf_count = 0;
-    int lf_count = 0;
-    for (size_t i = 0; i < length; i++)
-    {
-        if (data[i] == '\n')
-        {
-            lf_count++;
-            if (i > 0 && data[i - 1] == '\r')
-            {
-                crlf_count++;
-            }
-        }
-    }
-    if (lf_count == 0)
-    {
-        return document_default_crlf();
-    }
-    return crlf_count > 0 && crlf_count * 2 >= lf_count;
-}
-
 int document_load(Document *document, const char *file_name, const char **error)
 {
     document_rename(document, file_name);
@@ -622,19 +591,20 @@ int document_load(Document *document, const char *file_name, const char **error)
     DecodedText decoded = file_codec_decode(data, length);
     document->is_latin1 = decoded.is_latin1;
     document->has_byte_order_mark = decoded.has_byte_order_mark;
-    document->uses_crlf = detect_crlf(data, length);
+    document->line_ending = line_ending_detect(data, length);
     free(data);
 
     remove_lines(document, 0, document->line_count);
+    int last_character = document->line_ending == LINE_ENDING_CR ? '\r' : '\n'; /* of a line ending */
     int start = 0;
     for (int i = 0; i <= decoded.length; i++)
     {
-        if (i == decoded.length || decoded.code_points[i] == '\n')
+        if (i == decoded.length || decoded.code_points[i] == last_character)
         {
             insert_empty_lines(document, document->line_count, 1);
             IntList *line = &document->lines[document->line_count - 1];
             int end = i;
-            if (document->uses_crlf && end > start && decoded.code_points[end - 1] == '\r')
+            if (document->line_ending == LINE_ENDING_CRLF && end > start && decoded.code_points[end - 1] == '\r')
             {
                 end--;
             }
@@ -656,7 +626,7 @@ int document_load(Document *document, const char *file_name, const char **error)
 
 void document_encode(const Document *document, const IntList *lines, int line_count, int final_line_ending, StringBuilder *output)
 {
-    file_codec_encode(lines, line_count, final_line_ending, document->uses_crlf, document->is_latin1,
+    file_codec_encode(lines, line_count, final_line_ending, document->line_ending, document->is_latin1,
                       document->has_byte_order_mark, output);
 }
 

@@ -36,7 +36,7 @@ DecodedText file_codec_decode(const char *data, size_t length)
     return decoded;
 }
 
-void file_codec_encode(const IntList *lines, int line_count, int final_line_ending, int crlf, int latin1,
+void file_codec_encode(const IntList *lines, int line_count, int final_line_ending, LineEnding line_ending, int latin1,
                        int byte_order_mark, StringBuilder *output)
 {
     if (byte_order_mark)
@@ -60,7 +60,7 @@ void file_codec_encode(const IntList *lines, int line_count, int final_line_endi
         }
         if (i < line_count - 1 || final_line_ending)
         {
-            sb_append(output, crlf ? "\r\n" : "\n");
+            sb_append(output, line_ending_text(line_ending));
         }
     }
 }

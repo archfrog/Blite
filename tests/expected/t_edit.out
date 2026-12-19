@@ -34,3 +34,4 @@ ok kitty keyboard protocol
 ok block size
 ok trailing whitespace
 ok window title
+ok line endings

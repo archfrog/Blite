@@ -48,7 +48,7 @@ int status_bar_has_message(const StatusBar *status)
     return status->message[0] != '\0';
 }
 
-/* "UTF-8", "UTF-8 BOM" or "Latin-1", then "LF" or "CRLF". */
+/* "UTF-8", "UTF-8 BOM" or "Latin-1", then "LF", "CRLF" or "CR". */
 static void append_file_format(const Document *document, StringBuilder *output)
 {
     if (document_is_latin1(document))
@@ -59,7 +59,8 @@ static void append_file_format(const Document *document, StringBuilder *output)
     {
         sb_append(output, document_has_byte_order_mark(document) ? "UTF-8 BOM" : "UTF-8");
     }
-    sb_append(output, document_uses_crlf(document) ? " CRLF" : " LF");
+    sb_append_char(output, ' ');
+    sb_append(output, line_ending_name(document_line_ending(document)));
 }
 
 /*

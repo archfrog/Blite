@@ -46,6 +46,8 @@
   ones that fit, with `…` in between.
 - Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown
   and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
+- Files with CR line endings (classic Mac OS) are read and written as such instead of showing as one long line; the status line
+  and Alt+F say `CR`. F10 `line_ending [lf|crlf|cr]` shows or changes a buffer's line endings.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off

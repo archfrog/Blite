@@ -167,8 +167,8 @@ void files_display_file_name(void *context)
     {
         sb_append_char(&text, '*');
     }
-    sb_append_format(&text, "  (%d lines, %s, %s", document_line_count(document), document_uses_crlf(document) ? "CRLF" : "LF",
-                     document_is_latin1(document) ? "Latin-1" : "UTF-8");
+    sb_append_format(&text, "  (%d lines, %s, %s", document_line_count(document),
+                     line_ending_name(document_line_ending(document)), document_is_latin1(document) ? "Latin-1" : "UTF-8");
     if (document_has_byte_order_mark(document))
     {
         sb_append(&text, ", BOM");
@@ -388,6 +388,7 @@ static int read_text(FileCommands *commands, const char *name, IntList *text)
         return 0;
     }
     DecodedText decoded = file_codec_decode(data, length);
+    LineEnding line_ending = line_ending_detect(data, length);
     free(data);
     for (int i = 0; i < decoded.length; i++)
     {
@@ -395,7 +396,8 @@ static int read_text(FileCommands *commands, const char *name, IntList *text)
         {
             continue;
         }
-        intlist_add(text, decoded.code_points[i]);
+        int is_cr_ending = line_ending == LINE_ENDING_CR && decoded.code_points[i] == '\r';
+        intlist_add(text, is_cr_ending ? '\n' : decoded.code_points[i]);
     }
     free(decoded.code_points);
     return 1;

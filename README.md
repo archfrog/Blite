@@ -254,7 +254,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `configuration/` | `config_file` (reading `blite.cfg` and finding `.blite.cfg`), `user_folder` (`~/.config/blite`), `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
 | `core/` | `editor` (owns everything, main loop, key dispatch), `document_list`, `wildcards`, `file_names` |
 | `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands`, `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
-| `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, positions and marks |
+| `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, `line_ending`, positions and marks |
 | `tiling/` | `editor_window`, `tile_node` (the split tree), `window_manager` |
 | `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
 | `editing/` | `marked_block`, `scrap`, `bookmark_table`, `keymap` |
@@ -293,7 +293,7 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
 * **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `autoindent`, `toupper`, `tolower`, `swap_anchor`, `goto_line`,
-  `edit_file`, `cd`, `del`, `crlf`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
+  `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
 
 ## Syntax coloring
 
@@ -323,8 +323,8 @@ The colors nano's files ask for are adjusted to the theme so they stay readable 
 ## Files and Unicode
 
 Files are read as UTF-8, including combining marks, and double-width CJK and emoji are laid out correctly. A file that is not valid
-UTF-8 is treated as Latin-1 and written back byte for byte. Line endings (LF or CRLF), a UTF-8 BOM and a missing final newline are
-all preserved.
+UTF-8 is treated as Latin-1 and written back byte for byte. Line endings (LF, CRLF or CR), a UTF-8 BOM and a missing final newline
+are all preserved. A file is read as CR only if it has no LF at all.
 
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `-s` or
 `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
@@ -335,8 +335,8 @@ shows no path). A path too long for the window keeps its first folder and as man
 `/home/…/src/main.c`.
 
 Next to the cursor position, the status line shows an asterisk when the current buffer is modified, its encoding (`UTF-8`,
-`UTF-8 BOM` or `Latin-1`) and its line endings (`LF` or `CRLF`). F10 `crlf on` or `crlf off` changes the line endings of the
-current buffer.
+`UTF-8 BOM` or `Latin-1`) and its line endings (`LF`, `CRLF` or `CR`). F10 `line_ending lf`, `line_ending crlf` or
+`line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).
 
 While a block is marked, the status line also shows its size: the number of characters for an Alt+M or Alt+A block (a line ending
 counts as one), the number of lines for an Alt+L block, and lines x columns for an Alt+C block (`5 x 12`).

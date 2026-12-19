@@ -7,6 +7,7 @@
 #include "foundation/int_list.h"
 #include "foundation/string_builder.h"
 #include "highlighting/highlight_state.h"
+#include "line_ending.h"
 #include "mark.h"
 #include "text_position.h"
 
@@ -19,7 +20,6 @@ typedef struct Document Document;
 
 Document *document_new(DocumentHost *host, int tab_width, int use_tabs);
 void document_free(Document *document);
-int document_default_crlf(void);
 
 int document_line_count(const Document *document);
 const IntList *document_line(const Document *document, int index);
@@ -32,8 +32,8 @@ const char *document_full_path(const Document *document);
 const char *document_display_name(const Document *document);
 void document_rename(Document *document, const char *file_name);
 
-int document_uses_crlf(const Document *document);
-void document_set_crlf(Document *document, int crlf);
+LineEnding document_line_ending(const Document *document);
+void document_set_line_ending(Document *document, LineEnding line_ending);
 int document_is_latin1(const Document *document);
 int document_has_byte_order_mark(const Document *document);
 int document_is_new(const Document *document);

@@ -140,3 +140,32 @@ assert title(9) == '…in.c', title(9)
 assert title(40, args=[]) == '', title(40, args=[])  # no file
 assert title(40, args=[], keys=['x']) == '*', title(40, args=[], keys=['x'])
 print("ok window title")
+
+# Line endings: a file with CRs and no LF has CR line ends; all kinds are written back as they were.
+def line_endings(data, keys=[]):
+    open(d+'/e.txt','wb').write(data)
+    e = Ed(['-b','e.txt'], cwd=d)
+    e.send(*keys)
+    lines, status = [e.line(1), e.line(2)], e.status()
+    e.send(alt('w'))
+    e.close()
+    return lines, status, open(d+'/e.txt','rb').read()
+def f10(command): return ['\x1b[21~', command, 'enter']
+lines, status, written = line_endings(b'one\rtwo\r')
+assert lines == ['one', 'two'] and ' CR  Line:' in status and written == b'one\rtwo\r', (lines, status, written)
+assert line_endings(b'one\rtwo', keys=['X'])[2] == b'Xone\rtwo'  # no final line end
+assert line_endings(b'caf\xe9\r\r', keys=['X'])[2] == b'Xcaf\xe9\r\r'  # Latin-1, an empty last line
+for data in (b'one\rtwo\n', b'one\r\ntwo\r\n', b'a\rb\r\nc\r\n', b''):  # stray CRs stay characters
+    lines, status, written = line_endings(data)
+    assert written == data and ' CR  Line:' not in status, (data, status, written)
+for name, ending in (('lf', b'\n'), ('crlf', b'\r\n'), ('CR', b'\r')):
+    lines, status, written = line_endings(b'one\rtwo\r', keys=f10('line_ending ' + name))
+    assert 'Line endings: ' + name.upper() + '.' in status and written == b'one' + ending + b'two' + ending, (status, written)
+assert line_endings(b'a\rb\r', keys=f10('crlf on'))[2] == b'a\r\nb\r\n'
+assert line_endings(b'a\rb\r', keys=f10('crlf off'))[2] == b'a\nb\n'
+lines, status, written = line_endings(b'a\rb\r', keys=f10('line_ending'))
+assert 'Line endings: CR.' in status and '* ' not in status and written == b'a\rb\r', status  # only shown, not modified
+assert 'lf, crlf or cr' in line_endings(b'a\n', keys=f10('line_ending mac'))[1]
+open(d+'/cr.txt','wb').write(b'in1\rin2\r')
+assert line_endings(b'x\n', keys=[alt('r'), 'cr.txt', 'enter'])[2] == b'in1\nin2\nx\n'  # Alt+R converts
+print("ok line endings")
