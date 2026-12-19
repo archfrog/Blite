@@ -6,6 +6,7 @@
 #include "characters/character_class.h"
 #include "characters/display_width.h"
 #include "command_group.h"
+#include "editing/word_stops.h"
 #include "foundation/memory.h"
 
 CursorCommands *cursor_commands_new(Editor *editor)
@@ -259,26 +260,13 @@ void cursor_next_word(void *context)
 {
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
+    int last_line = document_line_count(document) - 1;
     int line = window->cursor_line;
-    int index = document_locate(document, line, window->cursor_column).index;
-    const IntList *text = document_line(document, line);
-    while (index < text->length && character_is_word(text->data[index]))
+    int index = word_stops_next(document_line(document, line), document_locate(document, line, window->cursor_column).index);
+    while (index >= document_line(document, line)->length && line < last_line)
     {
-        index++;
-    }
-    for (;;)
-    {
-        text = document_line(document, line);
-        while (index < text->length && !character_is_word(text->data[index]))
-        {
-            index++;
-        }
-        if (index < text->length || line == document_line_count(document) - 1)
-        {
-            break;
-        }
         line++;
-        index = 0;
+        index = word_stops_first(document_line(document, line), 0);
     }
     editor_window_move_to_index(window, line, index);
 }
@@ -288,27 +276,14 @@ void cursor_previous_word(void *context)
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
-    int index = editor_window_cursor_index(window);
-    for (;;)
+    int index = word_stops_previous(document_line(document, line), editor_window_cursor_index(window));
+    while (index < 0 && line > 0)
     {
-        const IntList *text = document_line(document, line);
-        while (index > 0 && !character_is_word(text->data[index - 1]))
-        {
-            index--;
-        }
-        if (index > 0 || line == 0)
-        {
-            break;
-        }
         line--;
-        index = document_line(document, line)->length;
+        const IntList *text = document_line(document, line);
+        index = word_stops_previous(text, text->length);
     }
-    const IntList *word_line = document_line(document, line);
-    while (index > 0 && character_is_word(word_line->data[index - 1]))
-    {
-        index--;
-    }
-    editor_window_move_to_index(window, line, index);
+    editor_window_move_to_index(window, line, maximum(0, index));
 }
 
 void cursor_go_to_line(void *context)

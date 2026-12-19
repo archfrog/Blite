@@ -5,6 +5,8 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace also stop at punctuation, as in BRIEF; before, they skipped it. The same
+  character repeated, such as `==` or `----`, is one stop.
 - Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show-tabs = yes` in a `[settings]`
   section, or F10 `show_tabs on` (off by default).
 - F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked; with a column block by the text in its columns.

@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the eighteen `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the nineteen `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -152,6 +152,9 @@ Alt+H help text and README.md with it.
   every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default,
   `--strip-trailing`, `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or
   extension), where they mean something.
+- **Word stops** (`src/editing/word_stops.h`; Ctrl+Left/Right, Ctrl+Backspace, Alt+Backspace): words of letters, digits and `_`,
+  and every punctuation character, the same one repeated being one stop. It follows the one example in BRIEF's manual (page 39);
+  BRIEF varied it by language, Blite doesn't.
 - **Visible tabs** (`--show-tabs`, `show-tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
 - **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip-empty-lines`): off by

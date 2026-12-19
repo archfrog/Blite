@@ -352,7 +352,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, `line_ending`, positions and marks |
 | `tiling/` | `editor_window`, `tile_node` (the split tree), `window_manager` |
 | `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `window_borders`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
-| `editing/` | `marked_block`, `line_sorter`, `scrap`, `bookmark_table`, `keymap` |
+| `editing/` | `marked_block`, `line_sorter`, `word_stops`, `scrap`, `bookmark_table`, `keymap` |
 | `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
 | `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `syntax_title`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
@@ -396,6 +396,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder
   of the current file (type `exit` to return). The shell is `$SHELL` on Linux; on Windows it is the one Blite was started from,
   such as PowerShell, or else CMD.EXE.
+* **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every punctuation character; the same
+  character repeated, such as `==` or `----`, is one stop. Ctrl+Backspace and Alt+Backspace delete to the same stops.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `autoindent`, `toupper`, `tolower`, `sort`,
   `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`,
   `theme`, `colors` and `ruler`.

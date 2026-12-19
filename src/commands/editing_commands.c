@@ -6,6 +6,7 @@
 #include "characters/character_class.h"
 #include "characters/display_width.h"
 #include "command_group.h"
+#include "editing/word_stops.h"
 #include "foundation/memory.h"
 #include "indentation.h"
 #include "rendering/editor_renderer.h"
@@ -464,15 +465,8 @@ void editing_delete_previous_word(void *context)
     int line = window->cursor_line;
     const IntList *text = document_line(document, line);
     int end = editor_window_cursor_index(window);
-    int start = end;
-    while (start > 0 && !character_is_word(text->data[start - 1]))
-    {
-        start--;
-    }
-    while (start > 0 && character_is_word(text->data[start - 1]))
-    {
-        start--;
-    }
+    int stop = word_stops_previous(text, end);
+    int start = stop < 0 ? 0 : stop; /* only white space before the cursor: all of it */
     document_delete_range(document, line, start, line, end, NULL);
     window->cursor_column = document_column_of(document, line, start);
 }
@@ -493,16 +487,7 @@ void editing_delete_next_word(void *context)
         editing_delete(context);
         return;
     }
-    int end = start;
-    while (end < text->length && character_is_word(text->data[end]))
-    {
-        end++;
-    }
-    while (end < text->length && !character_is_word(text->data[end]))
-    {
-        end++;
-    }
-    document_delete_range(document, line, start, line, end, NULL);
+    document_delete_range(document, line, start, line, word_stops_next(text, start), NULL);
 }
 
 void editing_toggle_insert_mode(void *context)
