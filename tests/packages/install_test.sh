@@ -7,13 +7,14 @@ DEB="$(cd "$FOLDER" && ls blite_*_"$2".deb)"
 RPM="$(cd "$FOLDER" && ls blite-*."$3".rpm)"
 VERSION="$("$(dirname "$0")/../../tools/version.sh")"
 
-# try_in IMAGE INSTALL REMOVE
+# try_in IMAGE INSTALL REMOVE     (-ef: Fedora finds blite as /usr/sbin/blite, as /usr/sbin is a link to /usr/bin there)
 try_in()
 {
     echo "== $1"
     docker run --rm -v "$FOLDER:/packages:ro" "$1" sh -e -c "
         $2
-        test \"\$(command -v blite)\" = /usr/bin/blite
+        test -x /usr/bin/blite
+        test \"\$(command -v blite)\" -ef /usr/bin/blite
         blite -v
         blite -v | grep -q -F '$VERSION'
         blite --check-syntax | grep ' 0 unusable'
