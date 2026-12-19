@@ -3,7 +3,7 @@
 Blite is a small console editor for Linux and Windows. It uses the keymap of BRIEF 3.1 and supports multiple buffers, arbitrarily
 tiled windows, BRIEF's virtual cursor, UTF-8, syntax coloring and 256-color themes. There is no macro language.
 
-Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 330 KB.
+Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 360 KB.
 
 Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the Releases
 page. Each archive also holds the `nano-syntax` folder; keep it next to the executable.
@@ -250,7 +250,7 @@ files and session format (Blite 1.6's `.blite-session`; 1.7 changed both).
 
 Measured on the same Linux machine (x64), C# as Native AOT:
 
-| | C# 1.5.2 (AOT) | C |
+| | C# 1.5.2 (AOT) | C 1.6.1 |
 |---|---|---|
 | Linux x64 executable | 3.5 MB | 0.33 MB (static) |
 | Windows x64 executable | 12 MB (single file) | 0.33 MB |

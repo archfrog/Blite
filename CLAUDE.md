@@ -29,7 +29,7 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
 
 ## Build, test, check
 
-    make -j$(nproc)      # ./blite (gcc or clang; about 330 KB); plain -j has no limit, so don't use it
+    make -j$(nproc)      # ./blite (gcc or clang; about 410 KB, 360 KB stripped); plain -j has no limit, so don't use it
     make test            # regression tests (needs Python 3 + pyte, see below)
     make style           # brace-style check of src/
     make expected        # record new expected test output (only for intended changes)
