@@ -38,7 +38,7 @@ These features of BRIEF v3.1 are not supported:
 
 Blite also has features of its own:
 
-* Syntax coloring for more than 40 languages, with nano's syntax files or your own (see the complete list below)
+* Syntax coloring for more than 120 languages and file types, with nano's syntax files or your own (see the complete list below)
 * Color themes in 16 or 256 colors, and a vertical ruler
 * UTF-8, with double-width and combining characters; LF, CRLF and CR line endings are kept as they are
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
@@ -48,12 +48,25 @@ Blite also has features of its own:
 
 List of languages supported by the syntax coloring engine:
 
-$$CLAUDE$$
+Ada, Apache, AsciiDoc, Assembly, Autoconf, AWK, Beancount, Brainfuck, Brewfile, C and C++, C shell, C#, ChangeLog, Clojure, CMake,
+CoffeeScript, .conf files, Conky, Creole, CSS (with Sass and Less), CSV, Cython, D, Dockerfile, DOT (Graphviz), Ebuild (Gentoo),
+Elixir, email, .env, /etc/hosts, Expect*, F#, Fish, Fortran, GDScript (Godot), Gemini, Genie, Git commit messages, Git
+configuration, Git rebase lists, GLSL, Go, Gophermap, Groff, Groovy (Gradle), Guile (Scheme), Haml, Haskell, HCL (Terraform),
+HTML, i3, iCalendar, INI, .inputrc, Jade, Java, JavaScript, jrnl, JSON, JSX, Julia, Keymap, Kickstart, Kotlin, Ledger, Lisp (with
+Emacs Lisp), Lua, M3U playlists, Makefile, man pages, Markdown, MoonScript, MPD configuration, Mutt*, nano help, nanorc, nftables,
+Nginx, Nmap, Objective-C, OCaml, patch and diff files, PEG, Perl, Perl 6, PHP, pkg-config, PKGBUILD, PO (translations), Portage
+(Gentoo), POV-Ray, PowerShell, Privoxy, Prolog, .properties files, Pug, Puppet, Python, Rego (Open Policy Agent),
+reStructuredText, RPM spec, Ruby, Rust, Salt*, Scala, sed, Seed7, shell scripts, Sieve, Solidity, sources.list (apt), SPARQL, SQL,
+SubRip subtitles, SVN commit messages, Swift, Systemd, Tcl, TeX, Texinfo, TOML, TSX, TypeScript*, Vala, Verilog, VHDL, Vim,
+Windows batch files, X11-Basic, XML (with .csproj, .xaml and .vue), Xresources, YAML, Yum repositories, Zeek, Zig, Zsh.
+
+\* Chosen with F10, such as `syntax Salt`, because the file name is not enough (see [Syntax coloring](#syntax-coloring)).
+TypeScript files are otherwise colored as JavaScript.
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 360 KB.
 
 Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the Releases
-page. Each archive also holds the `nano-syntax` folder; keep it next to the executable.
+page. Each archive also holds the `nano-syntax` and `more-syntax` folders; keep them next to the executable.
 
 
 ## Running
@@ -261,10 +274,10 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
     git clone <this repository's URL> blite
     cd blite
     make -j$(nproc)          # builds ./blite, one job per processor core
-    sudo make install        # /usr/local/bin/blite + /usr/local/share/blite/nano-syntax
+    sudo make install        # /usr/local/bin/blite + the syntax files in /usr/local/share/blite
     make install PREFIX=~/.local     # or just for you
 
-Blite finds the bundled nano syntax files next to the executable (`nano-syntax/`) or in `../share/blite/nano-syntax`, so both a
+Blite finds the bundled syntax files (`nano-syntax/` and `more-syntax/`) next to the executable or in `../share/blite`, so both a
 plain copy and `make install` work.
 
 **Cross-compiling** uses `zig cc` (`pip install ziglang`, or a zig from your package manager: `make ZIG="zig cc" ...`):
@@ -389,6 +402,11 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   in the `nano-syntax` folder. Keep that folder next to `blite` / `blite.exe` (or, on Linux, in
   `/usr/local/share/blite/nano-syntax` when Blite is in `/usr/local/bin`). On Linux the installed nano's own files in
   `/usr/share/nano` are used first, so they match your system's nano.
+* **More languages** come in the `more-syntax` folder, which belongs next to `nano-syntax`: AsciiDoc, Clojure, CSV, D, Dockerfile,
+  Elixir, F#, Fish, GLSL, Groovy/Gradle, HCL/Terraform, INI, Julia, Kotlin, Lisp, nginx, PKGBUILD, Prolog, Puppet,
+  reStructuredText, Sass, Scala, Solidity, Swift, systemd, TOML, Vala, Verilog, VHDL, Vim, Zig, Git commit messages and many
+  others. They are only used for files that the syntaxes above don't know. A few share their file name ending with another
+  language, or have none, and must be chosen with F10: `syntax Salt`, `syntax EXPECT`, `syntax Mutt` and `syntax typescript`.
 * **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
   `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where Blite 1.6 looked), take priority over everything else. To
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
@@ -469,8 +487,9 @@ the shape stays the same.
 
 Blite is released under the BSD 3-Clause License; see `LICENSE`.
 
-The `nano-syntax` folder is not part of that: it holds GNU nano's syntax files, which are licensed under the GNU General Public
-License, version 3 or later (see below). They are separate data files that Blite reads when it runs; they are not compiled into it.
+The `nano-syntax` and `more-syntax` folders are not part of that: they hold syntax files by others, which are licensed under the
+GNU General Public License, version 3 or later (see below). They are separate data files that Blite reads when it runs; they are
+not compiled into it.
 
 ## Credits
 
@@ -482,6 +501,18 @@ ChatGPT and Claude Sonnet 5.5.  v1.6.1 of this editor is the result of perhaps 1
 of corrections and lots of enhancement requests from me.  Claude wrote roughly 50,000 lines of code in Go, C#, and C99 without
 breaking a sweat, and my testing of the Linux (x64/ARM64) and Windows (x64/ARM64) binaries turned up only a handful of bugs, mostly
 in situations Claude couldn't try itself: a real Windows console, an SSH session, and a buffer list with over a hundred files.
+
+### Improved Nano Syntax Highlighting Files
+
+The `more-syntax` folder holds 96 files from this collection (<https://github.com/galenguyer/nano-syntax-highlighting>, version
+2026.12.01), unchanged. Galen Guyer maintains it; Anthony Scopatz started it in 2010 (<https://github.com/scopatz/nanorc>), and at
+least a hundred people have contributed. Its copyright notice:
+
+    Copyright (C) 2022+ Galen Guyer
+    Copyright (C) 2014+ Anthony Scopatz et al.
+
+It is distributed under the **GNU General Public License, version 3 or later**; some files name other authors and compatible
+licenses. `more-syntax/README.txt` says which files were left out, and why. Thanks to all of them.
 
 ### GNU nano
 

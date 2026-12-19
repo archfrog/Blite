@@ -4,7 +4,7 @@
 #   make linux-x64    static Linux x64 build with zig cc (runs on any distribution)
 #   make linux-arm64  static Linux ARM64 build with zig cc
 #   make release      all four release builds in dist/
-#   make install      install ./blite and nano-syntax under PREFIX (default /usr/local)
+#   make install      install ./blite and the syntax files under PREFIX (default /usr/local)
 #   make test         run the regression tests against ./blite (needs Python 3 and pyte)
 #   make expected     record the tests' expected output after an intended change
 #   make style        check the brace style of the C source
@@ -58,7 +58,7 @@ release: linux-x64 linux-arm64 windows
 install: blite
 	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/blite
 	install -m 755 blite $(DESTDIR)$(PREFIX)/bin/blite
-	cp -r nano-syntax $(DESTDIR)$(PREFIX)/share/blite/
+	cp -r nano-syntax more-syntax $(DESTDIR)$(PREFIX)/share/blite/
 
 test: blite
 	tests/run_suites.sh $(CURDIR)/blite

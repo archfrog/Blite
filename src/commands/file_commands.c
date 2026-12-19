@@ -225,9 +225,9 @@ static int ends_with_ignoring_case(const char *text, const char *suffix)
  */
 static int keeps_trailing_whitespace(Document *document)
 {
-    static const char *const syntaxes[] = { "markdown", "patch" };
+    static const char *const syntaxes[] = { "markdown", "Markdown", "patch" };
     static const char *const extensions[] = {
-        ".md", ".mkd", ".mkdn", ".markdown", ".diff", ".patch", ".debdiff", ".rej",
+        ".md", ".mkd", ".mkdn", ".mdown", ".mdx", ".markdown", ".diff", ".patch", ".debdiff", ".rej",
     };
     const SyntaxDefinition *syntax = document_highlight(document)->syntax;
     for (size_t i = 0; syntax != NULL && i < sizeof syntaxes / sizeof syntaxes[0]; i++)

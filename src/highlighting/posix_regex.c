@@ -17,7 +17,8 @@ Regex *posix_regex_compile(const char *pattern, int ignore_case)
     return regex;
 }
 
-static void convert_escape(char escaped, StringBuilder *output)
+/* `next` is the text after the escaped letter. */
+static void convert_escape(char escaped, const char *next, StringBuilder *output)
 {
     if (escaped == '<' || escaped == '>')
     {
@@ -37,6 +38,11 @@ static void convert_escape(char escaped, StringBuilder *output)
     if (escaped >= '0' && escaped <= '9')
     {
         sb_append_char(output, '\\'); /* back-reference */
+        sb_append_char(output, escaped);
+        return;
+    }
+    if (escaped == 'x' && !(isxdigit((unsigned char)next[0]) && isxdigit((unsigned char)next[1])))
+    {
         sb_append_char(output, escaped);
         return;
     }
@@ -187,7 +193,7 @@ char *posix_regex_convert(const char *pattern)
         }
         else if (c == '\\' && i + 1 < length)
         {
-            convert_escape(pattern[i + 1], &output);
+            convert_escape(pattern[i + 1], pattern + i + 2, &output);
             i += 2;
         }
         else if (c == '[')

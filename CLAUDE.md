@@ -196,8 +196,8 @@ Alt+H help text and README.md with it.
 
 Details are in `.claude/rules/syntax-and-nano.md` and `.claude/rules/regex-engine.md`, which load when you work on the matching
 files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.4's syntax files (GPL-3) and must stay that way, with no local
-additions; the built-in syntaxes are Blite's own; and `src/regex/` is Blite's own engine, whose results must stay identical to
-.NET's (`tests/regex/run.sh .`).
+additions; `more-syntax/` is an unmodified selection from another collection (GPL-3), read last; the built-in syntaxes are Blite's
+own; and `src/regex/` is Blite's own engine, whose results must stay identical to .NET's (`tests/regex/run.sh .`).
 
 ## Releases
 
@@ -212,9 +212,9 @@ Don't push, tag or publish without Mikael asking for it.
 
 ## Licensing
 
-Blite's own files are BSD 3-Clause (`LICENSE`, copyright Mikael Egevig). `nano-syntax/` is GPL-3 (GNU nano's), distributed
-alongside as data that Blite reads at run time, never compiled in. README.md credits nano and its authors; keep that section
-accurate when nano-syntax changes.
+Blite's own files are BSD 3-Clause (`LICENSE`, copyright Mikael Egevig). `nano-syntax/` (GNU nano's) and `more-syntax/`
+(Galen Guyer's collection) are GPL-3, distributed alongside as data that Blite reads at run time, never compiled in. README.md
+credits both and their authors; keep those sections accurate when the folders change.
 
 ## Where things are
 

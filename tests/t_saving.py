@@ -41,6 +41,7 @@ assert saved('S.MARKDOWN', trailing, args=['--strip-trailing']) == trailing
 assert saved('s.patch', b' a\n \n+b \n', args=['--strip-trailing']) == b' a\n \n+b \n'
 assert saved('s.diff', b' a\n \n', args=['--strip-trailing']) == b' a\n \n'
 assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n') == stripped
+assert saved('s.mdx', trailing, cfg='[settings]\nstrip-trailing = yes\n') == trailing
 assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n', args=['--no-strip-trailing']) == trailing
 os.remove(d+'/.blite.cfg')
 # Undo after saving brings the whitespace back into the buffer, which is then modified.

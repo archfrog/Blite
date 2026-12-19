@@ -9,8 +9,9 @@
 /*
  * All known languages, read from nanorc-format definitions: the user's
  * folder first, then the built-in set, then (on Linux) the installed nano's
- * own files, then the copy of nano's files that comes with Blite
- * ("nano-syntax" next to the executable). The first definition of a name wins.
+ * own files, then the copies of nano's files and of a larger collection that
+ * come with Blite ("nano-syntax" and "more-syntax" next to the executable).
+ * The first definition of a name wins, and the first one that fits a file.
  */
 typedef struct SyntaxLibrary SyntaxLibrary;
 

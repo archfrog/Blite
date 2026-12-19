@@ -68,6 +68,22 @@ for options in (['--colors','16'], ['--colors','256'], ['--colors','16','--theme
     assert len(set.union(*kinds.values())) == len(kinds) == 8, (options, kinds)
     e.close()
 
+# Files known from the more-syntax folder, also where one pattern there is more general than another ("nginx.conf" and "x.conf");
+# and files that it must not take.
+for name, syntax in {'Cargo.toml': 'TOML', 'Dockerfile': 'Dockerfile', 'a.kt': 'Kotlin', 'nginx.conf': 'Nginx', 'x.conf': 'Conf', 'a.csv': 'CSV',
+                     'COMMIT_EDITMSG': 'Git commit', '.env': '.env', '.zshenv': 'Zsh', 'a.rst': 'reStructuredText', 'a.mdx': 'Markdown',
+                     'a.cs': 'C#', 'a.py': 'Python', 'a.ino': 'C'}.items():
+    open(d+'/'+name,'w').write('x\n'); e = Ed(['--no-restore', name], cwd=d, cols=160, rows=8)
+    assert e.status().split('for help.')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
+os.makedirs(d+'/bible cls', exist_ok=True); open(d+'/bible cls/notes.txt','w').write('x\n')
+e = Ed(['--no-restore', 'bible cls/notes.txt'], cwd=d, cols=160, rows=8); assert e.status().split('for help.')[1].split()[0] == 'UTF-8', e.status(); e.close()
+
+# Those that share their file name ending with another language are chosen by name.
+e = Ed(['--no-restore', 'a.cs'], cwd=d, cols=160, rows=8)
+for name, title in {'Salt': 'Salt', 'EXPECT': 'Expect', 'Mutt': 'Mutt', 'typescript': 'TypeScript'}.items():
+    e.send('f10'); e.type('syntax ' + name); e.send('enter'); assert e.status().split('UTF-8')[0].split()[-1] == title, (name, e.status())
+e.close()
+
 # Python strings: only the strings are colored as such, not the text between two of them. Each line is followed by a mask with "s"
 # under the characters of strings.
 python = [
