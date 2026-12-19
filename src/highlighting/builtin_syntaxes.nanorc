@@ -38,6 +38,41 @@ color cyan "^(?:[^"'/]|/[^/"'*]|/$|/\*.*?\*/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'
 color cyan start="\G(?:[^"'/]|/[^/"'*]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?(?P<paint>/\*)" end="\*/"
 color brightwhite,red "\<(TODO|FIXME|XXX)\>"
 
+syntax typescript "\.[cm]?ts$"
+header "^#!.*/(env +(-S +)?)?(ts-node|tsx|deno)([[:blank:]]|$)"
+routine "^[[:blank:]]*(?:(?:export|default|declare|async)[[:blank:]]+)*function[[:blank:]]*\*?[[:blank:]]*(?P<name>[[:alpha:]_$][[:word:]$]*)"
+routine "^[[:blank:]]*(?:(?:export|default|declare|abstract|const)[[:blank:]]+)*(?:class|interface|enum|namespace)[[:blank:]]+(?P<name>[[:alpha:]_$][[:word:]$.]*)"
+routine "^(?:export[[:blank:]]+)?(?:const|let|var)[[:blank:]]+(?P<name>[[:alpha:]_$][[:word:]$]*)(?:[[:blank:]]*:.*?)?[[:blank:]]*=[[:blank:]]*(?:async[[:blank:]]+)?(?:function\>|[[:alpha:]_$][[:word:]$]*[[:blank:]]*=>|(?:<.*>)?\((?:[^()]|\([^()]*\))*\)[^=]*=>)"
+routine "^[[:blank:]]+(?:(?:public|private|protected|static|abstract|override|async|readonly|get|set)[[:blank:]]+)*\*?[[:blank:]]*(?!(?:if|for|while|switch|catch|with|return|function|super|await|new|typeof)\>)(?P<name>#?[[:alpha:]_$][[:word:]$]*)\??[[:blank:]]*(?:<[^()]*>)?\((?:[^()]|\([^()]*\))*\)[[:blank:]]*(?::(?!.*=>[[:blank:]]*\{[[:blank:]]*$).*)?\{"
+routine "^[[:blank:]]+(?:(?:(?:public|private|protected|static|abstract|override|async|readonly|get|set)[[:blank:]]+)+\*?[[:blank:]]*|(?=constructor\>))(?P<name>#?[[:alpha:]_$][[:word:]$]*)\??[[:blank:]]*(?:<[^()]*>)?\((?:.*;|[^()]*)[[:blank:]]*$"
+color brightgreen "(?<![^.]\.)\<(any|bigint|boolean|never|number|object|string|symbol|unknown|void)\>"
+color brightgreen "(?<![^.]\.)\<(Array|Awaited|Date|Error|Exclude|Extract|Map|NonNullable|Omit|Parameters|Partial|Pick|Promise|Readonly|ReadonlyArray|Record|RegExp|Required|ReturnType|Set|WeakMap|WeakSet)\>"
+color brightgreen "(?<![^.]\.)\<(class|enum|interface|namespace)\>"
+color brightgreen "(?:^|[[:blank:]])(?P<paint>type)[[:blank:]]+[[:alpha:]_${*]"
+color brightgreen "\<declare[[:blank:]]+(?P<paint>module|global)\>"
+color brightwhite "(?<![^.]\.)\<(await|break|case|catch|continue|debugger|default|do|else|finally|for|if|of|return|super|switch|this|throw|try|while|with|yield)\>"
+color sky "(?<![^.]\.)\<(abstract|async|const|constructor|declare|export|extends|function|implements|import|let|override|private|protected|public|readonly|static|using|var)\>"
+color sky "(?<![^.]\.)\<(?P<paint>accessor|get|set)[[:blank:]]+[[:alpha:]_$#[]"
+color sky "\<(?P<paint>from)[[:blank:]]*["']"
+color tawny "(?<![^.]\.)\<(as|asserts|delete|in|infer|instanceof|is|keyof|new|satisfies|typeof)\>"
+color brightmagenta "(?<![^.]\.)\<(true|false|null|undefined|NaN|Infinity)\>"
+color brightmagenta "\<(0[xX][[:xdigit:]_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?)n?\>"
+color brightred "(?:^|[[:blank:](,])(?P<paint>@[[:alpha:]_$][[:word:]$.]*)"
+# One pattern for the strings and regular expressions on a line: matched from left to right, so a quote inside one of them, or in a
+# comment, never starts another. A "/" starts a regular expression only where a value can start; elsewhere it divides.
+color brightyellow "//.*|/\*.*?\*/|(?:(?:[(,=:;!&|?{[]|\<return\>)[[:blank:]]*(?=/)|(?=["'`]))(?P<paint>"(?:\\.|[^"\])*"|'(?:\\.|[^'\])*'|`(?:\\.|\$\{(?:`(?:\\.|[^`\])*`|\{[^{}]*\}|[^`{}])*\}|[^`\])*`|/(?![/*])(?:\\.|\[(?:\\.|[^]\])*\]|[^/\[])+/[[:alpha:]]*)"
+color cyan "^(?>[(,=:;!&|?{[][[:blank:]]*/(?![/*])(?:\\.|\[(?:\\.|[^]\])*\]|[^/\[])+/|"(?:\\.|[^"\])*"|'(?:\\.|[^'\])*'|`(?:\\.|\$\{(?:`(?:\\.|[^`\])*`|\{[^{}]*\}|[^`{}])*\}|[^`\])*`|/\*.*?\*/|[^"'/`]|/[^/*])*?(?P<paint>//.*)"
+# A comment on the line where a template string of several lines ends (an odd number of "`"). On the line where one starts, the
+# rule for those paints over it.
+color cyan "^(?=(?:[^`]*`[^`]*`)*[^`]*`[^`]*$)(?:\\.|[^`\])*`(?>[(,=:;!&|?{[][[:blank:]]*/(?![/*])(?:\\.|\[(?:\\.|[^]\])*\]|[^/\[])+/|"(?:\\.|[^"\])*"|'(?:\\.|[^'\])*'|`(?:\\.|\$\{(?:`(?:\\.|[^`\])*`|\{[^{}]*\}|[^`{}])*\}|[^`\])*`|/\*.*?\*/|[^"'/`]|/[^/*])*?(?P<paint>//.*)"
+color cyan "^#!.*"
+# Template strings of several lines come after the "//" comments, as they often hold addresses, and before the "/*" comments,
+# which often hold quoted names.
+color brightyellow start="\G(?>[(,=:;!&|?{[][[:blank:]]*/(?![/*])(?:\\.|\[(?:\\.|[^]\])*\]|[^/\[])+/|"(?:\\.|[^"\])*"|'(?:\\.|[^'\])*'|`(?:\\.|\$\{(?:`(?:\\.|[^`\])*`|\{[^{}]*\}|[^`{}])*\}|[^`\])*`|/\*.*?\*/|[^"'/`]|/[^/*])*?(?P<paint>`)" end="\G(?:\\.|[^`\])*`"
+color brightmagenta "(?:^|[[:blank:];,)}])//.*|(?P<paint>\$\{(?:[^{}`]|\{[^{}]*\})*\})"
+color cyan start="\G(?>[(,=:;!&|?{[][[:blank:]]*/(?![/*])(?:\\.|\[(?:\\.|[^]\])*\]|[^/\[])+/|"(?:\\.|[^"\])*"|'(?:\\.|[^'\])*'|`(?:\\.|\$\{(?:`(?:\\.|[^`\])*`|\{[^{}]*\}|[^`{}])*\}|[^`\])*`|[^"'/`]|/[^/*])*?(?P<paint>/\*)" end="\*/"
+color brightwhite,red "\<(TODO|FIXME|XXX|HACK)\>"
+
 syntax go "\.go$"
 routine "^func[[:blank:]]+(?:\([^)]*\)[[:blank:]]*)?(?P<name>[[:word:]]+)"
 routine "^type[[:blank:]]+(?P<name>[[:word:]]+)[[:blank:]]+(?:struct|interface)"

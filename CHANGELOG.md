@@ -82,8 +82,8 @@
   and Alt+F say `CR`. F10 `line_ending [lf|crlf|cr]` shows or changes a buffer's line endings.
 - C#: keywords have three colors instead of one: white for statements, light blue for declarations such as `public` and `static`,
   and golden brown for operators and queries such as `new` and `from`.
-- The bundled syntax files are now those of GNU nano 9.4 (from 9.2): TypeScript files (`.ts`) are colored as JavaScript, and
-  nano's own configuration files know its new options.
+- A built-in syntax for TypeScript (`.ts`, `.mts`, `.cts`), with Ctrl+G; it knows template strings and regular expressions.
+- The bundled syntax files are now those of GNU nano 9.4 (from 9.2): nano's own configuration files know its new options.
 - Syntax coloring for some 80 more languages and file types, such as Kotlin, Swift, TOML, Dockerfile, nginx and Verilog, in the new
   folder `more-syntax`: a selection from Galen Guyer's collection <https://github.com/galenguyer/nano-syntax-highlighting>.
 

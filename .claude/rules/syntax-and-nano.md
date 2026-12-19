@@ -11,9 +11,9 @@ paths:
 
 - Blite reads nano's `.nanorc` format. The order of loading: the user's folder (`~/.config/blite/syntax` or
   `%APPDATA%\blite\syntax`), the built-in syntaxes, then on Linux `/usr/share/nano` and `/usr/local/share/nano` (+ `extra`), then
-  the bundled `nano-syntax/` next to the executable (+ `extra`), then `../share/blite/nano-syntax`, and
-  last `more-syntax/` in the same two places. All of them are read at every start: with 149 syntaxes it takes 2-3 ms, so loading on
-  demand was measured and found not worth it.
+  the bundled `nano-syntax/` next to the executable (+ `extra`), then `../share/blite/nano-syntax`, and last `more-syntax/` in the
+  same two places. All of them are read at every start: with about 150 syntaxes it takes 2-3 ms, so loading on demand was measured
+  and found not worth it.
 - `nano-syntax/` holds **GNU nano 9.4's syntax files, unchanged** (the `syntax` folder of nano's own release), with nano's
   `COPYING` (GPL-3) and a `README.txt`. Keep it a coherent, unmodified copy of one nano release so updating stays simple: no local
   additions (for example, nano 9.x removed `elisp.nanorc` upstream and Mikael decided not to add it back). The one exception is
@@ -32,7 +32,7 @@ paths:
   something, check that no pattern takes ordinary files or paths, and compare the patterns with .NET as above (they are not in
   `patterns.txt`). Give new names a title in `syntax_title.c`. To replace a file that colors badly, leave it out rather than
   editing it.
-- The built-in syntaxes (`builtin_syntaxes.nanorc`: C#, PHP, C/C++, Go, Python, sh, Makefile, Markdown, JSON, XML/HTML, batch,
-  PowerShell) are Blite's own. Don't copy distinctive patterns from nano's files into them (licensing, see "Licensing" in
-  CLAUDE.md); short generic ones (a keyword list, a quoted string, trailing whitespace) are fine.
+- The built-in syntaxes (`builtin_syntaxes.nanorc`: C#, PHP, C/C++, Go, TypeScript, Python, sh, Makefile, Markdown, JSON,
+  XML/HTML, batch, PowerShell) are Blite's own. Don't copy distinctive patterns from nano's files into them (licensing, see
+  "Licensing" in CLAUDE.md); short generic ones (a keyword list, a quoted string, trailing whitespace) are fine.
 - `routine` lines in the syntax files feed Ctrl+G; the routine list is colored with the buffer's syntax colors.

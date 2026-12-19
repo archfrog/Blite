@@ -23,7 +23,7 @@ Left out of the collection:
 - Languages that blite or GNU nano already has: arduino, asm, awk, batch, c,
   cmake, csharp, email, fortran, go, haskell, html, java, js, json, jsonc, lua,
   makefile, man, nanorc, ocaml, patch, perl, po, pov, powershell, python,
-  rpmspec, rust, tcl, yaml.
+  rpmspec, rust, tcl, ts, yaml.
 - Second copies of the same file: gitcommit (as git), html.j2 (as twig) and
   zshrc (as zsh).
 - erb and octave: it is not clear which license they have.

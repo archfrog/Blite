@@ -1,5 +1,5 @@
 from harness import *
-import os, shutil
+import os, re, shutil
 d='/tmp/t5'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 open(d+'/u.txt','wb').write('æøå line one\r\n    indented: 日本\r\nthird\r\n'.encode())
 open(d+'/l1.txt','wb').write(b'caf\xe9 latin1\n')
@@ -72,7 +72,7 @@ for options in (['--colors','16'], ['--colors','256'], ['--colors','16','--theme
 # and files that it must not take.
 for name, syntax in {'Cargo.toml': 'TOML', 'Dockerfile': 'Dockerfile', 'a.kt': 'Kotlin', 'nginx.conf': 'Nginx', 'x.conf': 'Conf', 'a.csv': 'CSV',
                      'COMMIT_EDITMSG': 'Git commit', '.env': '.env', '.zshenv': 'Zsh', 'a.rst': 'reStructuredText', 'a.mdx': 'Markdown',
-                     'a.cs': 'C#', 'a.py': 'Python', 'a.ino': 'C'}.items():
+                     'a.cs': 'C#', 'a.py': 'Python', 'a.ino': 'C', 'a.ts': 'TypeScript', 'a.d.mts': 'TypeScript', 'a.tsx': 'TSX', 'a.js': 'JavaScript'}.items():
     open(d+'/'+name,'w').write('x\n'); e = Ed(['--no-restore', name], cwd=d, cols=160, rows=8)
     assert e.status().split('for help.')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
 os.makedirs(d+'/bible cls', exist_ok=True); open(d+'/bible cls/notes.txt','w').write('x\n')
@@ -80,9 +80,53 @@ e = Ed(['--no-restore', 'bible cls/notes.txt'], cwd=d, cols=160, rows=8); assert
 
 # Those that share their file name ending with another language are chosen by name.
 e = Ed(['--no-restore', 'a.cs'], cwd=d, cols=160, rows=8)
-for name, title in {'Salt': 'Salt', 'EXPECT': 'Expect', 'Mutt': 'Mutt', 'typescript': 'TypeScript'}.items():
+for name, title in {'Salt': 'Salt', 'EXPECT': 'Expect', 'Mutt': 'Mutt'}.items():
     e.send('f10'); e.type('syntax ' + name); e.send('enter'); assert e.status().split('UTF-8')[0].split()[-1] == title, (name, e.status())
 e.close()
+
+# TypeScript: strings, template strings, regular expressions and comments that hold each other's delimiters. The masks are as for C#,
+# with "i" for the code in template strings.
+typescript = [
+    ("import type { A } from './a'; // don't",        "dddddd tttt . . . dddd +++++. ## #####"),
+    ("abstract class Foo extends Bar { }",            "dddddddd ttttt ... ddddddd ... . ."),
+    ("  readonly a?: string = 'it\\'s'; // x",        "  dddddddd ... tttttt . +++++++. ## #"),
+    ("f(); /* don't */ g('a', \"//no\"); // x",       ".... ## ##### ## ..+++. ++++++.. ## #"),
+    ("s.replace(/[\"'`/]/g, 'x').split(/\\//); // x", "..........+++++++++. +++........++++.. ## #"),
+    ("n = a / b / c; m.delete(m.default); // x",      ". . . . . . .. .................... ## #"),
+    ("u = `https://${host}/${f({ a: 1 })}`; // x",    ". . +++++++++iiiiiii+iiiii ii i iii+. ## #"),
+    ("t = `one//two ${x}",                            ". . +++++++++ iiii"),
+    ("  don't /* three */ https://${y}/ if",          "  +++++ ++ +++++ ++ ++++++++iiii+ ++"),
+    ("four`; if (x instanceof Y) return 1; // x",     "+++++. ss .. eeeeeeeeee .. ssssss l. ## #"),
+    ("/** It's a `code` and ${not} a \"string",       "### #### # ###### ### ###### # #######"),
+    (" */ const x = y as unknown;",                   " ## ddddd . . . ee ttttttt."),
+]
+assert all(len(text) == len(mask) for text, mask in typescript), [text for text, mask in typescript if len(text) != len(mask)]
+open(d+'/k.ts','w').write(''.join(text + '\n' for text, mask in typescript))
+e = Ed(['--colors','256','--no-restore','k.ts'], cwd=d, cols=70, rows=20); e.pump(0.4); kinds = {}
+for y, (text, mask) in enumerate(typescript):
+    for x, (character, kind) in enumerate(zip(text, mask)):
+        if character != ' ':
+            kinds.setdefault(kind, set()).add(e.screen.buffer[y + 1][x].fg)
+            assert len(kinds[kind]) == 1, (text, x, character, kind, kinds)
+assert kinds['i'] == kinds['l'] and len(set.union(*kinds.values())) == len(kinds) - 1, kinds
+e.close()
+# Its routines: declarations, methods and functions in constants, but no calls.
+open(d+'/r.ts','w').write("""export class Shape<T> {
+  constructor(
+    private a: number) { }
+  get size(): number { return 1; }
+  async load(cb: (x: T) => void): Promise<void> {
+    while (a(b)) { call(b ? c(d) : {}); }
+    on('x', (e): void => {
+    }); } }
+interface One { }
+export const add = (a: number): number => a;
+const limit = 5, other = call(1);
+export default async function* generate() { }
+""")
+e = Ed(['--no-restore','r.ts'], cwd=d, cols=100, rows=30); e.send(ctrl('g'))
+found = [int(m.group(1)) for m in (re.search(r'║ +(\d+)  \S', line) for line in e.screen.display) if m]
+assert found == [1, 2, 4, 5, 9, 10, 12], (found, e.text()); e.close()
 
 # Python strings: only the strings are colored as such, not the text between two of them. Each line is followed by a mask with "s"
 # under the characters of strings.

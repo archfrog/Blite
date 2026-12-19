@@ -57,11 +57,10 @@ Emacs Lisp), Lua, M3U playlists, Makefile, man pages, Markdown, MoonScript, MPD 
 Nginx, Nmap, Objective-C, OCaml, patch and diff files, PEG, Perl, Perl 6, PHP, pkg-config, PKGBUILD, PO (translations), Portage
 (Gentoo), POV-Ray, PowerShell, Privoxy, Prolog, .properties files, Pug, Puppet, Python, Rego (Open Policy Agent),
 reStructuredText, RPM spec, Ruby, Rust, Salt*, Scala, sed, Seed7, shell scripts, Sieve, Solidity, sources.list (apt), SPARQL, SQL,
-SubRip subtitles, SVN commit messages, Swift, Systemd, Tcl, TeX, Texinfo, TOML, TSX, TypeScript*, Vala, Verilog, VHDL, Vim,
+SubRip subtitles, SVN commit messages, Swift, Systemd, Tcl, TeX, Texinfo, TOML, TSX, TypeScript, Vala, Verilog, VHDL, Vim,
 Windows batch files, X11-Basic, XML (with .csproj, .xaml and .vue), Xresources, YAML, Yum repositories, Zeek, Zig, Zsh.
 
 \* Chosen with F10, such as `syntax Salt`, because the file name is not enough (see [Syntax coloring](#syntax-coloring)).
-TypeScript files are otherwise colored as JavaScript.
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 360 KB.
 
@@ -390,12 +389,12 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
 
 Files are colored according to nano-style syntax definitions (`.nanorc`).
 
-* **Built in** (identical on Windows and Linux): C#, PHP, C/C++, Go, Python, shell, Makefile, Markdown, JSON, XML/HTML (including
-  .csproj, .xaml, .config), Windows batch files and PowerShell. These use white keywords, green types, yellow strings, magenta
-  numbers, cyan comments and red preprocessor lines and attributes (shown in each theme's own shades). C# has three colors of
-  keywords: white for statements (`if`, `return`), light blue for declarations (`public`, `static`, `using`) and golden brown for
-  operators and queries (`new`, `is`, `from`, `where`). In C#, PHP, C/C++, Go,
-  Python and PowerShell, `//` or `#` inside a string is not mistaken for a comment.
+* **Built in** (identical on Windows and Linux): C#, PHP, C/C++, Go, TypeScript, Python, shell, Makefile, Markdown, JSON, XML/HTML
+  (including .csproj, .xaml, .config), Windows batch files and PowerShell. These use white keywords, green types, yellow strings,
+  magenta numbers, cyan comments and red preprocessor lines and attributes (shown in each theme's own shades). C# and TypeScript
+  have three colors of keywords: white for statements (`if`, `return`), light blue for declarations (`public`, `static`, `const`)
+  and golden brown for operators and queries (`new`, `is`, `from`, `where`). In C#, PHP, C/C++, Go, TypeScript, Python and
+  PowerShell, `//` or `#` inside a string is not mistaken for a comment.
 * **PHP** covers PHP 8: attributes (`#[...]`), `match`, enums, readonly, named arguments, heredoc/nowdoc strings, `//`, `#` and
   `/* */` comments, and variables in their own color. Ctrl+G lists classes, interfaces, traits, enums, functions and methods.
 * **nano's syntax files** (about 40 more languages: Java, JavaScript, Rust, Ruby, Perl, Lua, SQL, CSS, YAML, TeX …) come with Blite
@@ -406,7 +405,7 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   Elixir, F#, Fish, GLSL, Groovy/Gradle, HCL/Terraform, INI, Julia, Kotlin, Lisp, nginx, PKGBUILD, Prolog, Puppet,
   reStructuredText, Sass, Scala, Solidity, Swift, systemd, TOML, Vala, Verilog, VHDL, Vim, Zig, Git commit messages and many
   others. They are only used for files that the syntaxes above don't know. A few share their file name ending with another
-  language, or have none, and must be chosen with F10: `syntax Salt`, `syntax EXPECT`, `syntax Mutt` and `syntax typescript`.
+  language, or have none, and must be chosen with F10: `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
 * **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
   `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where Blite 1.6 looked), take priority over everything else. To
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
@@ -504,7 +503,7 @@ in situations Claude couldn't try itself: a real Windows console, an SSH session
 
 ### Improved Nano Syntax Highlighting Files
 
-The `more-syntax` folder holds 96 files from this collection (<https://github.com/galenguyer/nano-syntax-highlighting>, version
+The `more-syntax` folder holds 95 files from this collection (<https://github.com/galenguyer/nano-syntax-highlighting>, version
 2026.12.01), unchanged. Galen Guyer maintains it; Anthony Scopatz started it in 2010 (<https://github.com/scopatz/nanorc>), and at
 least a hundred people have contributed. Its copyright notice:
 
