@@ -59,7 +59,7 @@ const char *const help_text =
     "  Ctrl+W               Backup file toggle\n"
     "  Alt+X                Exit\n"
     "  Ctrl+X               Write all modified buffers and exit\n"
-    "  Alt+Z                Suspend to a shell\n"
+    "  Alt+Z                Suspend to a shell, in the folder of the current file\n"
     "\n"
     "WINDOWS\n"
     "  F1 + arrow           Change window (also Shift+arrow, Alt+arrow)\n"

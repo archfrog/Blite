@@ -7,6 +7,7 @@
 #include "dialogs/popup_list.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/file_system.h"
 #include "platform/process.h"
 
 GeneralCommands *general_commands_new(Editor *editor)
@@ -91,6 +92,31 @@ void general_show_version(void *context)
                     "Blite " EDITOR_VERSION " \xE2\x80\x94 BRIEF Lite, a BRIEF-style editor.  Keymap after BRIEF 3.1.");
 }
 
+/* The folder of the current buffer's file; NULL (the current folder) for a buffer without a file, or if it does not exist. */
+static char *shell_folder(const Editor *editor)
+{
+    const char *path = document_full_path(editor_current_window(editor)->document);
+    if (path[0] == '\0')
+    {
+        return NULL;
+    }
+    char *folder = fs_directory_name(path);
+    size_t length = strlen(folder);
+    if (length > 0 && folder[length - 1] == ':')
+    {
+        /* The root of a Windows drive: "C:" alone means the current folder of that drive. */
+        char *root = fs_join(folder, "");
+        free(folder);
+        folder = root;
+    }
+    if (!fs_directory_exists(folder))
+    {
+        free(folder);
+        return NULL;
+    }
+    return folder;
+}
+
 void general_shell(void *context)
 {
     Editor *editor = ((GeneralCommands *)context)->editor;
@@ -98,7 +124,9 @@ void general_shell(void *context)
     terminal_suspend(terminal);
     terminal_write_text(terminal, "Type 'exit' to return to the editor.\n");
     char error[256];
-    int failed = process_run_shell(terminal->shell_path, error, sizeof(error)) != 0;
+    char *folder = shell_folder(editor);
+    int failed = process_run_shell(terminal->shell_path, folder, error, sizeof(error)) != 0;
+    free(folder);
     terminal_resume(terminal);
     screen_invalidate(editor->screen);
     if (failed)

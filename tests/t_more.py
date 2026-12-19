@@ -75,3 +75,26 @@ for y, (text, mask) in enumerate(python, 1):
     colored = ''.join('s' if row[x].fg == string_color else ' ' for x in range(len(text)))
     assert colored == mask, (text, colored, mask)
 e.close(); print('python strings: ok')
+# Alt+Z starts the shell in the folder of the current file (by the name it has, also through a link); in Blite's own folder for a
+# buffer without a file, or when the file's folder cannot be entered. Blite's own folder does not change.
+s = d + '/shell'; shutil.rmtree(s, ignore_errors=True)
+for folder in ('start', 'a b/c', 'gone'): os.makedirs(s + '/' + folder)
+for name in ('start/one.c', 'a b/c/two.c', 'gone/three.c'): open(s + '/' + name, 'w').write('x\n')
+os.symlink(s + '/a b', s + '/link')
+open(s + '/sh', 'w').write('#!/bin/sh\necho "$PWD|$(pwd -P)" >> "%s/log"\n' % s); os.chmod(s + '/sh', 0o755)
+def shell_folders(args, *keys):
+    open(s + '/log', 'w').close()
+    e = Ed(['--no-restore'] + args, cwd=s + '/start', env={'SHELL': s + '/sh', 'PWD': s + '/start'})
+    for key in keys:
+        if callable(key): key()
+        else: e.send(key, wait=0.3)
+    assert 'Line:' in e.status(), e.status()
+    e.close()
+    return open(s + '/log').read().replace(s, 'S').split('\n')[:-1]
+Z = alt('z')
+print('shell:', shell_folders(['one.c', '../a b/c/two.c'], Z, alt('n'), Z, alt('n'), Z))
+print('shell, link:', shell_folders(['../link/c/two.c'], Z))
+print('shell, no file:', shell_folders([], Z))
+print('shell, folder gone:', shell_folders(['../gone/three.c'], lambda: shutil.rmtree(s + '/gone'), Z))
+os.chmod(s + '/a b/c', 0o600)
+print('shell, no access:', shell_folders(['../a b/c/two.c'], Z)); os.chmod(s + '/a b/c', 0o755)

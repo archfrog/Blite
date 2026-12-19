@@ -43,7 +43,8 @@ engine, syntax loading or `posix_regex.c`, also run `tests/regex/run.sh .` and `
 (`.github/workflows/ci.yml`) builds with gcc and clang with `-Werror`, runs everything above, runs the tests under AddressSanitizer
 and UBSan, cross-compiles, and runs the static ARM64 build and both Windows .exe files on real runners.
 
-Sanitizer build, as CI does it:
+**Only before a push**, run the tests with the sanitizers too (they take a while, so not for every change or commit). The build, as
+CI does it:
 
     make clean && make -j$(nproc) CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
     ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan make test

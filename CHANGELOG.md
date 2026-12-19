@@ -45,6 +45,8 @@
 - The session file is written to a temporary file that then replaces it, so a failed save (a full disk, a read-only folder) leaves
   the old session intact; the failure is reported when Blite exits.  Buffers of the session that can no longer be read are reported
   at start.
+- Alt+Z starts the shell in the folder of the current file instead of the one Blite was started in, which is still used for a
+  buffer without a file.
 - Numbers too large for an `int` in `--tab-width`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 - Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
