@@ -46,3 +46,7 @@
 11 ['--ruler=off'] --ruler=20 No ruler.
 11 tabs on, indent off: b'\tx\ny\n'
 11 --: D/-b
+12 .blite.cfg: 1 line could not be read; use-tabs must be yes or no; colors must be 16 or 256.  New file (unable to open a.txt).
+12 still set: Ruler at column 33. | Theme dark (nano's colors: light gray on black), 256 colors.
+12 README example: New file (unable to open a.txt). | Ruler at column 132. | Theme dark (nano's colors: light gray on black), 256 colors.
+12 trailing blanks removed

@@ -98,8 +98,9 @@ and use **F10** `ruler 132`, `ruler off` or `ruler` (shows the current column) w
 
 ## Configuration files
 
-Blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start comments).  Blite
-never creates them on its own, and without them it simply uses its defaults.
+Blite reads two files, both plain text with `[section]` lines and `key = value` lines (`#` and `;` start
+comments, on a line of their own or after a value).  Blite never creates them on its own, and without them it simply uses its
+defaults.
 
 * **The global file**, `~/.config/blite/blite.cfg` (on Windows `%USERPROFILE%\.config\blite\blite.cfg`; on Linux
   `$XDG_CONFIG_HOME/blite/blite.cfg` if that is set), holds your own settings.  Blite only reads it.

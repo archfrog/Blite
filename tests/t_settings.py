@@ -177,3 +177,28 @@ os.makedirs(d + '/sub', exist_ok=True)
 start(['--use-tabs', '--tab-width=4', 'eleven.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--no-use-tabs --no-auto-indent'})
 print('11 tabs on, indent off:', typed_bytes('eleven.txt', ['\t', 'x', 'enter', 'y']))
 start(['--', '-b']); print('11 --:', e.line(0).strip('═ ').replace(d, 'D')); e.close()
+
+# 12. Comments after values, quoted strings and section names; "#" inside a word or a quoted string is not one.
+def problems(text, keys=()):
+    """Starts Blite with `text` as the project file and returns the status line's message."""
+    open(cfg, 'w').write(text)
+    start(['--no-restore', 'a.txt'], cols=250)
+    return re.sub(r'\s{3,}UTF-8.*$', '', e.status().strip())
+print('12', problems('[settings]  # mine\ntab-width = 7 # a = b\nruler = 33\t; tab before\ntheme = "dark" # quoted\n'
+                     'use-tabs = no#x\ncolors = # nothing\nbackups = "no" x\n'))
+print('12 still set:', f10('ruler'), '|', f10('theme')); e.close()
+readme = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'README.md')
+example = re.search(r'^    \[settings\]\n(    .*\n)+', open(readme).read(), re.M).group(0)
+example = re.sub('^    ', '', example, flags=re.M)
+assert '#' in example, example
+print('12 README example:', problems(example)[:40], '|', f10('ruler'), '|', f10('theme')); e.close()
+# Saving with comments and trailing blanks after every value, as in the report: the setting applies, also to the settings file.
+blanks = '[settings]\nstrip-trailing = yes     # remove them \t \nbackups = no   # none   \n'
+open(cfg, 'w').write(blanks)
+if os.path.exists(cfg + '.bak'):
+    os.remove(cfg + '.bak')                          # from test 7
+start(['--no-restore', '.blite.cfg'])
+e.send('end', 'enter', alt('w')); e.wait_status('Write successful.'); e.close()
+assert open(cfg).read() == re.sub(r'[ \t]+\n', '\n', blanks).replace(']\n', ']\n\n'), open(cfg).read()
+assert not os.path.exists(cfg + '.bak')
+print('12 trailing blanks removed')

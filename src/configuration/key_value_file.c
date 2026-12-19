@@ -20,6 +20,11 @@ static int is_blank(char c)
     return c == ' ' || c == '\t';
 }
 
+static int is_comment_start(char c)
+{
+    return c == '#' || c == ';';
+}
+
 static int is_key_character(char c)
 {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_';
@@ -55,9 +60,32 @@ static void trim(const char **start, const char **end)
     }
 }
 
+/* True if nothing but blanks and perhaps a comment is left from `p` on. */
+static int is_rest_ignored(const char *p, const char *end)
+{
+    while (p < end && is_blank(*p))
+    {
+        p++;
+    }
+    return p == end || is_comment_start(*p);
+}
+
+/* The end of an unquoted value: where a comment starts, which is at the value's beginning or after a blank, or `end`. */
+static const char *find_comment(const char *start, const char *end)
+{
+    for (const char *p = start; p < end; p++)
+    {
+        if (is_comment_start(*p) && (p == start || is_blank(p[-1])))
+        {
+            return p;
+        }
+    }
+    return end;
+}
+
 /*
  * Unescapes the quoted string that starts at `p` (on the opening quote) into `value`. Returns 0 if it is not terminated, has
- * a bad escape or a NUL, or is followed by anything but blanks.
+ * a bad escape or a NUL, or is followed by anything but blanks and a comment.
  */
 static int parse_quoted(const char *p, const char *end, StringBuilder *value)
 {
@@ -114,12 +142,7 @@ static int parse_quoted(const char *p, const char *end, StringBuilder *value)
     {
         return 0;
     }
-    p++;
-    while (p < end && is_blank(*p))
-    {
-        p++;
-    }
-    return p == end;
+    return is_rest_ignored(p + 1, end);
 }
 
 static KeyValueSection *add_section(KeyValueFile *self, const char *name, int line_number)
@@ -134,15 +157,16 @@ static KeyValueSection *add_section(KeyValueFile *self, const char *name, int li
     return section;
 }
 
-/* Parses "[name]"; returns 0 if the line is not a valid section line. */
+/* Parses "[name]", perhaps with a comment after it; returns 0 if the line is not a valid section line. */
 static int parse_section_line(KeyValueFile *self, const char *start, const char *end, int line_number)
 {
-    if (end - start < 3 || end[-1] != ']')
+    const char *bracket = memchr(start, ']', (size_t)(end - start));
+    if (bracket == NULL || !is_rest_ignored(bracket + 1, end))
     {
         return 0;
     }
     const char *name_start = start + 1;
-    const char *name_end = end - 1;
+    const char *name_end = bracket;
     trim(&name_start, &name_end);
     if (name_start == name_end)
     {
@@ -199,6 +223,8 @@ static int parse_value_line(KeyValueFile *self, const char *start, const char *e
     }
     else
     {
+        value_end = find_comment(value_start, value_end);
+        trim(&value_start, &value_end);
         valid = memchr(value_start, '\0', (size_t)(value_end - value_start)) == NULL;
         sb_append_n(&value, value_start, (size_t)(value_end - value_start));
     }

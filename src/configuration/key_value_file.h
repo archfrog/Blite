@@ -13,10 +13,11 @@
  *     key = word
  *     key = "quoted \"text\" with \\ \t \n \r \xHH escapes"
  *
- * Lines end in LF, CRLF or CR; spaces and tabs around names, keys and values are ignored; blank lines and lines starting with
- * '#' or ';' are comments. Keys are letters, digits, '-' and '_'. A line that doesn't fit (a bad key, an unterminated or
- * badly escaped string, text after the closing quote, a key before the first section) is skipped and counted, so one damaged
- * line costs only its own value.
+ * Lines end in LF, CRLF or CR; blank lines, and spaces and tabs around names, keys and values, are ignored. '#' and ';' start a
+ * comment that runs to the end of the line: at the start of a line, after a section's name, after a quoted string, and in an
+ * unquoted value at its start or after a blank ("a#b" is a value; quote one that needs " #"). Keys are letters, digits, '-'
+ * and '_'. A line that doesn't fit (a bad key, an unterminated or badly escaped string, text other than a comment after the
+ * closing quote, a key before the first section) is skipped and counted, so one damaged line costs only its own value.
  *
  * Each section also records where its text lies in the parsed text (from its "[name]" line up to the next one), so a program
  * can copy sections it does not understand back unchanged.

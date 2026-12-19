@@ -25,6 +25,8 @@
 - `[startup]` in the global `blite.cfg` names files to open at every start (`open = "~/notes/TODO.md"`), after the
   session's buffers and the command line's files.
 - Paths in the configuration files use `/` on every system and `~` for the home folder.
+- Comments may follow a value in the configuration files, as in `tab-width = 4  # comment`. A value with ` #` or ` ;` in it needs
+  quotes.
 - On Windows, your own syntax files are also read from `%USERPROFILE%\.config\blite\syntax`, ahead of the folder next to
   `blite.exe` and `%APPDATA%\blite\syntax`.
 - Sessions are kept only for projects, in `.blite.cfg`; without the file Blite writes nothing.  At exit Blite rewrites only the
