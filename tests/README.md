@@ -40,7 +40,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
 | `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()`. Blite runs without the user's own configuration (`XDG_CONFIG_HOME` points to an empty folder, `BLITE_FLAGS` is cleared) unless a test sets them |
 | `fixtures/` | Files used by `t_compare.py` |
-| `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 965 patterns (the syntax files of nano 7.2 and 9.2, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |
+| `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 974 patterns (the syntax files of nano 7.2, 9.2 and 9.4, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |
 | `regex/extract.py` | Collects the patterns of syntax files into `patterns.txt` |
 | `regex/cs/` | The .NET program that produced `expected.out`, using the `PosixRegex` class of Blite's earlier C# version (`dotnet run -p:BliteSource=path/to/csharp-source -- ../patterns.txt ../samples.txt out.txt`) |
 | `extra/cellcmp.py` | One screen with a theme and color depth, dumped cell by cell |

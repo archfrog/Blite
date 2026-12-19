@@ -1,14 +1,13 @@
-Syntax files from GNU nano 9.2
+Syntax files from GNU nano 9.4
 ==============================
 
-These .nanorc files are the syntax-highlighting definitions of GNU nano 9.2,
-unchanged, as installed by Ubuntu 26.10's nano package in /usr/share/nano
-(the "extra" folder is /usr/share/nano/extra). blite (BRIEF Lite) reads them
-to color some 40 languages beyond its built-in ones.
+These .nanorc files are the syntax-highlighting definitions of GNU nano 9.4,
+unchanged, from the "syntax" folder of its source code. blite (BRIEF Lite)
+reads them, and those in the "extra" folder, to color some 40 languages
+beyond its built-in ones.
 
-As in Ubuntu, haskell.nanorc and debian.nanorc (apt's sources.list files)
-are at the top level, so they are used; the files in "extra" are too.
-debian.nanorc comes from Debian's nano package.
+debian.nanorc (apt's sources.list files) is not in nano itself; it comes
+from Debian's nano package.
 
 Copyright (C) 1999-2011, 2013-2016 Free Software Foundation, Inc.
 Copyright (C) 2014-2026 The contributors to GNU nano
@@ -23,4 +22,4 @@ Source code (including these files): https://nano-editor.org/dist/
 Keep this folder next to the blite executable (on Linux it may also be
 placed in /usr/local/share/blite/nano-syntax when blite is installed in
 /usr/local/bin). Your own .nanorc files belong in ~/.config/blite/syntax
-(Linux) or %APPDATA%\blite\syntax (Windows), not here.
+(on Windows %USERPROFILE%\.config\blite\syntax), not here.

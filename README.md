@@ -38,13 +38,17 @@ These features of BRIEF v3.1 are not supported:
 
 Blite also has features of its own:
 
-* Syntax coloring for more than 40 languages, with nano's syntax files or your own
+* Syntax coloring for more than 40 languages, with nano's syntax files or your own (see the complete list below)
 * Color themes in 16 or 256 colors, and a vertical ruler
 * UTF-8, with double-width and combining characters; LF, CRLF and CR line endings are kept as they are
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
 * Reloading files that other programs have changed
 * Showing trailing whitespace, and removing it when saving if you want that
 * Wildcards in file names, such as `src/**/*.c`
+
+List of languages supported by the syntax coloring engine:
+
+$$CLAUDE$$
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 360 KB.
 
@@ -282,7 +286,7 @@ files.
     make style       # every if/else/loop body on its own lines, in braces
     make generate    # after editing src/highlighting/builtin_syntaxes.nanorc
 
-`tests/README.md` describes the tests, including a check of the regex engine against 159,000 results from .NET's regex engine.
+`tests/README.md` describes the tests, including a check of the regex engine against 161,000 results from .NET's regex engine.
 GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release archives
 and publishes them as a GitHub release.
 
@@ -484,8 +488,8 @@ in situations Claude couldn't try itself: a real Windows console, an SSH session
 Blite's syntax coloring is built on the work of the **GNU nano** project (<https://nano-editor.org/>). Blite reads nano's `.nanorc`
 syntax format, its color names and its 256-color shade numbers. The `dark` theme copies nano's default look.
 
-The `nano-syntax` folder in the release package holds the syntax files of **GNU nano 9.2**, unchanged, as shipped by Ubuntu 26.10
-(`/usr/share/nano`). They are
+The `nano-syntax` folder in the release package holds the syntax files of **GNU nano 9.4**, unchanged, and `debian.nanorc` from
+Debian's nano package. They are
 
     Copyright © 1999-2011, 2013-2016 Free Software Foundation, Inc.
     Copyright © 2014-2026 The contributors to GNU nano

@@ -963,3 +963,12 @@
 0^@[[:lower:]]+[[:space:]]+.*
 0@([[:lower:]]+|,|H|U)\{([^}]|@\}|@[[:lower:]]+\{[^}]*\})*\}
 0^@[[:lower:]]+([[:space:]]|$)|@([[:lower:]]+|,|H|U|AA|AE|DH|L|OE?|(La)?TeX|TH)\{|\}
+0\<(bool|char|double|enum|float|int|long|short|(un)?signed|struct|union|void|((u_?)?int(_fast|_least)?(8|16|32|64)|[[:lower:]][[:lower:]_]*)_t)\>
+0^[[:blank:]]*(i?color|set[[:blank:]]+(arrow|error|function|key|mini|number|prompt|scroller|selected|spotlight|status|stripe|title)color)[[:blank:]]+(bold,)?(italic,)?((bright|light)?(white|black|red|blue|green|yellow|magenta|cyan)|normal|pink|purple|mauve|lagoon|mint|lime|peach|orange|latte|rosy|beet|plum|sea|sky|slate|teal|sage|brown|ocher|sand|tawny|brick|crimson|grey|gray|#[[:xdigit:]]{3})?(,((light)?(white|black|red|blue|green|yellow|magenta|cyan)|normal|pink|purple|mauve|lagoon|mint|lime|peach|orange|latte|rosy|beet|plum|sea|sky|slate|teal|sage|brown|ocher|sand|tawny|brick|crimson|grey|gray|#[[:xdigit:]]{3}))?\>
+0^[[:blank:]]*(set|unset)[[:blank:]]+(afterends|allow_insecure_backup|atblanks|autoindent|backup|boldtext|bookstyle|breaklonglines|casesensitive|colonparsing|constantshow|cutfromcursor|emptyline|historylog|indicator|jumpyscrolling|linenumbers|locking|magic|minibar|modernbindings|mouse|(new|multi)buffer|noconvert|nohelp|nonewlines|positionlog|preserve|quickblank|rawsequences|rebinddelete|regexp|saveonexit|showcursor|smarthome|softwrap|solosidescroll|stateflags|tabstospaces|trimblanks|unix|whitespacedisplay|wordbounds|zap|zero)\>
+0^[[:blank:]]*set[[:blank:]]+(backupdir|brackets|matchbrackets|operatingdir|punct|quotestr|speller|whitespace|wordchars|(arrow|error|function|key|mini|number|prompt|scroller|selected|spotlight|status|stripe|title)color)[[:blank:]]+
+0^#~.*
+0\<(await|base|break|case|catch|checked|continue|default|do|else|finally|fixed|for|foreach|goto|if|in|lock|return|switch|this|throw|try|unchecked|value|when|while|yield)\>
+0\<(abstract|add|async|const|explicit|extern|get|global|implicit|init|internal|operator|out|override|params|partial|private|protected|public|readonly|ref|remove|required|scoped|sealed|set|static|unsafe|using|virtual|volatile)\>
+0\<(and|as|ascending|descending|equals|from|group|into|is|join|let|nameof|new|not|or|orderby|select|sizeof|stackalloc|typeof|where|with)\>
+0(\<[rRbBuUfF]{1,2})?("""((?:[^\\]|\\.)*?""")?|'''((?:[^\\]|\\.)*?''')?|"([^"\]|\\.)*"|'([^'\]|\\.)*')

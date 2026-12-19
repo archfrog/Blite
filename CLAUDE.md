@@ -33,7 +33,7 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
     make test            # regression tests (needs Python 3 + pyte, see below)
     make style           # brace-style check of src/
     make expected        # record new expected test output (only for intended changes)
-    tests/regex/run.sh . # regex engine against .NET's results (159,000 lines)
+    tests/regex/run.sh . # regex engine against .NET's results (161,000 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
     make generate        # after editing src/highlighting/builtin_syntaxes.nanorc
     ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
@@ -195,7 +195,7 @@ Alt+H help text and README.md with it.
 ## Syntax files and the regex engine
 
 Details are in `.claude/rules/syntax-and-nano.md` and `.claude/rules/regex-engine.md`, which load when you work on the matching
-files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.2's syntax files (GPL-3) and must stay that way, with no local
+files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.4's syntax files (GPL-3) and must stay that way, with no local
 additions; the built-in syntaxes are Blite's own; and `src/regex/` is Blite's own engine, whose results must stay identical to
 .NET's (`tests/regex/run.sh .`).
 
