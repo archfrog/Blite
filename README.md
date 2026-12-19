@@ -308,7 +308,7 @@ files and session format (Blite 1.6's `.blite-session`; 1.7 changed both).
 Measured on the same Linux machine (x64), C# as Native AOT:
 
 | | C# 1.5.2 (AOT) | C 1.6.1 |
-|---|---|---|
+|:--|:--|:--|
 | Linux x64 executable | 3.5 MB | 0.33 MB (static) |
 | Windows x64 executable | 12 MB (single file) | 0.33 MB |
 | Memory, small file open | 9.3 MB | 1.6 MB |
@@ -331,7 +331,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 `void command(void *context)` functions bound in the `Keymap`.
 
 | Folder | What lives there |
-|---|---|
+|:--|:--|
 | `src/main.c` | Entry point: parses the command line, opens the terminal, runs the editor |
 | `application/` | `command_line` (options and BLITE_FLAGS), `editor_settings` (the options, and reading `[settings]`) |
 | `configuration/` | `config_file` (reading `blite.cfg` and finding `.blite.cfg`), `user_folder` (`~/.config/blite`), `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
