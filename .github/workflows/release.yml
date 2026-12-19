@@ -36,11 +36,15 @@ jobs:
           make release
           rm -f dist/*.pdb
       - name: Package
-        run: tools/package.sh "$VERSION"
+        run: |
+          tools/package.sh "$VERSION"
+          sudo apt-get update && sudo apt-get install -y rpm
+          tools/linux_packages.sh "$VERSION"
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           tools/release_notes.sh "$VERSION" > /tmp/notes.md
           gh release create "$GITHUB_REF_NAME" --draft dist/packages/*.tar.gz dist/packages/*.zip \
+              dist/packages/*.deb dist/packages/*.rpm \
               --title "Blite $VERSION" --notes-file /tmp/notes.md

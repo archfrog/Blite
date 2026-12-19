@@ -67,10 +67,19 @@ Blite is written in C99. It needs no runtime and no libraries beyond the C libra
 
 ## Installation
 
-Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the [Releases
-page](https://github.com/archfrog/Blite/releases). Unpack the archive and copy the executable, `blite` or `blite.exe`, to a folder
-in your `PATH`, such as `~/.local/bin` on Linux. There is nothing else to install, except for the clipboard on Linux. To build
-Blite yourself, see [Building](#building).
+Everything is on the [Releases page](https://github.com/archfrog/Blite/releases), for x64 and ARM64.
+
+| System | File | How to install it |
+| :-- | :-- | :-- |
+| Debian, Ubuntu, Linux Mint | `.deb` | `sudo apt install ./blite_*.deb` in the folder you downloaded it to |
+| Fedora | `.rpm` | `sudo dnf install ./blite-*.rpm` |
+| openSUSE | `.rpm` | `sudo zypper install --allow-unsigned-rpm ./blite-*.rpm` |
+| Other Linux distributions | `.tar.gz` | Unpack it and copy `blite` to a folder in your `PATH`, such as `~/.local/bin` |
+| Windows 10 and 11 | `.zip` | Unpack it and copy `blite.exe` to a folder in your `PATH` |
+
+`amd64` and `x86_64` in the name of a package mean x64; `arm64` and `aarch64` mean ARM64. The packages are not in the
+distributions' own repositories, so a new version has to be downloaded in the same way. There is nothing else to install, except
+for the clipboard on Linux. To build Blite yourself, see [Building](#building).
 
 **The clipboard on Linux** needs one small program, which Blite runs to copy to and paste from other programs:
 

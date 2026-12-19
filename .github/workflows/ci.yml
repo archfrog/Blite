@@ -104,6 +104,46 @@ jobs:
           dist/blite-linux-arm64 -v
           tests/run_suites.sh "$PWD/dist/blite-linux-arm64"
 
+  packages:
+    name: Linux packages
+    needs: cross
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: blite-builds
+          path: dist
+      - name: Make the .deb and .rpm packages
+        run: |
+          sudo apt-get update && sudo apt-get install -y rpm
+          tools/linux_packages.sh "$(tools/version.sh)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: blite-packages
+          path: dist/packages/
+
+  install-packages:
+    name: Install the packages (${{ matrix.deb }})
+    needs: packages
+    # GitHub's ARM runners are free for public repositories only.
+    if: ${{ !github.event.repository.private }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, deb: amd64, rpm: x86_64 }
+          - { runner: ubuntu-24.04-arm, deb: arm64, rpm: aarch64 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: blite-packages
+          path: packages
+      - name: Debian, Ubuntu, Fedora and openSUSE
+        run: tests/packages/install_test.sh packages ${{ matrix.deb }} ${{ matrix.rpm }}
+
   windows-x64:
     name: Windows x64 smoke test
     needs: cross

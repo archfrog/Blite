@@ -5,6 +5,7 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- Packages for Debian and Ubuntu (`.deb`) and for Fedora and openSUSE (`.rpm`), for x64 and ARM64.
 - The settings in `blite.cfg` and `.blite.cfg` are now written with `_` instead of `-`, as the F10 commands are: `tab_width = 4`.
   The old names still work. The options on the command line keep their `-`. The settings also take `on` and `off` for `yes` and
   `no`.

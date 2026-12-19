@@ -39,6 +39,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
 | `t_words.py` | Moving and deleting by words: where Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop |
+| `packages/install_test.sh` | Installs, runs and removes the `.deb` and `.rpm` packages in containers (needs Docker; CI runs it) |
 | `t_setting_names.py` | The settings' old names with `-`, and `on`/`off` |
 | `t_clipboard.py` | The shared clipboard, with stand-ins for wl-copy, wl-paste and xclip; the real one is never touched |
 | `t_complete.py` | Tab at the prompts: completing file names and F10 commands, and the list to choose from |

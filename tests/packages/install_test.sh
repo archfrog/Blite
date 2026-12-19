@@ -1,0 +1,30 @@
+#!/bin/sh
+# Installs, runs and removes the .deb and .rpm packages in clean Debian, Ubuntu, Fedora and openSUSE containers (needs Docker).
+#   tests/packages/install_test.sh FOLDER DEB_ARCHITECTURE RPM_ARCHITECTURE     such as dist/packages amd64 x86_64
+set -eu
+FOLDER="$(cd "${1:?usage: install_test.sh FOLDER DEB_ARCHITECTURE RPM_ARCHITECTURE}" && pwd)"
+DEB="$(cd "$FOLDER" && ls blite_*_"$2".deb)"
+RPM="$(cd "$FOLDER" && ls blite-*."$3".rpm)"
+VERSION="$("$(dirname "$0")/../../tools/version.sh")"
+
+# try_in IMAGE INSTALL REMOVE
+try_in()
+{
+    echo "== $1"
+    docker run --rm -v "$FOLDER:/packages:ro" "$1" sh -e -c "
+        $2
+        test \"\$(command -v blite)\" = /usr/bin/blite
+        blite -v
+        blite -v | grep -q -F '$VERSION'
+        blite --check-syntax | grep ' 0 unusable'
+        $3
+        ! test -e /usr/bin/blite"
+}
+
+for image in debian:stable debian:oldstable ubuntu:latest; do
+    try_in "$image" "apt-get install -y /packages/$DEB" "apt-get remove -y blite"
+done
+try_in fedora:latest "dnf install -y /packages/$RPM" "dnf remove -y blite"
+try_in opensuse/leap:latest "zypper --non-interactive install --allow-unsigned-rpm /packages/$RPM" \
+    "zypper --non-interactive remove blite"
+echo "ok packages"
