@@ -141,7 +141,7 @@
 
 ## blite 1.4 (2026.12.11) C#
 - A bit of confusion about the version number, this version should be 1.6.
-- Renamed from `bl` to `blite` to get a short, unique name.
+- Renamed from `bl` to `blite` (BRIEF Lite) to get a short, unique name.
 - Wildcards in file names on the command line and in Alt+E.
 - Go to routine (Ctrl+G) supported in all languages that `blite` supports.
 - Sessions: the buffers of a folder are restored when blite starts there without file names (WORK IN PROGRESS AS MIKAEL HASN'T
