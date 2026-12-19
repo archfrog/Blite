@@ -4,8 +4,9 @@
 - **Blite is now under the GNU General Public License, version 3 or later** (the BSD 3-Clause License before), the license of the
   syntax files it comes with.
 - **Blite is one file:** the syntax files are part of the executable, and the `nano-syntax` folder is no longer needed. On Linux,
-  the files of an installed nano (`/usr/share/nano`) are not read anymore, so Blite colors files the same way everywhere; copy
-  them to `~/.config/blite/syntax` if you prefer them.
+  the files of an installed nano (`/usr/share/nano`) are not read anymore, so Blite colors files the same way everywhere.
+- `--syntax-folder DIR`, and `syntax-folder` in the global `blite.cfg`, read a whole tree of nano syntax files, such as a newer
+  nano's, before the built-in ones, so that the colors can be updated without a new Blite.
 - New command-line options, GNU style: `--readonly`, `--new-session`, `--no-restore`, `--tab-width N`, `--ruler N`, `--theme NAME`,
   `--colors N`, and `--use-tabs`, `--auto-indent`, `--backups`, `--strip-trailing`, `--syntax-coloring` and `--restore`, each with
   a `--no-` form.  Only `-r` (`--readonly`), `-s` (`--new-session`), `-n` (`--no-restore`), `-h` and `-v` are short.  **The old

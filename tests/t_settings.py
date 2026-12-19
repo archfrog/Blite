@@ -202,3 +202,54 @@ e.send('end', 'enter', alt('w')); e.wait_status('Write successful.'); e.close()
 assert open(cfg).read() == re.sub(r'[ \t]+\n', '\n', blanks).replace(']\n', ']\n\n'), open(cfg).read()
 assert not os.path.exists(cfg + '.bak')
 print('12 trailing blanks removed')
+
+# 13. --syntax-folder: a tree of nano syntax files that replaces built-in syntaxes of the same name. The last one that fits a file
+# wins, as in nano; hidden folders, other files and links back up the tree do no harm. A project file may not set it.
+os.remove(cfg)
+tree = d + '/my syntaxes'
+os.makedirs(tree + '/extra/deep'); os.makedirs(tree + '/.git'); os.makedirs(d + '/no syntaxes')
+def syntax_file(path, name, pattern, color):
+    open(tree + '/' + path, 'w').write('syntax "%s" "%s"\ncolor %s "word"\n' % (name, pattern, color))
+syntax_file('c.nanorc', 'c', r'\.c$', 'red')
+syntax_file('a-first.nanorc', 'first', r'\.zz$', 'red')
+syntax_file('b-last.nanorc', 'last', r'\.zz$', 'red')
+syntax_file('extra/deep/below.nanorc', 'below', r'\.below$', 'red')
+syntax_file('.git/hidden.nanorc', 'hidden', r'\.hidden$', 'red')
+syntax_file('notes.txt', 'notes', r'\.notes$', 'red')
+os.symlink(tree, tree + '/extra/loop')
+for name in ('t.c', 't.zz', 't.below', 't.hidden', 't.notes', 't.py'):
+    open(d + '/' + name, 'w').write('int word;\n')
+def colored(args, name, env=None):
+    """The syntax on the status line, and whether "word" has another color than the ";" after it."""
+    start(args + ['--no-restore', name], cols=160, env=env)
+    syntax = e.status().split('for help.')[1].split('UTF-8')[0].strip() if 'for help.' in e.status() else e.status()
+    row = e.screen.buffer[1]
+    result = syntax, row[4].fg != row[8].fg
+    e.close()
+    return result
+for name in ('t.c', 't.zz', 't.below', 't.hidden', 't.notes', 't.py'):
+    print('13', name, colored([], name), colored(['--syntax-folder', tree], name))
+open(d + '/r.c', 'w').write('int main(void)\n{\n}\n')
+start(['--syntax-folder', tree, '--no-restore', 'r.c']); e.send(ctrl('g'))
+assert any('1  int main(void)' in line for line in e.screen.display), e.screen.display
+e.close(); print('13 Go to routine: ok')
+for args in (['--syntax-folder'], ['--syntax-folder='], ['--syntax-folder', '/no/such'], ['--syntax-folder', 'two.txt']):
+    print('13', args, option_error(args))
+start(['--syntax-folder', d + '/no syntaxes', '--no-restore', 't.c']); print('13 no files:', e.status().split('.  ')[0].replace(d, 'D')); e.close()
+def check(args, flags=''):
+    r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=d, capture_output=True, text=True,
+                       env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS=flags))
+    return int(r.stdout.split()[0]), r.returncode
+plain = check(['--check-syntax'])[0]
+print('13 check, more syntaxes:', check(['--check-syntax', '--syntax-folder', tree])[0] - plain,
+      check(['--syntax-folder', tree, '--check-syntax'])[0] - plain)
+config = d + '/config13'; os.makedirs(config + '/blite')
+def with_global(value, args=()):
+    open(config + '/blite/blite.cfg', 'w').write('[settings]\nsyntax-folder = %s\n' % value)
+    return colored(list(args), 't.zz', env={'XDG_CONFIG_HOME': config})
+print('13 global:', with_global('"%s"' % tree), '| off on the command line:', with_global('"%s"' % tree, ['--syntax-folder=off']))
+print('13 global off:', with_global('off'))
+for value in ('"my syntaxes"', '/no/such'):
+    print('13 global', value, with_global(value)[0].replace(d, 'D')[:130].strip())
+open(cfg, 'w').write('[settings]\nsyntax-folder = "%s"\n' % tree)
+print('13 project:', colored([], 't.zz')[0][:100].strip()); os.remove(cfg)

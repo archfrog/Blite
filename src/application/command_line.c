@@ -33,6 +33,8 @@ const char *const command_line_usage =
     "  --theme NAME           color theme: brief (white on blue, the default),\n"
     "                         dark (nano's colors), light, or mono (the terminal's own)\n"
     "  --colors N             16 or 256 colors (default: from TERM; 256 on Windows)\n"
+    "  --syntax-folder DIR    use the .nanorc files in this folder and those below it\n"
+    "                         before the built-in syntaxes (off: none)\n"
     "\n"
     "Each of these also has a --no- form, such as --no-backups:\n"
     "  --use-tabs             insert tab characters, not spaces (default on)\n"
@@ -131,6 +133,16 @@ static int set_colors(CommandLine *self, const char *value)
     return 1;
 }
 
+static int set_syntax_folder(CommandLine *self, const char *value)
+{
+    if (!editor_settings_set_syntax_folder(&self->settings, value))
+    {
+        report_error(self, "--syntax-folder must be an existing folder, or off: %s", value);
+        return 0;
+    }
+    return 1;
+}
+
 typedef struct ValueOption
 {
     const char *name;
@@ -142,6 +154,7 @@ static const ValueOption value_options[] = {
     { "--ruler", set_ruler_column },
     { "--theme", set_theme },
     { "--colors", set_colors },
+    { "--syntax-folder", set_syntax_folder },
 };
 
 /* The option with a value that `argument` is: "--ruler" or "--ruler=132"; NULL if it is none of them. */
@@ -231,7 +244,7 @@ static int parse_argument(CommandLine *self, const char *argument)
     if (strcmp(argument, "--check-syntax") == 0)
     {
         self->action = START_CHECK_SYNTAX;
-        return 0;
+        return 1; /* --syntax-folder may follow */
     }
     if (is_option(argument, "-r", "--readonly"))
     {
@@ -409,7 +422,7 @@ static void apply_config_file(CommandLine *self, const ConfigFile *file, const c
         const KeyValueSection *section = key_value_file_section(contents, i);
         if (strcmp(section->name, "settings") == 0)
         {
-            editor_settings_read_section(&self->settings, section, &problems);
+            editor_settings_read_section(&self->settings, section, is_global, &problems);
         }
         else if (strcmp(section->name, "startup") == 0)
         {
@@ -468,6 +481,7 @@ void command_line_parse(CommandLine *self, const StringList *arguments, const Co
 
 void command_line_free(CommandLine *self)
 {
+    editor_settings_free(&self->settings);
     strlist_free(&self->files);
     strlist_free(&self->messages);
     strlist_free(&self->startup);

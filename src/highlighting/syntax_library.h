@@ -7,12 +7,19 @@
 #include "syntax_definition.h"
 
 /*
- * All known languages, read from nanorc-format definitions: the user's folder first, then the syntaxes embedded in Blite (see
- * builtin_syntaxes.h). The first definition of a name wins, and the first one that fits a file.
+ * All known languages, read from nanorc-format definitions: the user's folder first, then a folder given with --syntax-folder,
+ * then the syntaxes embedded in Blite (see builtin_syntaxes.h). The first definition of a name wins, and the first one that fits
+ * a file.
  */
 typedef struct SyntaxLibrary SyntaxLibrary;
 
-SyntaxLibrary *syntax_library_load(void);
+/*
+ * `folder` is a tree of .nanorc files, such as a newer nano's, or NULL. As in nano, the last of its syntaxes that fits a file is
+ * used. Folders below it are read too, except hidden ones.
+ */
+SyntaxLibrary *syntax_library_load(const char *folder);
+/* How many files were read from the folder given to syntax_library_load. */
+int syntax_library_folder_file_count(const SyntaxLibrary *self);
 void syntax_library_free(SyntaxLibrary *self);
 /* Drops the compiled rules of every language, so they are compiled again with new colors. */
 void syntax_library_forget_compiled_rules(SyntaxLibrary *self);

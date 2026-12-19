@@ -178,6 +178,9 @@ Alt+H help text and README.md with it.
 - **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-s` new session, `-n`
   no restore, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values follow a space or `=`. The settings have
   the same names (`restore-session` for `--restore`). `--new-session` is refused in `BLITE_FLAGS`.
+- **`--syntax-folder DIR`** (`syntax-folder`) reads a tree of nano syntax files, so that users can update the syntaxes should
+  Blite no longer be maintained. The setting is only read from the global file: a project from somebody else must not point Blite
+  at other files.
 - **`[startup]`** in the global file lists files (`open = "~/..."`) opened at every start, always: also when a session is
   restored and files are named on the command line. Few will use it (Mikael: a global TODO.md). Only in the global file.
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,

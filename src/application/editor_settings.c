@@ -1,15 +1,18 @@
 #include "editor_settings.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include "core/file_names.h"
 #include "foundation/string_builder.h"
+#include "platform/file_system.h"
 #include "rendering/themes.h"
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
     "tab-width", "use-tabs", "auto-indent", "backups", "auto-reload", "strip-trailing", "syntax-coloring", "borders",
-    "restore-session", "ruler", "theme", "colors",
+    "restore-session", "ruler", "theme", "colors", "syntax-folder",
 };
 
 void editor_settings_init(EditorSettings *self)
@@ -27,6 +30,30 @@ void editor_settings_init(EditorSettings *self)
     self->use_session = 1;
     self->show_borders = 1;
     self->ruler_column = 0;
+    self->syntax_folder = NULL;
+}
+
+void editor_settings_free(EditorSettings *self)
+{
+    free(self->syntax_folder);
+    self->syntax_folder = NULL;
+}
+
+int editor_settings_set_syntax_folder(EditorSettings *self, const char *path)
+{
+    char *folder = NULL;
+    if (strcmp(path, "off") != 0)
+    {
+        folder = file_names_expand_home(path);
+        if (folder[0] == '\0' || !fs_directory_exists(folder))
+        {
+            free(folder);
+            return 0;
+        }
+    }
+    free(self->syntax_folder);
+    self->syntax_folder = folder;
+    return 1;
 }
 
 static void report(StringList *problems, const char *key, const char *expected)
@@ -118,7 +145,28 @@ static void read_colors(EditorSettings *self, const KeyValueSection *section, St
     self->color_depth = depth;
 }
 
-void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, StringList *problems)
+static void read_syntax_folder(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems)
+{
+    const char *text = key_value_section_get(section, "syntax-folder");
+    if (text == NULL)
+    {
+        return;
+    }
+    if (!is_global)
+    {
+        strlist_add(problems, "syntax-folder is only read from the global blite.cfg");
+        return;
+    }
+    char *path = file_names_from_portable(text);
+    int is_unambiguous = text[0] == '~' || fs_is_rooted(path) || strcmp(text, "off") == 0;
+    if (!is_unambiguous || !editor_settings_set_syntax_folder(self, path))
+    {
+        report(problems, "syntax-folder", "off or an existing folder that starts with ~ or is a full path");
+    }
+    free(path);
+}
+
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems)
 {
     for (int i = 0; i < section->keys.length; i++)
     {
@@ -153,4 +201,5 @@ void editor_settings_read_section(EditorSettings *self, const KeyValueSection *s
     read_ruler(self, section, problems);
     read_theme(self, section, problems);
     read_colors(self, section, problems);
+    read_syntax_folder(self, section, is_global, problems);
 }

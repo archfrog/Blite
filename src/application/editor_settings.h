@@ -26,9 +26,16 @@ typedef struct EditorSettings
     int use_session;         /* --restore: restore and save the project's session */
     int show_borders;        /* --borders: borders on all sides of the windows, not only titles */
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
+    char *syntax_folder;     /* --syntax-folder: a tree of syntax files that replace the embedded ones; owned, NULL for none */
 } EditorSettings;
 
 void editor_settings_init(EditorSettings *self);
+void editor_settings_free(EditorSettings *self);
+/*
+ * Sets the syntax folder to a native path, or to none for "off"; returns 0, with no change, if there is no such folder. "~" is the
+ * home folder.
+ */
+int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
 /*
  * Applies a configuration file's [settings] section (`file_name` names the file in messages):
  *
@@ -44,11 +51,13 @@ void editor_settings_init(EditorSettings *self);
  *     ruler = 1..9999 | off
  *     theme = brief | dark | light | mono
  *     colors = 16 | 256
+ *     syntax-folder = PATH | off   only in the global file (`is_global`): a project that came from somebody else must not make
+ *                                  Blite read files elsewhere. The path starts with "~" or is a full one.
  *
  * The options have the same names, unless noted. A setting that is not given keeps its value. An unknown key or a bad value is
  * skipped and described in `problems` (short phrases such as "unknown setting tab-size", for the caller to put together); the
  * other settings still apply.
  */
-void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, StringList *problems);
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems);
 
 #endif

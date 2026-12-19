@@ -96,7 +96,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     screen_set_bright_cursor_cell(self->screen, terminal->needs_bright_cursor_cell);
     screen_set_cursor_cell_codes(self->screen, self->theme->linux_console_cursor_codes);
     terminal_set_cursor_color(terminal, self->theme->cursor_color);
-    self->highlighter = syntax_highlighter_new(syntax_library_load(), self->screen,
+    self->highlighter = syntax_highlighter_new(syntax_library_load(settings->syntax_folder), self->screen,
                                                syntax_color_mapper(self->theme, self->color_depth),
                                                settings->syntax_coloring);
     self->host.context = self;
@@ -345,6 +345,14 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
     for (int i = 0; i < command_line->messages.length; i++)
     {
         strlist_add(&messages, command_line->messages.data[i]);
+    }
+    if (self->settings->syntax_folder != NULL &&
+        syntax_library_folder_file_count(syntax_highlighter_library(self->highlighter)) == 0)
+    {
+        StringBuilder message;
+        sb_init(&message);
+        sb_append_format(&message, "No .nanorc files in the syntax folder %s.", self->settings->syntax_folder);
+        strlist_add_owned(&messages, sb_take(&message));
     }
     if (self->settings->use_session)
     {

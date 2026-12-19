@@ -10,10 +10,11 @@ paths:
 # Syntax coloring and nano
 
 - Blite reads nano's `.nanorc` format. The order: the user's folder (`~/.config/blite/syntax`; on Windows also `syntax` next to
-  `blite.exe` and `%APPDATA%\blite\syntax`), then the files embedded in the executable (`tools/gen_builtin.py` decides their
+  `blite.exe` and `%APPDATA%\blite\syntax`), then the tree given with `--syntax-folder` (reversed name order, at most three levels
+  of folders below it, hidden folders skipped), then the files embedded in the executable (`tools/gen_builtin.py` decides their
   order): `builtin_syntaxes.nanorc`, `nano-syntax/` (+ `extra`) and `more-syntax/`. An installed nano's files in `/usr/share/nano`
-  are not read (until 1.7 they were). All syntaxes are read at every start, which takes 2-3 ms; loading on demand was measured and
-  found not worth it.
+  are only read with `--syntax-folder` (until 1.7 they always were). All syntaxes are read at every start, which takes 2-3 ms;
+  loading on demand was measured and found not worth it.
 - `nano-syntax/` holds **GNU nano 9.4's syntax files, unchanged** (the `syntax` folder of nano's own release), with nano's
   `COPYING` (GPL-3) and a `README.txt`. Keep it a coherent, unmodified copy of one nano release so updating stays simple: no local
   additions (for example, nano 9.x removed `elisp.nanorc` upstream and Mikael decided not to add it back). The one exception is

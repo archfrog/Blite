@@ -50,3 +50,21 @@
 12 still set: Ruler at column 33. | Theme dark (nano's colors: light gray on black), 256 colors.
 12 README example: New file (unable to open a.txt). | Ruler at column 132. | Theme dark (nano's colors: light gray on black), 256 colors.
 12 trailing blanks removed
+13 t.c ('C', False) ('C', True)
+13 t.zz ('', False) ('Last', True)
+13 t.below ('', False) ('Below', True)
+13 t.hidden ('', False) ('', False)
+13 t.notes ('', False) ('', False)
+13 t.py ('Python', False) ('Python', False)
+13 Go to routine: ok
+13 ['--syntax-folder'] (2, 'blite: --syntax-folder needs a value')
+13 ['--syntax-folder='] (2, 'blite: --syntax-folder must be an existing folder, or off:')
+13 ['--syntax-folder', '/no/such'] (2, 'blite: --syntax-folder must be an existing folder, or off: /no/such')
+13 ['--syntax-folder', 'two.txt'] (2, 'blite: --syntax-folder must be an existing folder, or off: two.txt')
+13 no files:  No .nanorc files in the syntax folder D/no syntaxes
+13 check, more syntaxes: 3 3
+13 global: ('Last', True) | off on the command line: ('', False)
+13 global off: ('', False)
+13 global "my syntaxes" D/config13/blite/blite.cfg: syntax-folder must be off or an existing folder that starts with ~ or is a full path.
+13 global /no/such D/config13/blite/blite.cfg: syntax-folder must be off or an existing folder that starts with ~ or is a full path.
+13 project: .blite.cfg: syntax-folder is only read from the global blite.cfg.

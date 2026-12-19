@@ -19,7 +19,11 @@ struct SyntaxLibrary
     PointerList definitions;     /* SyntaxDefinition*, owned */
     StringMap *by_name;
     PointerList pending_extensions; /* StringList* (words of extendsyntax lines), owned */
+    int folder_file_count;
 };
+
+/* nano's own files use one level of folders. */
+#define MAX_FOLDER_DEPTH 3
 
 static void add_patterns(PointerList *patterns, const StringList *words, int first)
 {
@@ -161,34 +165,80 @@ static int ends_with(const char *text, const char *suffix)
     return text_length >= suffix_length && strcmp(text + text_length - suffix_length, suffix) == 0;
 }
 
-static void read_folder(SyntaxLibrary *self, const char *folder)
+/* The order in which the files of a folder are read. It matters, as the first syntax that fits a file is used. */
+typedef enum ReadingOrder
 {
-    if (!fs_directory_exists(folder))
+    BY_NAME,
+    BY_NAME_REVERSED, /* for folders meant for nano, where the last syntax that fits is used */
+} ReadingOrder;
+
+/* The names in a folder: its files, or the folders in it. */
+static void list_names(const char *folder, int folders, ReadingOrder order, StringList *names)
+{
+    StringList sorted;
+    strlist_init(&sorted);
+    fs_list_directory(folder, folders, &sorted); /* an unreadable folder contributes nothing */
+    strlist_sort(&sorted, strlist_compare_ordinal);
+    for (int i = 0; i < sorted.length; i++)
     {
-        return;
+        strlist_add(names, sorted.data[order == BY_NAME ? i : sorted.length - 1 - i]);
     }
+    strlist_free(&sorted);
+}
+
+/* Reads the syntax files of a folder (not those below it); returns their number. */
+static int read_folder(SyntaxLibrary *self, const char *folder, ReadingOrder order)
+{
+    int count = 0;
     StringList names;
     strlist_init(&names);
-    fs_list_directory(folder, 0, &names);
-    strlist_sort(&names, strlist_compare_ordinal);
+    list_names(folder, 0, order, &names);
     for (int i = 0; i < names.length; i++)
     {
-        const char *name = names.data[i];
-        if (!ends_with(name, ".nanorc"))
+        if (!ends_with(names.data[i], ".nanorc"))
         {
             continue;
         }
-        char *path = fs_join(folder, name);
+        char *path = fs_join(folder, names.data[i]);
         size_t length;
         char *text = fs_read_all(path, &length);
         if (text != NULL)
         {
             read_text(self, text, length, path); /* unreadable files are skipped */
             free(text);
+            count++;
         }
         free(path);
     }
     strlist_free(&names);
+    return count;
+}
+
+/*
+ * Reads a folder and then those below it, down to `depth` levels, so that a link to a folder above or a wrong folder (such as "/")
+ * cannot keep Blite busy; returns the number of files.
+ */
+static int read_tree(SyntaxLibrary *self, const char *folder, int depth)
+{
+    int count = read_folder(self, folder, BY_NAME_REVERSED);
+    if (depth <= 0)
+    {
+        return count;
+    }
+    StringList names;
+    strlist_init(&names);
+    list_names(folder, 1, BY_NAME_REVERSED, &names);
+    for (int i = 0; i < names.length; i++)
+    {
+        if (names.data[i][0] != '.')
+        {
+            char *path = fs_join(folder, names.data[i]);
+            count += read_tree(self, path, depth - 1);
+            free(path);
+        }
+    }
+    strlist_free(&names);
+    return count;
 }
 
 static void extend_definition(SyntaxLibrary *self, const StringList *words)
@@ -253,7 +303,7 @@ static void read_builtin_file(SyntaxLibrary *self, const BuiltinSyntaxFile *file
     free(text);
 }
 
-SyntaxLibrary *syntax_library_load(void)
+SyntaxLibrary *syntax_library_load(const char *folder)
 {
     SyntaxLibrary *self = mem_zalloc(sizeof(SyntaxLibrary));
     ptrlist_init(&self->definitions);
@@ -264,7 +314,11 @@ SyntaxLibrary *syntax_library_load(void)
     user_folders(&folders);
     for (int i = 0; i < folders.length; i++)
     {
-        read_folder(self, folders.data[i]);
+        read_folder(self, folders.data[i], BY_NAME);
+    }
+    if (folder != NULL)
+    {
+        self->folder_file_count = read_tree(self, folder, MAX_FOLDER_DEPTH);
     }
     for (int i = 0; i < builtin_syntax_file_count; i++)
     {
@@ -276,6 +330,11 @@ SyntaxLibrary *syntax_library_load(void)
         extend_definition(self, self->pending_extensions.data[i]);
     }
     return self;
+}
+
+int syntax_library_folder_file_count(const SyntaxLibrary *self)
+{
+    return self->folder_file_count;
 }
 
 static void free_definition(void *definition)

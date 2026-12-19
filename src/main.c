@@ -115,7 +115,11 @@ int main(int argc, char **argv)
             break;
         case START_CHECK_SYNTAX:
         {
-            SyntaxLibrary *library = syntax_library_load();
+            for (int i = 0; i < command_line.messages.length; i++)
+            {
+                fprintf(stderr, "blite: %s\n", command_line.messages.data[i]);
+            }
+            SyntaxLibrary *library = syntax_library_load(command_line.settings.syntax_folder);
             result = syntax_library_check(library, stdout);
             syntax_library_free(library);
             break;
