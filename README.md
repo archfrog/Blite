@@ -208,7 +208,7 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
 
     git clone <this repository's URL> blite
     cd blite
-    make                     # builds ./blite
+    make -j$(nproc)          # builds ./blite, one job per processor core
     sudo make install        # /usr/local/bin/blite + /usr/local/share/blite/nano-syntax
     make install PREFIX=~/.local     # or just for you
 

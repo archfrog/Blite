@@ -29,7 +29,7 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
 
 ## Build, test, check
 
-    make                 # ./blite (gcc or clang; about 330 KB)
+    make -j$(nproc)      # ./blite (gcc or clang; about 330 KB); plain -j has no limit, so don't use it
     make test            # regression tests (needs Python 3 + pyte, see below)
     make style           # brace-style check of src/
     make expected        # record new expected test output (only for intended changes)
@@ -45,7 +45,7 @@ and UBSan, cross-compiles, and runs the static ARM64 build and both Windows .exe
 
 Sanitizer build, as CI does it:
 
-    make clean && make CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+    make clean && make -j$(nproc) CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
     ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan make test
     ls /tmp/asan.*       # nothing = no reports
 
@@ -65,7 +65,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs `t_edit`, `t_more`, `t_search`, `t_win`, `t_session`, `t_settings` and diffs their output
+- `tests/run_suites.sh [blite]` runs the nine `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.

@@ -64,9 +64,7 @@ test: blite
 	tests/run_suites.sh $(CURDIR)/blite
 
 expected: blite
-	cd tests && for t in t_edit t_more t_search t_win t_session t_settings; do \
-		BL_BIN=$(CURDIR)/blite python3 $$t.py > expected/$$t.out 2>&1; \
-	done
+	tests/run_suites.sh --record $(CURDIR)/blite
 
 style:
 	python3 tests/extra/cstyle.py src

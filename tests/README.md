@@ -24,8 +24,11 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 
 | File | What it does |
 |---|---|
-| `run_suites.sh [blite]` | Runs the six regression suites and compares their output with `expected/`. Prints `ok`, or where the diff is. |
-| `t_edit.py` | Virtual space, line paste, undo, indentation, scrap, kitty keyboard protocol keys, block size on the status line, trailing whitespace shown and removed on save, window title, status line fields, CR line endings, deleting buffers, read-only buffers, files of a single line ending |
+| `run_suites.sh [blite]` | Runs the regression suites, all at the same time, and compares their output with `expected/`. Prints `ok`, or where the diff is. With `--record` first, records the output instead (`make expected`), except for a suite that failed to finish. A new suite goes in the list at its top, and needs a folder of its own in `/tmp` |
+| `t_edit.py` | Virtual space, line paste, undo, indentation, scrap, kitty keyboard protocol keys |
+| `t_saving.py` | Trailing whitespace shown and removed on save, CR line endings, files of a single line ending, empty files |
+| `t_status.py` | Block size and the other status line fields, the window title |
+| `t_buffers.py` | Deleting buffers, read-only buffers |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |

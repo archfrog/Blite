@@ -1,0 +1,85 @@
+from harness import *
+import os, re, shutil
+
+# Deleting buffers, and read-only buffers.
+d='/tmp/t8'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+
+# Deleting buffers: one that is shown is replaced by the next in the buffer list (round to the first), the last one by an empty
+# buffer without a file; a modified one is asked about, where the D of a held key is no answer.
+for n in ('1', '2', '3', '4'):
+    open(d+'/b'+n,'w').write('file '+n+'\n')
+def buffers():
+    """The names in the open buffer list."""
+    return [m.group(1) for line in e.screen.display for m in [re.search(r'\d\) [ *] (\[No file\]|\S+) ', line)] if m]
+def title_of(row=0): return e.screen.display[row].strip('═─ ')
+e = Ed(['--no-backups','b1','b2','b3','b4'], cwd=d)
+e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
+e.send('d'); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
+e.send('end', 'd'); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown
+e.send('home'); e.type('dddd'); assert buffers() == ['[No file]'], buffers()  # a held key
+e.send('esc'); assert title_of() == '' and e.line(1) == '', (title_of(), e.line(1))
+e.send('cminus'); assert 'No buffer to delete' in e.status(), e.status()
+e.type('x'); assert title_of() == '*' and e.line(1) == 'x', title_of()  # the empty buffer is usable
+e.send('cminus', 'n'); assert e.line(1) == 'x', e.line(1)
+e.send('cminus', 'y'); assert title_of() == '' and e.line(1) == '', title_of()
+e.close()
+e = Ed(['--no-backups','b1','b2','b3'], cwd=d)
+e.type('changed '); e.send(alt('b')); e.type('ddd')  # modified: asked about, however long D is held
+assert 'has not been saved' in e.status(), e.status()
+e.send('n'); assert buffers() == ['b1', 'b2', 'b3'], buffers()
+e.send('d', 'y'); assert buffers() == ['b2', 'b3'], buffers()
+e.send('esc'); assert title_of() == d+'/b2', title_of()
+e.send(alt('n'), 'cminus'); assert title_of() == d+'/b2', title_of()  # Ctrl+Minus: round to the first
+e.send('cminus'); assert title_of() == '' and 'Buffer deleted' in e.status(), (title_of(), e.status())  # the last one
+e.close()
+assert open(d+'/b1').read() == 'file 1\n'
+e = Ed(['--no-backups','b1','b2','b3'], cwd=d)  # two windows: deleting the other window's buffer leaves the current one alone
+e.send('f3', 'down', alt('n'))
+rows = [i for i, line in enumerate(e.screen.display) if '═══' in line or '───' in line]
+assert [title_of(i) for i in rows] == [d+'/b1', d+'/b2'], [title_of(i) for i in rows]
+e.send(alt('b')); assert buffers() == ['b2', 'b1', 'b3'], buffers()
+e.send('down', 'd', 'esc')
+assert [title_of(i) for i in rows] == [d+'/b3', d+'/b2'], [title_of(i) for i in rows]
+e.send(alt('b')); e.type('ddd'); e.send('esc')  # both windows end up with the empty buffer
+assert [title_of(i) for i in rows] == ['', ''], [title_of(i) for i in rows]
+e.send(alt('x')); assert e.wait_exit()
+print("ok deleting buffers")
+
+# Read-only buffers: no command changes the text, the modified flag or the file; moving, marking, copying and searching work.
+text = 'alpha beta\n\tgamma delta\nepsilon\n'
+open(d+'/ro.txt','w').write(text); open(d+'/rw.txt','w').write('other\n')
+e = Ed(['--no-backups','--readonly','ro.txt','new.txt'], cwd=d)
+def field(): return re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1)
+def unchanged(what):
+    assert [e.line(i) for i in (1, 2, 3)] == ['alpha beta', '        gamma delta', 'epsilon'], (what, e.screen.display[1:5])
+    assert title_of() == d+'/ro.txt', (what, title_of())
+assert field() == 'RO', e.screen.display[-1]
+e.send('kp+')  # copying is allowed, and fills the scrap for the paste below
+for what, keys in {'typing': ['x'], 'enter': ['enter'], 'split': [ctrl('m')], 'tab': ['tab'], 'backspace': ['right', 'bksp'],
+                   'delete': ['del'], 'line': [alt('d')], 'to end': [alt('k')], 'to start': [ctrl('k')], 'word': [K['abksp']],
+                   'undo': [alt('u')], 'redo': [ctrl('u')], 'quote': [alt('q')], 'paste': ['ins'], 'cut': ['kp-'],
+                   'pasted text': ['\x1b[200~pasted\x1b[201~'], 'translate': [alt('t')], 'read file': [alt('r')],
+                   'rename': [alt('o')], 'save': [alt('w')]}.items():
+    e.send('cpgup'); e.send(*keys)
+    assert 'Buffer is read-only.' in e.screen.display[-1], (what, e.screen.display[-1]); unchanged(what)
+for what, keys in {'block delete': ['del'], 'block cut': ['kp-'], 'indent': ['tab'], 'outdent': ['stab']}.items():
+    e.send('cpgup', alt('l'), 'down', *keys)
+    assert 'Buffer is read-only.' in e.screen.display[-1], (what, e.screen.display[-1]); unchanged(what)
+    e.send(alt('l'))
+for command in ('toupper', 'line_ending crlf', 'crlf on'):
+    e.send('cpgup', 'f10'); e.type(command + '\r')
+    assert 'Buffer is read-only.' in e.screen.display[-1] and '  LF  ' in e.screen.display[-1], (command, e.screen.display[-1])
+    unchanged(command)
+e.send('cpgup', 'f5'); e.type('gamma\r'); assert e.cursor()[0] == 2, e.cursor()  # searching works
+e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]  # a file that does not exist yet is to be written
+e.send(alt('n'), 'cpgup', 'f10'); e.type('read_only off\r'); assert field() == 'RW', e.screen.display[-1]
+e.type('x'); assert e.line(1) == 'xalpha beta', e.line(1)
+e.send('f10'); e.type('read_only on\r'); assert field() == 'RW' and 'Save the buffer' in e.status(), e.status()
+e.send(alt('w'), 'f10'); e.type('read_only\r'); assert field() == 'RO', e.screen.display[-1]
+e.close()
+assert open(d+'/ro.txt').read() == 'x' + text
+os.chmod(d+'/ro.txt', 0o444)
+e = Ed(['--no-backups','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.screen.display[-1]  # the file itself
+e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]
+e.close(); os.chmod(d+'/ro.txt', 0o644)
+print("ok read-only buffers")
