@@ -6,7 +6,7 @@ before changing anything.
 
 ## The project and its owner
 
-Blite (BRIEF Lite) is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
+Blite is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
 programmer's editor. It has multiple buffers, tiled windows, BRIEF's virtual cursor, UTF-8, nano-compatible syntax coloring,
 256-color themes, Go to routine (Ctrl+G) and per-project sessions. It has no macro language, on purpose.
 

@@ -7,7 +7,7 @@ def snap(e):
         row=e.screen.buffer[y]
         rows.append(''.join(row[x].data for x in range(e.cols)) + '|' + ''.join('%s%s%d'%(row[x].fg[:2],row[x].bg[:2],int(row[x].bold)) for x in range(e.cols)))
     t='\n'.join(rows)
-    t = re.sub(r'(bl 1\.3 — BRIEF light|blite \d+\.\d+(\.\d+)? — BRIEF Lite)\.  ', 'WELCOME', t)
+    t = re.sub(r'(bl 1\.3 — [^.]*|[Bb]lite \d+\.\d+(\.\d+)?( — [^.]*)?)\.  ', 'WELCOME', t)
     t = t.replace('/tmp/cmp_a', '/tmp/cmp_X').replace('/tmp/cmp_b', '/tmp/cmp_X')
     return t
 def scenario(binary, name, args, cwd, steps, env=None, cols=100, rows=30):

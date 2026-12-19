@@ -1,4 +1,4 @@
-# blite (BRIEF Lite) - C99 build.
+# Blite - C99 build.
 #   make            native build (./blite)
 #   make windows    Windows x64 and ARM64 .exe files with zig cc
 #   make linux-x64    static Linux x64 build with zig cc (runs on any distribution)

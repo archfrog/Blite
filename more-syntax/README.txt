@@ -7,7 +7,7 @@ Galen Guyer and many contributors, version 2026.12.01, unchanged:
     https://github.com/galenguyer/nano-syntax-highlighting
 
 It continues the collection that Anthony Scopatz started in 2010
-(https://github.com/scopatz/nanorc). They are embedded in Blite (BRIEF Lite),
+(https://github.com/scopatz/nanorc). They are embedded in Blite,
 which uses them only for files that its own syntaxes and those of GNU nano (in
 "nano-syntax") don't know.
 

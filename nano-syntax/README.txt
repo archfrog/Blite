@@ -3,7 +3,7 @@ Syntax files from GNU nano 9.4
 
 These .nanorc files are the syntax-highlighting definitions of GNU nano 9.4,
 unchanged, from the "syntax" folder of its source code. They, and
-those in the "extra" folder, are embedded in Blite (BRIEF Lite), which uses
+those in the "extra" folder, are embedded in Blite, which uses
 them to color some 40 languages beyond its own ones.
 
 debian.nanorc (apt's sources.list files) is not in nano itself; it comes

@@ -1,5 +1,5 @@
 /*
- * Blite - BRIEF Lite, a BRIEF-style console editor for Linux and Windows.
+ * Blite - a BRIEF-style console editor for Linux and Windows.
  * This is the C99 version of the C# program of the same name.
  */
 #include <stdio.h>

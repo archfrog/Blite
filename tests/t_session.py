@@ -59,7 +59,7 @@ print('3 closed.txt at', e.status()[-25:].strip(), '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
 # 4. A session of another version is ignored, and replaced at exit; blite 1.6's .blite-session is neither read nor touched.
-old_session = '# BRIEF Lite session\ncurrent\tmy file.txt\nbuffer\tmy file.txt\t5\t0\t0\n'
+old_session = '# Blite session\ncurrent\tmy file.txt\nbuffer\tmy file.txt\t5\t0\t0\n'
 open(d + '/.blite-session', 'w').write(old_session)
 open(session, 'w').write('[session]\nversion = 1\ncurrent = "my file.txt"\n[buffer]\npath = "my file.txt"\nline = 5\n')
 e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)

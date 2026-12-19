@@ -592,9 +592,9 @@ static void write_kept_text(KeyValueWriter *writer, const KeyValueFile *file, co
 {
     if (!key_value_writer_block(writer, text, key_value_file_preamble_length(file)))
     {
-        key_value_writer_comment(writer, "BRIEF Lite project file.  blite finds it in the folder it starts in or a folder above.");
+        key_value_writer_comment(writer, "Blite project file.  Blite finds it in the folder it starts in or a folder above.");
         key_value_writer_comment(writer, "The session sections ([session], [buffer], [split], [window], [bookmark]) are");
-        key_value_writer_comment(writer, "rewritten by blite at exit; other sections and these comments are kept.  Lines and");
+        key_value_writer_comment(writer, "rewritten by Blite at exit; other sections and these comments are kept.  Lines and");
         key_value_writer_comment(writer, "columns count from 1.");
     }
     int count = key_value_file_section_count(file);
