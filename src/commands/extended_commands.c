@@ -401,6 +401,37 @@ static void set_ruler(Editor *editor, const char *argument)
     sb_free(&message);
 }
 
+static void sort_lines(Editor *editor, const char *argument)
+{
+    SortOrder order = { 0, 0 };
+    int is_valid = 1;
+    StringList words;
+    strlist_init(&words);
+    split_words(argument, &words);
+    for (int i = 0; i < words.length; i++)
+    {
+        if (strcmp(words.data[i], "nocase") == 0)
+        {
+            order.ignore_case = 1;
+        }
+        else if (strcmp(words.data[i], "reverse") == 0)
+        {
+            order.is_reversed = 1;
+        }
+        else
+        {
+            is_valid = 0;
+        }
+    }
+    strlist_free(&words);
+    if (!is_valid)
+    {
+        status_bar_show_error(&editor->status, "Use sort, sort nocase, sort reverse or sort nocase reverse.");
+        return;
+    }
+    blocks_sort(editor->blocks, order);
+}
+
 static void run(Editor *editor, const char *command, const char *argument)
 {
     Document *document = command_document(editor);
@@ -452,6 +483,10 @@ static void run(Editor *editor, const char *command, const char *argument)
     else if (strcmp(command, "tolower") == 0)
     {
         blocks_change_case(editor->blocks, 0);
+    }
+    else if (strcmp(command, "sort") == 0)
+    {
+        sort_lines(editor, argument);
     }
     else if (strcmp(command, "swap_anchor") == 0)
     {

@@ -1,0 +1,20 @@
+sort '\nApple\nZebra\napple\nbanana\nfig\npear\n' 'Sorted 7 lines.'
+sort nocase '\nApple\napple\nbanana\nfig\npear\nZebra\n' 'Sorted 7 lines.'
+sort reverse 'pear\nfig\nbanana\napple\nZebra\nApple\n\n' 'Sorted 7 lines.'
+sort nocase reverse 'Zebra\npear\nfig\nbanana\nApple\napple\n\n' 'Sorted 7 lines.'
+sort reverse nocase 'Zebra\npear\nfig\nbanana\nApple\napple\n\n' 'Sorted 7 lines.'
+sort x Use sort, sort nocase, sort reverse or sort nocase reverse.
+sort nocase x Use sort, sort nocase, sort reverse or sort nocase reverse.
+Alt+L 'd\nb\nc\na\n' 'Sorted 2 lines.'
+Alt+M 'd\nb\nc\na\n' 'Sorted 2 lines.'
+Alt+A 'd\nc\nb\na\n' 'Nothing to sort.'
+Alt+C 'd\nb\nc\na\n' 'Sorted 2 lines.'
+columns sort '\nbob    4 y\ndora  12 w\nann   30 x\ncarl  30 z\n' 'Sorted 5 lines.'
+columns sort reverse 'ann   30 x\ncarl  30 z\ndora  12 w\nbob    4 y\n\n' 'Sorted 5 lines.'
+tabs '22\ta\n333\tm\n1\tz\n'
+wide 'xya\n中b\n'
+The lines are already sorted. True
+('z\nå\næ\nø\n', 'Sorted 4 lines (by Unicode, as some characters are not ASCII).')
+('å\nÅ\nØ\nø\n', 'Sorted 4 lines (by Unicode, as some characters are not ASCII).')
+read-only Buffer is read-only.
+60000 lines: ok

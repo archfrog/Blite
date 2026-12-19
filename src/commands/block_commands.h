@@ -3,6 +3,7 @@
 
 #include "core/editor.h"
 #include "editing/block_lines.h"
+#include "editing/line_sorter.h"
 
 /* Marking blocks (Alt+M, Alt+A, Alt+C, Alt+L), the scrap (copy, cut, paste), indenting and case changes. */
 typedef struct BlockCommands
@@ -34,6 +35,11 @@ int blocks_is_column_block(const BlockCommands *self);
  * so that it can be moved again. Lines that end before the block are left alone.
  */
 void blocks_insert_space_in_columns(BlockCommands *self);
+/*
+ * Sorts the marked lines, or all lines of the buffer if nothing is marked: whole lines, by the text in the marked columns of a
+ * column block. The block, the cursor and the bookmarks stay where they are.
+ */
+void blocks_sort(BlockCommands *self, SortOrder order);
 void blocks_change_case(BlockCommands *self, int to_upper);
 
 #endif

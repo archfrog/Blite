@@ -412,6 +412,17 @@ void blocks_lines_of_block(BlockCommands *self, BlockLines *block)
     block->ends_with_line_ending = 0;
 }
 
+/* The last line for commands that work on whole lines. */
+static int last_whole_line(const MarkedBlock *block)
+{
+    int last = marked_block_last_line(block);
+    if (marked_block_is_character_block(block) && block->end.index == 0 && last > marked_block_first_line(block))
+    {
+        last--; /* the block ends at the start of a line: that line is not included */
+    }
+    return last;
+}
+
 void blocks_indent_block(BlockCommands *self, int direction)
 {
     if (!command_can_change(self->editor))
@@ -421,11 +432,7 @@ void blocks_indent_block(BlockCommands *self, int direction)
     Document *document = command_document(self->editor);
     MarkedBlock block = current_block(self);
     int first = marked_block_first_line(&block);
-    int last = marked_block_last_line(&block);
-    if (marked_block_is_character_block(&block) && block.end.index == 0 && last > first)
-    {
-        last--; /* the block ends at the start of a line: that line is not included */
-    }
+    int last = last_whole_line(&block);
     int tab = document_tab_width(document);
     for (int line = first; line <= last; line++)
     {
@@ -496,6 +503,106 @@ void blocks_insert_space_in_columns(BlockCommands *self)
         window->cursor_column++;
     }
     document_set_cursor_after_changes(document, editor_window_cursor(window));
+}
+
+/* The lines to sort, and the columns to sort them by. */
+typedef struct SortRange
+{
+    int first_line;
+    int last_line;
+    int has_columns;
+    int first_column;
+    int last_column;
+} SortRange;
+
+static SortRange sort_range_of(BlockCommands *self)
+{
+    Document *document = command_document(self->editor);
+    SortRange range = { 0, document_line_count(document) - 1, 0, 0, 0 };
+    if (document_mark(document) == NULL)
+    {
+        while (range.last_line > 0 && document_line(document, range.last_line)->length == 0)
+        {
+            range.last_line--; /* empty lines at the end of the file stay there, instead of coming first */
+        }
+        return range;
+    }
+    MarkedBlock block = current_block(self);
+    range.first_line = marked_block_first_line(&block);
+    range.last_line = last_whole_line(&block);
+    range.has_columns = block.kind == MARK_COLUMN;
+    range.first_column = block.first_column;
+    range.last_column = block.last_column;
+    return range;
+}
+
+static void add_line_to_sort(LineSorter *sorter, const Document *document, int line, const SortRange *range)
+{
+    const IntList *text = document_line(document, line);
+    if (!range->has_columns)
+    {
+        line_sorter_add(sorter, text, 0, text->length);
+        return;
+    }
+    int start = document_locate(document, line, range->first_column).index;
+    int end = document_locate(document, line, range->last_column).index;
+    start = start < text->length ? start : text->length;
+    end = end < text->length ? display_width_cluster_end(text->data, text->length, end) : text->length;
+    line_sorter_add(sorter, text, start, end);
+}
+
+void blocks_sort(BlockCommands *self, SortOrder order)
+{
+    if (!command_can_change(self->editor))
+    {
+        return;
+    }
+    EditorWindow *window = command_window(self->editor);
+    Document *document = window->document;
+    StatusBar *status = &self->editor->status;
+    SortRange range = sort_range_of(self);
+    int count = range.last_line - range.first_line + 1;
+    if (count < 2)
+    {
+        status_bar_show(status, "Nothing to sort.");
+        return;
+    }
+    LineSorter sorter;
+    line_sorter_init(&sorter, order);
+    for (int line = range.first_line; line <= range.last_line; line++)
+    {
+        add_line_to_sort(&sorter, document, line, &range);
+    }
+    line_sorter_sort(&sorter);
+    int changed = 0;
+    for (int i = 0; i < sorter.length; i++)
+    {
+        int line = range.first_line + i;
+        const IntList *old = document_line(document, line);
+        const IntList *new = &sorter.lines[i].text;
+        if (sorter.lines[i].position != i && !intlist_equals(old, new))
+        {
+            /* Line by line, so that bookmarks, the mark and the cursors of other windows are not moved. */
+            document_delete_range(document, line, 0, line, old->length, NULL);
+            document_insert_at(document, line, 0, new->data, new->length);
+            changed = 1;
+        }
+    }
+    document_set_cursor_after_changes(document, editor_window_cursor(window));
+    StringBuilder message;
+    sb_init(&message);
+    if (changed)
+    {
+        sb_append_format(&message, "Sorted %d lines%s.", count,
+                         sorter.has_non_ascii_keys ? " (by Unicode, as some characters are not ASCII)" : "");
+    }
+    else
+    {
+        sb_append(&message, "The lines are already sorted.");
+    }
+    status_bar_show(status, sb_text(&message));
+    sb_free(&message);
+    line_sorter_free(&sorter);
 }
 
 static void change_case_of_range(Document *document, int line, int start, int end, int to_upper)
