@@ -209,9 +209,10 @@ must stay identical to .NET's (`tests/regex/run.sh .`).
 1. Add a section at the top of `CHANGELOG.md` with a heading such as `## Blite 1.6.1 (2026.12.12) C99`: "Blite", the version, the
    date and the language. `tools/release_notes.sh` finds the section by the version alone.
 2. Set `EDITOR_VERSION` in `src/core/editor.h` (`tools/version.sh` prints it).
-3. Commit, then tag `vx.y.z` and push the tag. `.github/workflows/release.yml` checks that the tag matches `EDITOR_VERSION`, tests,
-   builds, packages (`tools/package.sh`) and publishes a GitHub release with the CHANGELOG section as its text
-   (`tools/release_notes.sh`).
+3. Commit, then tag `vx.y.z` and push the tag. `.github/workflows/release.yml` checks that the tag matches `EDITOR_VERSION`,
+   tests, builds, packages (`tools/package.sh`) and creates a **draft** release on GitHub with the CHANGELOG section as its text
+   (`tools/release_notes.sh`, which joins the wrapped lines).
+4. Mikael tries the archives of the draft, above all on Windows, and publishes it on GitHub's Releases page.
 
 Don't push, tag or publish without Mikael asking for it.
 

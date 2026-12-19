@@ -297,8 +297,8 @@ files.
     make generate    # after changing a .nanorc file: embeds them in the source code
 
 `tests/README.md` describes the tests, including a check of the regex engine against 161,000 results from .NET's regex engine.
-GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release archives
-and publishes them as a GitHub release.
+GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release
+archives and puts them in a draft release on GitHub, to be tried and then published by hand.
 
 ## C compared with C#
 
