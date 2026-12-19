@@ -289,7 +289,7 @@ void cursor_previous_word(void *context)
 void cursor_go_to_line(void *context)
 {
     Editor *editor = editor_of(context);
-    char *answer = prompter_ask(editor->prompter, "Go to line: ", "", "line", 0);
+    char *answer = prompter_ask(editor->prompter, "Go to line: ", "", "line", NULL);
     if (answer == NULL)
     {
         return;

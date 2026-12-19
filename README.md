@@ -365,7 +365,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
 | `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `syntax_title`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
-| `dialogs/` | `prompter`, `popup_list`, `file_name_completer`, `help_text` |
+| `dialogs/` | `prompter`, `popup_list`, `completion_list`, `completion_popup`, `file_name_completer`, `help_text` |
 | `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
 | `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark` |
 | `input/` | `input_queue`, `keystroke_recorder` |
@@ -407,6 +407,10 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   such as PowerShell, or else CMD.EXE.
 * **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every punctuation character; the same
   character repeated, such as `==` or `----`, is one stop. Ctrl+Backspace and Alt+Backspace delete to the same stops.
+* **Completion.** Tab completes file names (Alt+E and the other questions about files) as far as all matching names agree. When it
+  can't get any further, it opens a list: the arrow keys (or Tab and Shift+Tab) select, typing more of the name shortens the list,
+  Enter chooses, and Esc goes back to what you had typed. At the F10 question, Tab does the same for the commands and for what can
+  follow them, such as the themes after `theme`. F10 and then Tab lists all commands with what they do.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `toupper`, `tolower`,
   `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus
   `syntax`, `theme`, `colors` and `ruler`.

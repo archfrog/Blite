@@ -29,7 +29,19 @@ PopupList *popup_list_new(Editor *editor)
 
 void popup_list_free(PopupList *self)
 {
+    if (self == NULL)
+    {
+        return;
+    }
+    free(self->title);
     free(self);
+}
+
+void popup_list_set_title(PopupList *self, const char *title)
+{
+    char *copy = mem_strdup(title);
+    free(self->title);
+    self->title = copy;
 }
 
 static int widest_item(const StringList *list)
@@ -101,7 +113,8 @@ static void draw_frame(Screen *screen, int x, int y, int width, int height, cons
         sb_append_char(&label, ' ');
         sb_append(&label, title);
         sb_append_char(&label, ' ');
-        screen_text(screen, x + (width - display_width_of_text(sb_text(&label))) / 2, y, sb_text(&label), frame, width - 2);
+        int offset = (width - display_width_of_text(sb_text(&label))) / 2;
+        screen_text(screen, x + (offset < 1 ? 1 : offset), y, sb_text(&label), frame, width - 2);
         sb_free(&label);
     }
 }
@@ -112,6 +125,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
     Editor *editor = self->editor;
     Screen *screen = editor->screen;
     int top = 0;
+    popup_list_set_title(self, title);
     StringList list;
     strlist_init(&list);
     for (;;)
@@ -148,7 +162,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         {
             top = selection - rows + 1;
         }
-        draw_frame(screen, x, y, width, height, title, coloring);
+        draw_frame(screen, x, y, width, height, self->title, coloring);
         draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
         screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
         screen_text(screen, 1, screen_h - 1, hint, COLOR_STATUS, screen_w - 2);
@@ -199,4 +213,6 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         }
     }
     strlist_free(&list);
+    free(self->title);
+    self->title = NULL;
 }

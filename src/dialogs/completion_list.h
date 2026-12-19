@@ -1,0 +1,38 @@
+#ifndef BLITE_COMPLETION_LIST_H
+#define BLITE_COMPLETION_LIST_H
+
+#include <stddef.h>
+
+#include "foundation/string_list.h"
+
+/* The names that a partly typed answer can be completed with. */
+typedef struct CompletionList
+{
+    size_t start;     /* where in the answer the name begins, in bytes: a name replaces the text from here on */
+    int ignores_case; /* names match what is typed in any case */
+    StringList names; /* a name ends with a space if more can follow it */
+    StringList notes; /* what each name means, "" for nothing to say */
+} CompletionList;
+
+/* Where completions come from: files, or the F10 commands (an interface). */
+typedef struct Completer
+{
+    void *context;
+    /* Adds the names that match `answer` to an empty list, and sets its start. */
+    void (*complete)(void *context, const char *answer, CompletionList *list);
+} Completer;
+
+void completion_list_init(CompletionList *self);
+void completion_list_free(CompletionList *self);
+/* Replaces the contents with the completions of `answer`. */
+void completion_list_fill(CompletionList *self, const Completer *completer, const char *answer);
+/* True if `name` begins with `prefix`, with or without regard to case (ASCII only). */
+int completion_list_matches(const char *name, const char *prefix, int ignores_case);
+/* Adds the name if it matches `typed`, the part of the answer from `start`. */
+void completion_list_add(CompletionList *self, const char *typed, const char *name, const char *note);
+/* The answer with its name completed as far as all names agree (malloc'd); the answer itself if there are none. */
+char *completion_list_common_answer(const CompletionList *self, const char *answer);
+/* The answer completed with one of the names; malloc'd. */
+char *completion_list_answer_with(const CompletionList *self, const char *answer, int index);
+
+#endif

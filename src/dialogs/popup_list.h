@@ -35,6 +35,7 @@ typedef struct PopupColoring
 typedef struct PopupList
 {
     Editor *editor;
+    char *title; /* of the list being shown; owned, NULL when none is */
 } PopupList;
 
 PopupList *popup_list_new(Editor *editor);
@@ -45,5 +46,7 @@ void popup_list_free(PopupList *self);
  */
 void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
                      PopupHandler handler, void *context, const PopupColoring *coloring);
+/* Changes the title of the list being shown; for its handler. */
+void popup_list_set_title(PopupList *self, const char *title);
 
 #endif

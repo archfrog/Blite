@@ -39,6 +39,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
 | `t_words.py` | Moving and deleting by words: where Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop |
+| `t_complete.py` | Tab at the prompts: completing file names and F10 commands, and the list to choose from |
 | `t_line.py` | The highlight of the current line: where it is drawn, and what is drawn over it |
 | `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same |
 | `t_sort.py` | F10 `sort`: the buffer and every kind of block, `nocase`, `reverse`, undo, bookmarks |

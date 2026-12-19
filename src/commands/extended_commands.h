@@ -4,9 +4,8 @@
 #include "core/editor.h"
 
 /*
- * F10 "Execute command": tabs, use_tab_char, autoindent, goto_line,
- * edit_file, write_buffer, exit, toupper, tolower, swap_anchor, cd, del,
- * crlf, line_ending, read_only, syntax, theme and colors.
+ * F10 "Execute command". The table `commands` in the .c file has every command with its description and what can follow it; Tab at
+ * the prompt completes from it.
  */
 typedef struct ExtendedCommands
 {

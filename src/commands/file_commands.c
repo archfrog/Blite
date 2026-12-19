@@ -9,6 +9,7 @@
 #include "command_group.h"
 #include "core/document_list.h"
 #include "core/file_names.h"
+#include "dialogs/file_name_completer.h"
 #include "dialogs/popup_list.h"
 #include "documents/file_codec.h"
 #include "file_reloader.h"
@@ -48,7 +49,8 @@ void file_commands_register(FileCommands *self, Keymap *keymap)
 /* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
 static char *ask_file_name(FileCommands *self, const char *label, const char *default_name)
 {
-    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", 1);
+    static const Completer file_names = { NULL, file_name_complete };
+    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", &file_names);
     if (answer == NULL)
     {
         return NULL;

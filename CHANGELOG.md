@@ -5,6 +5,11 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- Tab at a question about a file opens a list to choose from when several names match; before, they were only shown as text.
+  Typing more of the name shortens the list.
+- Tab also completes the F10 commands and what can follow them, such as themes, syntaxes and file names. F10 and then Tab lists
+  all commands with what they do.
+- Fixed: Tab after a lone `~` in a file name did not work.
 - Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace also stop at punctuation, as in BRIEF; before, they skipped it. The same
   character repeated, such as `==` or `----`, is one stop.
 - Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show-tabs = yes` in a `[settings]`

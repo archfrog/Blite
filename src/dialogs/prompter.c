@@ -5,7 +5,7 @@
 
 #include "characters/display_width.h"
 #include "characters/unicode.h"
-#include "file_name_completer.h"
+#include "completion_popup.h"
 #include "foundation/memory.h"
 #include "foundation/utf8.h"
 #include "prompt_answer.h"
@@ -81,8 +81,33 @@ static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
     input_event_dispose(&quoted);
 }
 
+/* Completes the answer as far as possible, or lets the user choose if that adds nothing. Returns a note to show, "" for none. */
+static const char *complete_answer(Prompter *self, const char *label, const Completer *completer, PromptAnswer *answer)
+{
+    char *typed = prompt_answer_text(answer);
+    CompletionList list;
+    completion_list_init(&list);
+    completion_list_fill(&list, completer, typed);
+    const char *note = list.names.length == 0 ? "No matches." : "";
+    char *completed = completion_list_common_answer(&list, typed);
+    if (list.names.length > 1 && strcmp(completed, typed) == 0)
+    {
+        free(completed);
+        completed = completion_popup_choose(self->editor, label, typed, completer);
+    }
+    if (completed != NULL)
+    {
+        prompt_answer_replace(answer, completed);
+    }
+    prompt_answer_keep_editing(answer);
+    free(completed);
+    completion_list_free(&list);
+    free(typed);
+    return note;
+}
+
 char *prompter_ask(Prompter *self, const char *label, const char *default_answer, const char *history_kind,
-                   int complete_file_names)
+                   const Completer *completer)
 {
     Editor *editor = self->editor;
     Screen *screen = editor->screen;
@@ -90,7 +115,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
     prompt_answer_init(&answer, default_answer);
     StringList *history = prompt_history_for(&self->history, history_kind);
     int history_index = history->length;
-    char *note = mem_strdup("");
+    const char *note = "";
     char *result = NULL;
     for (;;)
     {
@@ -108,7 +133,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
         prompter_draw_prompt_line(self, label, answer.text.data, answer.text.length, answer.cursor);
         screen_flush(screen, editor->terminal);
         InputEvent input = input_queue_next(&editor->input);
-        note[0] = '\0';
+        note = "";
         if (input.kind == INPUT_REDRAW)
         {
             continue;
@@ -157,16 +182,9 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                 prompt_answer_keep_editing(&answer);
                 break;
             case KEY_TAB:
-                if (complete_file_names)
+                if (completer != NULL)
                 {
-                    char *typed = prompt_answer_text(&answer);
-                    CompletionResult completion = file_name_complete(typed);
-                    free(typed);
-                    free(note);
-                    note = mem_strdup(completion.note);
-                    prompt_answer_replace(&answer, completion.text);
-                    prompt_answer_keep_editing(&answer);
-                    completion_result_free(&completion);
+                    note = complete_answer(self, label, completer, &answer);
                 }
                 break;
             case KEY_INSERT:
@@ -197,7 +215,6 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
         prompt_answer_edit(&answer, &input);
     }
 done:
-    free(note);
     prompt_answer_free(&answer);
     return result;
 }

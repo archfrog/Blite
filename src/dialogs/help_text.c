@@ -57,7 +57,7 @@ const char *const help_text[] =
     "  Regex: ? * @ + | < % > $ { } [ ] [~ ] \\c \\t \\n \\xHH, \\0-\\9 in replacement\n"
     "\n",
     "BUFFERS AND FILES\n"
-    "  Alt+E                Edit file (Tab completes; wildcards such as *.cs open many)\n"
+    "  Alt+E                Edit file (Tab completes or lists; wildcards: *.cs)\n"
     "  Alt+B                Buffer list\n"
     "  Alt+N / Alt+Minus    Next / previous buffer\n"
     "  Ctrl+Minus           Delete current buffer\n"
@@ -80,7 +80,8 @@ const char *const help_text[] =
     "\n",
     "OTHER\n"
     "  F7 / Shift+F7 / F8   Remember / pause / play back keystrokes\n"
-    "  F10                  Execute command: tabs N, use_tab_char, autoindent,\n"
+    "  F10                  Execute command (Tab lists them all with what they do):\n"
+    "                       tabs N, use_tab_char, autoindent,\n"
     "                       toupper, tolower, swap_anchor, goto_line N, edit_file F,\n"
     "                       cd DIR, del FILE, write_buffer, exit,\n"
     "                       crlf on|off, line_ending [lf|crlf|cr],\n"

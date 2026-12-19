@@ -192,7 +192,7 @@ static void search(SearchCommands *self, int backward, int again)
 static void ask_and_search(SearchCommands *self, int backward)
 {
     char *label = label_of(self, backward, " Search for");
-    char *pattern = prompter_ask(self->editor->prompter, label, self->options.search_pattern, "search", 0);
+    char *pattern = prompter_ask(self->editor->prompter, label, self->options.search_pattern, "search", NULL);
     free(label);
     if (pattern == NULL)
     {
@@ -254,7 +254,7 @@ static void ask_and_translate(SearchCommands *self, int backward)
         return;
     }
     char *label = label_of(self, backward, " Pattern");
-    char *pattern = prompter_ask(self->editor->prompter, label, self->options.translate_pattern, "search", 0);
+    char *pattern = prompter_ask(self->editor->prompter, label, self->options.translate_pattern, "search", NULL);
     free(label);
     if (pattern == NULL)
     {
@@ -269,7 +269,7 @@ static void ask_and_translate(SearchCommands *self, int backward)
     {
         return;
     }
-    char *replacement = prompter_ask(self->editor->prompter, "Replacement: ", self->options.replacement, "replace", 0);
+    char *replacement = prompter_ask(self->editor->prompter, "Replacement: ", self->options.replacement, "replace", NULL);
     if (replacement == NULL)
     {
         return;

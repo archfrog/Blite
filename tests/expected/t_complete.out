@@ -1,0 +1,72 @@
+('File: m', ['main.c', 'main.h', 'make.txt', 'my file.txt'])
+('File: ma', ['main.c', 'main.h', 'make.txt'])
+('File: mai', ['main.c', 'main.h'])
+('File:', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
+('File: source/', ['deep/', 'one.c', 'two.c'])
+('File:', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
+('File: source/', ['deep/', 'one.c', 'two.c'])
+('File: source', ['source/'])
+('File: æbler/æble', ['æble.txt', 'æblegrød.txt'])
+('File: æbler/æbleg', ['æblegrød.txt'])
+Command:
+autoindent  Indent a new line as the one above
+cd  Show or change the current folder
+colors  Use 16 or 256 colors
+crlf  Windows line endings (off: Linux)
+del  Delete a file
+edit_file  Open a file
+exit  Leave Blite
+goto_line  Go to a line number
+highlight_line  Highlight the line with the cursor
+line_ending  Show or change the line endings
+read_only  Protect the buffer against changes
+ruler  A vertical ruler at a column
+show_tabs  Show tabs as an arrow and dots
+sort  Sort the marked lines or the whole buffer
+swap_anchor  Go to the other end of the marked block
+syntax  Syntax coloring on or off, or another language
+tabs  Set the tab stops
+theme  Show or change the color theme
+tolower  Change the marked block or the line to lowercase
+toupper  Change the marked block or the line to uppercase
+use_tab_char  Insert tab characters, not spaces
+write_buffer  Save the buffer, or write the marked block
+'so' Command: sort
+'SO' Command: sort
+'th' Command: theme
+'theme d' Command: theme dark
+'theme' Command: theme
+'sh' Command: show_tabs
+'use' Command: use_tab_char
+'ex' Command: exit
+'s' ('Command: s', ['show_tabs  Show tabs as an arrow and dots', 'sort  Sort the marked lines or the whole buffer', 'swap_anchor  Go to the other end of the marked block', 'syntax  Syntax coloring on or off, or another language'])
+'t' ('Command: t', ['tabs  Set the tab stops', 'theme  Show or change the color theme', 'tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
+'to' ('Command: to', ['tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
+'theme ' ('Command: theme', ['brief  white and light gray on BRIEF blue', 'dark  light gray on black', 'light  black on white', "mono  the terminal's own colors"])
+'theme x' Command: theme x
+'line_ending c' Command: line_ending cr
+'sort ' ('Command: sort', ['nocase  ignore case', 'reverse  sort backwards'])
+'sort n' Command: sort nocase
+'sort nocase ' Command: sort nocase reverse
+'sort nocase reverse ' Command: sort nocase reverse
+'highlight_line o' ('Command: highlight_line o', ['on', 'off'])
+'colors 1' Command: colors 16
+'ruler ' Command: ruler off
+'exit ' Command: exit
+'zzz' Command: zzz
+'zzz x' Command: zzz x
+'indent' Command: indent
+'indent o' ('Command: indent o', ['on', 'off'])
+'syntax c' Command: syntax C
+'syntax CSH' ('Command: syntax CSH', ['CSH  C shell', 'csharp  C#'])
+'syntax on' Command: syntax on
+'syntax o' ('Command: syntax o', ['on  color the text', 'off  no colors', 'ocaml  OCaml'])
+'  so' Command:   sort
+'cd ' ('Command: cd', ['source/', 'æbler/'])
+'cd source/' Command: cd source/deep/
+'edit_file so' Command: edit_file source/
+'edit_file my' Command: edit_file my file.txt
+'del source/o' Command: del source/one.c
+'theme dark x' Command: theme dark x
+Unknown command: nonsense
+ok completion

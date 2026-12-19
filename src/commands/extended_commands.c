@@ -11,10 +11,12 @@
 #include "characters/character_class.h"
 #include "command_group.h"
 #include "core/file_names.h"
+#include "dialogs/file_name_completer.h"
 #include "file_commands.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/string_list.h"
+#include "highlighting/syntax_title.h"
 #include "platform/file_system.h"
 #include "rendering/themes.h"
 
@@ -124,7 +126,7 @@ static void set_tabs(Editor *editor, const char *argument)
     char *asked = NULL;
     if (argument[0] == '\0')
     {
-        asked = prompter_ask(editor->prompter, "Enter tab stop (return terminates): ", "", "tabs", 0);
+        asked = prompter_ask(editor->prompter, "Enter tab stop (return terminates): ", "", "tabs", NULL);
         if (asked == NULL)
         {
             return;
@@ -183,8 +185,9 @@ static void go_to_other_end(EditorWindow *window)
     editor_window_move_to(window, text_position_compare(cursor, block.start) == 0 ? block.end : block.start);
 }
 
-static void swap_anchor(Editor *editor)
+static void swap_anchor(Editor *editor, const char *argument)
 {
+    (void)argument;
     EditorWindow *window = command_window(editor);
     Mark *mark = document_mark(window->document);
     if (mark == NULL)
@@ -449,131 +452,270 @@ static void sort_lines(Editor *editor, const char *argument)
     blocks_sort(editor->blocks, order);
 }
 
-static void run(Editor *editor, const char *command, const char *argument)
+static void set_use_tabs(Editor *editor, const char *argument)
 {
     Document *document = command_document(editor);
-    if (strcmp(command, "tabs") == 0)
+    document_set_use_tabs(document, on_off(argument, document_use_tabs(document)));
+    status_bar_show(&editor->status,
+                    document_use_tabs(document) ? "Tab characters will be used." : "Spaces will be used instead of tabs.");
+}
+
+static void set_show_tabs(Editor *editor, const char *argument)
+{
+    editor->settings->show_tabs = on_off(argument, editor->settings->show_tabs);
+    status_bar_show(&editor->status, editor->settings->show_tabs ? "Tabs are shown." : "Tabs are not shown.");
+}
+
+static void set_auto_indent(Editor *editor, const char *argument)
+{
+    editor->settings->auto_indent = on_off(argument, editor->settings->auto_indent);
+    status_bar_show(&editor->status, editor->settings->auto_indent ? "Autoindent on." : "Autoindent off.");
+}
+
+static void go_to_line(Editor *editor, const char *argument)
+{
+    int number;
+    if (parse_int(argument, &number))
     {
-        set_tabs(editor, argument);
+        command_window(editor)->cursor_line = clamp(number, 1, document_line_count(command_document(editor))) - 1;
     }
-    else if (strcmp(command, "use_tab_char") == 0)
+}
+
+static void edit_file(Editor *editor, const char *argument)
+{
+    if (argument[0] == '\0')
     {
-        document_set_use_tabs(document, on_off(argument, document_use_tabs(document)));
-        status_bar_show(&editor->status, document_use_tabs(document) ? "Tab characters will be used." : "Spaces will be used instead of tabs.");
-    }
-    else if (strcmp(command, "show_tabs") == 0)
-    {
-        editor->settings->show_tabs = on_off(argument, editor->settings->show_tabs);
-        status_bar_show(&editor->status, editor->settings->show_tabs ? "Tabs are shown." : "Tabs are not shown.");
-    }
-    else if (strcmp(command, "autoindent") == 0 || strcmp(command, "indent") == 0)
-    {
-        editor->settings->auto_indent = on_off(argument, editor->settings->auto_indent);
-        status_bar_show(&editor->status, editor->settings->auto_indent ? "Autoindent on." : "Autoindent off.");
-    }
-    else if (strcmp(command, "goto_line") == 0)
-    {
-        int number;
-        if (parse_int(argument, &number))
-        {
-            command_window(editor)->cursor_line = clamp(number - 1, 0, document_line_count(document) - 1);
-        }
-    }
-    else if (strcmp(command, "edit_file") == 0)
-    {
-        if (argument[0] == '\0')
-        {
-            files_edit_file(editor->files);
-        }
-        else
-        {
-            files_edit(editor->files, argument);
-        }
-    }
-    else if (strcmp(command, "write_buffer") == 0)
-    {
-        files_write(editor->files);
-    }
-    else if (strcmp(command, "exit") == 0)
-    {
-        files_exit(editor->files);
-    }
-    else if (strcmp(command, "toupper") == 0)
-    {
-        blocks_change_case(editor->blocks, 1);
-    }
-    else if (strcmp(command, "tolower") == 0)
-    {
-        blocks_change_case(editor->blocks, 0);
-    }
-    else if (strcmp(command, "sort") == 0)
-    {
-        sort_lines(editor, argument);
-    }
-    else if (strcmp(command, "swap_anchor") == 0)
-    {
-        swap_anchor(editor);
-    }
-    else if (strcmp(command, "cd") == 0)
-    {
-        change_directory(editor, argument);
-    }
-    else if (strcmp(command, "del") == 0)
-    {
-        delete_file(editor, argument);
-    }
-    else if (strcmp(command, "crlf") == 0)
-    {
-        int crlf = on_off(argument, document_line_ending(document) == LINE_ENDING_CRLF);
-        set_line_ending(editor, line_ending_name(crlf ? LINE_ENDING_CRLF : LINE_ENDING_LF));
-    }
-    else if (strcmp(command, "read_only") == 0)
-    {
-        set_read_only(editor, argument);
-    }
-    else if (strcmp(command, "line_ending") == 0)
-    {
-        set_line_ending(editor, argument);
-    }
-    else if (strcmp(command, "syntax") == 0)
-    {
-        set_syntax(editor, argument);
-    }
-    else if (strcmp(command, "theme") == 0)
-    {
-        set_theme(editor, argument);
-    }
-    else if (strcmp(command, "colors") == 0)
-    {
-        set_color_depth(editor, argument);
-    }
-    else if (strcmp(command, "highlight_line") == 0)
-    {
-        set_highlight_line(editor, argument);
-    }
-    else if (strcmp(command, "ruler") == 0)
-    {
-        set_ruler(editor, argument);
-    }
-    else if (strcmp(command, "block_search") == 0)
-    {
-        status_bar_show(&editor->status, "Search and translate always stay inside a marked block.");
+        files_edit_file(editor->files);
     }
     else
     {
-        StringBuilder message;
-        sb_init(&message);
-        sb_append(&message, "Unknown command: ");
-        sb_append(&message, command);
-        status_bar_show_error(&editor->status, sb_text(&message));
-        sb_free(&message);
+        files_edit(editor->files, argument);
     }
+}
+
+static void write_buffer(Editor *editor, const char *argument)
+{
+    (void)argument;
+    files_write(editor->files);
+}
+
+static void exit_editor(Editor *editor, const char *argument)
+{
+    (void)argument;
+    files_exit(editor->files);
+}
+
+static void change_to_upper_case(Editor *editor, const char *argument)
+{
+    (void)argument;
+    blocks_change_case(editor->blocks, 1);
+}
+
+static void change_to_lower_case(Editor *editor, const char *argument)
+{
+    (void)argument;
+    blocks_change_case(editor->blocks, 0);
+}
+
+static void set_crlf(Editor *editor, const char *argument)
+{
+    int crlf = on_off(argument, document_line_ending(command_document(editor)) == LINE_ENDING_CRLF);
+    set_line_ending(editor, line_ending_name(crlf ? LINE_ENDING_CRLF : LINE_ENDING_LF));
+}
+
+static void explain_block_search(Editor *editor, const char *argument)
+{
+    (void)argument;
+    status_bar_show(&editor->status, "Search and translate always stay inside a marked block.");
+}
+
+/* ---- the commands, and completing them ---- */
+
+/* A word that can follow a command. */
+typedef struct CommandValue
+{
+    const char *name;
+    const char *note;
+} CommandValue;
+
+static const CommandValue on_off_values[] = { { "on", "" }, { "off", "" }, { NULL, NULL } };
+static const CommandValue ruler_values[] = { { "off", "no ruler; or type a column number" }, { NULL, NULL } };
+static const CommandValue color_values[] = { { "16", "" }, { "256", "" }, { NULL, NULL } };
+static const CommandValue sort_values[] = { { "nocase", "ignore case" }, { "reverse", "sort backwards" }, { NULL, NULL } };
+static const CommandValue line_ending_values[] =
+{
+    { "lf", "Linux" }, { "crlf", "Windows" }, { "cr", "old Macs" }, { NULL, NULL },
+};
+static const CommandValue theme_values[] =
+{
+    { "brief", "white and light gray on BRIEF blue" }, { "dark", "light gray on black" }, { "light", "black on white" },
+    { "mono", "the terminal's own colors" }, { NULL, NULL },
+};
+
+typedef struct ExtendedCommand
+{
+    const char *name;
+    const char *description;    /* NULL for one that still works, but is not offered */
+    void (*run)(Editor *editor, const char *argument);
+    const CommandValue *values; /* what can follow it, or NULL */
+    void (*complete)(Editor *editor, const char *argument, CompletionList *list); /* or a function that knows, or NULL */
+} ExtendedCommand;
+
+static void complete_file(Editor *editor, const char *argument, CompletionList *list)
+{
+    (void)editor;
+    file_name_complete(NULL, argument, list);
+}
+
+static void complete_folder(Editor *editor, const char *argument, CompletionList *list)
+{
+    (void)editor;
+    folder_name_complete(NULL, argument, list);
+}
+
+static void complete_syntax(Editor *editor, const char *argument, CompletionList *list)
+{
+    completion_list_add(list, argument, "on", "color the text");
+    completion_list_add(list, argument, "off", "no colors");
+    StringList names;
+    strlist_init(&names);
+    syntax_library_names(syntax_highlighter_library(editor->highlighter), &names);
+    strlist_sort(&names, strlist_compare_ordinal);
+    for (int i = 0; i < names.length; i++)
+    {
+        char *title = syntax_title(names.data[i]);
+        completion_list_add(list, argument, names.data[i], title);
+        free(title);
+    }
+    strlist_free(&names);
+}
+
+/* In the order they are offered in. */
+static const ExtendedCommand commands[] =
+{
+    { "autoindent", "Indent a new line as the one above", set_auto_indent, on_off_values, NULL },
+    { "cd", "Show or change the current folder", change_directory, NULL, complete_folder },
+    { "colors", "Use 16 or 256 colors", set_color_depth, color_values, NULL },
+    { "crlf", "Windows line endings (off: Linux)", set_crlf, on_off_values, NULL },
+    { "del", "Delete a file", delete_file, NULL, complete_file },
+    { "edit_file", "Open a file", edit_file, NULL, complete_file },
+    { "exit", "Leave Blite", exit_editor, NULL, NULL },
+    { "goto_line", "Go to a line number", go_to_line, NULL, NULL },
+    { "highlight_line", "Highlight the line with the cursor", set_highlight_line, on_off_values, NULL },
+    { "line_ending", "Show or change the line endings", set_line_ending, line_ending_values, NULL },
+    { "read_only", "Protect the buffer against changes", set_read_only, on_off_values, NULL },
+    { "ruler", "A vertical ruler at a column", set_ruler, ruler_values, NULL },
+    { "show_tabs", "Show tabs as an arrow and dots", set_show_tabs, on_off_values, NULL },
+    { "sort", "Sort the marked lines or the whole buffer", sort_lines, sort_values, NULL },
+    { "swap_anchor", "Go to the other end of the marked block", swap_anchor, NULL, NULL },
+    { "syntax", "Syntax coloring on or off, or another language", set_syntax, NULL, complete_syntax },
+    { "tabs", "Set the tab stops", set_tabs, NULL, NULL },
+    { "theme", "Show or change the color theme", set_theme, theme_values, NULL },
+    { "tolower", "Change the marked block or the line to lowercase", change_to_lower_case, NULL, NULL },
+    { "toupper", "Change the marked block or the line to uppercase", change_to_upper_case, NULL, NULL },
+    { "use_tab_char", "Insert tab characters, not spaces", set_use_tabs, on_off_values, NULL },
+    { "write_buffer", "Save the buffer, or write the marked block", write_buffer, NULL, NULL },
+    { "block_search", NULL, explain_block_search, NULL, NULL },
+    { "indent", NULL, set_auto_indent, on_off_values, NULL },
+};
+
+#define COMMAND_COUNT (sizeof commands / sizeof commands[0])
+
+static const ExtendedCommand *find_command(const char *name)
+{
+    for (size_t i = 0; i < COMMAND_COUNT; i++)
+    {
+        if (strcmp(commands[i].name, name) == 0)
+        {
+            return &commands[i];
+        }
+    }
+    return NULL;
+}
+
+/* Command names, with a space after those that something can follow. */
+static void complete_command_name(const char *typed, CompletionList *list)
+{
+    for (size_t i = 0; i < COMMAND_COUNT; i++)
+    {
+        const ExtendedCommand *command = &commands[i];
+        if (command->description != NULL)
+        {
+            char name[32];
+            snprintf(name, sizeof name, "%s%s", command->name, command->values != NULL || command->complete != NULL ? " " : "");
+            completion_list_add(list, typed, name, command->description);
+        }
+    }
+}
+
+/* The last word of the argument, as `sort` takes several; those already there are not offered again. */
+static void complete_value(const CommandValue *values, const char *argument, CompletionList *list)
+{
+    const char *last_space = strrchr(argument, ' ');
+    list->start = last_space == NULL ? 0 : (size_t)(last_space - argument) + 1;
+    char *before = mem_strndup(argument, list->start);
+    StringList used;
+    strlist_init(&used);
+    split_words(before, &used);
+    free(before);
+    for (const CommandValue *value = values; value->name != NULL; value++)
+    {
+        if (strlist_index_of(&used, value->name) < 0 && (used.length == 0 || values == sort_values))
+        {
+            completion_list_add(list, argument + list->start, value->name, value->note);
+        }
+    }
+    strlist_free(&used);
+}
+
+static void complete_command(void *context, const char *answer, CompletionList *list)
+{
+    Editor *editor = context;
+    size_t start = strspn(answer, " ");
+    size_t length = strcspn(answer + start, " ");
+    size_t argument = start + length + strspn(answer + start + length, " ");
+    list->ignores_case = 1;
+    if (argument == start + length)
+    {
+        complete_command_name(answer + start, list);
+        list->start = start;
+        return;
+    }
+    char *name = mem_strndup(answer + start, length);
+    const ExtendedCommand *command = find_command(name);
+    free(name);
+    if (command != NULL && command->values != NULL)
+    {
+        complete_value(command->values, answer + argument, list);
+    }
+    else if (command != NULL && command->complete != NULL)
+    {
+        command->complete(editor, answer + argument, list);
+    }
+    list->start += argument;
+}
+
+static void run(Editor *editor, const char *name, const char *argument)
+{
+    const ExtendedCommand *command = find_command(name);
+    if (command != NULL)
+    {
+        command->run(editor, argument);
+        return;
+    }
+    StringBuilder message;
+    sb_init(&message);
+    sb_append(&message, "Unknown command: ");
+    sb_append(&message, name);
+    status_bar_show_error(&editor->status, sb_text(&message));
+    sb_free(&message);
 }
 
 void extended_execute(void *context)
 {
     Editor *editor = ((ExtendedCommands *)context)->editor;
-    char *line = prompter_ask(editor->prompter, "Command: ", "", "command", 0);
+    Completer completer = { editor, complete_command };
+    char *line = prompter_ask(editor->prompter, "Command: ", "", "command", &completer);
     if (line == NULL)
     {
         return;

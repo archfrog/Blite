@@ -81,7 +81,7 @@ static EditorWindow *find_window_showing(Editor *editor, const Bookmark *bookmar
 void bookmarks_jump(void *context)
 {
     Editor *editor = ((BookmarkCommands *)context)->editor;
-    char *answer = prompter_ask(editor->prompter, "Go to bookmark [1-10]: ", "", "bookmark", 0);
+    char *answer = prompter_ask(editor->prompter, "Go to bookmark [1-10]: ", "", "bookmark", NULL);
     if (answer == NULL || answer[0] == '\0')
     {
         free(answer);

@@ -1,18 +1,14 @@
 #ifndef BLITE_FILE_NAME_COMPLETER_H
 #define BLITE_FILE_NAME_COMPLETER_H
 
-/*
- * Completes a partly typed file name (Tab at the Alt+E prompt) as far as all
- * candidates agree. Folders get a trailing separator; programs and object
- * files are left out.
- */
-typedef struct CompletionResult
-{
-    char *text; /* the completed answer */
-    char *note; /* the candidates or "No matches." ("" if unique) */
-} CompletionResult;
+#include "completion_list.h"
 
-CompletionResult file_name_complete(const char *typed);
-void completion_result_free(CompletionResult *self);
+/*
+ * Completes a partly typed file name, for a Completer; the context is not used. Folders get a trailing separator; programs and
+ * object files are left out, and hidden files unless the name starts with a dot.
+ */
+void file_name_complete(void *context, const char *answer, CompletionList *list);
+/* The same, but only folders. */
+void folder_name_complete(void *context, const char *answer, CompletionList *list);
 
 #endif
