@@ -199,3 +199,21 @@ print('13 --no-session buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 print('13 session untouched:', open(session).read() == before)
 shutil.rmtree(outside, ignore_errors=True)
+
+# 14. Read-only buffers: "true" when asked for, "disk" when the file is, and no field once the buffer can be changed. A "disk"
+#     buffer follows the file at the next start; --readonly leaves the session's other buffers alone.
+def read_only_fields():
+    return re.findall(r'\[buffer\]\npath = "([^"]*)"(?:\n(?!\[|read-only)[^\n]*)*(?:\nread-only = (\S+))?', open(session).read())
+def access(): return re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1)
+for name in ('asked.txt', 'disk.txt', 'free.txt'):
+    open(d + '/' + name, 'w').write('text\n')
+os.chmod(d + '/disk.txt', 0o444)
+open(session, 'w').write('[session]\nversion = 2\n[buffer]\npath = "free.txt"\n[buffer]\npath = "disk.txt"\n')
+e = Ed(['--readonly', 'asked.txt'], cwd=d, cols=130, rows=20); e.pump(0.5)
+print('14', access(), end=' ')
+e.send(alt('x')); e.wait_exit(); print(read_only_fields())
+os.chmod(d + '/disk.txt', 0o644)
+e = Ed(['asked.txt'], cwd=d, cols=130, rows=20); e.pump(0.5)
+print('14', access(), end=' ')
+e.send('f10'); e.type('read_only off\r'); print(access(), end=' ')
+e.send(alt('x')); e.wait_exit(); print(read_only_fields())

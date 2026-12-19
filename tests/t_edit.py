@@ -68,7 +68,7 @@ assert ' 1 line  ' in block_size([alt('l')])
 assert ' 3 lines  ' in block_size([alt('l'), 'down', 'down'])
 assert ' 2 x 3  ' in block_size([alt('c'), 'right', 'right', 'down'])
 assert ' 3 x 1  ' in block_size(['down', 'down', alt('c'), 'up', 'up'])
-assert 'Ovr  2 chars    UTF-8 LF  Line: 1 ' in block_size([alt('i'), alt('m'), 'right'])
+assert 'Ovr  2 chars    UTF-8 LF RW  Line: 1 ' in block_size([alt('i'), alt('m'), 'right'])
 status = block_size([alt('m'), 'right', alt('m')]); assert 'char' not in status, status
 print("ok block size")
 
@@ -152,12 +152,12 @@ def line_endings(data, keys=[]):
     return lines, status, open(d+'/e.txt','rb').read()
 def f10(command): return ['\x1b[21~', command, 'enter']
 lines, status, written = line_endings(b'one\rtwo\r')
-assert lines == ['one', 'two'] and ' CR  Line:' in status and written == b'one\rtwo\r', (lines, status, written)
+assert lines == ['one', 'two'] and ' CR RW  Line:' in status and written == b'one\rtwo\r', (lines, status, written)
 assert line_endings(b'one\rtwo', keys=['X'])[2] == b'Xone\rtwo'  # no final line end
 assert line_endings(b'caf\xe9\r\r', keys=['X'])[2] == b'Xcaf\xe9\r\r'  # Latin-1, an empty last line
 for data in (b'one\rtwo\n', b'one\r\ntwo\r\n', b'a\rb\r\nc\r\n', b''):  # stray CRs stay characters
     lines, status, written = line_endings(data)
-    assert written == data and ' CR  Line:' not in status, (data, status, written)
+    assert written == data and ' CR RW  Line:' not in status, (data, status, written)
 for name, ending in (('lf', b'\n'), ('crlf', b'\r\n'), ('CR', b'\r')):
     lines, status, written = line_endings(b'one\rtwo\r', keys=f10('line_ending ' + name))
     assert 'Line endings: ' + name.upper() + '.' in status and written == b'one' + ending + b'two' + ending, (status, written)
@@ -211,3 +211,42 @@ e.send(alt('b')); e.type('ddd'); e.send('esc')  # both windows end up with the e
 assert [title_of(i) for i in rows] == ['', ''], [title_of(i) for i in rows]
 e.send(alt('x')); assert e.wait_exit()
 print("ok deleting buffers")
+
+# Read-only buffers: no command changes the text, the modified flag or the file; moving, marking, copying and searching work.
+text = 'alpha beta\n\tgamma delta\nepsilon\n'
+open(d+'/ro.txt','w').write(text); open(d+'/rw.txt','w').write('other\n')
+e = Ed(['-b','--readonly','ro.txt','new.txt'], cwd=d)
+def field(): return re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1)
+def unchanged(what):
+    assert [e.line(i) for i in (1, 2, 3)] == ['alpha beta', '        gamma delta', 'epsilon'], (what, e.screen.display[1:5])
+    assert title_of() == d+'/ro.txt', (what, title_of())
+assert field() == 'RO', e.screen.display[-1]
+e.send('kp+')  # copying is allowed, and fills the scrap for the paste below
+for what, keys in {'typing': ['x'], 'enter': ['enter'], 'split': [ctrl('m')], 'tab': ['tab'], 'backspace': ['right', 'bksp'],
+                   'delete': ['del'], 'line': [alt('d')], 'to end': [alt('k')], 'to start': [ctrl('k')], 'word': [K['abksp']],
+                   'undo': [alt('u')], 'redo': [ctrl('u')], 'quote': [alt('q')], 'paste': ['ins'], 'cut': ['kp-'],
+                   'pasted text': ['\x1b[200~pasted\x1b[201~'], 'translate': [alt('t')], 'read file': [alt('r')],
+                   'rename': [alt('o')], 'save': [alt('w')]}.items():
+    e.send('cpgup'); e.send(*keys)
+    assert 'Buffer is read-only.' in e.screen.display[-1], (what, e.screen.display[-1]); unchanged(what)
+for what, keys in {'block delete': ['del'], 'block cut': ['kp-'], 'indent': ['tab'], 'outdent': ['stab']}.items():
+    e.send('cpgup', alt('l'), 'down', *keys)
+    assert 'Buffer is read-only.' in e.screen.display[-1], (what, e.screen.display[-1]); unchanged(what)
+    e.send(alt('l'))
+for command in ('toupper', 'line_ending crlf', 'crlf on'):
+    e.send('cpgup', 'f10'); e.type(command + '\r')
+    assert 'Buffer is read-only.' in e.screen.display[-1] and ' LF' in e.screen.display[-1], (command, e.screen.display[-1])
+    unchanged(command)
+e.send('cpgup', 'f5'); e.type('gamma\r'); assert e.cursor()[0] == 2, e.cursor()  # searching works
+e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]  # a file that does not exist yet is to be written
+e.send(alt('n'), 'cpgup', 'f10'); e.type('read_only off\r'); assert field() == 'RW', e.screen.display[-1]
+e.type('x'); assert e.line(1) == 'xalpha beta', e.line(1)
+e.send('f10'); e.type('read_only on\r'); assert field() == 'RW' and 'Save the buffer' in e.status(), e.status()
+e.send(alt('w'), 'f10'); e.type('read_only\r'); assert field() == 'RO', e.screen.display[-1]
+e.close()
+assert open(d+'/ro.txt').read() == 'x' + text
+os.chmod(d+'/ro.txt', 0o444)
+e = Ed(['-b','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.screen.display[-1]  # the file itself
+e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]
+e.close(); os.chmod(d+'/ro.txt', 0o644)
+print("ok read-only buffers")

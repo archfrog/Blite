@@ -24,6 +24,7 @@ page. Each archive also holds the `nano-syntax` folder; keep it next to the exec
     --colors N  16 or 256 colors (default: worked out from TERM; 256 on Windows)
     --mono      same as --theme mono
 
+    --readonly  open the files named here read-only
     --no-session  don't restore or save the project's session
     --check-syntax  report syntax-file patterns that cannot be used
 
@@ -153,6 +154,10 @@ The session is one section per item:
     line = 120
     column = 5
     top = 101
+    read-only = true
+
+`read-only` is there only for a read-only buffer: `true` when you made it so (`--readonly` or F10 `read_only on`), `disk` when the
+file itself could not be written. A `disk` buffer can be changed again once its file can.
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
 columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
@@ -295,7 +300,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanor
 * **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `autoindent`, `toupper`, `tolower`, `swap_anchor`, `goto_line`,
-  `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
+  `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and
+  `ruler`.
 
 ## Syntax coloring
 
@@ -339,6 +345,11 @@ shows no path). A path too long for the window keeps its first folder and as man
 Next to the cursor position, the status line shows an asterisk when the current buffer is modified, its encoding (`UTF-8`,
 `UTF-8 BOM` or `Latin-1`) and its line endings (`LF`, `CRLF` or `CR`). F10 `line_ending lf`, `line_ending crlf` or
 `line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).
+
+**Read-only buffers** show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still
+move, search, mark and copy, and write a marked block to a file. `--readonly` opens the files named on the command line read-only
+(not the session's buffers), and a file you may not write opens read-only by itself. F10 `read_only off` makes the current buffer
+writable and `read_only on` makes it read-only; a modified buffer must be saved first.
 
 While a block is marked, the status line also shows its size: the number of characters for an Alt+M or Alt+A block (a line ending
 counts as one), the number of lines for an Alt+L block, and lines x columns for an Alt+C block (`5 x 12`).

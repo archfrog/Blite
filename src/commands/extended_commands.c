@@ -216,12 +216,36 @@ static void delete_file(Editor *editor, const char *argument)
     status_bar_show(&editor->status, "File deleted.");
 }
 
+/*
+ * Makes the current buffer read-only ("on"), writable ("off") or the other one (no argument). A read-only buffer cannot be
+ * saved, so a modified one must be saved first.
+ */
+static void set_read_only(Editor *editor, const char *argument)
+{
+    Document *document = editor_current_document(editor);
+    int read_only = on_off(argument, document_is_read_only(document));
+    if (read_only && document_is_modified(document))
+    {
+        status_bar_show_error(&editor->status, "Save the buffer before making it read-only.");
+        return;
+    }
+    if (read_only != document_is_read_only(document))
+    {
+        document_set_access(document, read_only ? DOCUMENT_READ_ONLY : DOCUMENT_READ_WRITE);
+    }
+    status_bar_show(&editor->status, read_only ? "Buffer is read-only." : "Buffer can be changed.");
+}
+
 /* Changes the current buffer's line endings ("lf", "crlf" or "cr"); without an argument, only shows them. */
 static void set_line_ending(Editor *editor, const char *argument)
 {
     Document *document = editor_current_document(editor);
     if (argument[0] != '\0')
     {
+        if (!command_can_change(editor))
+        {
+            return;
+        }
         LineEnding line_ending;
         if (!line_ending_parse(argument, &line_ending))
         {
@@ -421,6 +445,10 @@ static void run(Editor *editor, const char *command, const char *argument)
     {
         int crlf = on_off(argument, document_line_ending(document) == LINE_ENDING_CRLF);
         set_line_ending(editor, line_ending_name(crlf ? LINE_ENDING_CRLF : LINE_ENDING_LF));
+    }
+    else if (strcmp(command, "read_only") == 0)
+    {
+        set_read_only(editor, argument);
     }
     else if (strcmp(command, "line_ending") == 0)
     {

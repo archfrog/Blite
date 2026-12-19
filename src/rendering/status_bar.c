@@ -48,7 +48,7 @@ int status_bar_has_message(const StatusBar *status)
     return status->message[0] != '\0';
 }
 
-/* "UTF-8", "UTF-8 BOM" or "Latin-1", then "LF", "CRLF" or "CR". */
+/* "UTF-8", "UTF-8 BOM" or "Latin-1", then "LF", "CRLF" or "CR", then "RO" (read-only) or "RW". */
 static void append_file_format(const Document *document, StringBuilder *output)
 {
     if (document_is_latin1(document))
@@ -61,6 +61,7 @@ static void append_file_format(const Document *document, StringBuilder *output)
     }
     sb_append_char(output, ' ');
     sb_append(output, line_ending_name(document_line_ending(document)));
+    sb_append(output, document_is_read_only(document) ? " RO" : " RW");
 }
 
 /*

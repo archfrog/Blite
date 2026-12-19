@@ -75,6 +75,7 @@ const char *const help_text =
     "                       toupper, tolower, swap_anchor, goto_line N, edit_file F,\n"
     "                       cd DIR, del FILE, write_buffer, exit,\n"
     "                       crlf on|off, line_ending [lf|crlf|cr],\n"
+    "                       read_only [on|off]  (RO or RW on the status line),\n"
     "                       syntax [on|off|NAME]  (coloring; Alt+F shows the current one),\n"
     "                       theme [brief|dark|light|mono], colors [16|256],\n"
     "                       ruler [N|off]  (vertical ruler at column N, as -r N)\n"

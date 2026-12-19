@@ -191,6 +191,10 @@ void blocks_copy(void *context)
 
 void blocks_cut(void *context)
 {
+    if (!command_can_change(((BlockCommands *)context)->editor))
+    {
+        return;
+    }
     BlockCommands *commands = context;
     Editor *editor = commands->editor;
     Document *document = command_document(editor);
@@ -328,6 +332,10 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
 
 void blocks_paste(void *context)
 {
+    if (!command_can_change(((BlockCommands *)context)->editor))
+    {
+        return;
+    }
     BlockCommands *commands = context;
     Editor *editor = commands->editor;
     Scrap *scrap = editor->scrap;
@@ -381,6 +389,10 @@ void blocks_lines_of_block(BlockCommands *commands, BlockLines *block)
 
 void blocks_indent_block(BlockCommands *commands, int direction)
 {
+    if (!command_can_change(commands->editor))
+    {
+        return;
+    }
     Document *document = command_document(commands->editor);
     MarkedBlock block = current_block(commands);
     int first = marked_block_first_line(&block);
@@ -455,6 +467,10 @@ static void change_case_of_range(Document *document, int line, int start, int en
 
 void blocks_change_case(BlockCommands *commands, int to_upper)
 {
+    if (!command_can_change(commands->editor))
+    {
+        return;
+    }
     EditorWindow *window = command_window(commands->editor);
     Document *document = window->document;
     if (document_mark(document) == NULL)

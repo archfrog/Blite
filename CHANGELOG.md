@@ -48,6 +48,10 @@
   ones that fit, with `…` in between.
 - Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown
   and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.
+- Read-only buffers, to avoid changing documentation, logs and the like by accident: `--readonly` opens the files named on the
+  command line read-only, files you cannot write open read-only by themselves, and F10 `read_only on|off` changes the current
+  buffer.  The status line shows `RO` or `RW`, and the session remembers it (`read-only = true`, or `disk` when it is the file that
+  is read-only).
 - A buffer shown in a window can be deleted from the buffer list: the window shows the next buffer in the list, so you can hold D
   down to delete them all.  Blite asks about modified ones.  Deleting the last buffer leaves an empty one without a file, also with
   Ctrl+Minus.

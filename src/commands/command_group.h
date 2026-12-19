@@ -13,5 +13,7 @@ EditorWindow *command_window(const Editor *editor);
 Document *command_document(const Editor *editor);
 /* The number of text rows in the current window. */
 int command_text_rows(const Editor *editor);
+/* True if the current buffer may be changed; otherwise says on the status line that it is read-only. */
+int command_can_change(Editor *editor);
 
 #endif

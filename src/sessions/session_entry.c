@@ -27,7 +27,8 @@ void session_entry_list_free(SessionEntryList *list)
     session_entry_list_init(list);
 }
 
-void session_entry_list_add(SessionEntryList *list, const char *full_path, int line, int column, int top_line)
+void session_entry_list_add(SessionEntryList *list, const char *full_path, int line, int column, int top_line,
+                            DocumentAccess access)
 {
     if (list->length >= list->capacity)
     {
@@ -40,4 +41,5 @@ void session_entry_list_add(SessionEntryList *list, const char *full_path, int l
     entry->line = line;
     entry->column = column;
     entry->top_line = top_line;
+    entry->access = access;
 }

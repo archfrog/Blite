@@ -11,6 +11,8 @@
  */
 
 int fs_file_exists(const char *path);
+/* True for an existing file the user cannot write: by its permissions on Linux, by its read-only attribute on Windows. */
+int fs_is_read_only(const char *path);
 int fs_directory_exists(const char *path);
 /* Reads a whole file; returns a malloc'd buffer (NUL-terminated) or NULL. */
 char *fs_read_all(const char *path, size_t *length);

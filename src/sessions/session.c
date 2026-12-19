@@ -144,14 +144,40 @@ static char *read_path(const Session *session, const KeyValueSection *section, c
     return full_path;
 }
 
-/* A [buffer] section: the file and its cursor and scroll position. Returns 0 (and adds nothing) if it is damaged. */
+/* Reads the optional "read-only" key: "true", or "disk" if the file itself was read-only. Returns 0 if the value is invalid. */
+static int read_access(const KeyValueSection *section, DocumentAccess *access)
+{
+    const char *value = key_value_section_get(section, "read-only");
+    if (value == NULL)
+    {
+        *access = DOCUMENT_READ_WRITE;
+        return 1;
+    }
+    if (strcmp(value, "true") == 0)
+    {
+        *access = DOCUMENT_READ_ONLY;
+        return 1;
+    }
+    if (strcmp(value, "disk") == 0)
+    {
+        *access = DOCUMENT_READ_ONLY_DISK;
+        return 1;
+    }
+    return 0;
+}
+
+/*
+ * A [buffer] section: the file, its cursor and scroll position, and whether it is read-only. Returns 0 (and adds nothing) if it
+ * is damaged.
+ */
 static int read_buffer(Session *session, const KeyValueSection *section)
 {
     int line;
     int column;
     int top_line;
+    DocumentAccess access;
     if (!read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column) ||
-        !read_position(section, "top", MAX_LINE, &top_line))
+        !read_position(section, "top", MAX_LINE, &top_line) || !read_access(section, &access))
     {
         return 0;
     }
@@ -160,7 +186,7 @@ static int read_buffer(Session *session, const KeyValueSection *section)
     {
         return 0;
     }
-    session_entry_list_add(&session->buffers, path, line, column, top_line);
+    session_entry_list_add(&session->buffers, path, line, column, top_line, access);
     free(path);
     return 1;
 }
@@ -460,7 +486,7 @@ void session_update(Session *session, const PointerList *documents, const Docume
         const char *path = document_full_path(document);
         CursorPosition cursor = document_saved_cursor(document);
         int top = document_saved_top_line(document);
-        session_entry_list_add(&session->buffers, path, cursor.line, cursor.column, top);
+        session_entry_list_add(&session->buffers, path, cursor.line, cursor.column, top, document_access(document));
         if (document == current || (current_path[0] == '\0' && file_names_same_path(path, session->current_path)))
         {
             current_path = path;
@@ -509,6 +535,10 @@ static void write_buffer(const Session *session, KeyValueWriter *writer, const S
     write_position(writer, "line", entry->line);
     write_position(writer, "column", entry->column);
     write_position(writer, "top", entry->top_line);
+    if (entry->access != DOCUMENT_READ_WRITE)
+    {
+        key_value_writer_word(writer, "read-only", entry->access == DOCUMENT_READ_ONLY_DISK ? "disk" : "true");
+    }
 }
 
 /* "0." and RATIO_DECIMALS digits, independent of the C locale. */

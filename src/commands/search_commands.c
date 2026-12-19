@@ -172,6 +172,10 @@ void search_again(void *context)
 
 static void translate(SearchCommands *commands, int backward)
 {
+    if (!command_can_change(commands->editor))
+    {
+        return;
+    }
     CompiledPattern *pattern = compile_or_report(commands, commands->options.translate_pattern);
     if (pattern == NULL)
     {
@@ -183,6 +187,10 @@ static void translate(SearchCommands *commands, int backward)
 
 static void ask_and_translate(SearchCommands *commands, int backward)
 {
+    if (!command_can_change(commands->editor))
+    {
+        return;
+    }
     char *label = label_of(commands, backward, " Pattern");
     char *pattern = prompter_ask(commands->editor->prompter, label, commands->options.translate_pattern, "search", 0);
     free(label);

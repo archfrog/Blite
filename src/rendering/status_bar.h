@@ -8,7 +8,8 @@
 /*
  * The bottom line: a message on the left; on the right the mode flags, the
  * size of the marked block, an asterisk if the current buffer is modified,
- * its encoding and line endings, and the cursor position.
+ * its encoding, line endings and RO or RW (read-only or not), and the cursor
+ * position.
  */
 typedef struct StatusBar
 {

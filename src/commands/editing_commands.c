@@ -55,6 +55,10 @@ static Editor *editor_of(void *context)
 
 void editing_self_insert(EditingCommands *commands, int character)
 {
+    if (!command_can_change(commands->editor))
+    {
+        return;
+    }
     Editor *editor = commands->editor;
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
@@ -82,6 +86,10 @@ void editing_self_insert(EditingCommands *commands, int character)
 
 void editing_insert_text(EditingCommands *commands, const int *text, int length)
 {
+    if (!command_can_change(commands->editor))
+    {
+        return;
+    }
     EditorWindow *window = command_window(commands->editor);
     int index = document_prepare_insert(window->document, window->cursor_line, window->cursor_column);
     TextPosition start = text_position(window->cursor_line, index);
@@ -91,6 +99,10 @@ void editing_insert_text(EditingCommands *commands, const int *text, int length)
 
 void editing_enter(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     if (!editor->insert_mode)
@@ -130,6 +142,10 @@ static Indentation indentation_of(const Editor *editor, const Document *document
 
 void editing_split_line(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
@@ -178,6 +194,10 @@ void editing_split_line(void *context)
 
 void editing_open_line(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
@@ -193,6 +213,10 @@ void editing_open_line(void *context)
 
 void editing_tab(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
@@ -261,6 +285,10 @@ static void backspace_at_line_start(Editor *editor)
 
 void editing_backspace(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
@@ -311,6 +339,10 @@ void editing_backspace(void *context)
 
 void editing_delete(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
@@ -348,6 +380,10 @@ void editing_delete(void *context)
 
 void editing_delete_line(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
@@ -369,6 +405,10 @@ void editing_delete_line(void *context)
 
 void editing_delete_to_end_of_line(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
@@ -384,6 +424,10 @@ void editing_delete_to_end_of_line(void *context)
 
 void editing_delete_to_start_of_line(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
@@ -401,6 +445,10 @@ void editing_delete_to_start_of_line(void *context)
 
 void editing_delete_previous_word(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     if (window->cursor_column == 0)
@@ -426,6 +474,10 @@ void editing_delete_previous_word(void *context)
 
 void editing_delete_next_word(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
@@ -457,6 +509,10 @@ void editing_toggle_insert_mode(void *context)
 
 void editing_undo(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     CursorPosition before;
@@ -472,6 +528,10 @@ void editing_undo(void *context)
 
 void editing_redo(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     TextPosition after;
@@ -529,6 +589,10 @@ static int quoted_character(const InputEvent *input)
 
 void editing_quote(void *context)
 {
+    if (!command_can_change(editor_of(context)))
+    {
+        return;
+    }
     EditingCommands *commands = context;
     Editor *editor = commands->editor;
     status_bar_show(&editor->status, "Quote:");

@@ -131,8 +131,8 @@ Alt+H help text and README.md with it.
 
 - **Status line**, right side: mode flags (`Ovr`, `Rec`/`Paused`), then the marked block's size if any (`12 chars`, `3 lines`,
   `3 x 10`), then `*` if the buffer is modified (a fixed two-column slot so nothing shifts), then the encoding (`UTF-8`,
-  `UTF-8 BOM` or `Latin-1`) and line endings (`LF`/`CRLF`/`CR`), then `Line:` and `Col:`. There is **no clock**: it was removed in
-  1.6.0 together with the `-c` option, and Blite now sleeps until input instead of waking every minute. Don't bring either back.
+  `UTF-8 BOM` or `Latin-1`) and line endings (`LF`/`CRLF`/`CR`), then `RO`/`RW`, then `Line:` and
+  `Col:`. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until input instead of waking every minute. Don't bring either back.
 - **Window title:** the file's full path (`file_names_shorten` puts `…` for middle folders when it is too wide), then `*` if
   modified; nothing for a buffer without a file.
 - **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
@@ -144,6 +144,9 @@ Alt+H help text and README.md with it.
   Windows.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
+- **Read-only buffers:** every command that changes text or saves starts with `command_can_change` (or checks
+  `document_is_read_only`); a new one must too. The session's `read-only` is `true` (asked for) or `disk` (the file's permissions,
+  checked again at every start), and absent otherwise.
 - **The project file** `.blite.cfg` makes a folder a project; only the user creates it (`touch .blite.cfg`). Blite uses the first
   one found going up from the folder it starts in (`src/configuration/project_file.h`); without one there are no project
   settings, no session, and nothing is written. One deleted while Blite runs is not created again, and one Blite cannot read is

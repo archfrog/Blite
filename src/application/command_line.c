@@ -32,6 +32,7 @@ const char *const command_line_usage =
     "              dark (nano's colors), light, or mono (the terminal's own)\n"
     "  --colors N  16 or 256 colors (default: from TERM; 256 on Windows)\n"
     "  --mono      same as --theme mono\n"
+    "  --readonly  open the files named here read-only\n"
     "  --no-session  don't restore or save the project's session\n"
     "  --check-syntax  report syntax-file patterns that cannot be used\n"
     "  -h          this help\n"
@@ -165,6 +166,11 @@ static int parse_option(CommandLine *command_line, const char *argument)
     if (strcmp(argument, "--mono") == 0 || strcmp(argument, "-mono") == 0)
     {
         snprintf(settings->theme_name, sizeof(settings->theme_name), "%s", theme_mono.name);
+        return 1;
+    }
+    if (strcmp(argument, "--readonly") == 0)
+    {
+        command_line->read_only = 1;
         return 1;
     }
     if (strcmp(argument, "--no-session") == 0)
@@ -387,6 +393,7 @@ void command_line_parse(CommandLine *command_line, const StringList *arguments, 
     strlist_init(&command_line->messages);
     strlist_init(&command_line->startup);
     command_line->start_line = 0;
+    command_line->read_only = 0;
     command_line->error_message[0] = '\0';
     StringList flags;
     strlist_init(&flags);

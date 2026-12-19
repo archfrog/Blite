@@ -18,6 +18,14 @@
  */
 typedef struct Document Document;
 
+/* Whether the user may change a document. The commands check it (command_can_change); the functions here do not. */
+typedef enum DocumentAccess
+{
+    DOCUMENT_READ_WRITE,
+    DOCUMENT_READ_ONLY,      /* because the user asked for it */
+    DOCUMENT_READ_ONLY_DISK, /* because the file could not be written when it was opened */
+} DocumentAccess;
+
 Document *document_new(DocumentHost *host, int tab_width, int use_tabs);
 void document_free(Document *document);
 
@@ -34,6 +42,9 @@ void document_rename(Document *document, const char *file_name);
 
 LineEnding document_line_ending(const Document *document);
 void document_set_line_ending(Document *document, LineEnding line_ending);
+DocumentAccess document_access(const Document *document);
+void document_set_access(Document *document, DocumentAccess access);
+int document_is_read_only(const Document *document);
 int document_is_latin1(const Document *document);
 int document_has_byte_order_mark(const Document *document);
 int document_is_new(const Document *document);

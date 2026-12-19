@@ -28,7 +28,7 @@ last   Z
 
 
 
- Scrap inserted.                                                  * UTF-8 LF  Line: 5     Col: 1
+ Scrap inserted.                                               * UTF-8 LF RW  Line: 5     Col: 1
 ok basic
 ok kitty keyboard protocol
 ok block size
@@ -36,3 +36,4 @@ ok trailing whitespace
 ok window title
 ok line endings
 ok deleting buffers
+ok read-only buffers

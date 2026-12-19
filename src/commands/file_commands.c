@@ -172,6 +172,10 @@ void files_display_file_name(void *context)
     {
         sb_append(&text, ", BOM");
     }
+    if (document_is_read_only(document))
+    {
+        sb_append(&text, document_access(document) == DOCUMENT_READ_ONLY_DISK ? ", read-only on disk" : ", read-only");
+    }
     sb_append_format(&text, ", syntax: %s)", syntax_highlighter_name_for(editor->highlighter, document));
     status_bar_show(&editor->status, sb_text(&text));
     sb_free(&text);
@@ -245,6 +249,11 @@ static int keeps_trailing_whitespace(Document *document)
 int files_save(FileCommands *commands, Document *document)
 {
     Editor *editor = commands->editor;
+    if (document_is_read_only(document))
+    {
+        status_bar_show_error(&editor->status, "Buffer is read-only.");
+        return 0;
+    }
     if (document_file_name(document)[0] == '\0')
     {
         char *name = ask_file_name(commands, "Write as: ", "");
@@ -324,6 +333,10 @@ void files_write(void *context)
 
 void files_change_output_file(void *context)
 {
+    if (!command_can_change(((FileCommands *)context)->editor))
+    {
+        return;
+    }
     FileCommands *commands = context;
     Editor *editor = commands->editor;
     Document *document = command_document(editor);
@@ -404,6 +417,10 @@ static int read_text(FileCommands *commands, const char *name, IntList *text)
 
 void files_read_file(void *context)
 {
+    if (!command_can_change(((FileCommands *)context)->editor))
+    {
+        return;
+    }
     FileCommands *commands = context;
     Editor *editor = commands->editor;
     char *answer = ask_file_name(commands, "File to read: ", "");

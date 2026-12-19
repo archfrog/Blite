@@ -19,6 +19,7 @@ struct Document
     char *file_name;
     char *full_path;
     LineEnding line_ending;
+    DocumentAccess access;
     int is_latin1;
     int has_byte_order_mark;
     int missing_final_newline;
@@ -78,6 +79,7 @@ Document *document_new(DocumentHost *host, int tab_width, int use_tabs)
     document->tab_width = tab_width;
     document->use_tabs = use_tabs;
     document->line_ending = line_ending_default();
+    document->access = DOCUMENT_READ_WRITE;
     document->file_name = mem_strdup("");
     document->full_path = mem_strdup("");
     highlight_state_init(&document->highlight);
@@ -147,6 +149,21 @@ LineEnding document_line_ending(const Document *document)
 void document_set_line_ending(Document *document, LineEnding line_ending)
 {
     document->line_ending = line_ending;
+}
+
+DocumentAccess document_access(const Document *document)
+{
+    return document->access;
+}
+
+void document_set_access(Document *document, DocumentAccess access)
+{
+    document->access = access;
+}
+
+int document_is_read_only(const Document *document)
+{
+    return document->access != DOCUMENT_READ_WRITE;
 }
 
 int document_is_latin1(const Document *document)
@@ -592,6 +609,7 @@ int document_load(Document *document, const char *file_name, const char **error)
     document->is_latin1 = decoded.is_latin1;
     document->has_byte_order_mark = decoded.has_byte_order_mark;
     document->line_ending = line_ending_detect(data, length);
+    document->access = fs_is_read_only(file_name) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
     free(data);
 
     remove_lines(document, 0, document->line_count);

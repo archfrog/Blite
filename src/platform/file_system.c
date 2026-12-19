@@ -103,6 +103,14 @@ int fs_file_exists(const char *path)
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
 }
 
+int fs_is_read_only(const char *path)
+{
+    wchar_t *wide_path = wide(path);
+    DWORD attributes = GetFileAttributesW(wide_path);
+    free(wide_path);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) != 0;
+}
+
 int fs_directory_exists(const char *path)
 {
     wchar_t *wide_path = wide(path);
@@ -213,6 +221,11 @@ int fs_file_exists(const char *path)
 {
     struct stat info;
     return stat(path, &info) == 0 && !S_ISDIR(info.st_mode);
+}
+
+int fs_is_read_only(const char *path)
+{
+    return access(path, W_OK) != 0 && (errno == EACCES || errno == EPERM || errno == EROFS);
 }
 
 int fs_directory_exists(const char *path)

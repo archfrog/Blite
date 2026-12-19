@@ -28,7 +28,7 @@ one line 10                                       │two line 10
 one line 11                                       │two line 11
 one line 12                                       │two line 12
 one line 13                                       │two line 13
-                                                                    UTF-8 LF  Line: 1     Col: 1
+                                                                 UTF-8 LF RW  Line: 1     Col: 1
 ----- resized vertical edge left by 4 cursor (16, 47)
 ────────────────────────────────────────── /tmp/t3/one.c ───────────────────────────────────────────
 one line 1
@@ -59,7 +59,7 @@ one line 10                                   │two line 10
 one line 11                                   │two line 11
 one line 12                                   │two line 12
 one line 13                                   │two line 13
-                                                                    UTF-8 LF  Line: 1     Col: 1
+                                                                 UTF-8 LF RW  Line: 1     Col: 1
 ----- top window edits new file cursor (1, 0)
 ═════════════════════════════════════════ /tmp/t3/new.txt ══════════════════════════════════════════
 
@@ -90,7 +90,7 @@ one line 10                                   │two line 10
 one line 11                                   │two line 11
 one line 12                                   │two line 12
 one line 13                                   │two line 13
- New file (unable to open new.txt).                                 UTF-8 LF  Line: 1     Col: 1
+ New file (unable to open new.txt).                              UTF-8 LF RW  Line: 1     Col: 1
 ----- deleted the top window cursor (1, 0)
 ═══════════════ /tmp/t3/one.c ════════════════│─────────────────── /tmp/t3/two.c ───────────────────
 one line 1                                    │two line 1
@@ -121,7 +121,7 @@ one line 25                                   │two line 25
 one line 26                                   │two line 26
 one line 27                                   │two line 27
 one line 28                                   │two line 28
-                                                                    UTF-8 LF  Line: 1     Col: 1
+                                                                 UTF-8 LF RW  Line: 1     Col: 1
 ----- zoomed cursor (1, 0)
 ══════════════════════════════════════════ /tmp/t3/one.c ═══════════════════════════════════════════
 one line 1
@@ -152,7 +152,7 @@ one line 25
 one line 26
 one line 27
 one line 28
-                                                                    UTF-8 LF  Line: 1     Col: 1
+                                                                 UTF-8 LF RW  Line: 1     Col: 1
 ----- buffer list cursor (29, 96)
 ═══════════════ /tmp/t3/one.c ════════════════│─────────────────── /tmp/t3/two.c ───────────────────
 one line 1                                    │two line 1
@@ -204,4 +204,4 @@ one line 15                     │two line 15
 one line 16                     │two line 16
 one line 17                     │two line 17
 one line 18                     │two line 18
-                                      UTF-8 LF  Line: 1     Col: 1
+                                   UTF-8 LF RW  Line: 1     Col: 1

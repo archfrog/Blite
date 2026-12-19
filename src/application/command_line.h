@@ -27,6 +27,7 @@ typedef struct CommandLine
     EditorSettings settings;
     StringList files;
     int start_line;
+    int read_only;           /* --readonly: the files of the command line open read-only */
     char error_message[160];
     StringList messages;     /* problems found in the configuration files, to show when the editor starts */
     StringList startup;      /* the global file's [startup] files: as written ("~/notes/TODO.md"), maybe wildcards */

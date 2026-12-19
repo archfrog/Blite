@@ -202,6 +202,11 @@ static Document *restore_session_buffers(Editor *editor, StringList *messages)
         {
             document_set_saved_cursor(document, cursor_position(entry->line, entry->column));
             document_set_saved_top_line(document, entry->top_line);
+            /* Opening it has found out whether the file itself is read-only now, whatever the session says. */
+            if (entry->access == DOCUMENT_READ_ONLY)
+            {
+                document_set_access(document, DOCUMENT_READ_ONLY);
+            }
         }
         if (document != NULL && (current == NULL || file_names_same_path(entry->full_path, session_current_path(session))))
         {
@@ -352,6 +357,13 @@ void editor_start(Editor *editor, const CommandLine *command_line, const ConfigF
         if (!document_list_open_matching(editor->documents, file_specifications->data[i], &opened, &messages, &error))
         {
             strlist_add_owned(&messages, error);
+        }
+        for (int j = 0; command_line->read_only && j < opened.length; j++)
+        {
+            if (!document_is_new(opened.data[j]))
+            {
+                document_set_access(opened.data[j], DOCUMENT_READ_ONLY);
+            }
         }
         if (first_named == NULL && opened.length > 0)
         {
