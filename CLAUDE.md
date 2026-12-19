@@ -123,8 +123,8 @@ These are Mikael's rules; follow them exactly.
 
 - `src/characters/unicode_tables.c`, from `tools/gen_unicode.py` (`make unicode`; the result depends on the Python's Unicode
   version).
-- `src/highlighting/builtin_syntaxes.c` and `SYNTAX-NOTICES.txt`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
-  and `tools/syntax_notices_intro.txt` (`make generate`). Edit the `.nanorc`, then regenerate.
+- `src/highlighting/builtin_syntaxes.c` and `SYNTAXES.md`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
+  and `tools/syntaxes_intro.md` (`make generate`). Edit the `.nanorc`, then regenerate.
 
 `make generate` is deliberately not an automatic dependency: git doesn't keep file times, so a fresh clone must build without
 Python.
@@ -220,7 +220,7 @@ Don't push, tag or publish without Mikael asking for it.
 Blite is under the GPL, version 3 or later (`LICENSE`, copyright Mikael Egevig; BSD 3-Clause before 1.7), so that it can embed the
 syntax files of `nano-syntax/` (GNU nano's) and `more-syntax/` (Galen Guyer's collection), which are under the same license.
 Anything new that is embedded or linked must be compatible with it. The authors' notices must come with every copy: the embedded
-files have no comments, so `SYNTAX-NOTICES.txt` is in every release archive. README.md credits both projects; keep those sections
+files have no comments, so `SYNTAXES.md` is in every release archive. README.md credits both projects; keep those sections
 accurate when the folders change.
 
 ## Where things are

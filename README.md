@@ -489,7 +489,7 @@ distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see `L
 
     Copyright (C) 2026 Mikael Egevig
 
-The executable holds syntax files by others, under the same license (see below). `SYNTAX-NOTICES.txt` has their authors and
+The executable holds syntax files by others, under the same license (see below). [SYNTAXES.md](SYNTAXES.md) has their authors and
 notices; keep it and `LICENSE` with the executable when you pass it on. Until version 1.7 Blite was under the BSD 3-Clause
 License.
 

@@ -1,18 +1,26 @@
 """Embeds the syntax files in Blite (run by "make generate", from the top of the repository).
 
 Writes src/highlighting/builtin_syntaxes.c, which holds Blite's own syntaxes (builtin_syntaxes.nanorc), GNU nano's (nano-syntax)
-and those of the larger collection (more-syntax), without their comments and empty lines, and SYNTAX-NOTICES.txt, which holds the
+and those of the larger collection (more-syntax), without their comments and empty lines, and SYNTAXES.md, which holds the
 comments that name authors and licenses, as these must come with every copy of Blite.
 """
 import glob
 import os
 import re
+import textwrap
 
 TARGET = 'src/highlighting/builtin_syntaxes.c'
-NOTICES = 'SYNTAX-NOTICES.txt'
+NOTICES = 'SYNTAXES.md'
 # C99 compilers need not accept longer string literals (and -pedantic warns of them).
 LONGEST_LITERAL = 4000
-NOTICE = re.compile(r'licen[sc]e|copyright|\(c\)|\bauthors?\b|written by|maintainer', re.IGNORECASE)
+NOTICE = re.compile(r'licen[sc]e|copyright|\(c\)|\bauthors?:|written by|maintainer', re.IGNORECASE)
+# The lines of the usual notice, which fits a table: what the file is for, its author and maybe its license.
+USUAL_LINES = {
+    'purpose': re.compile(r'Syntax highlighting for (.+)\.$'),
+    'author': re.compile(r'Original authors?:\s+(.+)$'),
+    'license': re.compile(r'License:\s+(.+)$'),
+}
+LONGEST_LINE = 131
 
 
 def names(pattern, reverse=False):
@@ -86,30 +94,77 @@ def write_source(files):
 
 
 def notices_of(path):
-    """The blocks of comment lines (with the empty lines inside them) that name an author or a license."""
+    """The blocks of comment lines (with the empty lines inside them) that name an author or a license, without the "#"."""
     blocks = [[]]
     for line in read_lines(path):
         if line and not line.startswith('#'):
             blocks.append([])
         else:
-            blocks[-1].append(line)
-    found = ['\n'.join(block).strip('\n') for block in blocks if NOTICE.search('\n'.join(block))]
-    return '\n\n'.join(found)
+            blocks[-1].append(line.lstrip('#').strip())
+    return [line for block in blocks if NOTICE.search('\n'.join(block)) for line in block + ['']]
+
+
+def usual_notice(lines):
+    """The parts of a notice that has no other lines than USUAL_LINES, each at most once; None for any other notice."""
+    parts = {}
+    for line in filter(None, lines):
+        for name, pattern in USUAL_LINES.items():
+            match = pattern.match(line)
+            if match and name not in parts:
+                parts[name] = match.group(1)
+                break
+        else:
+            return None
+    return parts if 'author' in parts else None
+
+
+def markdown(text):
+    """Plain text as Markdown. Web and e-mail addresses are left alone, as Markdown makes links of them."""
+    words = re.split(r'(\S*://\S*|<\S+@\S+>)', text)
+    return ''.join(word if i % 2 else re.sub(r'([\\`*_\[\]<>|])', r'\\\1', word) for i, word in enumerate(words))
+
+
+def quotation(lines):
+    """A notice as a Markdown quotation: paragraphs are filled, but a short line, such as "Language: Kotlin", stays a line."""
+    paragraphs = [[]]
+    for line in lines:
+        if not line.strip('=-'):
+            paragraphs.append([])
+        else:
+            paragraphs[-1].append(line)
+    out = []
+    for paragraph in filter(None, paragraphs):
+        pieces = [[]]
+        for line in paragraph:
+            pieces[-1].append(markdown(line))
+            if len(line) < 60:
+                pieces.append([])
+        texts = [textwrap.wrap(' '.join(piece), LONGEST_LINE - 4, break_on_hyphens=False) for piece in pieces if piece]
+        filled = [line for text in texts[:-1] for line in text[:-1] + [text[-1] + '\\']] + texts[-1]
+        out.append('\n'.join('> ' + line for line in filled))
+    return '\n>\n'.join(out)
 
 
 def write_notices(files):
-    with open('tools/syntax_notices_intro.txt', encoding='utf-8') as file:
+    rows = []
+    sections = []
+    for path in sorted(files[1:]):
+        lines = notices_of(path)
+        usual = usual_notice(lines)
+        if usual:
+            cells = [usual.get('purpose', ''), usual['author'], usual.get('license', '')]
+            rows.append('| `%s` | %s |' % (path, ' | '.join(markdown(cell) for cell in cells)))
+        elif lines:
+            sections.append('### `%s`\n\n%s' % (path, quotation(lines)))
+    with open('tools/syntaxes_intro.md', encoding='utf-8') as file:
         out = [file.read().rstrip('\n')]
-    for folder in ('nano-syntax', 'more-syntax'):
-        with open(folder + '/README.txt', encoding='utf-8') as file:
-            out.append('-' * 78 + '\n\n' + file.read().strip('\n'))
-    out.append('-' * 78 + '\n\nNotices in the files\n====================')
-    for path in files[1:]:
-        notices = notices_of(path)
-        if notices:
-            out.append('%s:\n\n%s' % (path, '\n'.join(('    ' + line).rstrip() for line in notices.split('\n'))))
+    out.append('## Authors')
+    out.append('These files name their original authors. Those without a license are under the license of their collection.')
+    out.append('\n'.join(['| File | Syntax highlighting for | Original author | License |', '| --- | --- | --- | --- |'] + rows))
+    out.append('## Other notices')
+    out.append('These files have longer notices.')
     with open(NOTICES, 'w', encoding='utf-8', newline='\n') as file:
-        file.write('\n\n'.join(out) + '\n')
+        file.write('\n\n'.join(out + sections) + '\n')
 
 
 if __name__ == '__main__':
