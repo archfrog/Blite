@@ -10,6 +10,7 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
+#include "platform/process.h"
 
 #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
 #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
@@ -412,8 +413,7 @@ Terminal *windows_console_open(const char **error)
         free(self);
         return NULL;
     }
-    const char *shell = getenv("COMSPEC");
-    self->shell = mem_strdup(shell != NULL && shell[0] != '\0' ? shell : "cmd.exe");
+    self->shell = process_user_shell();
     self->base.shell_path = self->shell;
     self->base.needs_bright_cursor_cell = 0;
     strcpy(self->cursor_color, "#ffffff");

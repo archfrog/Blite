@@ -57,6 +57,7 @@
 - A file opened by a relative name is saved where it was opened also after F10 `cd`; it was written to the new folder before.
 - Alt+Z starts the shell in the folder of the current file instead of the one Blite was started in, which is still used for a
   buffer without a file.
+- Windows: Alt+Z starts the shell that Blite was started from, such as PowerShell, instead of always CMD.EXE.
 - Numbers too large for an `int` in `--tab-width`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 - Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.

@@ -6,6 +6,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <tlhelp32.h>
 #else
 #include <errno.h>
 #include <sys/types.h>
@@ -28,6 +29,130 @@ static wchar_t *wide(const char *text)
     return result;
 }
 
+/* UTF-16 to UTF-8; malloc'd. */
+static char *narrow(const wchar_t *text)
+{
+    int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
+    char *result = mem_zalloc((size_t)(length > 0 ? length : 1));
+    WideCharToMultiByte(CP_UTF8, 0, text, -1, result, length, NULL, NULL);
+    return result;
+}
+
+/* The command line that starts a program without arguments: in quotes, as its path may have spaces in it. */
+static wchar_t *command_line_of(const char *program)
+{
+    size_t size = strlen(program) + 3;
+    char *quoted = mem_alloc(size);
+    snprintf(quoted, size, "\"%s\"", program);
+    wchar_t *result = wide(quoted);
+    free(quoted);
+    return result;
+}
+
+/* The parent's id, or 0 if it is not known. */
+static DWORD parent_of(HANDLE snapshot, DWORD process)
+{
+    PROCESSENTRY32W entry;
+    memset(&entry, 0, sizeof(entry));
+    entry.dwSize = sizeof(entry);
+    for (BOOL found = Process32FirstW(snapshot, &entry); found; found = Process32NextW(snapshot, &entry))
+    {
+        if (entry.th32ProcessID == process)
+        {
+            return entry.th32ParentProcessID;
+        }
+    }
+    return 0;
+}
+
+static int start_time_of(HANDLE process, ULARGE_INTEGER *time)
+{
+    FILETIME created;
+    FILETIME exited;
+    FILETIME kernel;
+    FILETIME user;
+    if (!GetProcessTimes(process, &created, &exited, &kernel, &user))
+    {
+        return 0;
+    }
+    time->LowPart = created.dwLowDateTime;
+    time->HighPart = created.dwHighDateTime;
+    return 1;
+}
+
+static int is_shell(const wchar_t *path)
+{
+    static const wchar_t *const shells[] = { L"cmd.exe", L"powershell.exe", L"pwsh.exe", L"bash.exe", L"nu.exe" };
+    const wchar_t *separator = wcsrchr(path, L'\\');
+    const wchar_t *name = separator != NULL ? separator + 1 : path;
+    for (size_t i = 0; i < sizeof shells / sizeof shells[0]; i++)
+    {
+        if (_wcsicmp(name, shells[i]) == 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/*
+ * The path of `process` if it is a shell (malloc'd), or NULL. *started is when the process below it started, and becomes when
+ * this one did; if that is later, it is another program that got the id of a parent that has ended, and *is_parent becomes 0.
+ */
+static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, int *is_parent)
+{
+    *is_parent = 0;
+    HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process);
+    if (handle == NULL)
+    {
+        return NULL;
+    }
+    char *result = NULL;
+    ULARGE_INTEGER time;
+    if (start_time_of(handle, &time) && time.QuadPart <= started->QuadPart)
+    {
+        *is_parent = 1;
+        *started = time;
+        wchar_t path[MAX_PATH * 4];
+        DWORD length = sizeof path / sizeof path[0];
+        if (QueryFullProcessImageNameW(handle, 0, path, &length) && is_shell(path))
+        {
+            result = narrow(path);
+        }
+    }
+    CloseHandle(handle);
+    return result;
+}
+
+char *process_user_shell(void)
+{
+    enum { MAX_PARENTS = 16 };
+    char *result = NULL;
+    ULARGE_INTEGER started;
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snapshot != INVALID_HANDLE_VALUE)
+    {
+        DWORD process = GetCurrentProcessId();
+        int is_parent = start_time_of(GetCurrentProcess(), &started);
+        for (int i = 0; i < MAX_PARENTS && is_parent && result == NULL; i++)
+        {
+            process = parent_of(snapshot, process);
+            if (process == 0)
+            {
+                break;
+            }
+            result = shell_path_of(process, &started, &is_parent);
+        }
+        CloseHandle(snapshot);
+    }
+    if (result == NULL)
+    {
+        const wchar_t *shell = _wgetenv(L"COMSPEC");
+        result = narrow(shell != NULL && shell[0] != L'\0' ? shell : L"cmd.exe");
+    }
+    return result;
+}
+
 #else
 
 /* In the child process: goes to the folder, if possible. PWD tells the shell the path by its own name, also through a link. */
@@ -46,7 +171,7 @@ static void enter_folder(const char *folder)
 int process_run_shell(const char *shell, const char *folder, char *error, size_t error_size)
 {
 #ifdef _WIN32
-    wchar_t *command = wide(shell);
+    wchar_t *command = command_line_of(shell);
     /* CMD.EXE cannot start in a network folder (\\server\share) and would go to the Windows folder instead. */
     wchar_t *start_folder = folder != NULL && strncmp(folder, "\\\\", 2) != 0 ? wide(folder) : NULL;
     STARTUPINFOW startup;

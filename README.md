@@ -379,8 +379,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   translate locks the block: it stays the same when the cursor moves, so you can search it again, also after a mistake. Press Esc
   to remove it. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular expressions.
 * **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
-  remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder of
-  the current file (type `exit` to return).
+  remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder
+  of the current file (type `exit` to return). The shell is `$SHELL` on Linux; on Windows it is the one Blite was started from,
+  such as PowerShell, or else CMD.EXE.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `autoindent`, `toupper`, `tolower`, `swap_anchor`, `goto_line`,
   `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and
   `ruler`.
