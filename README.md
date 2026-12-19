@@ -1,5 +1,7 @@
 # BRIEF Lite (Blite), a BRIEF-style console editor (C99)
 
+**Home page:** <https://github.com/archfrog/Blite>, where you also find new versions and can report problems.
+
 Blite is a small console editor for Linux and Windows.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
 Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is and because Mikael has missed BRIEF deeply
 ever since Borland purchased it and killed it off.  He even talked to the CEO of Borland once about porting BRIEF to 32-bit
@@ -269,7 +271,7 @@ general) ones.
 
 Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman -S base-devel git`.
 
-    git clone <this repository's URL> blite
+    git clone https://github.com/archfrog/Blite blite
     cd blite
     make -j$(nproc)          # builds ./blite, one job per processor core
     sudo make install        # /usr/local/bin/blite, and the documentation in /usr/local/share/doc/blite

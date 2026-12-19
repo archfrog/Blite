@@ -1,5 +1,7 @@
 #include "help_text.h"
 
+#include "core/editor.h"
+
 const char *const help_text =
     "CURSOR MOVEMENT\n"
     "  Arrows               Move (column is kept; cursor may go past end of line)\n"
@@ -82,4 +84,6 @@ const char *const help_text =
     "                       syntax [on|off|NAME]  (coloring; Alt+F shows the current one),\n"
     "                       theme [brief|dark|light|mono], colors [16|256],\n"
     "                       ruler [N|off]  (vertical ruler at column N, as --ruler N)\n"
-    "  Alt+H                This help      Alt+V  Version";
+    "  Alt+H                This help      Alt+V  Version\n"
+    "\n"
+    "Home page: " EDITOR_HOME_PAGE;

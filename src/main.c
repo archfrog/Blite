@@ -111,7 +111,8 @@ int main(int argc, char **argv)
         case START_SHOW_VERSION:
             print_line(stdout, "Blite " EDITOR_VERSION "\n"
                                "Copyright (C) 2026 Mikael Egevig.  License GPLv3+: GNU GPL version 3 or later.\n"
-                               "This is free software, with no warranty.  Syntax files by others: see SYNTAXES.md.");
+                               "This is free software, with no warranty.  Syntax files by others: see SYNTAXES.md.\n"
+                               "Home page: " EDITOR_HOME_PAGE);
             break;
         case START_CHECK_SYNTAX:
         {

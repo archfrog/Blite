@@ -101,6 +101,7 @@ Reports of how they work are welcome.
   Galen Guyer's collection <https://github.com/galenguyer/nano-syntax-highlighting>.
 - Search (F5) stays inside a marked block if there is one, as translate (F6) does. Both lock the block: it stays the same when the
   cursor moves, so that it can be searched again, until the mark is removed. A search no longer extends a block.
+- `--help`, `--version` and the Alt+H help show the address of Blite's home page.
 - Esc removes the mark.
 - Undoing a cut (Keypad −) or a deletion (Del) of a marked block brings back the mark too.
 - Translate (F6) in a marked column block changes only the columns; it changed the whole lines.

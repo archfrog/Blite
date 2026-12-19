@@ -266,3 +266,8 @@ for value in ('"my syntaxes"', '/no/such'):
     print('13 global', value, with_global(value)[0].replace(d, 'D')[:130].strip())
 open(cfg, 'w').write('[settings]\nsyntax-folder = "%s"\n' % tree)
 print('13 project:', colored([], 't.zz')[0][:100].strip()); os.remove(cfg)
+# 14. The home page is in --help, --version and the Alt+H help.
+for option in '--help', '--version':
+    r = subprocess.run([os.environ.get('BL_BIN', 'blite'), option], capture_output=True, text=True)
+    print('14', option, r.returncode, r.stdout.splitlines()[-1])
+start(['--no-restore', 't.c']); e.send(alt('h'), 'end'); print('14 Alt+H:', [l.strip(' │║') for l in e.screen.display if 'Home page' in l]); e.close()

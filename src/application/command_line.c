@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "core/editor.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
@@ -53,7 +54,9 @@ const char *const command_line_usage =
     "Options can also be given in the BLITE_FLAGS environment variable, and\n"
     "settings in ~/.config/blite/blite.cfg and the project file .blite.cfg,\n"
     "each overriding the one before; the command line wins over all of them.\n"
-    "Press Alt+H inside the editor for the key summary.";
+    "Press Alt+H inside the editor for the key summary.\n"
+    "\n"
+    "Home page: " EDITOR_HOME_PAGE;
 
 static int parse_int(const char *text, int *value)
 {
