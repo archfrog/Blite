@@ -1,0 +1,162 @@
+#include "clipboard.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
+#include "foundation/memory.h"
+#include "foundation/string_builder.h"
+#ifndef _WIN32
+#include "helper_program.h"
+#endif
+
+#ifdef _WIN32
+
+#define OPEN_ATTEMPTS 10
+#define OPEN_INTERVAL_MS 10
+
+/* Another program can have the clipboard open for a moment. */
+static int open_clipboard(void)
+{
+    for (int i = 0; i < OPEN_ATTEMPTS; i++)
+    {
+        if (OpenClipboard(NULL))
+        {
+            return 1;
+        }
+        Sleep(OPEN_INTERVAL_MS);
+    }
+    return 0;
+}
+
+/* The text as UTF-16 with Windows line ends, in memory for the clipboard; NULL if there is not enough. */
+static HGLOBAL to_clipboard_memory(const char *text, size_t length)
+{
+    StringBuilder windows_text;
+    sb_init(&windows_text);
+    for (size_t i = 0; i < length; i++)
+    {
+        if (text[i] == '\n' && (i == 0 || text[i - 1] != '\r'))
+        {
+            sb_append_char(&windows_text, '\r');
+        }
+        sb_append_char(&windows_text, text[i]);
+    }
+    const char *source = sb_text(&windows_text);
+    int size = MultiByteToWideChar(CP_UTF8, 0, source, -1, NULL, 0);
+    HGLOBAL memory = size > 0 ? GlobalAlloc(GMEM_MOVEABLE, sizeof(wchar_t) * (size_t)size) : NULL;
+    wchar_t *target = memory != NULL ? GlobalLock(memory) : NULL;
+    if (target != NULL)
+    {
+        MultiByteToWideChar(CP_UTF8, 0, source, -1, target, size);
+        GlobalUnlock(memory);
+    }
+    else if (memory != NULL)
+    {
+        GlobalFree(memory);
+        memory = NULL;
+    }
+    sb_free(&windows_text);
+    return memory;
+}
+
+int clipboard_write(const char *text, size_t length)
+{
+    HGLOBAL memory = to_clipboard_memory(text, length);
+    if (memory == NULL)
+    {
+        return 0;
+    }
+    int is_written = 0;
+    if (open_clipboard())
+    {
+        is_written = EmptyClipboard() && SetClipboardData(CF_UNICODETEXT, memory) != NULL;
+        CloseClipboard();
+    }
+    if (!is_written)
+    {
+        GlobalFree(memory); /* otherwise it belongs to the clipboard now */
+    }
+    return is_written;
+}
+
+char *clipboard_read(void)
+{
+    if (!IsClipboardFormatAvailable(CF_UNICODETEXT) || !open_clipboard())
+    {
+        return NULL;
+    }
+    char *result = NULL;
+    HGLOBAL memory = GetClipboardData(CF_UNICODETEXT);
+    const wchar_t *text = memory != NULL ? GlobalLock(memory) : NULL;
+    if (text != NULL)
+    {
+        int size = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
+        if (size > 0)
+        {
+            result = mem_alloc((size_t)size);
+            WideCharToMultiByte(CP_UTF8, 0, text, -1, result, size, NULL, NULL);
+        }
+        GlobalUnlock(memory);
+    }
+    CloseClipboard();
+    return result;
+}
+
+#else
+
+#define WRITE_TIMEOUT_MS 2000
+#define READ_TIMEOUT_MS 1000
+
+/* Programs that reach the clipboard of a kind of desktop, which sets an environment variable. */
+typedef struct ClipboardProgram
+{
+    const char *environment_variable;
+    const char *copy[6];
+    const char *paste[7];
+} ClipboardProgram;
+
+static const ClipboardProgram programs[] =
+{
+    { "WAYLAND_DISPLAY", { "wl-copy", "--type", "text/plain", NULL }, { "wl-paste", "--no-newline", "--type", "text", NULL } },
+    { "DISPLAY", { "xclip", "-selection", "clipboard", NULL },
+      { "xclip", "-selection", "clipboard", "-o", "-t", "UTF8_STRING", NULL } },
+};
+
+static int is_usable(const ClipboardProgram *program)
+{
+    const char *value = getenv(program->environment_variable);
+    return value != NULL && value[0] != '\0';
+}
+
+int clipboard_write(const char *text, size_t length)
+{
+    for (size_t i = 0; i < sizeof programs / sizeof programs[0]; i++)
+    {
+        if (is_usable(&programs[i]) && helper_program_run(programs[i].copy, text, length, NULL, WRITE_TIMEOUT_MS))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+char *clipboard_read(void)
+{
+    for (size_t i = 0; i < sizeof programs / sizeof programs[0]; i++)
+    {
+        StringBuilder text;
+        sb_init(&text);
+        if (is_usable(&programs[i]) && helper_program_run(programs[i].paste, "", 0, &text, READ_TIMEOUT_MS))
+        {
+            return sb_take(&text);
+        }
+        sb_free(&text);
+    }
+    return NULL;
+}
+
+#endif

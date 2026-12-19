@@ -11,8 +11,8 @@
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
-    "tab-width", "use-tabs", "auto-indent", "backups", "auto-reload", "strip-trailing", "strip-empty-lines", "syntax-coloring",
-    "show-tabs", "highlight-line", "borders", "restore-session", "ruler", "theme", "colors", "syntax-folder",
+    "tab-width", "use-tabs", "auto-indent", "backups", "auto-reload", "clipboard", "strip-trailing", "strip-empty-lines",
+    "syntax-coloring", "show-tabs", "highlight-line", "borders", "restore-session", "ruler", "theme", "colors", "syntax-folder",
 };
 
 void editor_settings_init(EditorSettings *self)
@@ -22,6 +22,7 @@ void editor_settings_init(EditorSettings *self)
     self->auto_indent = 1;
     self->create_backups = 1;
     self->auto_reload = 1;
+    self->use_clipboard = 1;
     self->strip_trailing = 0;
     self->strip_empty_lines = 0;
     self->show_tabs = 0;
@@ -197,6 +198,7 @@ void editor_settings_read_section(EditorSettings *self, const KeyValueSection *s
     read_yes_no(section, "auto-indent", &self->auto_indent, problems);
     read_yes_no(section, "backups", &self->create_backups, problems);
     read_yes_no(section, "auto-reload", &self->auto_reload, problems);
+    read_yes_no(section, "clipboard", &self->use_clipboard, problems);
     read_yes_no(section, "strip-trailing", &self->strip_trailing, problems);
     read_yes_no(section, "strip-empty-lines", &self->strip_empty_lines, problems);
     read_yes_no(section, "show-tabs", &self->show_tabs, problems);

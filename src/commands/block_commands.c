@@ -363,6 +363,7 @@ void blocks_paste(void *context)
     }
     BlockCommands *self = context;
     Editor *editor = self->editor;
+    editor_refresh_scrap(editor);
     Scrap *scrap = editor->scrap;
     if (scrap == NULL)
     {

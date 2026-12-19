@@ -113,6 +113,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     bookmark_table_init(&self->bookmarks);
     self->searcher = document_searcher_new();
     self->insert_mode = 1;
+    shared_clipboard_init(&self->clipboard, terminal);
 
     self->cursor = cursor_commands_new(self);
     self->editing = editing_commands_new(self);
@@ -172,6 +173,7 @@ void editor_free(Editor *self)
     status_bar_free(&self->status);
     input_queue_free(&self->input);
     scrap_free(self->scrap);
+    shared_clipboard_free(&self->clipboard);
     session_free(self->session);
     screen_free(self->screen);
     free(self);
@@ -576,6 +578,20 @@ void editor_set_scrap(Editor *self, Scrap *scrap)
 {
     scrap_free(self->scrap);
     self->scrap = scrap;
+    if (self->settings->use_clipboard)
+    {
+        shared_clipboard_put(&self->clipboard, scrap);
+    }
+}
+
+void editor_refresh_scrap(Editor *self)
+{
+    Scrap *newer = self->settings->use_clipboard ? shared_clipboard_take_newer(&self->clipboard) : NULL;
+    if (newer != NULL)
+    {
+        scrap_free(self->scrap);
+        self->scrap = newer;
+    }
 }
 
 void editor_set_highlight(Editor *self, Document *document, TextPosition start, TextPosition end)

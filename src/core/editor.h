@@ -18,6 +18,7 @@
 #include "rendering/theme.h"
 #include "searching/document_searcher.h"
 #include "searching/match_highlight.h"
+#include "shared_clipboard.h"
 #include "terminals/terminal.h"
 #include "tiling/window_manager.h"
 
@@ -86,6 +87,7 @@ typedef struct Editor
 
     int insert_mode;
     Scrap *scrap;               /* NULL when empty */
+    SharedClipboard clipboard;  /* not used with --no-clipboard */
     int has_highlight;
     MatchHighlight highlight;
     char current_command[COMMAND_NAME_SIZE];
@@ -117,7 +119,9 @@ Document *editor_current_document(const Editor *self);
  * next is a step of its own again.
  */
 void editor_begin_undo_step(Editor *self, CursorPosition cursor);
-/* Replaces the scrap (takes ownership). */
+/* Takes text that another program has put on the clipboard since the last copy as the scrap. Call this before using the scrap. */
+void editor_refresh_scrap(Editor *self);
+/* Replaces the scrap (takes ownership), and puts it on the clipboard. */
 void editor_set_scrap(Editor *self, Scrap *scrap);
 void editor_set_highlight(Editor *self, Document *document, TextPosition start, TextPosition end);
 void editor_clear_highlight(Editor *self);

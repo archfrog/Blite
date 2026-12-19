@@ -5,6 +5,9 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- The scrap is now shared with the system's clipboard: text copied or cut in Blite can be pasted in other programs, and Ins pastes
+  what was copied last, also in another program. On Linux this needs `wl-clipboard` (Wayland) or `xclip` (X11); without them, many
+  terminals can still be given what is copied. `--no-clipboard`, or `clipboard = no` in a `[settings]` section, turns it off.
 - Tab at a question about a file opens a list to choose from when several names match; before, they were only shown as text.
   Typing more of the name shortens the list.
 - Tab also completes the F10 commands and what can follow them, such as themes, syntaxes and file names. F10 and then Tab lists

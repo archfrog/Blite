@@ -31,6 +31,8 @@ class Ed:
             if cwd: os.chdir(cwd)
             # Not the user's own configuration: no global blite.cfg or syntax files, no BLITE_FLAGS (a test can set them).
             e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS='')
+            # Nor the user's clipboard: without these two, Blite doesn't run wl-copy or xclip (t_clipboard has stand-ins for them).
+            for name in ('WAYLAND_DISPLAY', 'DISPLAY'): e.pop(name, None)
             if env: e.update(env)
             e['BLITE_FLAGS'] = (options + ' ' + e['BLITE_FLAGS']).strip()
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)

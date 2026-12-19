@@ -188,6 +188,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                 }
                 break;
             case KEY_INSERT:
+                editor_refresh_scrap(editor);
                 if (editor->scrap != NULL)
                 {
                     const int *line;

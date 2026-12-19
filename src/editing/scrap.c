@@ -53,6 +53,23 @@ int scrap_is_character_scrap(const Scrap *self)
     return self->kind == MARK_INCLUSIVE || self->kind == MARK_NON_INCLUSIVE;
 }
 
+void scrap_append_text(const Scrap *self, StringBuilder *output)
+{
+    if (scrap_is_character_scrap(self))
+    {
+        sb_append_code_points(output, self->text.data, self->text.length);
+        return;
+    }
+    for (int i = 0; i < self->lines.length; i++)
+    {
+        sb_append_code_points(output, self->lines.data[i].data, self->lines.data[i].length);
+        if (self->kind == MARK_LINE || i < self->lines.length - 1)
+        {
+            sb_append_char(output, '\n');
+        }
+    }
+}
+
 void scrap_first_line(const Scrap *self, const int **text, int *length)
 {
     static const int empty[1] = { 0 };

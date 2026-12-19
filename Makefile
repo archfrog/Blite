@@ -35,11 +35,11 @@ windows: dist/blite-win-x64.exe dist/blite-win-arm64.exe
 
 dist/blite-win-x64.exe: $(SOURCES)
 	@mkdir -p dist
-	$(ZIG) $(ZFLAGS) -target x86_64-windows-gnu -o $@ $(SOURCES) -lshell32
+	$(ZIG) $(ZFLAGS) -target x86_64-windows-gnu -o $@ $(SOURCES) -lshell32 -luser32
 
 dist/blite-win-arm64.exe: $(SOURCES)
 	@mkdir -p dist
-	$(ZIG) $(ZFLAGS) -target aarch64-windows-gnu -o $@ $(SOURCES) -lshell32
+	$(ZIG) $(ZFLAGS) -target aarch64-windows-gnu -o $@ $(SOURCES) -lshell32 -luser32
 
 linux-x64: dist/blite-linux-x64
 

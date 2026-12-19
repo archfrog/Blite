@@ -1,0 +1,6 @@
+['copy --type text/plain']
+ Scrap is empty.
+'bad �'
+xclip -selection clipboard
+xclip -selection clipboard -o -t UTF8_STRING
+ok clipboard
