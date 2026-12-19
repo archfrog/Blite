@@ -370,14 +370,14 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   like. F1+arrow (or Shift+arrow) changes window. F2+arrow picks an edge, the arrows move it and Enter finishes. F4+arrow deletes
   the window across that edge. Alt+F2 or Ctrl+Z zooms, and Alt+F1 turns the borders around
   the windows off and on; the titles stay.
-* **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C (column) marks. Keypad +, Keypad − and Ins copy, cut
-  and paste, and without a mark they act on the current line. Del deletes the block, Alt+W writes it to a file, Tab and Shift+Tab
-  indent and outdent it.
+* **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C (column) marks; Esc, or the same key again, removes
+  the mark. Keypad +, Keypad − and Ins copy, cut and paste, and without a mark they act on the current line. Del deletes the
+  block, Alt+W writes it to a file, Tab and Shift+Tab indent and outdent it.
 * **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as
   in BRIEF, and `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks `Change [Yes|No|Global|One]?` for each
   match. If a block is marked, search and translate stay inside it; without a mark they use the whole buffer. The first search or
-  translate locks the block: it stays the same when the cursor moves, so you can search it again, also after a mistake. Press the
-  mark key again (Alt+L for a line block) to remove it. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular expressions.
+  translate locks the block: it stays the same when the cursor moves, so you can search it again, also after a mistake. Press Esc
+  to remove it. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular expressions.
 * **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder of
   the current file (type `exit` to return).

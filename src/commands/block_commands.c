@@ -28,6 +28,7 @@ void block_commands_register(BlockCommands *self, Keymap *keymap)
     keymap_bind(keymap, "M-a", blocks_mark_non_inclusive, self);
     keymap_bind(keymap, "M-c", blocks_mark_columns, self);
     keymap_bind(keymap, "M-l", blocks_mark_lines, self);
+    keymap_bind(keymap, "Esc", blocks_remove_mark, self);
     keymap_bind(keymap, "Pad+", blocks_copy, self);
     keymap_bind(keymap, "C-Ins", blocks_copy, self);
     keymap_bind(keymap, "Pad-", blocks_cut, self);
@@ -76,6 +77,17 @@ void blocks_mark_columns(void *context)
 void blocks_mark_lines(void *context)
 {
     toggle_mark(context, MARK_LINE, "Line mark set.");
+}
+
+void blocks_remove_mark(void *context)
+{
+    Editor *editor = ((BlockCommands *)context)->editor;
+    Document *document = command_document(editor);
+    if (document_mark(document) != NULL)
+    {
+        document_clear_mark(document);
+        status_bar_show(&editor->status, "Mark removed.");
+    }
 }
 
 static MarkedBlock current_block(BlockCommands *self)

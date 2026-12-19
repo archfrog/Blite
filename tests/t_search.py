@@ -124,3 +124,12 @@ e.send('cpgup', 'down', 'down', 'home', 'bksp', 'bksp'); changes.append(marked()
 print('characters, changed:', changes); e.close()
 # Without a mark, everything is searched.
 start_marked(aa, ['down']); print('search without a block:', search('aa'), again(9)[-1], message()); e.close()
+# Esc removes the mark, locked or not, and nothing else; at a question it only cancels that.
+for label, mark in BLOCKS:
+    start_marked(aa, mark); assert marked() != {}; e.send('esc'); assert marked() == {} and message() == 'Mark removed.', (label, message()); e.close()
+start_marked(aa, ['down', alt('l'), 'down']); search('aa'); before = marked(), place()
+e.send('f5', 'esc'); assert (marked(), place()) == before, marked()
+e.send('f6'); e.type('aa'); e.send('enter'); e.type('X'); e.send('enter', 'esc'); assert marked() == before[0], marked()
+e.send('esc'); assert marked() == {} and 'Size:' not in e.status(), e.status(); position = place()
+e.send('esc'); assert place() == position and [e.line(i) for i in range(1, 5)] == ['aa aa aa'] * 4, e.text()
+e.send('down', 'right', alt('w')); e.wait_status('Write'); e.close(); print('Esc: ok')

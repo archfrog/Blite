@@ -18,6 +18,8 @@ void blocks_mark_inclusive(void *context);
 void blocks_mark_non_inclusive(void *context);
 void blocks_mark_columns(void *context);
 void blocks_mark_lines(void *context);
+/* Esc: removes the mark, if there is one. */
+void blocks_remove_mark(void *context);
 void blocks_copy(void *context);
 void blocks_cut(void *context);
 void blocks_paste(void *context);

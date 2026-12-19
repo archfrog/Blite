@@ -163,8 +163,8 @@ Alt+H help text and README.md with it.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
 - **Search and translate with a marked block** stay inside it; without a mark they use the whole buffer. They lock the block
-  (`marked_block_lock`): both ends stay when the cursor moves, until the mark key removes it. Mikael chose this over BRIEF's way,
-  knowing that a search can't extend a block anymore, so that mistakes don't cost the user the block.
+  (`marked_block_lock`): both ends stay when the cursor moves, until Esc or the mark key removes it. Mikael chose this over
+  BRIEF's way, knowing that a search can't extend a block anymore, so that mistakes don't cost the user the block.
 - **Read-only buffers:** every command that changes text or saves starts with `command_can_change` (or checks
   `document_is_read_only`); a new one must too. The session's `read-only` is `true` (asked for) or `disk` (the file's permissions,
   checked again at every start), and absent otherwise.

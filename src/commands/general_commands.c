@@ -39,10 +39,6 @@ static void compile_buffer(void *context)
     status_bar_show(&((GeneralCommands *)context)->editor->status, "Compile buffer is not supported.");
 }
 
-static void nothing(void *context)
-{
-    (void)context;
-}
 
 void general_commands_register(GeneralCommands *self, Keymap *keymap)
 {
@@ -53,7 +49,6 @@ void general_commands_register(GeneralCommands *self, Keymap *keymap)
     keymap_bind(keymap, "M-p", print_not_supported, self);
     keymap_bind(keymap, "F9", load_macro_file, self);
     keymap_bind(keymap, "M-F10", compile_buffer, self);
-    keymap_bind(keymap, "Esc", nothing, self);
 }
 
 static void help_lines(void *context, StringList *items)
