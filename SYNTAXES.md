@@ -56,7 +56,7 @@ Two files name a BSD license without its text, which is below:
 These files name their original authors. Those without a license are under the license of their collection.
 
 | File | Syntax highlighting for | Original author | License |
-| --- | --- | --- | --- |
+| :-- | :-- | :-- | :-- |
 | `nano-syntax/asm.nanorc` | assembler | Mike Frysinger | GPL version 3 or newer |
 | `nano-syntax/autoconf.nanorc` | Autoconf | Benno Schulenberg | GPL version 3 or newer |
 | `nano-syntax/awk.nanorc` | AWK scripts | Donnie Berkholz |  |

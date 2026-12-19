@@ -160,7 +160,7 @@ def write_notices(files):
         out = [file.read().rstrip('\n')]
     out.append('## Authors')
     out.append('These files name their original authors. Those without a license are under the license of their collection.')
-    out.append('\n'.join(['| File | Syntax highlighting for | Original author | License |', '| --- | --- | --- | --- |'] + rows))
+    out.append('\n'.join(['| File | Syntax highlighting for | Original author | License |', '| :-- | :-- | :-- | :-- |'] + rows))
     out.append('## Other notices')
     out.append('These files have longer notices.')
     with open(NOTICES, 'w', encoding='utf-8', newline='\n') as file:
