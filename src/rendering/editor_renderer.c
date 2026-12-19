@@ -4,6 +4,7 @@
 
 #include "color_attributes.h"
 #include "foundation/memory.h"
+#include "highlighting/syntax_highlighter.h"
 #include "tiling/separator.h"
 #include "window_borders.h"
 #include "window_painter.h"
@@ -115,8 +116,9 @@ void editor_renderer_draw_all(EditorRenderer *self)
         window_painter_paint_title(editor, shown.data[i], shown.data[i] == windows->current);
     }
     ptrlist_free(&shown);
-    status_bar_draw(&editor->status, editor->screen, editor_current_window(editor), editor->insert_mode,
-                    &editor->input.recorder);
+    EditorWindow *current = windows->current;
+    status_bar_draw(&editor->status, editor->screen, current, syntax_highlighter_name_for(editor->highlighter, current->document),
+                    editor->insert_mode, &editor->input.recorder);
 }
 
 void editor_renderer_update_layout(EditorRenderer *self)

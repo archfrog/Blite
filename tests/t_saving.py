@@ -47,7 +47,7 @@ os.remove(d+'/.blite.cfg')
 open(d+'/u.c','w').write('int x;  \n')
 e = Ed(['--no-backups', '--strip-trailing', 'u.c'], cwd=d)
 e.send(alt('w')); e.wait_status('Write successful.'); assert e.line(1) == 'int x;' and '*' not in e.line(0), (e.line(1), e.line(0))
-e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and 'u.c* (C)' in e.line(0), e.line(0)
+e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and 'u.c* ' in e.line(0), e.line(0)
 e.close()
 assert open(d+'/u.c').read() == 'int x;\n'
 print("ok trailing whitespace")

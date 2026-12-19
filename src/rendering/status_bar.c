@@ -1,12 +1,14 @@
 #include "status_bar.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "characters/display_width.h"
 #include "color_attributes.h"
 #include "editing/marked_block.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "highlighting/syntax_title.h"
 
 void status_bar_init(StatusBar *self)
 {
@@ -55,6 +57,18 @@ static void append_field(StringBuilder *output, const char *text)
     sb_append(output, "  ");
 }
 
+/* The syntax that colors the text ("Markdown"); nothing if there is none, or only the one for unknown files. */
+static void append_syntax(StringBuilder *output, const char *syntax_name)
+{
+    if (strcmp(syntax_name, "none") == 0 || strcmp(syntax_name, "default") == 0)
+    {
+        return;
+    }
+    char *title = syntax_title(syntax_name);
+    append_field(output, title);
+    free(title);
+}
+
 static const char *encoding_name(const Document *document)
 {
     if (document_is_latin1(document))
@@ -85,7 +99,8 @@ static void append_block_size(const EditorWindow *window, StringBuilder *output)
 }
 
 /* The fields on the right, in order; see status_bar.h. */
-static void append_fields(const EditorWindow *window, int insert_mode, const KeystrokeRecorder *recorder, StringBuilder *output)
+static void append_fields(const EditorWindow *window, const char *syntax_name, int insert_mode, const KeystrokeRecorder *recorder,
+                          StringBuilder *output)
 {
     const Document *document = window->document;
     if (!insert_mode)
@@ -96,6 +111,7 @@ static void append_fields(const EditorWindow *window, int insert_mode, const Key
     {
         append_field(output, recorder->is_paused ? "Paused" : "Rec");
     }
+    append_syntax(output, syntax_name);
     append_field(output, encoding_name(document));
     append_field(output, line_ending_name(document_line_ending(document)));
     append_field(output, document_is_read_only(document) ? "RO" : "RW");
@@ -104,16 +120,23 @@ static void append_fields(const EditorWindow *window, int insert_mode, const Key
     sb_append_format(output, "Char: %d  ", window->cursor_column + 1);
 }
 
-void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, int insert_mode,
-                     const KeystrokeRecorder *recorder)
+void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, const char *syntax_name,
+                     int insert_mode, const KeystrokeRecorder *recorder)
 {
     int y = screen_height(screen) - 1;
     int width = screen_width(screen);
     screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
     StringBuilder right;
     sb_init(&right);
-    append_fields(window, insert_mode, recorder, &right);
+    append_fields(window, syntax_name, insert_mode, recorder, &right);
     int right_width = display_width_of_text(sb_text(&right));
+    if (right_width >= width)
+    {
+        /* Too narrow for all the fields: leave out the syntax, which is the longest and the least needed. */
+        sb_clear(&right);
+        append_fields(window, "none", insert_mode, recorder, &right);
+        right_width = display_width_of_text(sb_text(&right));
+    }
     if (right_width < width)
     {
         screen_text(screen, width - right_width, y, sb_text(&right), COLOR_STATUS, right_width);

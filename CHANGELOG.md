@@ -53,12 +53,11 @@
   Alt+F1 turns them off and on; without them Blite looks as before, with only the titles and a line between side-by-side windows.
   `--no-borders`, or `borders = no` in a `[settings]` section, starts without them.
 - The status line's fields have a new order, each followed by two spaces and without padding: `Ovr`, `Rec` or `Paused` while on,
-  the encoding, the line endings, `RO` or `RW`, `Size` while a block is marked, `Line`, and `Char` (before: `Col`).  The asterisk
-  for a modified buffer is now only in the window title.
+  the syntax (new, such as `Markdown`), the encoding, the line endings, `RO` or `RW`, `Size` while a block is marked, `Line`, and
+  `Char` (before: `Col`). The asterisk for a modified buffer is now only in the window title.
 - While a block is marked, the status line shows its size in characters, and lines x characters for Alt+C blocks.
-- The window title shows the file's full path instead of the name it was opened by, followed by `*` if the buffer is modified
-  and the name of its syntax, as in `/home/me/TEST.md* (Markdown)`;
-  a buffer without a file has no title instead of `[No file]`. A path too wide for the window keeps its first folder and the last
+- The window title shows the file's full path instead of the name it was opened by, followed by `*` if the buffer is modified; a
+  buffer without a file has no title instead of `[No file]`. A path too wide for the window keeps its first folder and the last
   ones that fit, with `…` in between.
 - Saving can remove trailing spaces and tabs: `--strip-trailing`, or `strip-trailing = yes` in a `[settings]` section (off by
   default). Markdown and diff/patch files keep theirs. Alt+U undoes the removal in the buffer.

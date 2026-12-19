@@ -133,14 +133,15 @@ Alt+H help text and README.md with it.
 ## Decisions already made (don't undo without asking)
 
 - **Status line:** messages on the left, fields on the right, every field followed by two spaces and none padded to a fixed width,
-  in this order: `Ovr`, then `Rec`/`Paused` (only while on), the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`), the line endings
-  (`LF`/`CRLF`/`CR`), `RO`/`RW`, `Size:` (only while a block is marked: `lines x chars` for Alt+C, the total number of characters
-  for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a modified buffer: that is in the window title. There is
-  **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until input instead of waking every
-  minute. Don't bring either back.
-- **Window title:** the file's full path, then `*` if modified, then the syntax: `/home/me/TEST.md* (Markdown)` (names in
-  `syntax_title.c`; nothing for nano's `default` syntax or with coloring off). When it is too wide the syntax goes first, then
-  `file_names_shorten` puts `…` for middle folders. No path for a buffer without a file.
+  in this order: `Ovr`, then `Rec`/`Paused` (only while on), the syntax (`Markdown`; names in `syntax_title.c`; nothing for nano's
+  `default` syntax or with coloring off, and left out first when the screen is too narrow), the encoding (`UTF-8`, `UTF-8 BOM` or
+  `Latin-1`), the line endings (`LF`/`CRLF`/`CR`), `RO`/`RW`, `Size:` (only while a block is marked: `lines x chars` for Alt+C,
+  the total number of characters for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a modified buffer: that is
+  in the window title. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until
+  input instead of waking every minute. Don't bring either back.
+- **Window title:** the file's full path, then `*` if modified: `/home/me/TEST.md*`. Not the syntax: it was there briefly, but can
+  confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No
+  path for a buffer without a file.
 - **Window borders** on all sides by default, as in BRIEF: neighbors share the border between them, and the current window has a
   double line all around (`window_borders.c`). Alt+F1, `--no-borders` and `borders = no` leave only the title rows and a line
   between side-by-side windows, so the titles are always there. The test harness starts Blite with `--no-borders`, except in

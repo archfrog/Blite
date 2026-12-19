@@ -36,8 +36,8 @@ def title(cols, keys=[], args=['main.c'], cwd=deep):
     text = e.screen.display[0].strip('═ ')
     e.close()
     return text
-assert title(100) == '/tmp/t7/deep/folder/with/many/levels/main.c (C)', title(100)
-assert title(100, keys=['end', 'x']) == '/tmp/t7/deep/folder/with/many/levels/main.c* (C)'
+assert title(100) == '/tmp/t7/deep/folder/with/many/levels/main.c', title(100)
+assert title(100, keys=['end', 'x']) == '/tmp/t7/deep/folder/with/many/levels/main.c*'
 assert title(36) == '/tmp/…/with/many/levels/main.c', title(36)
 assert title(30) == '/tmp/…/many/levels/main.c', title(30)
 assert title(26) == '/tmp/…/levels/main.c', title(26)
@@ -46,12 +46,8 @@ assert title(11) == '…main.c', title(11)
 assert title(9) == '…in.c', title(9)
 assert title(40, args=[]) == '', title(40, args=[])  # no file
 assert title(40, args=[], keys=['x']) == '*', title(40, args=[], keys=['x'])
-assert title(51) == '/tmp/t7/deep/folder/with/many/levels/main.c (C)', title(51)  # just room for the syntax
-assert title(50) == '/tmp/t7/deep/folder/with/many/levels/main.c', title(50)
-for name, syntax in {'T.md': ' (Markdown)', 'T.cs': ' (C#)', 'T.py': ' (Python)', 'T.sh': ' (Shell)', 'T.txt': ''}.items():
-    open(d + '/' + name, 'w').write('x\n')
-    assert title(100, args=[name], cwd=d) == d + '/' + name + syntax, title(100, args=[name], cwd=d)
-assert title(100, args=['--no-syntax-coloring', 'T.md'], cwd=d) == d + '/T.md'  # coloring off
+assert title(47) == '/tmp/t7/deep/folder/with/many/levels/main.c', title(47)  # just room for the path
+assert title(46) == '/tmp/…/deep/folder/with/many/levels/main.c', title(46)
 print("ok window title")
 
 # The status line's fields: in a fixed order, each followed by exactly two spaces and none padded.
@@ -74,4 +70,21 @@ for expected, args, keys in [
     row = e.screen.display[-1]
     e.close()
     assert row.endswith('  ' + expected), (expected, row)
+# The syntax comes before the encoding; nothing for a file without one or with coloring off.
+def status_row(args, keys=[], cols=100):
+    e = Ed(['--no-backups'] + args, cwd=d, cols=cols)
+    e.send(*keys)
+    row = e.screen.display[-1]
+    e.close()
+    return row
+plain = 'UTF-8  LF  RW  Line: 1  Char: 1  '
+for name, syntax in {'T.md': 'Markdown  ', 'T.cs': 'C#  ', 'T.py': 'Python  ', 'T.sh': 'Shell  ', 'T.txt': ''}.items():
+    open(d + '/' + name, 'w').write('x\n')
+    row = status_row([name]); assert row.endswith('  ' + syntax + plain), row
+row = status_row(['T.md'], [alt('i')]); assert row.endswith('  Ovr  Markdown  ' + plain), row
+row = status_row(['--no-syntax-coloring', 'T.md']); assert row.endswith('  ' + plain) and 'Markdown' not in row, row
+# The current window's syntax; and left out, alone, when the screen is too narrow for all the fields.
+row = status_row(['T.md', 'T.py'], ['f3', 'right', alt('n')]); assert 'Python' in row and 'Markdown' not in row, row
+row = status_row(['T.md'], ['right'], cols=44); assert row == ' Markdown  UTF-8  LF  RW  Line: 1  Char: 2  ', row
+row = status_row(['T.md'], ['right'], cols=43); assert row.strip() == 'UTF-8  LF  RW  Line: 1  Char: 2', row
 print("ok status line fields")

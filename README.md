@@ -362,15 +362,15 @@ borders off and on; without them there are only the titles and a line between si
 and one more row for text and makes it easier to copy text with the terminal's mouse.  `--no-borders`, or `borders = no` in a
 `[settings]` section, starts without them.
 
-Each window's top border shows the full path of its file, followed by `*` when the buffer is modified and the name of its syntax:
-`/home/me/TEST.md* (Markdown)`. A buffer without a file shows no path. A window too narrow for all of it leaves out the syntax; a
-path that is still too long keeps its first folder and as many of the last ones as fit, with `…` for the rest:
-`/home/…/src/main.c`.
+Each window's top border shows the full path of its file, followed by `*` when the buffer is modified: `/home/me/TEST.md*`. A
+buffer without a file shows no path. A path too long for the window keeps its first folder and as many of the last ones as fit,
+with `…` for the rest: `/home/…/src/main.c`.
 
 The status line shows messages on the left and these fields on the right: `Ovr` in overstrike mode, `Rec` or `Paused` while
-recording keystrokes, the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`), the line endings (`LF`, `CRLF` or `CR`), `RO` or `RW`, the
-size of the marked block if there is one, and the cursor's position, `Line` and `Char`. F10 `line_ending lf`, `line_ending crlf` or
-`line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).
+recording keystrokes, the syntax that colors the file (such as `Markdown`; nothing for plain text), the encoding (`UTF-8`, `UTF-8
+BOM` or `Latin-1`), the line endings (`LF`, `CRLF` or `CR`), `RO` or `RW`, the size of the marked block if there is one, and the
+cursor's position, `Line` and `Char`. F10 `line_ending lf`, `line_ending crlf` or `line_ending cr` changes the line endings of the
+current buffer (`crlf on` and `crlf off` also work).
 
 **Read-only buffers** show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still
 move, search, mark and copy, and write a marked block to a file. `--readonly` opens the files named on the command line read-only
