@@ -32,6 +32,8 @@ jobs:
         run: tests/regex/run.sh .
       - name: Brace style
         run: make style
+      - name: The embedded syntax files are up to date
+        run: make generate && git diff --exit-code
       - name: Show test differences
         if: failure()
         run: cat /tmp/t_*.diff || true

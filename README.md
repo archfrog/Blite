@@ -62,10 +62,11 @@ Windows batch files, X11-Basic, XML (with .csproj, .xaml and .vue), Xresources, 
 
 \* Chosen with F10, such as `syntax Salt`, because the file name is not enough (see [Syntax coloring](#syntax-coloring)).
 
-Blite is written in C99. It needs no runtime and no libraries beyond the C library, and the executable is about 360 KB.
+Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
+550 KB, syntax coloring for all the languages above included.
 
 Ready-made executables for Linux (x64 and ARM64, static, for any distribution) and Windows (x64 and ARM64) are on the Releases
-page. Each archive also holds the `nano-syntax` and `more-syntax` folders; keep them next to the executable.
+page. Copy the executable to any folder.
 
 
 ## Running
@@ -273,11 +274,10 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
     git clone <this repository's URL> blite
     cd blite
     make -j$(nproc)          # builds ./blite, one job per processor core
-    sudo make install        # /usr/local/bin/blite + the syntax files in /usr/local/share/blite
+    sudo make install        # /usr/local/bin/blite, and the documentation in /usr/local/share/doc/blite
     make install PREFIX=~/.local     # or just for you
 
-Blite finds the bundled syntax files (`nano-syntax/` and `more-syntax/`) next to the executable or in `../share/blite`, so both a
-plain copy and `make install` work.
+The syntax files are part of the executable, so there is nothing else to install.
 
 **Cross-compiling** uses `zig cc` (`pip install ziglang`, or a zig from your package manager: `make ZIG="zig cc" ...`):
 
@@ -296,7 +296,7 @@ files.
     make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
     make expected    # record the tests' new expected output after an intended change
     make style       # every if/else/loop body on its own lines, in braces
-    make generate    # after editing src/highlighting/builtin_syntaxes.nanorc
+    make generate    # after changing a .nanorc file: embeds them in the source code
 
 `tests/README.md` describes the tests, including a check of the regex engine against 161,000 results from .NET's regex engine.
 GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release archives
@@ -356,7 +356,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `platform/` | `file_system`, `process`, `file_watcher`, `clock`, `arguments` (POSIX and Windows) |
 
 Conventions: C99, `-Wall -Wextra -pedantic` with no warnings, no global state outside the editor, and every `if`/`else`/loop body
-on its own lines in braces. `tools/gen_builtin.py` turns `builtin_syntaxes.nanorc` into C.
+on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files into C.
 
 ## What works like BRIEF
 
@@ -397,15 +397,14 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   PowerShell, `//` or `#` inside a string is not mistaken for a comment.
 * **PHP** covers PHP 8: attributes (`#[...]`), `match`, enums, readonly, named arguments, heredoc/nowdoc strings, `//`, `#` and
   `/* */` comments, and variables in their own color. Ctrl+G lists classes, interfaces, traits, enums, functions and methods.
-* **nano's syntax files** (about 40 more languages: Java, JavaScript, Rust, Ruby, Perl, Lua, SQL, CSS, YAML, TeX …) come with Blite
-  in the `nano-syntax` folder. Keep that folder next to `blite` / `blite.exe` (or, on Linux, in
-  `/usr/local/share/blite/nano-syntax` when Blite is in `/usr/local/bin`). On Linux the installed nano's own files in
-  `/usr/share/nano` are used first, so they match your system's nano.
-* **More languages** come in the `more-syntax` folder, which belongs next to `nano-syntax`: AsciiDoc, Clojure, CSV, D, Dockerfile,
-  Elixir, F#, Fish, GLSL, Groovy/Gradle, HCL/Terraform, INI, Julia, Kotlin, Lisp, nginx, PKGBUILD, Prolog, Puppet,
-  reStructuredText, Sass, Scala, Solidity, Swift, systemd, TOML, Vala, Verilog, VHDL, Vim, Zig, Git commit messages and many
-  others. They are only used for files that the syntaxes above don't know. A few share their file name ending with another
-  language, or have none, and must be chosen with F10: `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
+* **GNU nano's syntaxes** (about 40 more languages: Java, JavaScript, Rust, Ruby, Perl, Lua, SQL, CSS, YAML, TeX …).
+* **More languages** from a larger collection: AsciiDoc, Clojure, CSV, D, Dockerfile, Elixir, F#, Fish, GLSL, Groovy/Gradle,
+  HCL/Terraform, INI, Julia, Kotlin, Lisp, nginx, PKGBUILD, Prolog, Puppet, reStructuredText, Sass, Scala, Solidity, Swift,
+  systemd, TOML, Vala, Verilog, VHDL, Vim, Zig, Git commit messages and many others. They are only used for files that the
+  syntaxes above don't know. A few share their file name ending with another language, or have none, and must be chosen with F10:
+  `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
+* **No files needed:** all of these are part of the executable. An installed nano's own files are not used; copy them to the folder below if you prefer
+them.
 * **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
   `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where Blite 1.6 looked), take priority over everything else. To
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
@@ -484,11 +483,15 @@ the shape stays the same.
 
 ## License
 
-Blite is released under the BSD 3-Clause License; see `LICENSE`.
+Blite is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License** as
+published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is
+distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see `LICENSE` for the details.
 
-The `nano-syntax` and `more-syntax` folders are not part of that: they hold syntax files by others, which are licensed under the
-GNU General Public License, version 3 or later (see below). They are separate data files that Blite reads when it runs; they are
-not compiled into it.
+    Copyright (C) 2026 Mikael Egevig
+
+The executable holds syntax files by others, under the same license (see below). `SYNTAX-NOTICES.txt` has their authors and
+notices; keep it and `LICENSE` with the executable when you pass it on. Until version 1.7 Blite was under the BSD 3-Clause
+License.
 
 ## Credits
 
@@ -503,7 +506,7 @@ in situations Claude couldn't try itself: a real Windows console, an SSH session
 
 ### Improved Nano Syntax Highlighting Files
 
-The `more-syntax` folder holds 95 files from this collection (<https://github.com/galenguyer/nano-syntax-highlighting>, version
+The `more-syntax` folder of the source code holds 95 files from this collection (<https://github.com/galenguyer/nano-syntax-highlighting>, version
 2026.12.01), unchanged. Galen Guyer maintains it; Anthony Scopatz started it in 2010 (<https://github.com/scopatz/nanorc>), and at
 least a hundred people have contributed. Its copyright notice:
 
@@ -518,7 +521,7 @@ licenses. `more-syntax/README.txt` says which files were left out, and why. Than
 Blite's syntax coloring is built on the work of the **GNU nano** project (<https://nano-editor.org/>). Blite reads nano's `.nanorc`
 syntax format, its color names and its 256-color shade numbers. The `dark` theme copies nano's default look.
 
-The `nano-syntax` folder in the release package holds the syntax files of **GNU nano 9.4**, unchanged, and `debian.nanorc` from
+The `nano-syntax` folder of the source code holds the syntax files of **GNU nano 9.4**, unchanged, and `debian.nanorc` from
 Debian's nano package. They are
 
     Copyright © 1999-2011, 2013-2016 Free Software Foundation, Inc.
@@ -526,8 +529,8 @@ Debian's nano package. They are
 
 and are distributed under the **GNU General Public License, version 3 or later**. The full license text is in
 `nano-syntax/COPYING`, and some files name their original authors in their headers. You can get nano's source, including these
-files, from <https://nano-editor.org/dist/>. The files are read by Blite as data. Blite's built-in syntax definitions use nano's
-format and share some short, generic patterns with nano's files, such as a language's keyword list and the quoted-string
-pattern.
+files, from <https://nano-editor.org/dist/>. The files are embedded in Blite's executable without their comments. Blite's own
+syntax definitions use nano's format and share some short, generic patterns with nano's files, such as a language's keyword list
+and the quoted-string pattern.
 
 Thanks to Chris Allegretta, David Lawrence Ramsey, Benno Schulenberg and all nano contributors.

@@ -29,13 +29,13 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
 
 ## Build, test, check
 
-    make -j$(nproc)      # ./blite (gcc or clang; about 410 KB, 360 KB stripped); plain -j has no limit, so don't use it
+    make -j$(nproc)      # ./blite (gcc or clang; about 590 KB, 540 KB stripped); plain -j has no limit, so don't use it
     make test            # regression tests (needs Python 3 + pyte, see below)
     make style           # brace-style check of src/
     make expected        # record new expected test output (only for intended changes)
     tests/regex/run.sh . # regex engine against .NET's results (161,000 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
-    make generate        # after editing src/highlighting/builtin_syntaxes.nanorc
+    make generate        # after changing a .nanorc file (CI checks it)
     ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
 
 **Before calling any change done**, run at least `make` (zero warnings), `make test` and `make style`. For changes to the regex
@@ -123,7 +123,8 @@ These are Mikael's rules; follow them exactly.
 
 - `src/characters/unicode_tables.c`, from `tools/gen_unicode.py` (`make unicode`; the result depends on the Python's Unicode
   version).
-- `src/highlighting/builtin_syntaxes.c`, from `builtin_syntaxes.nanorc` (`make generate`). Edit the `.nanorc`, then regenerate.
+- `src/highlighting/builtin_syntaxes.c` and `SYNTAX-NOTICES.txt`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
+  and `tools/syntax_notices_intro.txt` (`make generate`). Edit the `.nanorc`, then regenerate.
 
 `make generate` is deliberately not an automatic dependency: git doesn't keep file times, so a fresh clone must build without
 Python.
@@ -196,8 +197,9 @@ Alt+H help text and README.md with it.
 
 Details are in `.claude/rules/syntax-and-nano.md` and `.claude/rules/regex-engine.md`, which load when you work on the matching
 files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.4's syntax files (GPL-3) and must stay that way, with no local
-additions; `more-syntax/` is an unmodified selection from another collection (GPL-3), read last; the built-in syntaxes are Blite's
-own; and `src/regex/` is Blite's own engine, whose results must stay identical to .NET's (`tests/regex/run.sh .`).
+additions; `more-syntax/` is an unmodified selection from another collection (GPL-3), read last; both are embedded in the
+executable, never read at run time; the built-in syntaxes are Blite's own; and `src/regex/` is Blite's own engine, whose results
+must stay identical to .NET's (`tests/regex/run.sh .`).
 
 ## Releases
 
@@ -212,9 +214,11 @@ Don't push, tag or publish without Mikael asking for it.
 
 ## Licensing
 
-Blite's own files are BSD 3-Clause (`LICENSE`, copyright Mikael Egevig). `nano-syntax/` (GNU nano's) and `more-syntax/`
-(Galen Guyer's collection) are GPL-3, distributed alongside as data that Blite reads at run time, never compiled in. README.md
-credits both and their authors; keep those sections accurate when the folders change.
+Blite is under the GPL, version 3 or later (`LICENSE`, copyright Mikael Egevig; BSD 3-Clause before 1.7), so that it can embed the
+syntax files of `nano-syntax/` (GNU nano's) and `more-syntax/` (Galen Guyer's collection), which are under the same license.
+Anything new that is embedded or linked must be compatible with it. The authors' notices must come with every copy: the embedded
+files have no comments, so `SYNTAX-NOTICES.txt` is in every release archive. README.md credits both projects; keep those sections
+accurate when the folders change.
 
 ## Where things are
 

@@ -21,14 +21,6 @@ struct SyntaxLibrary
     PointerList pending_extensions; /* StringList* (words of extendsyntax lines), owned */
 };
 
-static const char *nano_folders[] =
-{
-    "/usr/share/nano",
-    "/usr/share/nano/extra",
-    "/usr/local/share/nano",
-    "/usr/local/share/nano/extra",
-};
-
 static void add_patterns(PointerList *patterns, const StringList *words, int first)
 {
     for (int i = first; i < words->length; i++)
@@ -169,15 +161,7 @@ static int ends_with(const char *text, const char *suffix)
     return text_length >= suffix_length && strcmp(text + text_length - suffix_length, suffix) == 0;
 }
 
-/* The order in which the files of a folder are read. It matters, as the first syntax that fits a file is used. */
-typedef enum ReadingOrder
-{
-    BY_NAME,
-    /* For folders meant for nano, where the last syntax that fits is used: "nginx" must come before "conf". */
-    BY_NAME_REVERSED,
-} ReadingOrder;
-
-static void read_folder(SyntaxLibrary *self, const char *folder, ReadingOrder order)
+static void read_folder(SyntaxLibrary *self, const char *folder)
 {
     if (!fs_directory_exists(folder))
     {
@@ -189,7 +173,7 @@ static void read_folder(SyntaxLibrary *self, const char *folder, ReadingOrder or
     strlist_sort(&names, strlist_compare_ordinal);
     for (int i = 0; i < names.length; i++)
     {
-        const char *name = names.data[order == BY_NAME ? i : names.length - 1 - i];
+        const char *name = names.data[i];
         if (!ends_with(name, ".nanorc"))
         {
             continue;
@@ -254,21 +238,19 @@ static void user_folders(StringList *folders)
 #endif
 }
 
-/* Where a folder of syntax files shipped with Blite may be: next to the executable, or in ../share/blite. */
-static void bundled_folders(const char *name, StringList *folders)
+static void read_builtin_file(SyntaxLibrary *self, const BuiltinSyntaxFile *file)
 {
-    char *base = fs_executable_directory();
-    strlist_add_owned(folders, fs_join(base, name));
-    char *parent = fs_join(base, "..");
-    char *share = fs_join(parent, "share");
-    char *blite = fs_join(share, "blite");
-    char *bundled = fs_join(blite, name);
-    strlist_add_owned(folders, fs_full_path(bundled));
-    free(bundled);
-    free(blite);
-    free(share);
-    free(parent);
-    free(base);
+    char *text = mem_alloc(file->size);
+    size_t length = 0;
+    for (size_t i = 0; i < file->size; i++)
+    {
+        if (file->text[i] != '\0')
+        {
+            text[length++] = file->text[i];
+        }
+    }
+    read_text(self, text, length, file->source);
+    free(text);
 }
 
 SyntaxLibrary *syntax_library_load(void)
@@ -282,35 +264,11 @@ SyntaxLibrary *syntax_library_load(void)
     user_folders(&folders);
     for (int i = 0; i < folders.length; i++)
     {
-        read_folder(self, folders.data[i], BY_NAME);
+        read_folder(self, folders.data[i]);
     }
-    strlist_clear(&folders);
-    SyntaxDefinition *current = NULL;
-    for (int i = 0; i < builtin_syntax_line_count; i++)
+    for (int i = 0; i < builtin_syntax_file_count; i++)
     {
-        read_line(self, builtin_syntax_lines[i], "built-in", &current);
-    }
-#ifndef _WIN32
-    for (size_t i = 0; i < sizeof(nano_folders) / sizeof(nano_folders[0]); i++)
-    {
-        read_folder(self, nano_folders[i], BY_NAME);
-    }
-#else
-    (void)nano_folders;
-#endif
-    bundled_folders("nano-syntax", &folders);
-    for (int i = 0; i < folders.length; i++)
-    {
-        read_folder(self, folders.data[i], BY_NAME);
-        char *extra = fs_join(folders.data[i], "extra");
-        read_folder(self, extra, BY_NAME);
-        free(extra);
-    }
-    strlist_clear(&folders);
-    bundled_folders("more-syntax", &folders);
-    for (int i = 0; i < folders.length; i++)
-    {
-        read_folder(self, folders.data[i], BY_NAME_REVERSED);
+        read_builtin_file(self, &builtin_syntax_files[i]);
     }
     strlist_free(&folders);
     for (int i = 0; i < self->pending_extensions.length; i++)

@@ -7,11 +7,8 @@
 #include "syntax_definition.h"
 
 /*
- * All known languages, read from nanorc-format definitions: the user's
- * folder first, then the built-in set, then (on Linux) the installed nano's
- * own files, then the copies of nano's files and of a larger collection that
- * come with Blite ("nano-syntax" and "more-syntax" next to the executable).
- * The first definition of a name wins, and the first one that fits a file.
+ * All known languages, read from nanorc-format definitions: the user's folder first, then the syntaxes embedded in Blite (see
+ * builtin_syntaxes.h). The first definition of a name wins, and the first one that fits a file.
  */
 typedef struct SyntaxLibrary SyntaxLibrary;
 

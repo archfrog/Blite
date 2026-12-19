@@ -1,6 +1,11 @@
 # Changelog
 
 ## Blite 1.7.0 (2026.12.16) C99
+- **Blite is now under the GNU General Public License, version 3 or later** (the BSD 3-Clause License before), the license of the
+  syntax files it comes with.
+- **Blite is one file:** the syntax files are part of the executable, and the `nano-syntax` folder is no longer needed. On Linux,
+  the files of an installed nano (`/usr/share/nano`) are not read anymore, so Blite colors files the same way everywhere; copy
+  them to `~/.config/blite/syntax` if you prefer them.
 - New command-line options, GNU style: `--readonly`, `--new-session`, `--no-restore`, `--tab-width N`, `--ruler N`, `--theme NAME`,
   `--colors N`, and `--use-tabs`, `--auto-indent`, `--backups`, `--strip-trailing`, `--syntax-coloring` and `--restore`, each with
   a `--no-` form.  Only `-r` (`--readonly`), `-s` (`--new-session`), `-n` (`--no-restore`), `-h` and `-v` are short.  **The old
@@ -84,8 +89,8 @@
   and golden brown for operators and queries such as `new` and `from`.
 - A built-in syntax for TypeScript (`.ts`, `.mts`, `.cts`), with Ctrl+G; it knows template strings and regular expressions.
 - The bundled syntax files are now those of GNU nano 9.4 (from 9.2): nano's own configuration files know its new options.
-- Syntax coloring for some 80 more languages and file types, such as Kotlin, Swift, TOML, Dockerfile, nginx and Verilog, in the new
-  folder `more-syntax`: a selection from Galen Guyer's collection <https://github.com/galenguyer/nano-syntax-highlighting>.
+- Syntax coloring for some 80 more languages and file types, such as Kotlin, Swift, TOML, Dockerfile, nginx and Verilog, from
+  Galen Guyer's collection <https://github.com/galenguyer/nano-syntax-highlighting>.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off

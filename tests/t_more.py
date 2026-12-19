@@ -68,6 +68,14 @@ for options in (['--colors','16'], ['--colors','256'], ['--colors','16','--theme
     assert len(set.union(*kinds.values())) == len(kinds) == 8, (options, kinds)
     e.close()
 
+# The executable needs no other files for its syntaxes: one from each source, with a copy of it in a folder of its own.
+os.makedirs(d+'/alone', exist_ok=True); original = os.environ.get('BL_BIN'); assert original
+shutil.copy(original, d+'/alone/blite'); os.chmod(d+'/alone/blite', 0o755); os.environ['BL_BIN'] = d+'/alone/blite'
+for name, syntax in {'a.cs': 'C#', 'a.lua': 'Lua', 'a.adb': 'Ada', 'a.kt': 'Kotlin'}.items():
+    open(d+'/'+name,'w').write('x\n'); e = Ed(['--no-restore', name], cwd=d, cols=160, rows=8)
+    assert e.status().split('for help.')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
+os.environ['BL_BIN'] = original
+
 # Files known from the more-syntax folder, also where one pattern there is more general than another ("nginx.conf" and "x.conf");
 # and files that it must not take.
 for name, syntax in {'Cargo.toml': 'TOML', 'Dockerfile': 'Dockerfile', 'a.kt': 'Kotlin', 'nginx.conf': 'Nginx', 'x.conf': 'Conf', 'a.csv': 'CSV',

@@ -9,11 +9,11 @@ paths:
 
 # Syntax coloring and nano
 
-- Blite reads nano's `.nanorc` format. The order of loading: the user's folder (`~/.config/blite/syntax` or
-  `%APPDATA%\blite\syntax`), the built-in syntaxes, then on Linux `/usr/share/nano` and `/usr/local/share/nano` (+ `extra`), then
-  the bundled `nano-syntax/` next to the executable (+ `extra`), then `../share/blite/nano-syntax`, and last `more-syntax/` in the
-  same two places. All of them are read at every start: with about 150 syntaxes it takes 2-3 ms, so loading on demand was measured
-  and found not worth it.
+- Blite reads nano's `.nanorc` format. The order: the user's folder (`~/.config/blite/syntax`; on Windows also `syntax` next to
+  `blite.exe` and `%APPDATA%\blite\syntax`), then the files embedded in the executable (`tools/gen_builtin.py` decides their
+  order): `builtin_syntaxes.nanorc`, `nano-syntax/` (+ `extra`) and `more-syntax/`. An installed nano's files in `/usr/share/nano`
+  are not read (until 1.7 they were). All syntaxes are read at every start, which takes 2-3 ms; loading on demand was measured and
+  found not worth it.
 - `nano-syntax/` holds **GNU nano 9.4's syntax files, unchanged** (the `syntax` folder of nano's own release), with nano's
   `COPYING` (GPL-3) and a `README.txt`. Keep it a coherent, unmodified copy of one nano release so updating stays simple: no local
   additions (for example, nano 9.x removed `elisp.nanorc` upstream and Mikael decided not to add it back). The one exception is
@@ -24,8 +24,7 @@ paths:
   nano-syntax src/highlighting/builtin_syntaxes.nanorc` to collect the patterns, merge them with the existing `patterns.txt` (keep
   the old ones too), regenerate `tests/regex/expected.out` with the .NET program in `tests/regex/cs/` if .NET and the C# source
   are available (without the C# source, give .NET the patterns as converted by `posix_regex_convert`, and check that it reproduces
-  the old results first), and run `tests/regex/run.sh .`. Check `./blite --check-syntax` with the system's `/usr/share/nano` out
-  of the way, since it is loaded first and can hide problems in the bundled files.
+  the old results first), and run `tests/regex/run.sh .`. Run `make generate` and check `./blite --check-syntax`.
 - `more-syntax/` is a selection from <https://github.com/galenguyer/nano-syntax-highlighting> (release 2026.12.01), files
   unchanged; its `README.txt` lists what was left out and why. It is read in reversed order of names because nano uses the last
   syntax that fits a file, Blite the first (`nginx` must beat `conf`). When updating: copy the same files plus new ones that add
@@ -33,6 +32,6 @@ paths:
   `patterns.txt`). Give new names a title in `syntax_title.c`. To replace a file that colors badly, leave it out rather than
   editing it.
 - The built-in syntaxes (`builtin_syntaxes.nanorc`: C#, PHP, C/C++, Go, TypeScript, Python, sh, Makefile, Markdown, JSON,
-  XML/HTML, batch, PowerShell) are Blite's own. Don't copy distinctive patterns from nano's files into them (licensing, see
-  "Licensing" in CLAUDE.md); short generic ones (a keyword list, a quoted string, trailing whitespace) are fine.
+  XML/HTML, batch, PowerShell) are Blite's own. The license now allows taking patterns from the other files, but say so in a
+  comment that names the file and its author if you do.
 - `routine` lines in the syntax files feed Ctrl+G; the routine list is colored with the buffer's syntax colors.
