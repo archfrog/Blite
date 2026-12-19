@@ -5,7 +5,7 @@ import os, re, shutil
 d='/tmp/t6'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 
 # Trailing whitespace: always shown on a green background (every syntax, nano's default, --no-syntax-coloring); removed when saving only with --strip-trailing
-# or strip-trailing = yes, and never in Markdown or diff/patch files.
+# or strip_trailing = yes, and never in Markdown or diff/patch files.
 def trailing_colors(name, data, args=[]):
     open(d+'/'+name,'w').write(data)
     e = Ed(['--no-backups'] + args + [name], cwd=d)
@@ -40,9 +40,9 @@ assert saved('s.md', trailing, args=['--strip-trailing']) == trailing
 assert saved('S.MARKDOWN', trailing, args=['--strip-trailing']) == trailing
 assert saved('s.patch', b' a\n \n+b \n', args=['--strip-trailing']) == b' a\n \n+b \n'
 assert saved('s.diff', b' a\n \n', args=['--strip-trailing']) == b' a\n \n'
-assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n') == stripped
-assert saved('s.mdx', trailing, cfg='[settings]\nstrip-trailing = yes\n') == trailing
-assert saved('s.c', trailing, cfg='[settings]\nstrip-trailing = yes\n', args=['--no-strip-trailing']) == trailing
+assert saved('s.c', trailing, cfg='[settings]\nstrip_trailing = yes\n') == stripped
+assert saved('s.mdx', trailing, cfg='[settings]\nstrip_trailing = yes\n') == trailing
+assert saved('s.c', trailing, cfg='[settings]\nstrip_trailing = yes\n', args=['--no-strip-trailing']) == trailing
 os.remove(d+'/.blite.cfg')
 # Undo after saving brings the whitespace back into the buffer, which is then modified.
 open(d+'/u.c','w').write('int x;  \n')

@@ -96,7 +96,7 @@ leftover files: []
 
 [settings]
 # a comment of mine
-tab-width = 4
+tab_width = 4
 
 [session]
 version = 2
@@ -119,7 +119,7 @@ leftover files: []
 9 without .blite.cfg: []
 9 deleted while running: False
 10 Cannot read PATH (Permission denied); it is not used.                      UTF-8  LF  RW  
-10 kept: '[settings]\ntab-width = 4\n'
+10 kept: '[settings]\ntab_width = 4\n'
 11  Session restored: 2 buffers.                  UTF-8  LF  RW  Line: 9  Char: 1 | /tmp/t_session_outside/big.log | buffers: ['big.log', 'closed.txt', 'my file.txt']
 # Blite project file.  Blite finds it in the folder it starts in or a folder above.
 # The session sections ([session], [buffer], [split], [window], [bookmark]) are
@@ -127,7 +127,7 @@ leftover files: []
 # columns count from 1.
 
 [settings]
-tab-width = 4
+tab_width = 4
 
 [session]
 version = 2

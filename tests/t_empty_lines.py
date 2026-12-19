@@ -13,7 +13,7 @@ def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
     e.wait_status('Write successful.')
     e.close()
     return open(d+'/'+name,'rb').read()
-# Empty lines at the end of the file are removed when saving only with --strip-empty-lines or strip-empty-lines = yes, and never in diff/patch files.
+# Empty lines at the end of the file are removed when saving only with --strip-empty-lines or strip_empty_lines = yes, and never in diff/patch files.
 EMPTY = ['--strip-empty-lines']
 for data, expected in ((b'a\n\n\n', b'a\n'), (b'a\n', b'a\n'), (b'a', b'a'), (b'\n\na\n\nb\n\n', b'\n\na\n\nb\n'), (b'a\r\n\r\n\r\n', b'a\r\n'),
                        (b'a\r\r', b'a\r'), (b'caf\xe9\n\n', b'caf\xe9\n'), (b'\xef\xbb\xbfa\n\n', b'\xef\xbb\xbfa\n'), (b'\n\n\n', b''), (b'\n', b'\n'), (b'', b''),
@@ -23,8 +23,8 @@ for data, expected in ((b'a\n\n\n', b'a\n'), (b'a\n', b'a\n'), (b'a', b'a'), (b'
 assert saved('l.c', b'a  \n \n\t\n\n', args=EMPTY + ['--strip-trailing']) == b'a\n'
 assert saved('l.md', b'a  \n \n\n', args=EMPTY + ['--strip-trailing']) == b'a  \n \n'
 for name in ('l.patch', 'l.diff', 'L.REJ'): assert saved(name, b' a\n \n\n\n', args=EMPTY + ['--strip-trailing']) == b' a\n \n\n\n', name
-assert saved('l.txt', b'a\n\n', cfg='[settings]\nstrip-empty-lines = yes\n') == b'a\n'
-assert saved('l.txt', b'a\n\n', cfg='[settings]\nstrip-empty-lines = yes\n', args=['--no-strip-empty-lines']) == b'a\n\n'
+assert saved('l.txt', b'a\n\n', cfg='[settings]\nstrip_empty_lines = yes\n') == b'a\n'
+assert saved('l.txt', b'a\n\n', cfg='[settings]\nstrip_empty_lines = yes\n', args=['--no-strip-empty-lines']) == b'a\n\n'
 os.remove(d+'/.blite.cfg')
 # Lines added in a file whose last line has no ending: the line before the empty ones keeps the ending it got, and only that.
 assert saved('l.txt', b'a', args=EMPTY, keys=['end', 'enter', 'enter', 'enter', alt('w')]) == b'a\n'

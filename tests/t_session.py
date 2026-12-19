@@ -131,7 +131,7 @@ shutil.rmtree(outside, ignore_errors=True)
 
 # 8. Where the project file is. Started in a subfolder, blite uses the one above, with paths from the project folder; the
 #    comments before the first section and other sections (settings) are kept, and stay the same over repeated exits.
-open(session, 'w').write('# my project\n\n[settings]\n# a comment of mine\ntab-width = 4\n\n\n')
+open(session, 'w').write('# my project\n\n[settings]\n# a comment of mine\ntab_width = 4\n\n\n')
 e = Ed(['other file.c', '../my file.txt'], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.4)
 e.send('down', 'down')
 e.send(alt('x')); e.wait_exit()
@@ -156,7 +156,7 @@ e.send(alt('x')); e.wait_exit()
 print('9 deleted while running:', os.path.exists(session))
 
 # 10. A project file blite cannot read is reported at start and never written.
-open(session, 'w').write('[settings]\ntab-width = 4\n')
+open(session, 'w').write('[settings]\ntab_width = 4\n')
 os.chmod(session, 0)
 try:
     e = Ed(['my file.txt'], cwd=d, cols=130, rows=20); e.pump(0.4)
@@ -171,7 +171,7 @@ print('10 kept:', repr(open(session).read()))
 shutil.rmtree(outside, ignore_errors=True)
 os.makedirs(outside)
 open(outside + '/big.log', 'w').write('log\n' * 30)
-open(session, 'w').write('[settings]\ntab-width = 4\n[session]\nversion = 2\ncurrent = "my file.txt"\n'
+open(session, 'w').write('[settings]\ntab_width = 4\n[session]\nversion = 2\ncurrent = "my file.txt"\n'
                          '[buffer]\npath = "closed.txt"\nline = 2\n[buffer]\npath = "my file.txt"\nline = 7\n'
                          '[bookmark]\nnumber = 2\npath = "closed.txt"\nline = 3\n'
                          '[file]\npath = "sub dir/other file.c"\nline = 4\n')
@@ -248,8 +248,8 @@ try:
 finally:
     os.chmod(inner, 0o755)
 
-# 16. restore-session = no neither restores nor saves; --restore overrides it, and -n overrides a file without it.
-text = '[settings]\nrestore-session = no\n[session]\nversion = 2\n[buffer]\npath = "in.txt"\n'
+# 16. restore_session = no neither restores nor saves; --restore overrides it, and -n overrides a file without it.
+text = '[settings]\nrestore_session = no\n[session]\nversion = 2\n[buffer]\npath = "in.txt"\n'
 open(inner_cfg, 'w').write(text)
 for args in ([], ['--restore']):
     open(inner_cfg, 'w').write(text)

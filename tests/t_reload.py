@@ -107,7 +107,7 @@ e.send('esc'); print('11', lines(1), message()); write('a.txt', 'three\n')
 e.send(alt('q'), FOCUS); e.send('\t'); print('11', repr(e.screen.display[1].rstrip()), 'Reload it' in e.status()); e.close()
 
 # 12. Turned off: by the option and in the settings file.
-for args, settings in ((['--no-auto-reload'], ''), ([], '[settings]\nauto-reload = no\n'), (['--auto-reload'], '[settings]\nauto-reload = no\n')):
+for args, settings in ((['--no-auto-reload'], ''), ([], '[settings]\nauto_reload = no\n'), (['--auto-reload'], '[settings]\nauto_reload = no\n')):
     write('.blite.cfg', settings); start(args + ['a.txt'], 'one\n'); write('a.txt', 'two\n'); e.send(FOCUS); print('12', args, lines(1)); e.close()
 os.remove(d + '/.blite.cfg')
 

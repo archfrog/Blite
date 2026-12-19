@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-two `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty-three `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -150,14 +150,14 @@ Alt+H help text and README.md with it.
   `t_borders`.
 - **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
   every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default,
-  `--strip-trailing`, `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or
+  `--strip-trailing`, `strip_trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or
   extension), where they mean something.
 - **Word stops** (`src/editing/word_stops.h`; Ctrl+Left/Right, Ctrl+Backspace, Alt+Backspace): words of letters, digits and `_`,
   and every punctuation character, the same one repeated being one stop. It follows the one example in BRIEF's manual (page 39);
   BRIEF varied it by language, Blite doesn't.
-- **Visible tabs** (`--show-tabs`, `show-tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
+- **Visible tabs** (`--show-tabs`, `show_tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
-- **The current line's highlight** (`--highlight-line`, `highlight-line`, F10 `highlight_line`; from SlickEdit): off by default,
+- **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`; from SlickEdit): off by default,
   only in the current window, and only in 256 colors with a theme that has its own background, as 16 colors have no subtle one.
   Blocks, matches, backgrounds from the syntax and the ruler are drawn over it.
 - **The scrap and the system's clipboard are one** (`src/core/shared_clipboard.h`; on by default, `--no-clipboard`, `clipboard`):
@@ -167,7 +167,7 @@ Alt+H help text and README.md with it.
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
   only goes there (and in the help text and README.md).
-- **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip-empty-lines`): off by
+- **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip_empty_lines`): off by
   default, never in diff/patch files, but also in Markdown. Pasting columns into the last line adds one for the cursor, on
   purpose.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
@@ -177,7 +177,7 @@ Alt+H help text and README.md with it.
   the user is asked. The terminals wait for `FileWatcher` (inotify, Windows change notifications) along with the input, so nothing
   polls; the files are also checked when the terminal reports the focus, after Alt+Z and before saving, as a watch can miss
   changes. Only those three may ask: a watched change can come while the user types, so it only shows a message for a modified
-  buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto-reload = no` turn off all of it.
+  buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto_reload = no` turn off all of it.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
 - **Search and translate with a marked block** stay inside it; without a mark they use the whole buffer. They lock the block
@@ -198,8 +198,10 @@ Alt+H help text and README.md with it.
   settings yet. Blite writes configuration files with LF only.
 - **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-s` new session, `-n`
   no restore, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values follow a space or `=`. The settings have
-  the same names (`restore-session` for `--restore`). `--new-session` is refused in `BLITE_FLAGS`.
-- **`--syntax-folder DIR`** (`syntax-folder`) reads a tree of nano syntax files, so that users can update the syntaxes should
+  the same names with `_` for `-` (`restore_session` for `--restore`), like the F10 commands, so that they can be names in a macro
+  language someday. The names with `-` (Blite 2.0) are still read, but only mentioned in the changelog and README.md's Settings
+  section; `on`/`off` mean `yes`/`no`. `--new-session` is refused in `BLITE_FLAGS`.
+- **`--syntax-folder DIR`** (`syntax_folder`) reads a tree of nano syntax files, so that users can update the syntaxes should
   Blite no longer be maintained. The setting is only read from the global file: a project from somebody else must not point Blite
   at other files.
 - **`[startup]`** in the global file lists files (`open = "~/..."`) opened at every start, always: also when a session is

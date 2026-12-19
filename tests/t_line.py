@@ -36,7 +36,7 @@ start('--highlight-line', '--ruler', '2'); e.send('down', 'down', 'down'); print
 # Only in the current window, over its whole width but not its borders.
 start('--highlight-line', options='--borders'); print('borders', row(1)); e.send('f3', 'right'); print('two', row(1)); e.send('f1', 'left'); print('two', row(1)); e.close()
 # The setting; nothing in 16 colors or mono, and F10 says why.
-open(d+'/.blite.cfg', 'w').write('[settings]\nhighlight-line = yes\n')
+open(d+'/.blite.cfg', 'w').write('[settings]\nhighlight_line = yes\n')
 start(); assert row(1) != row(2); e.close(); start('--no-highlight-line'); assert 'x40' in row(2) and cell(1, 0)[1] == cell(2, 0)[1]; e.close()
 for args in ((), ('--theme', 'mono')):
     start(*args, depth='256' if args else '16'); assert cell(1, 0)[1] == cell(2, 0)[1]; f10('highlight_line off'); e.send('f10'); e.type('highlight_line'); e.send('enter'); print(e.status()); e.close()

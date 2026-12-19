@@ -5,14 +5,15 @@
 #include <string.h>
 
 #include "core/file_names.h"
+#include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
 #include "rendering/themes.h"
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
-    "tab-width", "use-tabs", "auto-indent", "backups", "auto-reload", "clipboard", "strip-trailing", "strip-empty-lines",
-    "syntax-coloring", "show-tabs", "highlight-line", "borders", "restore-session", "ruler", "theme", "colors", "syntax-folder",
+    "tab_width", "use_tabs", "auto_indent", "backups", "auto_reload", "clipboard", "strip_trailing", "strip_empty_lines",
+    "syntax_coloring", "show_tabs", "highlight_line", "borders", "restore_session", "ruler", "theme", "colors", "syntax_folder",
 };
 
 void editor_settings_init(EditorSettings *self)
@@ -68,10 +69,23 @@ static void report(StringList *problems, const char *key, const char *expected)
     strlist_add_owned(problems, sb_take(&problem));
 }
 
-/* Reads a yes/no setting; reports a bad value and leaves *value unchanged. */
+/* Reads a yes/no (or on/off) setting; reports a bad value and leaves *value unchanged. */
 static void read_yes_no(const KeyValueSection *section, const char *key, int *value, StringList *problems)
 {
-    if (key_value_section_get_yes_no(section, key, value) == KEY_VALUE_INVALID)
+    const char *text = key_value_section_get(section, key);
+    if (text == NULL)
+    {
+        return;
+    }
+    if (strcmp(text, "yes") == 0 || strcmp(text, "on") == 0)
+    {
+        *value = 1;
+    }
+    else if (strcmp(text, "no") == 0 || strcmp(text, "off") == 0)
+    {
+        *value = 0;
+    }
+    else
     {
         report(problems, key, "yes or no");
     }
@@ -151,39 +165,58 @@ static void read_colors(EditorSettings *self, const KeyValueSection *section, St
 
 static void read_syntax_folder(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems)
 {
-    const char *text = key_value_section_get(section, "syntax-folder");
+    const char *text = key_value_section_get(section, "syntax_folder");
     if (text == NULL)
     {
         return;
     }
     if (!is_global)
     {
-        strlist_add(problems, "syntax-folder is only read from the global blite.cfg");
+        strlist_add(problems, "syntax_folder is only read from the global blite.cfg");
         return;
     }
     char *path = file_names_from_portable(text);
     int is_unambiguous = text[0] == '~' || fs_is_rooted(path) || strcmp(text, "off") == 0;
     if (!is_unambiguous || !editor_settings_set_syntax_folder(self, path))
     {
-        report(problems, "syntax-folder", "off or an existing folder that starts with ~ or is a full path");
+        report(problems, "syntax_folder", "off or an existing folder that starts with ~ or is a full path");
     }
     free(path);
 }
 
-void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems)
+/* A copy of the section with '_' for every '-' in the names: Blite 2.0 wrote tab_width as tab-width. */
+static void copy_with_current_names(KeyValueSection *copy, const KeyValueSection *section)
 {
+    key_value_section_init(copy, section->name, section->line_number);
+    for (int i = 0; i < section->keys.length; i++)
+    {
+        char *key = mem_strdup(section->keys.data[i]);
+        for (char *p = key; *p != '\0'; p++)
+        {
+            *p = *p == '-' ? '_' : *p;
+        }
+        key_value_section_add(copy, key, section->values.data[i]);
+        free(key);
+    }
+}
+
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *file_section, int is_global, StringList *problems)
+{
+    KeyValueSection current;
+    copy_with_current_names(&current, file_section);
+    const KeyValueSection *section = &current;
     for (int i = 0; i < section->keys.length; i++)
     {
         if (!is_known_key(section->keys.data[i]))
         {
             StringBuilder problem;
             sb_init(&problem);
-            sb_append_format(&problem, "unknown setting %s", section->keys.data[i]);
+            sb_append_format(&problem, "unknown setting %s", file_section->keys.data[i]);
             strlist_add_owned(problems, sb_take(&problem));
         }
     }
     int tab_width;
-    KeyValueResult result = key_value_section_get_int(section, "tab-width", 1, EDITOR_SETTINGS_MAX_TAB_WIDTH, &tab_width);
+    KeyValueResult result = key_value_section_get_int(section, "tab_width", 1, EDITOR_SETTINGS_MAX_TAB_WIDTH, &tab_width);
     if (result == KEY_VALUE_VALID)
     {
         self->tab_width = tab_width;
@@ -192,22 +225,23 @@ void editor_settings_read_section(EditorSettings *self, const KeyValueSection *s
     {
         char expected[32];
         snprintf(expected, sizeof(expected), "1 to %d", EDITOR_SETTINGS_MAX_TAB_WIDTH);
-        report(problems, "tab-width", expected);
+        report(problems, "tab_width", expected);
     }
-    read_yes_no(section, "use-tabs", &self->use_tabs, problems);
-    read_yes_no(section, "auto-indent", &self->auto_indent, problems);
+    read_yes_no(section, "use_tabs", &self->use_tabs, problems);
+    read_yes_no(section, "auto_indent", &self->auto_indent, problems);
     read_yes_no(section, "backups", &self->create_backups, problems);
-    read_yes_no(section, "auto-reload", &self->auto_reload, problems);
+    read_yes_no(section, "auto_reload", &self->auto_reload, problems);
     read_yes_no(section, "clipboard", &self->use_clipboard, problems);
-    read_yes_no(section, "strip-trailing", &self->strip_trailing, problems);
-    read_yes_no(section, "strip-empty-lines", &self->strip_empty_lines, problems);
-    read_yes_no(section, "show-tabs", &self->show_tabs, problems);
-    read_yes_no(section, "highlight-line", &self->highlight_line, problems);
-    read_yes_no(section, "syntax-coloring", &self->syntax_coloring, problems);
+    read_yes_no(section, "strip_trailing", &self->strip_trailing, problems);
+    read_yes_no(section, "strip_empty_lines", &self->strip_empty_lines, problems);
+    read_yes_no(section, "show_tabs", &self->show_tabs, problems);
+    read_yes_no(section, "highlight_line", &self->highlight_line, problems);
+    read_yes_no(section, "syntax_coloring", &self->syntax_coloring, problems);
     read_yes_no(section, "borders", &self->show_borders, problems);
-    read_yes_no(section, "restore-session", &self->use_session, problems);
+    read_yes_no(section, "restore_session", &self->use_session, problems);
     read_ruler(self, section, problems);
     read_theme(self, section, problems);
     read_colors(self, section, problems);
     read_syntax_folder(self, section, is_global, problems);
+    key_value_section_free(&current);
 }

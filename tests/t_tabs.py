@@ -16,7 +16,7 @@ assert [l.replace('→', ' ').replace('·', ' ').rstrip() for l in shown.split('
 print(f10('show_tabs off')); assert e.text().split('\n')[:9] == plain.split('\n')[:9]; print(f10('show_tabs'), '|', f10('show_tabs')); e.close()
 # The option, the setting, and the command line over the setting; other tab widths.
 start('a.c', None, '--show-tabs', '--tab-width', '4'); print(repr(e.line(1)), repr(e.line(2)), repr(e.line(3))); e.close()
-open(d+'/.blite.cfg', 'w').write('[settings]\nshow-tabs = yes\n')
+open(d+'/.blite.cfg', 'w').write('[settings]\nshow_tabs = yes\n')
 start('a.c', None); assert e.line(1).startswith('→·······int'), e.line(1); e.close()
 start('a.c', None, '--no-show-tabs'); assert e.line(1).startswith('        int'), e.line(1); e.close(); os.remove(d+'/.blite.cfg')
 # Typing, moving and copying: the file has tabs, and nothing that is only on the screen.

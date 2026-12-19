@@ -43,29 +43,30 @@ int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
 /*
  * Applies a configuration file's [settings] section (`file_name` names the file in messages):
  *
- *     tab-width = 1..32
- *     use-tabs = yes | no          no: insert spaces instead of tab characters
- *     auto-indent = yes | no
+ *     tab_width = 1..32
+ *     use_tabs = yes | no          no: insert spaces instead of tab characters
+ *     auto_indent = yes | no
  *     backups = yes | no           .bak files
- *     auto-reload = yes | no       read files changed by other programs again
+ *     auto_reload = yes | no       read files changed by other programs again
  *     clipboard = yes | no         copy to and paste from the system's clipboard
- *     strip-trailing = yes | no    remove trailing whitespace when saving
- *     strip-empty-lines = yes | no remove empty lines at the end of the file when saving
- *     show-tabs = yes | no         draw tab characters as an arrow and dots
- *     highlight-line = yes | no    a background of its own for the line with the cursor
- *     syntax-coloring = yes | no
+ *     strip_trailing = yes | no    remove trailing whitespace when saving
+ *     strip_empty_lines = yes | no remove empty lines at the end of the file when saving
+ *     show_tabs = yes | no         draw tab characters as an arrow and dots
+ *     highlight_line = yes | no    a background of its own for the line with the cursor
+ *     syntax_coloring = yes | no
  *     borders = yes | no           borders on all sides of the windows
- *     restore-session = yes | no   restore and save the project's session (--restore)
+ *     restore_session = yes | no   restore and save the project's session (--restore)
  *     ruler = 1..9999 | off
  *     theme = brief | dark | light | mono
  *     colors = 16 | 256
- *     syntax-folder = PATH | off   only in the global file (`is_global`): a project that came from somebody else must not make
+ *     syntax_folder = PATH | off   only in the global file (`is_global`): a project that came from somebody else must not make
  *                                  Blite read files elsewhere. The path starts with "~" or is a full one.
  *
- * The options have the same names, unless noted. A setting that is not given keeps its value. An unknown key or a bad value is
+ * The options have the same names with '-' for '_', unless noted. The names with '-', as Blite 2.0 had them, are still read, and
+ * "on" and "off" mean yes and no. A setting that is not given keeps its value. An unknown key or a bad value is
  * skipped and described in `problems` (short phrases such as "unknown setting tab-size", for the caller to put together); the
  * other settings still apply.
  */
-void editor_settings_read_section(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems);
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *file_section, int is_global, StringList *problems);
 
 #endif

@@ -48,13 +48,13 @@ start(['two.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--no-use-tabs --tab-widt
 report('2 BLITE_FLAGS', 'two.txt', ['\t', 'x', 'enter', 'y'])
 
 # 3. A project's [settings], found from a subfolder, override BLITE_FLAGS.
-open(cfg, 'w').write('# project\n[settings]\ntab-width = 2\nuse-tabs = no\nauto-indent = no\nruler = 20\ntheme = light\n'
+open(cfg, 'w').write('# project\n[settings]\ntab_width = 2\nuse_tabs = no\nauto_indent = no\nruler = 20\ntheme = light\n'
                      'colors = 16\n')
 start(['three.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--tab-width=4 --ruler=10 --theme dark'})
 report('3 project', 'three.txt', ['\t', 'x', 'enter', 'y'])
 
 # 4. The command line overrides both; a later [settings] section wins over an earlier one.
-open(cfg, 'a').write('[settings]\ntab-width = 3\nruler = off\nuse-tabs = yes\n')
+open(cfg, 'a').write('[settings]\ntab_width = 3\nruler = off\nuse_tabs = yes\n')
 start(['--tab-width', '6', '--theme', 'mono', 'four.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--tab-width=4'})
 report('4 command line', 'four.txt', ['\t', 'x'])
 
@@ -73,7 +73,7 @@ def backups_made(project_settings):
 print('5 default:', backups_made(''), '| backups = no:', backups_made('[settings]\nbackups = no\n'))
 
 # 6. Bad settings are reported and skipped; the good ones still apply. --no-restore does not turn settings off.
-open(cfg, 'w').write('[settings]\ntab-width = 40\nuse-tabs = maybe\nruler = 12\nthme = dark\ntheme = purple\ncolors = 24\n'
+open(cfg, 'w').write('[settings]\ntab_width = 40\nuse_tabs = maybe\nruler = 12\nthme = dark\ntheme = purple\ncolors = 24\n'
                      'bad line\n')
 start(['--no-restore', 'six.txt'], cwd=d + '/sub', cols=250)
 for part in re.sub(r'\s{3,}UTF-8.*$', '', e.status().strip()).split('; '):
@@ -82,7 +82,7 @@ print('6 ruler still set:', f10('ruler'))
 e.send(alt('x')); e.wait_exit()
 
 # 7. [settings] changed while blite runs (here in blite itself) survive the session save at exit.
-open(cfg, 'w').write('[settings]\ntab-width = 4\n')
+open(cfg, 'w').write('[settings]\ntab_width = 4\n')
 start(['a.txt', '.blite.cfg'])
 e.send(alt('n'))                                     # the .blite.cfg buffer
 e.send('cpgdn', 'end', 'enter'); e.type('ruler = 50')
@@ -101,7 +101,7 @@ os.remove(cfg)
 config = d + '/config'
 os.makedirs(config + '/blite')
 global_cfg = config + '/blite/blite.cfg'
-global_text = ('# mine\n[settings]\ntab-width = 5\nruler = 30\ntheme = dark\ncolors = 16\n'
+global_text = ('# mine\n[settings]\ntab_width = 5\nruler = 30\ntheme = dark\ncolors = 16\n'
                '[session]\nversion = 2\ncurrent = "/tmp/t_settings/sub/b.txt"\n[buffer]\npath = "/tmp/t_settings/sub/b.txt"\n')
 open(global_cfg, 'w').write(global_text)
 GLOBAL = {'XDG_CONFIG_HOME': config}
@@ -184,8 +184,8 @@ def problems(text, keys=()):
     open(cfg, 'w').write(text)
     start(['--no-restore', 'a.txt'], cols=250)
     return re.sub(r'\s{3,}UTF-8.*$', '', e.status().strip())
-print('12', problems('[settings]  # mine\ntab-width = 7 # a = b\nruler = 33\t; tab before\ntheme = "dark" # quoted\n'
-                     'use-tabs = no#x\ncolors = # nothing\nbackups = "no" x\n'))
+print('12', problems('[settings]  # mine\ntab_width = 7 # a = b\nruler = 33\t; tab before\ntheme = "dark" # quoted\n'
+                     'use_tabs = no#x\ncolors = # nothing\nbackups = "no" x\n'))
 print('12 still set:', f10('ruler'), '|', f10('theme')); e.close()
 readme = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'README.md')
 example = re.search(r'^    \[settings\]\n(    .*\n)+', open(readme).read(), re.M).group(0)
@@ -193,7 +193,7 @@ example = re.sub('^    ', '', example, flags=re.M)
 assert '#' in example, example
 print('12 README example:', problems(example)[:40], '|', f10('ruler'), '|', f10('theme')); e.close()
 # Saving with comments and trailing blanks after every value, as in the report: the setting applies, also to the settings file.
-blanks = '[settings]\nstrip-trailing = yes     # remove them \t \nbackups = no   # none   \n'
+blanks = '[settings]\nstrip_trailing = yes     # remove them \t \nbackups = no   # none   \n'
 open(cfg, 'w').write(blanks)
 if os.path.exists(cfg + '.bak'):
     os.remove(cfg + '.bak')                          # from test 7
@@ -258,13 +258,13 @@ report({'bad.nanorc': 'syntax python "\\.py$"\ncolor red "(unclosed"\n'})
 report({'readme.txt': 'no syntax files here'})
 config = d + '/config13'; os.makedirs(config + '/blite')
 def with_global(value, args=()):
-    open(config + '/blite/blite.cfg', 'w').write('[settings]\nsyntax-folder = %s\n' % value)
+    open(config + '/blite/blite.cfg', 'w').write('[settings]\nsyntax_folder = %s\n' % value)
     return colored(list(args), 't.zz', env={'XDG_CONFIG_HOME': config})
 print('13 global:', with_global('"%s"' % tree), '| off on the command line:', with_global('"%s"' % tree, ['--syntax-folder=off']))
 print('13 global off:', with_global('off'))
 for value in ('"my syntaxes"', '/no/such'):
     print('13 global', value, with_global(value)[0].replace(d, 'D')[:130].strip())
-open(cfg, 'w').write('[settings]\nsyntax-folder = "%s"\n' % tree)
+open(cfg, 'w').write('[settings]\nsyntax_folder = "%s"\n' % tree)
 print('13 project:', colored([], 't.zz')[0][:100].strip()); os.remove(cfg)
 # 14. The home page is in --help, --version and the Alt+H help.
 for option in '--help', '--version':

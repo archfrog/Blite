@@ -167,12 +167,12 @@ and use **F10** `ruler 132`, `ruler off` or `ruler` (shows the current column) w
 
 `--show-tabs` shows every tab character as an arrow, and dots up to the next tab stop: `→·······`. This is only on the screen: the
 text, the cursor and copying work as without it. They have a dim color in each theme, except in a marked block, a search match and
-tabs at the end of a line. Spaces are not shown. Put `show-tabs = yes` in the `[settings]` of your global `blite.cfg` to always
+tabs at the end of a line. Spaces are not shown. Put `show_tabs = yes` in the `[settings]` of your global `blite.cfg` to always
 have it, and use **F10** `show_tabs on` or `show_tabs off` while editing.
 
 `--highlight-line` gives the line with the cursor a slightly different background, in the current window only. The text keeps its
 syntax colors, and a marked block, search matches and trailing spaces keep theirs. It needs 256 colors and a theme other than
-`mono`; otherwise nothing is highlighted. Put `highlight-line = yes` in the `[settings]` of your global `blite.cfg` to always have
+`mono`; otherwise nothing is highlighted. Put `highlight_line = yes` in the `[settings]` of your global `blite.cfg` to always have
 it, and use **F10** `highlight_line on` or `highlight_line off` while editing.
 
 ## Configuration files
@@ -192,23 +192,24 @@ Blite writes the files it writes with LF line ends only; it reads files with CRL
 
 ### Settings
 
-A `[settings]` section sets options.  They are applied in this order, each overriding the ones before: `BLITE_FLAGS`, the global
-file, the project file, and last the options on the command line.  The settings have the names of the long options.
+A `[settings]` section sets options. They are applied in this order, each overriding the ones before: `BLITE_FLAGS`, the global
+file, the project file, and last the options on the command line. The settings have the names of the long options, with `_`
+instead of `-`; the names with `-` from Blite 2.0 still work. `on` and `off` mean the same as `yes` and `no`.
 
     [settings]
-    tab-width = 4
-    use-tabs = no            # insert spaces instead of tab characters
-    auto-indent = yes        # indent a new line as the one above
+    tab_width = 4
+    use_tabs = no            # insert spaces instead of tab characters
+    auto_indent = yes        # indent a new line as the one above
     backups = no             # .bak files
-    auto-reload = yes        # read files changed by other programs again
+    auto_reload = yes        # read files changed by other programs again
     clipboard = yes          # copy to and paste from the system's clipboard
-    strip-trailing = yes     # remove trailing whitespace when saving
-    strip-empty-lines = yes  # remove empty lines at the end of the file when saving
-    show-tabs = yes          # tab characters as an arrow and dots
-    highlight-line = yes     # a background of its own for the line with the cursor
-    syntax-coloring = yes
+    strip_trailing = yes     # remove trailing whitespace when saving
+    strip_empty_lines = yes  # remove empty lines at the end of the file when saving
+    show_tabs = yes          # tab characters as an arrow and dots
+    highlight_line = yes     # a background of its own for the line with the cursor
+    syntax_coloring = yes
     borders = yes            # on all sides of the windows; no: only the titles
-    restore-session = yes    # no: neither restore nor save the project's session (--no-restore)
+    restore_session = yes    # no: neither restore nor save the project's session (--no-restore)
     ruler = 132              # off for none
     theme = dark
     colors = 256
@@ -243,7 +244,7 @@ forgotten, and opens at the top the next time.  Only files inside the project fo
 ignores any path in the file that leads outside them, so a project file that came with someone else's project cannot open your
 other files.  Start `blite` anywhere in the project to get it all back.  Files you name on the command line are added to the
 session's buffers, and the first one is shown in the current window; `+N` sets its line.  Paths are stored relative to the project
-folder, so a project can be moved. `-n` (`--no-restore`), or `restore-session = no` in a `[settings]` section, neither reads nor
+folder, so a project can be moved. `-n` (`--no-restore`), or `restore_session = no` in a `[settings]` section, neither reads nor
 writes the session (the project settings still apply).  If you delete `.blite.cfg`, Blite does not create it again.
 
 The session is one section per item:
@@ -449,7 +450,7 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
 * **No files needed:** all of these are part of the executable. An installed nano's own files are only used if you ask for them,
   as below.
-* **A newer set of syntax files:** `--syntax-folder DIR`, or `syntax-folder = DIR` in the `[settings]` of your global `blite.cfg`,
+* **A newer set of syntax files:** `--syntax-folder DIR`, or `syntax_folder = DIR` in the `[settings]` of your global `blite.cfg`,
   reads all `.nanorc` files in a folder and the folders below it, such as the `syntax` folder of a newer nano (`/usr/share/nano`
   on Linux) or a whole collection. They replace the built-in syntaxes of the same name and come before the others, so the colors
   can be kept up to date without a new Blite. Go to routine keeps working. As in nano, the last syntax in the folder that fits a
@@ -473,17 +474,17 @@ UTF-8 is treated as Latin-1 and written back byte for byte. Line endings (LF, CR
 are all preserved. A file is read as CR only if it has no LF at all.
 
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `--strip-trailing`
-or `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
+or `strip_trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
 
-With `--strip-empty-lines` or `strip-empty-lines = yes`, saving removes empty lines at the end of the file, except in diff and
-patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if `strip-trailing` is on too.
+With `--strip-empty-lines` or `strip_empty_lines = yes`, saving removes empty lines at the end of the file, except in diff and
+patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if `strip_trailing` is on too.
 Undo brings these back as well.
 
 When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A
 buffer you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come
 back to Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported,
-and its buffer keeps the text. `--no-auto-reload`, or `auto-reload = no` in a `[settings]` section, turns this off. Blite cannot
+and its buffer keeps the text. `--no-auto-reload`, or `auto_reload = no` in a `[settings]` section, turns this off. Blite cannot
 be told of changes on some network drives, nor under WSL of files on the Windows drives (`/mnt/c`). It looks at those when you
 come back to its window, if the terminal reports that: most do, but tmux only with `set -g focus-events on`, and the Linux console
 not at all.

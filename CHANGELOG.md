@@ -5,6 +5,9 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- The settings in `blite.cfg` and `.blite.cfg` are now written with `_` instead of `-`, as the F10 commands are: `tab_width = 4`.
+  The old names still work. The options on the command line keep their `-`. The settings also take `on` and `off` for `yes` and
+  `no`.
 - The scrap is now shared with the system's clipboard: text copied or cut in Blite can be pasted in other programs, and Ins pastes
   what was copied last, also in another program. On Linux this needs `wl-clipboard` (Wayland) or `xclip` (X11); without them, many
   terminals can still be given what is copied. `--no-clipboard`, or `clipboard = no` in a `[settings]` section, turns it off.
@@ -15,13 +18,13 @@
 - Fixed: Tab after a lone `~` in a file name did not work.
 - Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace also stop at punctuation, as in BRIEF; before, they skipped it. The same
   character repeated, such as `==` or `----`, is one stop.
-- Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show-tabs = yes` in a `[settings]`
+- Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show_tabs = yes` in a `[settings]`
   section, or F10 `show_tabs on` (off by default).
-- The line with the cursor can be highlighted, in 256 colors: `--highlight-line`, `highlight-line = yes` in a `[settings]`
+- The line with the cursor can be highlighted, in 256 colors: `--highlight-line`, `highlight_line = yes` in a `[settings]`
   section, or F10 `highlight_line on` (off by default).
 - F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked; with a column block by the text in its columns.
   `sort nocase` ignores case, and `sort reverse` sorts backwards.
-- Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip-empty-lines = yes` in a `[settings]`
+- Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip_empty_lines = yes` in a `[settings]`
   section (off by default, and never in diff and patch files).
 
 ## Blite 2.0.0 (2026.12.19) C99

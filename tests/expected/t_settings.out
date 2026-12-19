@@ -5,12 +5,12 @@
 5 default: ['b.txt.bak'] | backups = no: []
 6 .blite.cfg: 1 line could not be read
 6 unknown setting thme
-6 tab-width must be 1 to 32
-6 use-tabs must be yes or no
+6 tab_width must be 1 to 32
+6 use_tabs must be yes or no
 6 theme must be brief, dark, light, mono
 6 colors must be 16 or 256.  New file (unable to open six.txt).
 6 ruler still set: Ruler at column 12.
-7 settings now: ['[settings]', 'tab-width = 4', 'ruler = 50']
+7 settings now: ['[settings]', 'tab_width = 4', 'ruler = 50']
 7 session written too: True
 7 next start: Ruler at column 50.
 8 global, no files: Blite 2.0.0.  Alt+H for help.           
@@ -46,7 +46,7 @@
 11 ['--ruler=off'] --ruler=20 No ruler.
 11 tabs on, indent off: b'\tx\ny\n'
 11 --: D/-b
-12 .blite.cfg: 1 line could not be read; use-tabs must be yes or no; colors must be 16 or 256.  New file (unable to open a.txt).
+12 .blite.cfg: 1 line could not be read; use_tabs must be yes or no; colors must be 16 or 256.  New file (unable to open a.txt).
 12 still set: Ruler at column 33. | Theme dark (nano's colors: light gray on black), 256 colors.
 12 README example: New file (unable to open a.txt). | Ruler at column 132. | Theme dark (nano's colors: light gray on black), 256 colors.
 12 trailing blanks removed
@@ -71,9 +71,9 @@
 13 report: 0 0 ['D/report 13: no .nanorc files']
 13 global: ('Last', True) | off on the command line: ('', False)
 13 global off: ('', False)
-13 global "my syntaxes" D/config13/blite/blite.cfg: syntax-folder must be off or an existing folder that starts with ~ or is a full path.
-13 global /no/such D/config13/blite/blite.cfg: syntax-folder must be off or an existing folder that starts with ~ or is a full path.
-13 project: .blite.cfg: syntax-folder is only read from the global blite.cfg.
+13 global "my syntaxes" D/config13/blite/blite.cfg: syntax_folder must be off or an existing folder that starts with ~ or is a full path.
+13 global /no/such D/config13/blite/blite.cfg: syntax_folder must be off or an existing folder that starts with ~ or is a full path.
+13 project: .blite.cfg: syntax_folder is only read from the global blite.cfg.
 14 --help 0 Home page: https://github.com/archfrog/Blite
 14 --version 0 Home page: https://github.com/archfrog/Blite
 14 Alt+H: ['Home page: https://github.com/archfrog/Blite']
