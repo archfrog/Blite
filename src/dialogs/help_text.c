@@ -43,6 +43,7 @@ const char *const help_text =
     "  F5, Alt+S / Alt+F5   Search forward / backward\n"
     "  Shift+F5             Search again\n"
     "  F6, Alt+T / Alt+F6   Translate (replace) forward / backward\n"
+    "                       (with a marked block: only inside it)\n"
     "  Shift+F6             Translate again\n"
     "  Ctrl+F5 / Ctrl+F6    Case sensitivity / regular expression toggle\n"
     "  Regex: ? * @ + | < % > $ { } [ ] [~ ] \\c \\t \\n \\xHH, \\0-\\9 in replacement\n"

@@ -100,3 +100,22 @@ orld, hi thereng                         Hi w
 exit prompt: 1 buffer has not been saved. Exit [ynw]?
 exited True
 'y, she sells sea shells by the sea shore.Toda\nook incook\t\t\t\t outl\norld, hi thereng\t\t\t Hi w\n'
+block lines: 'aa aa aa\nX X X\nX X X\naa aa aa\n' Translation complete, 6 occurrences changed.
+block inclusive: 'aa aa aa\naX XX XX\nXX aa aa\naa aa aa\n' Translation complete, 7 occurrences changed.
+block non-inclusive: 'aa aa aa\naX XX XX\nXX aa aa\naa aa aa\n' Translation complete, 7 occurrences changed.
+block columns: 'aa aa aa\naa XYZXYZ aa\naa XYZXYZ aa\naa aa aa\n' Translation complete, 4 occurrences changed.
+block columns, backward: 'aa aa aa\naa XYZXYZ aa\naa XYZXYZ aa\naa aa aa\n' Translation complete, 4 occurrences changed.
+block columns, marked upward: 'aa aa aa\naa XX aa\naa XX aa\naa aa aa\n' Translation complete, 4 occurrences changed.
+block columns, one by one: 'aa aa aa\naa aX aa\naa aX aa\naa aa aa\n' Translation complete, 2 occurrences changed.
+block columns, backward, one by one: 'aa aa aa\naa Xa aa\naa Xa aa\naa aa aa\n' Translation complete, 2 occurrences changed.
+block columns, only one: 'aa aa aa\naa aX aa\naa aa aa\naa aa aa\n' Translation complete, 1 occurrence changed.
+block columns, not found: 'aa bb aa\naa bb aa\naa bb aa\naa bb aa\n' Pattern not found.
+block columns, match crossing the edge: 'aa aa aa\naa aa aa\naa aa aa\naa aa aa\n' Pattern not found.
+block columns, deleting: 'aa aa aa\naa  aa\naa  aa\naa aa aa\n' Translation complete, 4 occurrences changed.
+block columns, short lines: 'aa XX aa\naaaXX\naa\n\naa XX aa\n' Translation complete, 6 occurrences changed.
+block columns, new lines: 'aa aa aa\naa X\nYX\nY aa\naa X\nYX\nY aa\naa aa aa\n' Translation complete, 4 occurrences changed.
+block columns, new lines, backward: 'aa aa aa\naa X\nYX\nY aa\naa X\nYX\nY aa\naa aa aa\n' Translation complete, 4 occurrences changed.
+block columns, last line: 'aa aa\naa XX' Translation complete, 2 occurrences changed.
+block columns, tabs: 'a\ta\tX\na\ta\tX\n' Translation complete, 2 occurrences changed.
+block columns, wide: '漢XX字\n漢XX字\n' Translation complete, 4 occurrences changed.
+block undo: ok

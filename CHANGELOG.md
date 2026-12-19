@@ -92,6 +92,7 @@
 - The bundled syntax files are now those of GNU nano 9.4 (from 9.2): nano's own configuration files know its new options.
 - Syntax coloring for some 80 more languages and file types, such as Kotlin, Swift, TOML, Dockerfile, nginx and Verilog, from
   Galen Guyer's collection <https://github.com/galenguyer/nano-syntax-highlighting>.
+- Translate (F6) in a marked column block changes only the columns; it changed the whole lines.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off
