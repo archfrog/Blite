@@ -45,3 +45,33 @@ e.send('f10'); e.type('ruler 20\r'); print(e.status()[:30], cells(1, (9, 19)))
 e.send('f10'); e.type('ruler off\r'); print(e.status()[:30], cells(1, (19,)))
 e.send(alt('x')); print('exit', e.wait_exit())
 e = Ed(['--ruler','x','--no-restore'], cwd=d); e.pump(0.4); print(e.line(0))
+# Python strings: only the strings are colored as such, not the text between two of them. Each line is followed by a mask with "s"
+# under the characters of strings.
+python = [
+    ('foo = "bar" + os.sep + "biz"',
+     '      sssss            sssss'),
+    ("x = 'for r' + os.sep + 'c'",
+     "    sssssss            sss"),
+    ('x = "a b" + os.sep + "c"',
+     '    sssss            sss'),
+    ('x = r"a" + os.sep + f\'b\' + Rb"c" + os.sep',
+     '    ssss            ssss   sssss         '),
+    ('x = "it\'s" + os.sep + \'say "q"\' + os.sep',
+     '    ssssss            sssssssss         '),
+    ('x = "a\\"b" + os.sep + ""',
+     '    ssssss            ss'),
+    ('x = """it\'s""" + os.sep + \'b\'',
+     '    ssssssssss            sss'),
+    ('r"""multi "a" + os.sep',
+     'ssssssssssssssssssssss'),
+    ('end""" + os.sep + "x"',
+     'ssssss            sss')]
+open(d+'/strings.py','w').write(''.join(text + '\n' for text, _ in python))
+e = Ed(['--colors','256','--no-restore','strings.py'], cwd=d, cols=60, rows=14); e.pump(0.4)
+string_color = e.screen.buffer[1][6].fg
+for y, (text, mask) in enumerate(python, 1):
+    row = e.screen.buffer[y]
+    assert ''.join(row[x].data for x in range(len(text))) == text, e.line(y)
+    colored = ''.join('s' if row[x].fg == string_color else ' ' for x in range(len(text)))
+    assert colored == mask, (text, colored, mask)
+e.close(); print('python strings: ok')

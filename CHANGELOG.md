@@ -48,6 +48,7 @@
 - Numbers too large for an `int` in `--tab-width`, `+N` and F10 `goto_line` are rejected instead of wrapping around.
 - Keypad +, − and \* work in Alacritty and other terminals that support the kitty keyboard protocol, which Blite now turns on
   (only its first level, "disambiguate"). Alacritty sent the keypad's +, − and \* as plain characters before.
+- Python: the text between two strings on a line is no longer colored as a string, as in `"bar" + os.sep + "biz"`.
 - Trailing spaces and tabs are always shown on a green background: in every syntax, nano's included, in files without a syntax,
   and with syntax coloring off. It used to depend on the syntax file, and Markdown and many of nano's syntaxes had no such
   rule.
