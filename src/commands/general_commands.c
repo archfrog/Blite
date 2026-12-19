@@ -54,17 +54,18 @@ void general_commands_register(GeneralCommands *self, Keymap *keymap)
 static void help_lines(void *context, StringList *items)
 {
     (void)context;
-    const char *start = help_text;
-    for (const char *p = help_text;; p++)
+    for (int i = 0; help_text[i] != NULL; i++)
     {
-        if (*p == '\n' || *p == '\0')
+        const char *start = help_text[i];
+        while (*start != '\0')
         {
-            strlist_add_owned(items, mem_strndup(start, (size_t)(p - start)));
-            if (*p == '\0')
+            size_t length = strcspn(start, "\n");
+            strlist_add_owned(items, mem_strndup(start, length));
+            start += length;
+            if (*start == '\n')
             {
-                break;
+                start++;
             }
-            start = p + 1;
         }
     }
 }

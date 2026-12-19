@@ -272,10 +272,15 @@ void document_clear_mark(Document *self)
     self->mark.is_locked = 0;
 }
 
+static UndoStep *current_step(Document *self)
+{
+    return undo_history_step_of(self->history, self->host->command_sequence(self->host->context));
+}
+
 void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor)
 {
     document_clear_mark(self);
-    UndoStep *step = undo_history_step_of(self->history, self->host->command_sequence(self->host->context));
+    UndoStep *step = current_step(self);
     if (step == NULL || !step->has_mark_before)
     {
         return;
@@ -284,6 +289,31 @@ void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor)
     int is_whole_block = step->mark_before.is_locked ||
                          (cursor.line == step->cursor_before.line && cursor.column == step->cursor_before.column);
     step->removed_mark = is_whole_block;
+}
+
+void document_move_mark_columns(Document *self, int columns)
+{
+    if (!self->has_mark)
+    {
+        return;
+    }
+    mark_move_columns(&self->mark, columns);
+    UndoStep *step = current_step(self);
+    if (step != NULL && step->has_mark_before)
+    {
+        step->moved_mark = 1;
+        step->mark_after = self->mark;
+    }
+}
+
+void document_set_cursor_after_changes(Document *self, CursorPosition cursor)
+{
+    UndoStep *step = current_step(self);
+    if (step != NULL)
+    {
+        step->has_cursor_after = 1;
+        step->cursor_after = cursor;
+    }
 }
 
 CursorPosition document_saved_cursor(const Document *self)
@@ -538,34 +568,51 @@ int document_undo(Document *self, CursorPosition *cursor_before)
         self->has_mark = 1;
         self->mark = step->mark_before;
     }
+    else if (step->moved_mark && self->has_mark && mark_equals(&self->mark, &step->mark_after))
+    {
+        self->mark = step->mark_before;
+    }
     return 1;
 }
 
-int document_redo(Document *self, TextPosition *position_after)
+int document_redo(Document *self, CursorPosition *cursor_after)
 {
     UndoStep *step = undo_history_take_redo(self->history);
-    *position_after = text_position(0, 0);
+    *cursor_after = cursor_position(0, 0);
     if (step == NULL)
     {
         return 0;
     }
+    TextPosition last_change = text_position(0, 0);
     for (int i = 0; i < step->operations.length; i++)
     {
         EditOperation *operation = step->operations.data[i];
         if (operation->is_insertion)
         {
             insert_without_undo(self, operation->position, operation->text, operation->length);
-            *position_after = edit_operation_end(operation);
+            last_change = edit_operation_end(operation);
         }
         else
         {
             delete_without_undo(self, operation->position, edit_operation_end(operation), NULL);
-            *position_after = operation->position;
+            last_change = operation->position;
         }
     }
     if (step->removed_mark)
     {
         document_clear_mark(self);
+    }
+    else if (step->moved_mark && self->has_mark && mark_equals(&self->mark, &step->mark_before))
+    {
+        self->mark = step->mark_after;
+    }
+    if (step->has_cursor_after)
+    {
+        *cursor_after = step->cursor_after;
+    }
+    else
+    {
+        *cursor_after = cursor_position(last_change.line, document_column_of(self, last_change.line, last_change.index));
     }
     return 1;
 }

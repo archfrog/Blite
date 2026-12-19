@@ -70,6 +70,10 @@ void document_clear_mark(Document *self);
  * before the deletion: the other end of the block.
  */
 void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor);
+/* Moves the marked column block to the right, after the current command moved its text, so that undo and redo move it too. */
+void document_move_mark_columns(Document *self, int columns);
+/* Where redoing the current command's changes puts the cursor, if not at the end of the last one. Call it after the changes. */
+void document_set_cursor_after_changes(Document *self, CursorPosition cursor);
 
 CursorPosition document_saved_cursor(const Document *self);
 void document_set_saved_cursor(Document *self, CursorPosition cursor);
@@ -99,7 +103,7 @@ int document_strip_trailing_whitespace(Document *self);
 /* The text between two positions, lines joined with '\n'. */
 void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text);
 int document_undo(Document *self, CursorPosition *cursor_before);
-int document_redo(Document *self, TextPosition *position_after);
+int document_redo(Document *self, CursorPosition *cursor_after);
 
 /* ---- editing helpers ---- */
 /* Tabs (if the document uses them) and spaces that fill fromColumn..toColumn. */

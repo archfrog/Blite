@@ -1,8 +1,11 @@
 #include "help_text.h"
 
+#include <stddef.h>
+
 #include "core/editor.h"
 
-const char *const help_text =
+const char *const help_text[] =
+{
     "CURSOR MOVEMENT\n"
     "  Arrows               Move (column is kept; cursor may go past end of line)\n"
     "  Home / Home Home / Home Home Home   Line start / top of window / top of buffer\n"
@@ -17,7 +20,7 @@ const char *const help_text =
     "  Tab / Shift+Tab      Insert tab (overstrike: next tab stop) / back tab\n"
     "  Ctrl+D / Ctrl+E      Scroll buffer down / up in window\n"
     "  Ctrl+T / B / C       Current line to top / bottom / center of window\n"
-    "\n"
+    "\n",
     "EDITING\n"
     "  Alt+I                Insert / overstrike toggle\n"
     "  Enter                Insert newline (overstrike: go to next line)\n"
@@ -30,7 +33,7 @@ const char *const help_text =
     "  Alt+U, Keypad *      Undo\n"
     "  Ctrl+U               Redo\n"
     "  Ctrl+R               Repeat next command n times\n"
-    "\n"
+    "\n",
     "BLOCKS AND SCRAP\n"
     "  Alt+M / Alt+A        Mark (inclusive) / non-inclusive mark\n"
     "  Alt+L / Alt+C        Line mark / column mark\n"
@@ -39,9 +42,10 @@ const char *const help_text =
     "  Keypad -  (Shift+Del) Cut block (or line) to scrap\n"
     "  Ins       (Shift+Ins) Paste scrap before cursor\n"
     "  Tab / Shift+Tab      Indent / outdent marked lines\n"
+    "  Space                In a column block: move its text to the right, on all lines\n"
     "  Alt+0..Alt+9         Drop bookmark 10, 1..9\n"
     "  Alt+J                Jump to bookmark\n"
-    "\n"
+    "\n",
     "SEARCH AND TRANSLATE\n"
     "  F5, Alt+S / Alt+F5   Search forward / backward\n"
     "  Shift+F5             Search again\n"
@@ -51,7 +55,7 @@ const char *const help_text =
     "  you press Esc.\n"
     "  Ctrl+F5 / Ctrl+F6    Case sensitivity / regular expression toggle\n"
     "  Regex: ? * @ + | < % > $ { } [ ] [~ ] \\c \\t \\n \\xHH, \\0-\\9 in replacement\n"
-    "\n"
+    "\n",
     "BUFFERS AND FILES\n"
     "  Alt+E                Edit file (Tab completes; wildcards such as *.cs open many)\n"
     "  Alt+B                Buffer list\n"
@@ -65,7 +69,7 @@ const char *const help_text =
     "  Alt+X                Exit\n"
     "  Ctrl+X               Write all modified buffers and exit\n"
     "  Alt+Z                Suspend to a shell, in the folder of the current file\n"
-    "\n"
+    "\n",
     "WINDOWS\n"
     "  F1 + arrow           Change window (also Shift+arrow, Alt+arrow)\n"
     "  F2 + arrow           Resize window: pick edge, move with arrows, Enter\n"
@@ -73,7 +77,7 @@ const char *const help_text =
     "  F4 + arrow           Delete the window on the other side of an edge\n"
     "  Alt+F2, Ctrl+Z       Zoom / unzoom current window\n"
     "  Alt+F1               Borders on all sides of the windows on/off\n"
-    "\n"
+    "\n",
     "OTHER\n"
     "  F7 / Shift+F7 / F8   Remember / pause / play back keystrokes\n"
     "  F10                  Execute command: tabs N, use_tab_char, autoindent,\n"
@@ -85,5 +89,7 @@ const char *const help_text =
     "                       theme [brief|dark|light|mono], colors [16|256],\n"
     "                       ruler [N|off]  (vertical ruler at column N, as --ruler N)\n"
     "  Alt+H                This help      Alt+V  Version\n"
-    "\n"
-    "Home page: " EDITOR_HOME_PAGE;
+    "\n",
+    "Home page: " EDITOR_HOME_PAGE,
+    NULL,
+};

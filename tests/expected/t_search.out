@@ -66,7 +66,7 @@ orld, hi thereng
 
 
  Block deleted to scrap.                                           UTF-8  LF  RW  Line: 1  Char: 1
------ column paste at end of line 1 cursor (1, 45)
+----- column paste at end of line 1 cursor (4, 41)
 ══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 y, she sells sea shells by the sea shore.Toda
 ook incook                               outl
@@ -96,7 +96,7 @@ orld, hi thereng                         Hi w
 
 
 
- Scrap inserted.                                                  UTF-8  LF  RW  Line: 1  Char: 46
+ Scrap inserted.                                                  UTF-8  LF  RW  Line: 4  Char: 42
 exit prompt: 1 buffer has not been saved. Exit [ynw]?
 exited True
-'y, she sells sea shells by the sea shore.Toda\nook incook\t\t\t\t outl\norld, hi thereng\t\t\t Hi w\n'
+'y, she sells sea shells by the sea shore.Toda\nook incook\t\t\t\t outl\norld, hi thereng\t\t\t Hi w\n\n'

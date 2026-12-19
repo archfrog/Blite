@@ -1,5 +1,11 @@
 # Changelog
 
+## Blite 2.1.0 (not released yet) C99
+- Space moves the text of a column block (Alt+C) one column to the right, on all its lines, and the block with it. Before, the
+  space only went into the line with the cursor.
+- After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
+  at once.
+
 ## Blite 2.0.0 (2026.12.19) C99
 This is the first public release of Blite with binaries: ready-to-run programs for Linux and Windows, on x64 and ARM64.
 

@@ -82,6 +82,7 @@ void undo_history_record(UndoHistory *self, EditOperation *operation, int comman
             }
         }
     }
+    step->has_cursor_after = 0; /* it was for the changes before this one */
     ptrlist_add(&step->operations, operation);
     self->current_state_id = step->id;
 }

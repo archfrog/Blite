@@ -4,7 +4,7 @@
 #   ./run_suites.sh                     uses "blite" from PATH
 #   ./run_suites.sh ./path/blite
 #   ./run_suites.sh --record [blite]    records the output in expected/ instead, except for a suite that failed to finish
-suites="t_edit t_saving t_status t_buffers t_borders t_reload t_watch t_more t_search t_blocks t_marks t_win t_session t_settings"
+suites="t_edit t_saving t_status t_buffers t_borders t_reload t_watch t_more t_search t_blocks t_marks t_columns t_win t_session t_settings"
 
 record=0
 if [ "$1" = "--record" ]; then

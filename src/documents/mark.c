@@ -32,6 +32,26 @@ static TextPosition after_deletion(TextPosition position, TextPosition start, Te
     return text_position(position.line - (end.line - start.line), position.index);
 }
 
+int mark_equals(const Mark *self, const Mark *other)
+{
+    if (self->kind != other->kind || self->line != other->line || self->column != other->column ||
+        self->is_locked != other->is_locked)
+    {
+        return 0;
+    }
+    return !self->is_locked || (text_position_compare(self->locked_start, other->locked_start) == 0 &&
+                                text_position_compare(self->locked_end, other->locked_end) == 0 &&
+                                self->locked_first_column == other->locked_first_column &&
+                                self->locked_last_column == other->locked_last_column);
+}
+
+void mark_move_columns(Mark *self, int columns)
+{
+    self->column += columns;
+    self->locked_first_column += columns;
+    self->locked_last_column += columns;
+}
+
 void mark_adjust_for_insertion(Mark *self, TextPosition start, TextPosition end)
 {
     if (!self->is_locked)

@@ -28,6 +28,9 @@ typedef struct Mark
     int locked_last_column;
 } Mark;
 
+int mark_equals(const Mark *self, const Mark *other);
+/* Moves a column block to the right. */
+void mark_move_columns(Mark *self, int columns);
 /* Keep a locked block at its text when text is inserted or deleted between two positions. */
 void mark_adjust_for_insertion(Mark *self, TextPosition start, TextPosition end);
 /* Returns 0 if the block is gone, as all its lines were deleted. */

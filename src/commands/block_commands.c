@@ -306,6 +306,13 @@ static void paste_lines(Editor *editor, const Scrap *scrap)
     window->cursor_line += scrap->lines.length;
 }
 
+static void append_line(Document *document)
+{
+    int last = document_line_count(document) - 1;
+    int newline = '\n';
+    document_insert_at(document, last, document_line(document, last)->length, &newline, 1);
+}
+
 static void paste_columns(Editor *editor, const Scrap *scrap)
 {
     EditorWindow *window = command_window(editor);
@@ -316,9 +323,7 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
         int line = window->cursor_line + k;
         if (line >= document_line_count(document))
         {
-            int last = document_line_count(document) - 1;
-            int newline = '\n';
-            document_insert_at(document, last, document_line(document, last)->length, &newline, 1);
+            append_line(document);
         }
         const IntList *piece = &scrap->lines.data[k];
         if (column >= document_line_width(document, line))
@@ -340,7 +345,14 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
         int index = document_prepare_insert(document, line, column);
         document_insert_at(document, line, index, piece->data, piece->length);
     }
-    window->cursor_column = column + scrap->width;
+    /* As in BRIEF, the cursor goes below the pasted text, so that pasting again (or Ctrl+R) continues down the same column. */
+    int below = window->cursor_line + scrap->lines.length;
+    if (below >= document_line_count(document))
+    {
+        append_line(document);
+    }
+    window->cursor_line = below;
+    document_set_cursor_after_changes(document, editor_window_cursor(window));
 }
 
 void blocks_paste(void *context)
@@ -444,6 +456,46 @@ void blocks_indent_block(BlockCommands *self, int direction)
         document_insert_at(document, line, 0, whitespace.data, whitespace.length);
         intlist_free(&whitespace);
     }
+}
+
+int blocks_is_column_block(const BlockCommands *self)
+{
+    const Mark *mark = document_mark(command_document(self->editor));
+    return mark != NULL && mark->kind == MARK_COLUMN;
+}
+
+void blocks_insert_space_in_columns(BlockCommands *self)
+{
+    if (!command_can_change(self->editor))
+    {
+        return;
+    }
+    EditorWindow *window = command_window(self->editor);
+    Document *document = window->document;
+    MarkedBlock block = current_block(self);
+    int first = marked_block_first_line(&block);
+    int last = marked_block_last_line(&block);
+    int changed = 0;
+    for (int line = first; line <= last; line++)
+    {
+        if (block.first_column < document_line_width(document, line))
+        {
+            int space = ' ';
+            int index = document_prepare_insert(document, line, block.first_column);
+            document_insert_at(document, line, index, &space, 1);
+            changed = 1;
+        }
+    }
+    if (!changed)
+    {
+        return;
+    }
+    document_move_mark_columns(document, 1);
+    if (window->cursor_line >= first && window->cursor_line <= last && window->cursor_column >= block.first_column)
+    {
+        window->cursor_column++;
+    }
+    document_set_cursor_after_changes(document, editor_window_cursor(window));
 }
 
 static void change_case_of_range(Document *document, int line, int start, int end, int to_upper)

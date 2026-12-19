@@ -1,0 +1,4 @@
+wide: 'a中 b\nabc d\n'
+moving a column block: ok
+pasted two lines: ['abc', '123a', '4561', '789', 'xyz'] 4:4
+cursor after pasting columns: ok

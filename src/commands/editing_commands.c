@@ -62,6 +62,11 @@ void editing_self_insert(EditingCommands *self, int character)
     Editor *editor = self->editor;
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
+    if (character == ' ' && editor->insert_mode && blocks_is_column_block(editor->blocks))
+    {
+        blocks_insert_space_in_columns(editor->blocks);
+        return;
+    }
     int line = window->cursor_line;
     int index = document_prepare_insert(document, line, window->cursor_column);
     if (display_width_of(character) == 0 && character != '\t')
@@ -534,13 +539,14 @@ void editing_redo(void *context)
     }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
-    TextPosition after;
+    CursorPosition after;
     if (!document_redo(window->document, &after))
     {
         status_bar_show(&editor->status, "Nothing to redo.");
         return;
     }
-    editor_window_move_to(window, after);
+    editor_window_move_cursor(window, after);
+    editor_window_clamp_to_document(window);
     status_bar_show(&editor->status, "Redone.");
 }
 

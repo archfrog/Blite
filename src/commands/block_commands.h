@@ -27,6 +27,13 @@ void blocks_delete_block(BlockCommands *self);
 /* The lines of the marked block (the caller frees lines with linelist_free). */
 void blocks_lines_of_block(BlockCommands *self, BlockLines *block);
 void blocks_indent_block(BlockCommands *self, int direction);
+/* True if a column block is marked in the current window. */
+int blocks_is_column_block(const BlockCommands *self);
+/*
+ * Moves the text of the marked column block, and what follows it on those lines, one column to the right. The block moves along,
+ * so that it can be moved again. Lines that end before the block are left alone.
+ */
+void blocks_insert_space_in_columns(BlockCommands *self);
 void blocks_change_case(BlockCommands *self, int to_upper);
 
 #endif
