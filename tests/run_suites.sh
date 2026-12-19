@@ -30,14 +30,16 @@ for t in $suites; do
     status=$(cat "/tmp/$t.status" 2>/dev/null)
     if [ "$status" != 0 ]; then
         diff -u "expected/$t.out" "/tmp/$t.actual" > "/tmp/$t.diff"
-        echo "$t: FAILED to finish (see /tmp/$t.actual)"; failed=1
+        echo "$t: FAILED to finish (see /tmp/$t.actual); it ended with:"; failed=1
+        tail -n 12 "/tmp/$t.actual" | sed 's/^/    /'
     elif [ $record = 1 ]; then
         cp "/tmp/$t.actual" "expected/$t.out"
         echo "$t: recorded"
     elif diff -u "expected/$t.out" "/tmp/$t.actual" > "/tmp/$t.diff"; then
         echo "$t: ok"
     else
-        echo "$t: DIFFERENT (see /tmp/$t.diff)"; failed=1
+        echo "$t: DIFFERENT (see /tmp/$t.diff):"; failed=1
+        head -n 40 "/tmp/$t.diff" | sed 's/^/    /'
     fi
 done
 exit $failed

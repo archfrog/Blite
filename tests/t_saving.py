@@ -27,6 +27,7 @@ def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
     open(d+'/'+name,'wb').write(data)
     e = Ed(['--no-backups'] + args + [name], cwd=d)
     e.send(*keys)
+    e.wait_status('Write successful.')
     e.close()
     return open(d+'/'+name,'rb').read()
 trailing = b'int x;  \n\t\n  y = 1;\t \nz'
@@ -45,7 +46,7 @@ os.remove(d+'/.blite.cfg')
 # Undo after saving brings the whitespace back into the buffer, which is then modified.
 open(d+'/u.c','w').write('int x;  \n')
 e = Ed(['--no-backups', '--strip-trailing', 'u.c'], cwd=d)
-e.send(alt('w')); assert e.line(1) == 'int x;' and '*' not in e.line(0), (e.line(1), e.line(0))
+e.send(alt('w')); e.wait_status('Write successful.'); assert e.line(1) == 'int x;' and '*' not in e.line(0), (e.line(1), e.line(0))
 e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and 'u.c* (C)' in e.line(0), e.line(0)
 e.close()
 assert open(d+'/u.c').read() == 'int x;\n'
@@ -58,6 +59,7 @@ def line_endings(data, keys=[]):
     e.send(*keys)
     lines, status = [e.line(1), e.line(2)], e.status()
     e.send(alt('w'))
+    e.wait_status('Write successful.')
     e.close()
     return lines, status, open(d+'/e.txt','rb').read()
 def f10(command): return ['\x1b[21~', command, 'enter']
@@ -88,6 +90,6 @@ assert saved('one.txt', b' \t\r\n', args=['--strip-trailing']) == b'\r\n'
 assert saved('one.txt', b' ', args=['--strip-trailing']) == b''
 assert saved('one.txt', b'\n', keys=['x', alt('w')]) == b'x\n'
 assert saved('one.txt', b'abc\n', keys=[alt('d'), alt('w')]) == b''
-e = Ed(['--no-backups', 'empty-new.txt'], cwd=d); e.send(alt('w')); e.close()
+e = Ed(['--no-backups', 'empty-new.txt'], cwd=d); e.send(alt('w')); e.wait_status('Write successful.'); e.close()
 assert open(d+'/empty-new.txt','rb').read() == b''
 print("ok single line ending")

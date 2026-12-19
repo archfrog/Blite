@@ -86,6 +86,13 @@ class Ed:
         except Exception:
             pass
 
+    def wait_status(self, text, t=5):
+        """Waits until the status line shows `text`, however slow the machine is; fails after t seconds."""
+        end = time.time() + t
+        while text not in self.status():
+            assert time.time() < end, 'no %r on the status line: %r' % (text, self.status())
+            self.pump(0.05)
+
     def wait_exit(self, t=2):
         end = time.time() + t
         while time.time() < end:
