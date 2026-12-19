@@ -278,3 +278,15 @@ for expected, args, keys in [
     e.close()
     assert row.endswith('  ' + expected), (expected, row)
 print("ok status line fields")
+
+# A file of one line ending keeps it when saved; an empty file, and a buffer that was emptied, are saved with no bytes.
+for data in (b'\n', b'\r\n', b'\r', b'\xef\xbb\xbf\n', b'', b'\n\n', b' \t\n', b' '):
+    assert saved('one.txt', data) == data, data
+    assert saved('one.txt', data, keys=['x', 'bksp', alt('w')]) == data, data  # changed and changed back
+assert saved('one.txt', b' \t\r\n', args=['--strip-trailing']) == b'\r\n'
+assert saved('one.txt', b' ', args=['--strip-trailing']) == b''
+assert saved('one.txt', b'\n', keys=['x', alt('w')]) == b'x\n'
+assert saved('one.txt', b'abc\n', keys=[alt('d'), alt('w')]) == b''
+e = Ed(['--no-backups', 'empty-new.txt'], cwd=d); e.send(alt('w')); e.close()
+assert open(d+'/empty-new.txt','rb').read() == b''
+print("ok single line ending")

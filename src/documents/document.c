@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "characters/character_class.h"
 #include "edit_operation.h"
 #include "file_codec.h"
 #include "foundation/memory.h"
@@ -23,6 +24,7 @@ struct Document
     int is_latin1;
     int has_byte_order_mark;
     int missing_final_newline;
+    int keeps_empty_line;       /* the file was one blank line with its line ending, not an empty file */
     int is_new;
     int tab_width;
     int use_tabs;
@@ -638,6 +640,8 @@ int document_load(Document *self, const char *file_name, const char **error)
     {
         self->missing_final_newline = 1;
     }
+    self->keeps_empty_line = decoded.length > 0 && self->line_count == 1 && !self->missing_final_newline &&
+                             character_leading_blanks(self->lines[0].data, self->lines[0].length) == self->lines[0].length;
     free(decoded.code_points);
     return 0;
 }
@@ -657,8 +661,9 @@ int document_save(Document *self, int create_backup, char **error)
     }
     StringBuilder data;
     sb_init(&data);
-    if (self->line_count == 1 && self->lines[0].length == 0)
+    if (self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line)
     {
+        /* An empty buffer is an empty file. */
         document_encode(self, self->lines, 0, 0, &data);
     }
     else

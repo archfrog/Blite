@@ -66,6 +66,7 @@
 - A buffer shown in a window can be deleted from the buffer list: the window shows the next buffer in the list, so you can hold D
   down to delete them all.  Blite asks about modified ones.  Deleting the last buffer leaves an empty one without a file, also with
   Ctrl+Minus.
+- A file that holds only a single line ending is saved as it was, no longer as an empty file.
 - Files with CR line endings (classic Mac OS) are read and written as such instead of showing as one long line; the status line
   and Alt+F say `CR`. F10 `line_ending [lf|crlf|cr]` shows or changes a buffer's line endings.
 

@@ -38,3 +38,4 @@ ok line endings
 ok deleting buffers
 ok read-only buffers
 ok status line fields
+ok single line ending
