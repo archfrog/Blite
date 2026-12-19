@@ -410,7 +410,8 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   reads all `.nanorc` files in a folder and the folders below it, such as the `syntax` folder of a newer nano (`/usr/share/nano`
   on Linux) or a whole collection. They replace the built-in syntaxes of the same name and come before the others, so the colors
   can be kept up to date without a new Blite. Go to routine keeps working. As in nano, the last syntax in the folder that fits a
-  file is used. `blite --check-syntax --syntax-folder DIR` tells whether Blite can use them all.
+  file is used. `blite --check-syntax --syntax-folder DIR` tells how many syntaxes the folder has, which built-in ones they
+  replace, and whether Blite can use them all.
 * **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
   `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where Blite 1.6 looked), take priority over everything else. To
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported

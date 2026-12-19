@@ -239,10 +239,23 @@ start(['--syntax-folder', d + '/no syntaxes', '--no-restore', 't.c']); print('13
 def check(args, flags=''):
     r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=d, capture_output=True, text=True,
                        env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS=flags))
-    return int(r.stdout.split()[0]), r.returncode
+    return int(r.stdout.splitlines()[-1].split()[0]), r.returncode, r.stdout.splitlines()[:-1]
 plain = check(['--check-syntax'])[0]
 print('13 check, more syntaxes:', check(['--check-syntax', '--syntax-folder', tree])[0] - plain,
       check(['--syntax-folder', tree, '--check-syntax'])[0] - plain)
+# The report says what the folder adds and replaces.
+def report(files):
+    folder = d + '/report 13'; shutil.rmtree(folder, ignore_errors=True); os.makedirs(folder)
+    for name, text in files.items(): open(folder + '/' + name, 'w').write(text)
+    number, code, lines = check(['--syntax-folder', folder, '--check-syntax'])
+    print('13 report:', number - plain, code, [line.replace(d, 'D') for line in lines])
+assert check(['--check-syntax'])[2] == []
+report({'python.nanorc': 'syntax python "\\.py$"\ncolor red "x"\n'})
+report({'a.nanorc': 'syntax python "\\.py$"\nsyntax c "\\.c$"\nsyntax new13 "\\.n13$"\n', 'b.nanorc': 'syntax python "\\.pyw$"\n'})
+report({'new.nanorc': 'syntax new13 "\\.n13$"\n'})
+report({'many.nanorc': ''.join('syntax %s "x"\n' % n for n in 'python c csharp html css json xml sh java'.split())})
+report({'bad.nanorc': 'syntax python "\\.py$"\ncolor red "(unclosed"\n'})
+report({'readme.txt': 'no syntax files here'})
 config = d + '/config13'; os.makedirs(config + '/blite')
 def with_global(value, args=()):
     open(config + '/blite/blite.cfg', 'w').write('[settings]\nsyntax-folder = %s\n' % value)

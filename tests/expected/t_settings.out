@@ -63,6 +63,12 @@
 13 ['--syntax-folder', 'two.txt'] (2, 'blite: --syntax-folder must be an existing folder, or off: two.txt')
 13 no files:  No .nanorc files in the syntax folder D/no syntaxes
 13 check, more syntaxes: 3 3
+13 report: 0 0 ['D/report 13: 1 file, 1 syntax (replaces: python)']
+13 report: 1 0 ['D/report 13: 2 files, 3 syntaxes (replaces: c, python)']
+13 report: 1 0 ['D/report 13: 1 file, 1 syntax']
+13 report: 0 0 ['D/report 13: 1 file, 9 syntaxes (replaces 9 built-in ones)']
+13 report: 0 1 ['D/report 13/bad.nanorc: syntax python: cannot use "(unclosed"', 'D/report 13: 1 file, 1 syntax (replaces: python)']
+13 report: 0 0 ['D/report 13: no .nanorc files']
 13 global: ('Last', True) | off on the command line: ('', False)
 13 global off: ('', False)
 13 global "my syntaxes" D/config13/blite/blite.cfg: syntax-folder must be off or an existing folder that starts with ~ or is a full path.

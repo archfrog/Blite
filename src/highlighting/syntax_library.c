@@ -19,7 +19,11 @@ struct SyntaxLibrary
     PointerList definitions;     /* SyntaxDefinition*, owned */
     StringMap *by_name;
     PointerList pending_extensions; /* StringList* (words of extendsyntax lines), owned */
+    char *folder;                /* the folder given to syntax_library_load; owned, NULL for none */
     int folder_file_count;
+    int folder_start;            /* the definitions from the folder: from this index... */
+    int folder_end;              /* ...up to, but not including, this one */
+    StringList replaced;         /* the embedded syntaxes that the folder's replace */
 };
 
 /* nano's own files use one level of folders. */
@@ -66,11 +70,35 @@ static void add_rule(SyntaxDefinition *definition, const StringList *words, int 
     }
 }
 
+static int is_from_folder(const SyntaxLibrary *self, const char *name)
+{
+    for (int i = self->folder_start; i < self->folder_end; i++)
+    {
+        if (strcmp(((const SyntaxDefinition *)self->definitions.data[i])->name, name) == 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static SyntaxDefinition *start_definition(SyntaxLibrary *self, const StringList *words, const char *source)
 {
-    if (words->length < 2 || strcmp(words->data[1], "none") == 0 || strmap_contains(self->by_name, words->data[1]))
+    if (words->length < 2 || strcmp(words->data[1], "none") == 0)
     {
-        return NULL; /* an earlier definition of the same name wins */
+        return NULL;
+    }
+    if (strmap_contains(self->by_name, words->data[1]))
+    {
+        /*
+         * An earlier definition of the same name wins. The folder's range is empty until it has been read, so this is an embedded
+         * one; two of those can have the same name, as Blite's own come before nano's.
+         */
+        if (is_from_folder(self, words->data[1]) && strlist_index_of(&self->replaced, words->data[1]) < 0)
+        {
+            strlist_add(&self->replaced, words->data[1]);
+        }
+        return NULL;
     }
     SyntaxDefinition *definition = syntax_definition_new(words->data[1], source);
     add_patterns(&definition->file_patterns, words, 2);
@@ -309,6 +337,7 @@ SyntaxLibrary *syntax_library_load(const char *folder)
     ptrlist_init(&self->definitions);
     ptrlist_init(&self->pending_extensions);
     self->by_name = strmap_new();
+    strlist_init(&self->replaced);
     StringList folders;
     strlist_init(&folders);
     user_folders(&folders);
@@ -318,7 +347,11 @@ SyntaxLibrary *syntax_library_load(const char *folder)
     }
     if (folder != NULL)
     {
+        self->folder = mem_strdup(folder);
+        int start = self->definitions.length;
         self->folder_file_count = read_tree(self, folder, MAX_FOLDER_DEPTH);
+        self->folder_start = start;
+        self->folder_end = self->definitions.length;
     }
     for (int i = 0; i < builtin_syntax_file_count; i++)
     {
@@ -359,6 +392,8 @@ void syntax_library_free(SyntaxLibrary *self)
     ptrlist_clear_with(&self->pending_extensions, free_words);
     ptrlist_free(&self->pending_extensions);
     strmap_free(self->by_name);
+    strlist_free(&self->replaced);
+    free(self->folder);
     free(self);
 }
 
@@ -467,6 +502,34 @@ static int check_pattern(const SyntaxDefinition *definition, const char *pattern
     return 0;
 }
 
+/* One line about the folder, as its syntaxes often replace embedded ones, which leaves the number of syntaxes as it was. */
+static void report_folder(const SyntaxLibrary *self, FILE *output)
+{
+    enum { MAX_NAMES = 8 };
+    if (self->folder_file_count == 0)
+    {
+        fprintf(output, "%s: no .nanorc files\n", self->folder);
+        return;
+    }
+    int count = self->folder_end - self->folder_start;
+    fprintf(output, "%s: %d file%s, %d syntax%s", self->folder, self->folder_file_count, self->folder_file_count == 1 ? "" : "s",
+            count, count == 1 ? "" : "es");
+    if (self->replaced.length > MAX_NAMES)
+    {
+        fprintf(output, " (replaces %d built-in ones)", self->replaced.length);
+    }
+    else if (self->replaced.length > 0)
+    {
+        fprintf(output, " (replaces: ");
+        for (int i = 0; i < self->replaced.length; i++)
+        {
+            fprintf(output, "%s%s", i > 0 ? ", " : "", self->replaced.data[i]);
+        }
+        fprintf(output, ")");
+    }
+    fprintf(output, "\n");
+}
+
 int syntax_library_check(const SyntaxLibrary *self, FILE *output)
 {
     int total = 0;
@@ -489,6 +552,10 @@ int syntax_library_check(const SyntaxLibrary *self, FILE *output)
                 unusable += check_pattern(definition, rule->pattern, rule->ignore_case, output);
             }
         }
+    }
+    if (self->folder != NULL)
+    {
+        report_folder(self, output);
     }
     fprintf(output, "%d syntaxes, %d patterns, %d unusable\n", self->definitions.length, total, unusable);
     return unusable == 0 ? 0 : 1;
