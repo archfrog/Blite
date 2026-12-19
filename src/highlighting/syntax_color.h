@@ -11,5 +11,7 @@ typedef struct SyntaxColor
 } SyntaxColor;
 
 SyntaxColor syntax_color_parse(const char *text);
+/* True if the color names a background, other than "normal" (the theme's own). */
+int syntax_color_has_background(const SyntaxColor *self);
 
 #endif

@@ -444,6 +444,11 @@ static void run(Editor *editor, const char *command, const char *argument)
         document_set_use_tabs(document, on_off(argument, document_use_tabs(document)));
         status_bar_show(&editor->status, document_use_tabs(document) ? "Tab characters will be used." : "Spaces will be used instead of tabs.");
     }
+    else if (strcmp(command, "show_tabs") == 0)
+    {
+        editor->settings->show_tabs = on_off(argument, editor->settings->show_tabs);
+        status_bar_show(&editor->status, editor->settings->show_tabs ? "Tabs are shown." : "Tabs are not shown.");
+    }
     else if (strcmp(command, "autoindent") == 0 || strcmp(command, "indent") == 0)
     {
         editor->settings->auto_indent = on_off(argument, editor->settings->auto_indent);

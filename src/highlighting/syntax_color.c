@@ -48,3 +48,8 @@ SyntaxColor syntax_color_parse(const char *text)
     }
     return color;
 }
+
+int syntax_color_has_background(const SyntaxColor *self)
+{
+    return self->background[0] != '\0' && strcmp(self->background, "normal") != 0;
+}

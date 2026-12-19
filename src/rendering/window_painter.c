@@ -66,6 +66,29 @@ static unsigned char color_of(const Editor *editor, Document *document, int line
     return attribute;
 }
 
+/*
+ * Draws a tab as spaces, or with --show-tabs as an arrow and then dots, in a color of their own. On a marked block, a search match
+ * or a background from the syntax (such as that of trailing tabs), they keep the color of the text there.
+ */
+static void paint_tab(Editor *editor, const EditorWindow *window, int column, int width, int y, unsigned char attribute)
+{
+    int is_shown = editor->settings->show_tabs;
+    if (is_shown && attribute != COLOR_BLOCK && attribute != COLOR_SEARCH_MATCH &&
+        !syntax_highlighter_has_background(editor->highlighter, attribute))
+    {
+        attribute = COLOR_TAB;
+    }
+    for (int k = 0; k < width; k++)
+    {
+        int x = column + k - window->left_column;
+        if (x >= 0 && x < window->width)
+        {
+            int character = !is_shown ? ' ' : k == 0 ? 0x2192 : 0xB7; /* → and · */
+            screen_set(editor->screen, window->x + x, y, character, attribute);
+        }
+    }
+}
+
 static void paint_character(Editor *editor, EditorWindow *window, int character, int column, int width, int x, int y,
                             unsigned char attribute)
 {
@@ -73,14 +96,7 @@ static void paint_character(Editor *editor, EditorWindow *window, int character,
     int right = window->left_column + window->width;
     if (character == '\t')
     {
-        for (int k = 0; k < width; k++)
-        {
-            int cell = column + k;
-            if (cell >= left && cell < right)
-            {
-                screen_set(editor->screen, window->x + cell - left, y, ' ', attribute);
-            }
-        }
+        paint_tab(editor, window, column, width, y, attribute);
     }
     else if (character < 32 || character == 0x7F)
     {

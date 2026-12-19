@@ -5,6 +5,8 @@
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
   at once.
+- Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show-tabs = yes` in a `[settings]`
+  section, or F10 `show_tabs on` (off by default).
 - F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked; with a column block by the text in its columns.
   `sort nocase` ignores case, and `sort reverse` sorts backwards.
 - Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip-empty-lines = yes` in a `[settings]`

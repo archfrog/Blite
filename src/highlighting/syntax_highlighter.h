@@ -31,6 +31,8 @@ const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document 
  * line's length (at least 1 element); NULL if nothing on the line is colored.
  */
 unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Document *document, int line);
+/* True if a color from syntax_highlighter_colors_of_line has a background of its own, not the theme's. */
+int syntax_highlighter_has_background(const SyntaxHighlighter *self, unsigned char attribute);
 /* True if the line starts inside a block comment, multi-line string or the like. */
 int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line);
 

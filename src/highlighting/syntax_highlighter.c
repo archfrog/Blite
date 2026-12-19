@@ -1,10 +1,12 @@
 #include "syntax_highlighter.h"
 
+#include <limits.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "foundation/memory.h"
 #include "posix_regex.h"
+#include "rendering/color_attributes.h"
 #include "syntax_rule.h"
 
 #define MAX_MULTI_LINE_RULES 64
@@ -17,6 +19,7 @@ struct SyntaxHighlighter
     int enabled;
     int has_trailing_whitespace_attribute;
     unsigned char trailing_whitespace_attribute; /* valid if has_trailing_whitespace_attribute */
+    unsigned char has_background[UCHAR_MAX + 1]; /* for each screen color: true if a syntax color with its own background */
 };
 
 /* Where a match (or its "paint" group) is; start < 0 if the paint group did not take part. */
@@ -60,6 +63,7 @@ void syntax_highlighter_recolor(SyntaxHighlighter *self, SyntaxColorMapper mappe
 {
     self->mapper = mapper;
     self->has_trailing_whitespace_attribute = 0;
+    memset(self->has_background, 0, sizeof self->has_background);
     syntax_library_forget_compiled_rules(self->library);
 }
 
@@ -81,6 +85,24 @@ const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document 
     return syntax->name;
 }
 
+int syntax_highlighter_has_background(const SyntaxHighlighter *self, unsigned char attribute)
+{
+    return self->has_background[attribute];
+}
+
+/* Registers a syntax color with the screen. */
+static unsigned char add_color(SyntaxHighlighter *self, const SyntaxColor *color)
+{
+    char *sequence = syntax_color_mapper_sequence(&self->mapper, color);
+    unsigned char attribute = screen_add_attribute(self->screen, sequence);
+    free(sequence);
+    if (attribute != COLOR_TEXT && syntax_color_has_background(color))
+    {
+        self->has_background[attribute] = 1;
+    }
+    return attribute;
+}
+
 static PointerList *compile_rules(SyntaxHighlighter *self, SyntaxDefinition *syntax)
 {
     PointerList *rules = mem_alloc(sizeof(PointerList));
@@ -89,9 +111,7 @@ static PointerList *compile_rules(SyntaxHighlighter *self, SyntaxDefinition *syn
     for (int i = 0; i < syntax->rule_definitions.length; i++)
     {
         SyntaxRuleDefinition *definition = syntax->rule_definitions.data[i];
-        char *sequence = syntax_color_mapper_sequence(&self->mapper, &definition->color);
-        unsigned char attribute = screen_add_attribute(self->screen, sequence);
-        free(sequence);
+        unsigned char attribute = add_color(self, &definition->color);
         if (syntax_rule_definition_is_multi_line(definition))
         {
             Regex *start = posix_regex_compile(definition->start_pattern, definition->ignore_case);
@@ -296,10 +316,8 @@ static unsigned char trailing_whitespace_attribute(SyntaxHighlighter *self)
     if (!self->has_trailing_whitespace_attribute)
     {
         SyntaxColor color = syntax_color_parse(",green");
-        char *sequence = syntax_color_mapper_sequence(&self->mapper, &color);
-        self->trailing_whitespace_attribute = screen_add_attribute(self->screen, sequence);
+        self->trailing_whitespace_attribute = add_color(self, &color);
         self->has_trailing_whitespace_attribute = 1;
-        free(sequence);
     }
     return self->trailing_whitespace_attribute;
 }

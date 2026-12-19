@@ -79,6 +79,7 @@ static const UiColor brief_colors[] =
     { 213, 19, 1, "0;1;35;44" }, /* ControlCharacter */
     { 250, 19, 0, "0;37;44" },   /* VirtualSpace */
     { 250, 20, 0, "0;37;40" },   /* Ruler */
+    { 67, 19, 0, "0;36;44" },    /* Tab */
 };
 
 static const UiColor dark_colors[] =
@@ -96,6 +97,7 @@ static const UiColor dark_colors[] =
     { 207, 16, 1, "0;1;35;40" },
     { 250, 16, 0, "0;37;40" },
     { 250, 236, 0, "0;37;44" },
+    { 240, 16, 0, "0;90;40" },
 };
 
 static const UiColor light_colors[] =
@@ -113,6 +115,7 @@ static const UiColor light_colors[] =
     { 127, 231, 1, "0;35;47" },
     { 235, 231, 0, "0;30;47" },
     { 235, 254, 0, "0;30;46" },
+    { 246, 231, 0, "0;90;47" },
 };
 
 static const UiColor mono_colors[] =
@@ -130,6 +133,7 @@ static const UiColor mono_colors[] =
     { -1, -1, 0, "0;1" },
     { -1, -1, 0, "0" },
     { -1, -1, 0, "0;7" },
+    { -1, -1, 0, "0;2" },
 };
 
 const Theme theme_brief =

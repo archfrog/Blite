@@ -38,6 +38,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
+| `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same |
 | `t_sort.py` | F10 `sort`: the buffer and every kind of block, `nocase`, `reverse`, undo, bookmarks |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
 | `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks), files named on the command line added to it, deleted buffers forgotten, read-only buffers, odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, `--new-session` and `--no-restore`, and writing nothing without the file or when it cannot be read |

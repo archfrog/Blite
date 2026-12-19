@@ -1,0 +1,23 @@
+Tabs are shown.
+→·······int a;
+ab→·····c
+1234567→x
+12345678→·······y
+中→·····z
+/* one
+→·······two */
+end→····
+Tabs are not shown.
+Tabs are shown. | Tabs are not shown.
+'→···int a;' 'ab→·c' '1234567→x'
+'a→······bc→·····'
+'c→·····xxxxxxxxx'
+brief 256 tab ('5f87af', '0000af') text ('bcbcbc', '0000af') trailing ('3a3a3a', '00af00') in comment True
+brief 16 tab ('cyan', 'blue') text ('white', 'blue') trailing ('white', 'green') in comment True
+dark 256 tab ('585858', '000000') text ('bcbcbc', '000000') trailing ('3a3a3a', '00af00') in comment True
+dark 16 tab ('brightblack', 'black') text ('white', 'black') trailing ('white', 'green') in comment True
+light 256 tab ('949494', 'ffffff') text ('262626', 'ffffff') trailing ('262626', '00af00') in comment True
+light 16 tab ('brightblack', 'white') text ('black', 'white') trailing ('black', 'green') in comment True
+mono 256 tab ('default', 'default') text ('default', 'default') trailing ('default', 'green') in comment True
+mono 16 tab ('default', 'default') text ('default', 'default') trailing ('default', 'green') in comment True
+ok visible tabs

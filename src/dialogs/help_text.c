@@ -88,6 +88,7 @@ const char *const help_text[] =
     "                       syntax [on|off|NAME]  (coloring; Alt+F shows the current one),\n"
     "                       theme [brief|dark|light|mono], colors [16|256],\n"
     "                       ruler [N|off]  (vertical ruler at column N, as --ruler N)\n"
+    "                       show_tabs [on|off]  (tabs as an arrow and dots)\n"
     "                       sort [nocase] [reverse]  (marked lines or whole buffer;\n"
     "                       by the marked columns of a column block)\n"
     "  Alt+H                This help      Alt+V  Version\n"

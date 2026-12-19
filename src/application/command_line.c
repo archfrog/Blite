@@ -46,6 +46,7 @@ const char *const command_line_usage =
     "                         Markdown, diff and patch files keep theirs)\n"
     "  --strip-empty-lines    remove empty lines at the end of the file when saving\n"
     "                         (default off; diff and patch files keep theirs)\n"
+    "  --show-tabs            show tab characters as an arrow and dots (default off)\n"
     "  --syntax-coloring      color the text by its syntax (default on)\n"
     "  --borders              borders on all sides of the windows (default on; off: titles)\n"
     "  --restore              restore and save the project's session (default on)\n"
@@ -192,6 +193,7 @@ static int parse_switch(EditorSettings *settings, const char *argument)
         { "auto-reload", &settings->auto_reload },
         { "strip-trailing", &settings->strip_trailing },
         { "strip-empty-lines", &settings->strip_empty_lines },
+        { "show-tabs", &settings->show_tabs },
         { "syntax-coloring", &settings->syntax_coloring },
         { "borders", &settings->show_borders },
         { "restore", &settings->use_session },
