@@ -12,7 +12,7 @@ def snap(e):
     return t
 def scenario(binary, name, args, cwd, steps, env=None, cols=100, rows=30):
     os.environ['BL_BIN']=binary
-    # A build from before 1.7.0's borders has no such option, and looks like one without borders.
+    # A build from before 2.0.0's borders has no such option, and looks like one without borders.
     known = subprocess.run([binary, '--no-borders', '--version'], capture_output=True).returncode == 0
     e=Ed(args, cwd=cwd, cols=cols, rows=rows, env=env, options='--no-borders' if known else ''); e.pump(0.8)
     shots=[]

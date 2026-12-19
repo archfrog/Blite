@@ -100,9 +100,9 @@ page. Copy the executable to any folder.
     --                     the rest are file names, also if they start with -
 
 Only the options you are likely to type often have a short form. A value can follow a space or `=`: `--ruler 132` or
-`--ruler=132`.  The old DOS-style options (`-t`, `-b`, `-T4` and so on) are gone since Blite 1.7.
+`--ruler=132`.  The old DOS-style options (`-t`, `-b`, `-T4` and so on) are gone since Blite 2.0.
 
-Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before Blite 1.7), and settings in your global
+Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before Blite 2.0), and settings in your global
 `blite.cfg` and a project's `.blite.cfg` (see [Configuration files](#configuration-files)).  Press **Alt+H** in the editor for the
 key summary.
 
@@ -303,7 +303,7 @@ archives and puts them in a draft release on GitHub, to be tried and then publis
 ## C compared with C#
 
 Blite was first written in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens, colors, syntax
-files and session format (Blite 1.6's `.blite-session`; 1.7 changed both).
+files and session format (Blite 1.6's `.blite-session`; 2.0 changed both).
 
 Measured on the same Linux machine (x64), C# as Native AOT:
 
@@ -497,7 +497,7 @@ distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see `L
     Copyright (C) 2026 Mikael Egevig
 
 The executable holds syntax files by others, under the same license (see below). [SYNTAXES.md](SYNTAXES.md) has their authors and
-notices; keep it and `LICENSE` with the executable when you pass it on. Until version 1.7 Blite was under the BSD 3-Clause
+notices; keep it and `LICENSE` with the executable when you pass it on. Before version 2.0 Blite was under the BSD 3-Clause
 License.
 
 ## Credits

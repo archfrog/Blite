@@ -73,7 +73,7 @@ static char *stored_path_of(const Session *self, const char *full_path)
 
 /*
  * True for the sections the session rewrites; every other section of the file is kept as it was. [file] held the positions of
- * closed files before the release of Blite 1.7; it is no longer read or written, and is listed so that saving removes it.
+ * closed files before the release of Blite 2.0; it is no longer read or written, and is listed so that saving removes it.
  */
 static int is_session_section(const char *name)
 {

@@ -7,7 +7,7 @@ shutil.rmtree(d, ignore_errors=True); os.makedirs(d+'/sub')
 for i in range(1,4):
     open(f'{d}/f{i}.txt','w').write('\n'.join(f'file {i} line {j}' for j in range(1,60))+'\n')
 open(f'{d}/sub/x.c','w').write('int main(void)\n{\n    return 0;\n}\n')
-open(f'{d}/.blite.cfg','w').close()   # blite 1.7 keeps a session only with a project file
+open(f'{d}/.blite.cfg','w').close()   # Blite 2.0 keeps a session only with a project file
 e=Ed(['--tab-width=4','f*.txt','sub/*.c'], cwd=d, cols=90, rows=24); e.pump(0.8)
 print(e.text())
 e.send(alt('n')); e.pump(0.2)      # next buffer

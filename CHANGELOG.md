@@ -1,6 +1,8 @@
 # Changelog
 
-## Blite 1.7.0 (2026.12.19) C99
+## Blite 2.0.0 (2026.12.19) C99
+This is the first public release of Blite with binaries: ready-to-run programs for Linux and Windows, on x64 and ARM64.
+
 - **Blite is now under the GNU General Public License, version 3 or later** (the BSD 3-Clause License before), the license of the
   syntax files it comes with.
 - **Blite is one file:** the syntax files are part of the executable, and the `nano-syntax` folder is no longer needed. On Linux,
