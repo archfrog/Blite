@@ -7,7 +7,8 @@
 /*
  * Where the editor gets its input: keystrokes being played back first, then
  * the terminal. If the terminal read fails, a redraw event is returned, and
- * also when the window gets the focus, so only the main loop has to know of it.
+ * also when the window gets the focus or files have changed, so only the main
+ * loop has to know of those.
  */
 typedef struct InputQueue
 {
@@ -15,7 +16,9 @@ typedef struct InputQueue
     EventList playback;
     int playback_position;
     KeystrokeRecorder recorder;
-    int focus_gained; /* the user came back to the window; the main loop clears it when it has looked for changed files */
+    /* News that only concern the main loop, which clears them when it has looked for changed files. */
+    int focus_gained;  /* the user came back to the window */
+    int files_changed; /* another program may have changed an open file */
 } InputQueue;
 
 void input_queue_init(InputQueue *self, Terminal *terminal);

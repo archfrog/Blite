@@ -31,6 +31,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_buffers.py` | Deleting buffers, read-only buffers |
 | `t_borders.py` | Borders on all sides: layouts and junctions, the current window, zoom, Alt+F1, small terminals, text and cursor inside them |
 | `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, saving, the setting |
+| `t_watch.py` | Files changed while Blite waits for input: every way to write a file, slow and constant writing, links, deleted folders, typing meanwhile |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |

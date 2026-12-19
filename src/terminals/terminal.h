@@ -4,6 +4,7 @@
 #include <stddef.h>
 
 #include "input_event.h"
+#include "platform/file_watcher.h"
 
 typedef struct TerminalSize
 {
@@ -36,6 +37,8 @@ struct Terminal
     int needs_bright_cursor_cell;
     /* The shell for Alt+Z. */
     const char *shell_path;
+    /* Waited for together with the input; it gives INPUT_FILES_CHANGED events. NULL for none. Not owned. */
+    FileWatcher *watcher;
 };
 
 /* Opens the terminal of this platform; NULL (with *error) if standard input is not a terminal. */

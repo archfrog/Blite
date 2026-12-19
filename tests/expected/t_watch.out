@@ -1,0 +1,11 @@
+1 a.txt has changed on disk and was reloaded. False
+2 a.txt no longer exists on disk. one
+2 Write successful.
+3 a.txt changed on disk and in Blite.
+3 a.txt changed on disk and in Blite.  Reload it [yn]?
+5 True
+6 a.txt has changed on disk and was reloaded.
+8 b.txt no longer exists on disk.
+9 File: sub
+11 idle: True
+12 0

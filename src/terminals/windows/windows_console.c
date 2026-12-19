@@ -338,15 +338,39 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             }
             wait = (DWORD)left;
         }
-        if (WaitForSingleObject(self->input, wait) != WAIT_OBJECT_0)
+        void *handles[1 + FILE_WATCHER_MAX_HANDLES];
+        handles[0] = self->input;
+        int handle_count = 1;
+        int due = -1;
+        if (base->watcher != NULL)
         {
-            if (timeout_ms >= 0)
-            {
-                return 0;
-            }
-            continue;
+            handle_count += file_watcher_handles(base->watcher, handles + 1);
+            due = file_watcher_due_in(base->watcher);
         }
-        read_records(self);
+        int waits_for_files = due >= 0 && (wait == INFINITE || (DWORD)due <= wait);
+        DWORD result = WaitForMultipleObjects((DWORD)handle_count, handles, FALSE, waits_for_files ? (DWORD)due : wait);
+        if (result == WAIT_OBJECT_0)
+        {
+            read_records(self);
+        }
+        else if (result > WAIT_OBJECT_0 && result < WAIT_OBJECT_0 + (DWORD)handle_count)
+        {
+            file_watcher_signaled(base->watcher, (int)(result - WAIT_OBJECT_0) - 1);
+        }
+        else if (result == WAIT_TIMEOUT && waits_for_files)
+        {
+            file_watcher_clear(base->watcher);
+            *event = input_event_files_changed();
+            return 1;
+        }
+        else if (timeout_ms >= 0)
+        {
+            return 0;
+        }
+        else if (result == WAIT_FAILED)
+        {
+            clock_sleep(100);
+        }
     }
 }
 

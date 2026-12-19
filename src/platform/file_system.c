@@ -593,6 +593,36 @@ char *fs_directory_name(const char *path)
     return mem_strndup(path, length);
 }
 
+char *fs_folder_of(const char *path)
+{
+    char *folder = fs_directory_name(path);
+    size_t length = strlen(folder);
+    if (length == 0 || folder[length - 1] != ':' || fs_separator() != '\\')
+    {
+        return folder;
+    }
+    /* "C:" alone means the current folder of that drive. */
+    char *root = fs_join(folder, "");
+    free(folder);
+    return root;
+}
+
+char *fs_link_target(const char *path)
+{
+#ifdef _WIN32
+    (void)path;
+    return NULL;
+#else
+    char *target = realpath(path, NULL);
+    if (target == NULL || strcmp(target, path) == 0)
+    {
+        free(target);
+        return NULL;
+    }
+    return target;
+#endif
+}
+
 static int same_part(const char *a, size_t a_length, const char *b, size_t b_length)
 {
     if (a_length != b_length)

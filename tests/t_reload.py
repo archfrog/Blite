@@ -24,8 +24,8 @@ before = e.status()
 e.send(FOCUS, BLUR, FOCUS); assert e.status() == before, e.status()
 write('a.txt', 'one\ntwo\n'); e.send(FOCUS); assert e.status() == before, e.status()
 assert lines(2) == ['one', 'two'], lines(2)
-# 2. An unmodified buffer is reloaded; only a focus event (or the like) looks. It is not modified afterwards.
-write('a.txt', 'one\n2\nthree\n'); e.send('right'); assert e.line(2) == 'two'
+# 2. An unmodified buffer is reloaded. It is not modified afterwards.
+e.send('right'); write('a.txt', 'one\n2\nthree\n')
 e.send(FOCUS); print('2', message(), lines(3), position(), '*' in e.line(0))
 # Undo takes the reload back as one step, and redo does it again.
 e.send(alt('u')); print('2 undo', lines(2), '*' in e.line(0)); e.send(ctrl('u')); print('2 redo', lines(3))

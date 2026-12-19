@@ -6,17 +6,26 @@
 #include "dialogs/prompter.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/clock.h"
 #include "platform/file_system.h"
 
 FileReloader *file_reloader_new(Editor *editor)
 {
     FileReloader *self = mem_zalloc(sizeof(FileReloader));
     self->editor = editor;
+    self->watcher = file_watcher_new();
+    editor->terminal->watcher = self->watcher;
     return self;
 }
 
 void file_reloader_free(FileReloader *self)
 {
+    if (self == NULL)
+    {
+        return;
+    }
+    self->editor->terminal->watcher = NULL;
+    file_watcher_free(self->watcher);
     free(self);
 }
 
@@ -160,13 +169,38 @@ static ReloadResult ask(FileReloader *self, Document *document)
     return RELOAD_CANCELED;
 }
 
-void file_reloader_check_all(FileReloader *self)
+/* Whether to ask about modified buffers: not when a file changes while the user may be typing. */
+typedef enum AskMode
+{
+    ASK_USER,
+    ONLY_TELL_USER,
+} AskMode;
+
+static int handle_changed(FileReloader *self, Document *document, AskMode mode)
+{
+    if (!document_is_modified(document))
+    {
+        return reload(self, document);
+    }
+    if (mode == ASK_USER)
+    {
+        return ask(self, document) == RELOAD_DONE;
+    }
+    if (document_is_new_change(document))
+    {
+        show_message(self->editor, document, " changed on disk and in Blite.", 1);
+    }
+    return 0;
+}
+
+static void check_all(FileReloader *self, AskMode mode)
 {
     Editor *editor = self->editor;
     if (!editor->settings->auto_reload)
     {
         return;
     }
+    long long start = clock_milliseconds();
     int reloaded = 0;
     const Document *last = NULL;
     int last_was_modified = 0;
@@ -185,7 +219,7 @@ void file_reloader_check_all(FileReloader *self)
             continue;
         }
         int was_modified = document_is_modified(document);
-        if (was_modified ? ask(self, document) == RELOAD_DONE : reload(self, document))
+        if (handle_changed(self, document, mode))
         {
             reloaded++;
             last = document;
@@ -205,6 +239,39 @@ void file_reloader_check_all(FileReloader *self)
         status_bar_show(&editor->status, sb_text(&message));
         sb_free(&message);
     }
+    if (mode == ONLY_TELL_USER)
+    {
+        /* A large file that is written to all the time takes at most a tenth of Blite's time. */
+        file_watcher_rest(self->watcher, (int)(clock_milliseconds() - start) * 9);
+    }
+}
+
+void file_reloader_check_all(FileReloader *self)
+{
+    check_all(self, ASK_USER);
+    file_watcher_start_over(self->watcher);
+}
+
+void file_reloader_check_watched(FileReloader *self)
+{
+    check_all(self, ONLY_TELL_USER);
+}
+
+void file_reloader_watch(FileReloader *self)
+{
+    const Editor *editor = self->editor;
+    StringList paths;
+    strlist_init(&paths);
+    for (int i = 0; editor->settings->auto_reload && i < document_list_count(editor->documents); i++)
+    {
+        const char *path = document_disk_path(document_list_get(editor->documents, i));
+        if (path[0] != '\0')
+        {
+            strlist_add(&paths, path);
+        }
+    }
+    file_watcher_watch(self->watcher, &paths);
+    strlist_free(&paths);
 }
 
 ReloadResult file_reloader_check_before_saving(FileReloader *self, Document *document)

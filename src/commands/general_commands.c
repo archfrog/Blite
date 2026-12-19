@@ -101,15 +101,7 @@ static char *shell_folder(const Editor *editor)
     {
         return NULL;
     }
-    char *folder = fs_directory_name(path);
-    size_t length = strlen(folder);
-    if (length > 0 && folder[length - 1] == ':')
-    {
-        /* The root of a Windows drive: "C:" alone means the current folder of that drive. */
-        char *root = fs_join(folder, "");
-        free(folder);
-        folder = root;
-    }
+    char *folder = fs_folder_of(path);
     if (!fs_directory_exists(folder))
     {
         free(folder);

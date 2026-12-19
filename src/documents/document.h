@@ -36,6 +36,8 @@ const IntList *document_lines(const Document *self);
 
 const char *document_file_name(const Document *self);
 const char *document_full_path(const Document *self);
+/* The path its file is read and written by; also right for "link/..", where the full path is not. */
+const char *document_disk_path(const Document *self);
 /* The file name, or "[No file]". */
 const char *document_display_name(const Document *self);
 void document_rename(Document *self, const char *file_name);
@@ -124,6 +126,8 @@ typedef struct DocumentReload
 int document_load(Document *self, const char *file_name, const char **error);
 /* Looks at the file on disk (reading it only if its time or size differs); a document without a file is always the same. */
 DocumentFileState document_file_state(Document *self);
+/* True the first time it is called for a change of the file, so that the user is told only once. */
+int document_is_new_change(Document *self);
 /* Takes the file on disk as known, without reading it into the document: its state is "same" until it changes again. */
 void document_accept_file(Document *self);
 /*

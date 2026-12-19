@@ -39,6 +39,7 @@ struct Document
     int backup_done;
     FileStamp file_stamp;       /* of the file as last read or written */
     unsigned long long file_hash;
+    FileStamp noticed_stamp;    /* see document_is_new_change */
     HighlightState highlight;
 };
 
@@ -146,6 +147,11 @@ const char *document_file_name(const Document *self)
 const char *document_full_path(const Document *self)
 {
     return self->full_path;
+}
+
+const char *document_disk_path(const Document *self)
+{
+    return self->disk_path;
 }
 
 const char *document_display_name(const Document *self)
@@ -751,6 +757,17 @@ DocumentFileState document_file_state(Document *self)
         return DOCUMENT_FILE_SAME;
     }
     return DOCUMENT_FILE_CHANGED;
+}
+
+int document_is_new_change(Document *self)
+{
+    FileStamp stamp = fs_file_stamp(self->disk_path);
+    if (fs_same_stamp(&stamp, &self->noticed_stamp))
+    {
+        return 0;
+    }
+    self->noticed_stamp = stamp;
+    return 1;
 }
 
 void document_accept_file(Document *self)

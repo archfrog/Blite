@@ -474,13 +474,24 @@ void editor_run(Editor *self)
     while (!self->quit_requested)
     {
         editor_renderer_render(self->renderer);
+        file_reloader_watch(self->reloader);
         InputEvent input = input_queue_next(&self->input);
         editor_dispatch(self, &input);
         input_event_dispose(&input);
-        if (self->input.focus_gained && !self->quit_requested)
+        if (self->quit_requested)
+        {
+            return;
+        }
+        if (self->input.focus_gained)
         {
             self->input.focus_gained = 0;
+            self->input.files_changed = 0;
             file_reloader_check_all(self->reloader);
+        }
+        else if (self->input.files_changed)
+        {
+            self->input.files_changed = 0;
+            file_reloader_check_watched(self->reloader);
         }
     }
 }

@@ -69,6 +69,10 @@ char *fs_join(const char *folder, const char *name);
 const char *fs_file_name(const char *path);
 /* The folder part of a path, without the trailing separator; malloc'd ("" if none). */
 char *fs_directory_name(const char *path);
+/* The folder a file is in, as a path that can be opened ("C:\\" for "C:\\x", where fs_directory_name gives "C:"); malloc'd. */
+char *fs_folder_of(const char *path);
+/* The file that a symbolic link leads to (malloc'd), or NULL if the path has no links in it. Always NULL on Windows. */
+char *fs_link_target(const char *path);
 int fs_is_rooted(const char *path);
 /*
  * `path` relative to `folder`, with ".." parts if it is outside it; a copy of `path` if they have nothing in common (another

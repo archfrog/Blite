@@ -8,11 +8,12 @@ typedef enum InputEventKind
     INPUT_KEY,
     INPUT_PASTE,   /* bracketed paste: pasted_text */
     INPUT_REDRAW,  /* window resized, or the screen must be drawn again */
+    INPUT_FILES_CHANGED, /* the terminal's FileWatcher has seen changes (see InputQueue.files_changed) */
     INPUT_FOCUS,   /* the user came back to the terminal's window (see InputQueue.focus_gained) */
 } InputEventKind;
 
 /*
- * A key press, a paste, a request to redraw or a return to the window. A value type: copies share
+ * A key press, a paste, a request to redraw, or news about the window or files. A value type: copies share
  * nothing except pasted_text, which belongs to one copy (see input_event_clone).
  */
 typedef struct InputEvent
@@ -30,6 +31,7 @@ InputEvent input_event_character(int character, int modifiers);
 InputEvent input_event_paste(char *text);
 InputEvent input_event_redraw(void);
 InputEvent input_event_focus(void);
+InputEvent input_event_files_changed(void);
 InputEvent input_event_clone(const InputEvent *self);
 void input_event_dispose(InputEvent *self);
 

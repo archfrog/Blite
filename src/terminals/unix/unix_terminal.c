@@ -192,33 +192,45 @@ static void drain_resize_pipe(void)
     }
 }
 
+typedef enum FillResult
+{
+    FILL_TIMEOUT,
+    FILL_BYTES, /* there are bytes in the buffer */
+    FILL_RESIZED,
+    FILL_FILES_CHANGED,
+} FillResult;
+
 /*
- * Waits for input bytes up to timeout_ms. Returns 1 if bytes are buffered,
- * 0 on timeout, 2 if the window was resized.
+ * Waits for input bytes up to timeout_ms, and for changed files if `watcher` is not NULL.
  */
-static int fill_buffer(UnixTerminal *self, int timeout_ms)
+static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *watcher)
 {
     if (self->buffer_start < self->buffer_end)
     {
-        return 1;
+        return FILL_BYTES;
     }
     long long deadline = clock_milliseconds() + timeout_ms;
     for (;;)
     {
-        struct pollfd descriptors[2];
+        struct pollfd descriptors[3];
         descriptors[0].fd = STDIN_FILENO;
         descriptors[0].events = POLLIN;
         descriptors[0].revents = 0;
         descriptors[1].fd = resize_pipe[0];
         descriptors[1].events = POLLIN;
         descriptors[1].revents = 0;
+        descriptors[2].fd = watcher != NULL ? file_watcher_descriptor(watcher) : -1; /* -1 is ignored */
+        descriptors[2].events = POLLIN;
+        descriptors[2].revents = 0;
         int wait = timeout_ms;
         if (timeout_ms >= 0)
         {
             long long left = deadline - clock_milliseconds();
             wait = left > 0 ? (int)left : 0;
         }
-        int ready = poll(descriptors, 2, wait);
+        int due = watcher != NULL ? file_watcher_due_in(watcher) : -1;
+        int waits_for_files = due >= 0 && (wait < 0 || due <= wait);
+        int ready = poll(descriptors, 3, waits_for_files ? due : wait);
         if (ready < 0)
         {
             if (errno == EINTR)
@@ -226,16 +238,25 @@ static int fill_buffer(UnixTerminal *self, int timeout_ms)
                 continue;
             }
             clock_sleep(100); /* the terminal has probably gone away */
-            return 0;
+            return FILL_TIMEOUT;
         }
         if (ready == 0)
         {
-            return 0;
+            if (waits_for_files)
+            {
+                file_watcher_clear(watcher);
+                return FILL_FILES_CHANGED;
+            }
+            return FILL_TIMEOUT;
+        }
+        if ((descriptors[2].revents & POLLIN) != 0)
+        {
+            file_watcher_read(watcher);
         }
         if ((descriptors[1].revents & POLLIN) != 0)
         {
             drain_resize_pipe();
-            return 2;
+            return FILL_RESIZED;
         }
         if ((descriptors[0].revents & (POLLIN | POLLHUP | POLLERR)) != 0)
         {
@@ -244,14 +265,14 @@ static int fill_buffer(UnixTerminal *self, int timeout_ms)
             {
                 self->buffer_start = 0;
                 self->buffer_end = (int)count;
-                return 1;
+                return FILL_BYTES;
             }
             if (count < 0 && (errno == EINTR || errno == EAGAIN))
             {
                 continue;
             }
             clock_sleep(100);
-            return 0;
+            return FILL_TIMEOUT;
         }
     }
 }
@@ -260,13 +281,13 @@ static int fill_buffer(UnixTerminal *self, int timeout_ms)
 static int next_byte(void *context, int timeout_ms, unsigned char *byte)
 {
     UnixTerminal *self = context;
-    int result = fill_buffer(self, timeout_ms);
-    if (result == 2)
+    FillResult result = fill_buffer(self, timeout_ms, NULL); /* files can wait until the key is complete */
+    if (result == FILL_RESIZED)
     {
         queue_event(self, input_event_redraw());
         return 0;
     }
-    if (result == 0)
+    if (result != FILL_BYTES)
     {
         return 0;
     }
@@ -302,14 +323,19 @@ static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             long long left = deadline - clock_milliseconds();
             wait = left > 0 ? (int)left : 0;
         }
-        int result = fill_buffer(self, wait);
-        if (result == 0)
+        FillResult result = fill_buffer(self, wait, base->watcher);
+        if (result == FILL_TIMEOUT)
         {
             return 0;
         }
-        if (result == 2)
+        if (result == FILL_RESIZED)
         {
             *event = input_event_redraw();
+            return 1;
+        }
+        if (result == FILL_FILES_CHANGED)
+        {
+            *event = input_event_files_changed();
             return 1;
         }
         unsigned char byte = self->buffer[self->buffer_start++];

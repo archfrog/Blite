@@ -11,6 +11,7 @@
 typedef struct FileReloader
 {
     Editor *editor;
+    FileWatcher *watcher; /* owned */
 } FileReloader;
 
 /* What became of a buffer whose file may have changed. */
@@ -26,6 +27,13 @@ FileReloader *file_reloader_new(Editor *editor);
 void file_reloader_free(FileReloader *self);
 /* Checks every buffer: when the user comes back to Blite's window or from a shell. */
 void file_reloader_check_all(FileReloader *self);
+/*
+ * Checks every buffer when the watcher has seen changes. It can come at any time, also while the user is typing, so a modified
+ * buffer is only mentioned on the status line; the question comes with one of the other checks.
+ */
+void file_reloader_check_watched(FileReloader *self);
+/* Watches the files of the buffers there are now; to be called before waiting for input. */
+void file_reloader_watch(FileReloader *self);
 /* Checks a buffer that is about to be saved. */
 ReloadResult file_reloader_check_before_saving(FileReloader *self, Document *document);
 
