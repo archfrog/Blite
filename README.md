@@ -46,19 +46,15 @@ Blite also has features of its own:
 * Showing trailing whitespace, and removing it when saving if you want that
 * Wildcards in file names, such as `src/**/*.c`
 
-List of languages supported by the syntax coloring engine:
+Blite colors these languages and file types. If more than one source has a language, the first one in this table is used:
 
-Ada, Apache, AsciiDoc, Assembly, Autoconf, AWK, Beancount, Brainfuck, Brewfile, C and C++, C shell, C#, ChangeLog, Clojure, CMake,
-CoffeeScript, .conf files, Conky, Creole, CSS (with Sass and Less), CSV, Cython, D, Dockerfile, DOT (Graphviz), Ebuild (Gentoo),
-Elixir, email, .env, /etc/hosts, Expect*, F#, Fish, Fortran, GDScript (Godot), Gemini, Genie, Git commit messages, Git
-configuration, Git rebase lists, GLSL, Go, Gophermap, Groff, Groovy (Gradle), Guile (Scheme), Haml, Haskell, HCL (Terraform),
-HTML, i3, iCalendar, INI, .inputrc, Jade, Java, JavaScript, jrnl, JSON, JSX, Julia, Keymap, Kickstart, Kotlin, Ledger, Lisp (with
-Emacs Lisp), Lua, M3U playlists, Makefile, man pages, Markdown, MoonScript, MPD configuration, Mutt*, nano help, nanorc, nftables,
-Nginx, Nmap, Objective-C, OCaml, patch and diff files, PEG, Perl, Perl 6, PHP, pkg-config, PKGBUILD, PO (translations), Portage
-(Gentoo), POV-Ray, PowerShell, Privoxy, Prolog, .properties files, Pug, Puppet, Python, Rego (Open Policy Agent),
-reStructuredText, RPM spec, Ruby, Rust, Salt*, Scala, sed, Seed7, shell scripts, Sieve, Solidity, sources.list (apt), SPARQL, SQL,
-SubRip subtitles, SVN commit messages, Swift, Systemd, Tcl, TeX, Texinfo, TOML, TSX, TypeScript, Vala, Verilog, VHDL, Vim,
-Windows batch files, X11-Basic, XML (with .csproj, .xaml and .vue), Xresources, YAML, Yum repositories, Zeek, Zig, Zsh.
+| Source | Languages and file types |
+| :-- | :-- |
+| **Blite's own** | C and C++, C#, Go, HTML, JSON, Makefile, Markdown, PHP, PowerShell, Python, shell scripts, TypeScript, Windows batch files, XML (with .csproj and .xaml) |
+| **GNU nano** 9.4 | Ada, Assembly, Autoconf, AWK, ChangeLog, CMake, CSS, email, Fortran, Groff, Guile (Scheme), Haskell, Java, JavaScript, Lua, man pages, nano help, nanorc, nftables, Objective-C, OCaml, patch and diff files, Perl, PO (translations), POV-Ray, RPM spec, Ruby, Rust, sources.list (apt), SQL, Tcl, TeX, Texinfo, YAML |
+| **[Galen Guyer's collection](https://github.com/galenguyer/nano-syntax-highlighting)** | Apache, AsciiDoc, Beancount, BibTeX, Brainfuck, Brewfile, C shell, Clojure, CoffeeScript, .conf files, Conky, Creole, CSV, Cython, D, Dockerfile, DOT (Graphviz), Ebuild (Gentoo), Elixir, .env, /etc/hosts, Expect*, F#, Fish, GDScript (Godot), Gemini, Genie, Git commit messages, Git configuration, Git rebase lists, GLSL, Gophermap, Groovy (Gradle), Haml, HCL (Terraform), i3, iCalendar, INI, .inputrc, Jade, jrnl, JSX, Julia, Keymap, Kickstart, Kotlin, Ledger, Lisp (with Emacs Lisp), M3U playlists, MoonScript, MPD configuration, Mutt*, Nginx, Nmap, PEG, Perl 6, pkg-config, PKGBUILD, Portage (Gentoo), Privoxy, Prolog, .properties files, Pug, Puppet, Rego (Open Policy Agent), reStructuredText, Salt*, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh |
+
+All of them are part of the executable. [SYNTAXES.md](SYNTAXES.md) has the notices of the authors of the last two groups.
 
 \* Chosen with F10, such as `syntax Salt`, because the file name is not enough (see [Syntax coloring](#syntax-coloring)).
 
@@ -86,6 +82,8 @@ page. Copy the executable to any folder.
     --theme NAME           color theme: brief (white on blue, the default),
                            dark (nano's colors), light, or mono (the terminal's own)
     --colors N             16 or 256 colors (default: from TERM; 256 on Windows)
+    --syntax-folder DIR    use the .nanorc files in this folder and those below it
+                           before the built-in syntaxes (off: none)
 
     Each of these also has a --no- form, such as --no-backups:
     --use-tabs             insert tab characters, not spaces (default on)
@@ -403,8 +401,13 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
   systemd, TOML, Vala, Verilog, VHDL, Vim, Zig, Git commit messages and many others. They are only used for files that the
   syntaxes above don't know. A few share their file name ending with another language, or have none, and must be chosen with F10:
   `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
-* **No files needed:** all of these are part of the executable. An installed nano's own files are not used; copy them to the folder below if you prefer
-them.
+* **No files needed:** all of these are part of the executable. An installed nano's own files are only used if you ask for them,
+  as below.
+* **A newer set of syntax files:** `--syntax-folder DIR`, or `syntax-folder = DIR` in the `[settings]` of your global `blite.cfg`,
+  reads all `.nanorc` files in a folder and the folders below it, such as the `syntax` folder of a newer nano (`/usr/share/nano`
+  on Linux) or a whole collection. They replace the built-in syntaxes of the same name and come before the others, so the colors
+  can be kept up to date without a new Blite. Go to routine keeps working. As in nano, the last syntax in the folder that fits a
+  file is used. `blite --check-syntax --syntax-folder DIR` tells whether Blite can use them all.
 * **Your own files:** files in `~/.config/blite/syntax/*.nanorc` (on Windows `%USERPROFILE%\.config\blite\syntax`, and also a
   `syntax` folder next to `blite.exe` or `%APPDATA%\blite\syntax`, where Blite 1.6 looked), take priority over everything else. To
   replace a built-in definition, give your file the same syntax name (e.g. `syntax csharp "\.cs$"`). `extendsyntax` is supported
