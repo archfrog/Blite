@@ -14,14 +14,14 @@ jobs:
       matrix:
         cc: [gcc, clang]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build (warnings are errors)
         run: make -j2 CC="${{ matrix.cc }} -Werror"
       - name: Smoke test
         run: |
           ./blite -v
           ./blite --check-syntax
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install pyte
@@ -40,10 +40,10 @@ jobs:
     name: Address and undefined-behavior sanitizers
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build with sanitizers
         run: make -j2 CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install pyte
@@ -63,8 +63,8 @@ jobs:
     name: Cross-compile release builds
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install zig
@@ -74,7 +74,7 @@ jobs:
           make release
           rm -f dist/*.pdb
           ls -l dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: blite-builds
           path: dist/
@@ -86,12 +86,12 @@ jobs:
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: blite-builds
           path: dist
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install pyte
@@ -107,8 +107,8 @@ jobs:
     needs: cross
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: blite-builds
           path: dist
@@ -128,8 +128,8 @@ jobs:
     if: ${{ !github.event.repository.private }}
     runs-on: windows-11-arm
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: blite-builds
           path: dist
