@@ -21,6 +21,6 @@
 9 D/config/blite/blite.cfg: ruler must be 1 to 9999 or off.  New file (unable to open eleven.txt).
 10 with a file: D/config/blite/blite.cfg: [startup] file notes/a.md must start with ~ or be a full path; unknown [startup] key file.  .blite.cfg: [startup] is only read from the global blite.cfg.  Startup file ~/missing.md not found.
 10 current: /tmp/t_settings/sub/b.txt | buffers: ['b.txt', 'todo.md', 'a.md', 'b.md']
-10 no session buffers, current: /tmp/t_settings_home/todo.md
+10 no session buffers, current: /tmp/t_settings_home/todo.md (Markdown)
 10 session paths: []
-10 alone: /tmp/t_settings_home/todo.md | Blite 1.7.0 — BRIEF 
+10 alone: /tmp/t_settings_home/todo.md (Markdown) | Blite 1.7.0 — BRIEF 

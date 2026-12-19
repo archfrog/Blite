@@ -41,9 +41,12 @@
 - Trailing spaces and tabs are always shown on a green background: in every syntax, nano's included, in files without a syntax,
   and with syntax coloring off (`-y`). It used to depend on the syntax file, and Markdown and many of nano's syntaxes had no such
   rule.
-- While a block is marked, the status line shows its size: characters for Alt+M and Alt+A blocks, lines for Alt+L blocks and
-  lines x columns for Alt+C blocks.
-- The window title shows the file's full path instead of the name it was opened by, followed by `*` if the buffer is modified;
+- The status line's fields have a new order, each followed by two spaces and without padding: `Ovr`, `Rec` or `Paused` while on,
+  the encoding, the line endings, `RO` or `RW`, `Size` while a block is marked, `Line`, and `Char` (before: `Col`).  The asterisk
+  for a modified buffer is now only in the window title.
+- While a block is marked, the status line shows its size in characters, and lines x characters for Alt+C blocks.
+- The window title shows the file's full path instead of the name it was opened by, followed by `*` if the buffer is modified
+  and the name of its syntax, as in `/home/me/TEST.md* (Markdown)`;
   a buffer without a file has no title instead of `[No file]`. A path too wide for the window keeps its first folder and the last
   ones that fit, with `…` in between.
 - Saving can remove trailing spaces and tabs: `-s`, or `strip-trailing = yes` in a `[settings]` section (off by default). Markdown

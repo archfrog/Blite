@@ -1,9 +1,9 @@
- Search completed.                                               UTF-8 LF RW  Line: 1     Col: 8 (1, 7)
+ Search completed.                                                 UTF-8  LF  RW  Line: 1  Char: 8 (1, 7)
 again (1, 11)
- Translation complete, 2 occurrences changed.                  * UTF-8 LF RW  Line: 2     Col: 15
+ Translation complete, 2 occurrences changed.                     UTF-8  LF  RW  Line: 2  Char: 15
 outlook incook
-cursor at (3, 3)  Search completed.                                             * UTF-8 LF RW  Line: 3     Col: 4
-Hi world, hi theren |                                                                * UTF-8 LF RW  Line: 3     Col: 20
+cursor at (3, 3)  Search completed.                                                 UTF-8  LF  RW  Line: 3  Char: 4
+Hi world, hi theren |                                                                   UTF-8  LF  RW  Line: 3  Char: 20
 ----- after translations cursor (3, 20)
 ══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 Today, she sells sea shells by the sea shore.
@@ -34,7 +34,7 @@ Hi world, hi thereng
 
 
 
-                                                               * UTF-8 LF RW  Line: 3     Col: 21
+                                                                  UTF-8  LF  RW  Line: 3  Char: 21
 ----- after column cut cursor (1, 0)
 ══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 y, she sells sea shells by the sea shore.
@@ -65,7 +65,7 @@ orld, hi thereng
 
 
 
- Block deleted to scrap.                                       * UTF-8 LF RW  Line: 1     Col: 1
+ Block deleted to scrap.                                           UTF-8  LF  RW  Line: 1  Char: 1
 ----- column paste at end of line 1 cursor (1, 45)
 ══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
 y, she sells sea shells by the sea shore.Toda
@@ -96,7 +96,7 @@ orld, hi thereng                         Hi w
 
 
 
- Scrap inserted.                                               * UTF-8 LF RW  Line: 1     Col: 46
+ Scrap inserted.                                                  UTF-8  LF  RW  Line: 1  Char: 46
 exit prompt: 1 buffer has not been saved. Exit [ynw]?
 exited True
 'y, she sells sea shells by the sea shore.Toda\nook incook\t\t\t\t outl\norld, hi thereng\t\t\t Hi w\n'

@@ -48,25 +48,25 @@ int status_bar_has_message(const StatusBar *status)
     return status->message[0] != '\0';
 }
 
-/* "UTF-8", "UTF-8 BOM" or "Latin-1", then "LF", "CRLF" or "CR", then "RO" (read-only) or "RW". */
-static void append_file_format(const Document *document, StringBuilder *output)
+/* Appends a field and the two spaces that follow every field. */
+static void append_field(StringBuilder *output, const char *text)
+{
+    sb_append(output, text);
+    sb_append(output, "  ");
+}
+
+static const char *encoding_name(const Document *document)
 {
     if (document_is_latin1(document))
     {
-        sb_append(output, "Latin-1");
+        return "Latin-1";
     }
-    else
-    {
-        sb_append(output, document_has_byte_order_mark(document) ? "UTF-8 BOM" : "UTF-8");
-    }
-    sb_append_char(output, ' ');
-    sb_append(output, line_ending_name(document_line_ending(document)));
-    sb_append(output, document_is_read_only(document) ? " RO" : " RW");
+    return document_has_byte_order_mark(document) ? "UTF-8 BOM" : "UTF-8";
 }
 
 /*
- * The size of the marked block, if there is one, followed by two spaces: "lines x columns" for a column block, "N lines"
- * for a line block, "N chars" for the others. Nothing if nothing is marked.
+ * The size of the marked block, if there is one: "Size: lines x characters" for a column block, "Size: characters" for the
+ * others. Nothing if nothing is marked.
  */
 static void append_block_size(const EditorWindow *window, StringBuilder *output)
 {
@@ -75,21 +75,33 @@ static void append_block_size(const EditorWindow *window, StringBuilder *output)
     {
         return;
     }
-    int lines = marked_block_last_line(&block) - marked_block_first_line(&block) + 1;
     if (block.kind == MARK_COLUMN)
     {
-        sb_append_format(output, "%d x %d", lines, block.last_column - block.first_column + 1);
+        int lines = marked_block_last_line(&block) - marked_block_first_line(&block) + 1;
+        sb_append_format(output, "Size: %d x %d  ", lines, block.last_column - block.first_column + 1);
+        return;
     }
-    else if (block.kind == MARK_LINE)
+    sb_append_format(output, "Size: %lld  ", marked_block_character_count(&block, window->document));
+}
+
+/* The fields on the right, in order; see status_bar.h. */
+static void append_fields(const EditorWindow *window, int insert_mode, const KeystrokeRecorder *recorder, StringBuilder *output)
+{
+    const Document *document = window->document;
+    if (!insert_mode)
     {
-        sb_append_format(output, "%d %s", lines, lines == 1 ? "line" : "lines");
+        append_field(output, "Ovr");
     }
-    else
+    if (recorder->is_recording)
     {
-        long long count = marked_block_character_count(&block, window->document);
-        sb_append_format(output, "%lld %s", count, count == 1 ? "char" : "chars");
+        append_field(output, recorder->is_paused ? "Paused" : "Rec");
     }
-    sb_append(output, "  ");
+    append_field(output, encoding_name(document));
+    append_field(output, line_ending_name(document_line_ending(document)));
+    append_field(output, document_is_read_only(document) ? "RO" : "RW");
+    append_block_size(window, output);
+    sb_append_format(output, "Line: %d  ", window->cursor_line + 1);
+    sb_append_format(output, "Char: %d  ", window->cursor_column + 1);
 }
 
 void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow *window, int insert_mode,
@@ -100,29 +112,7 @@ void status_bar_draw(const StatusBar *status, Screen *screen, const EditorWindow
     screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
     StringBuilder right;
     sb_init(&right);
-    int flags = 0;
-    if (!insert_mode)
-    {
-        sb_append(&right, "Ovr");
-        flags++;
-    }
-    if (recorder->is_recording)
-    {
-        if (flags > 0)
-        {
-            sb_append_char(&right, ' ');
-        }
-        sb_append(&right, recorder->is_paused ? "Paused" : "Rec");
-    }
-    if (flags > 0 || recorder->is_recording)
-    {
-        sb_append_char(&right, ' ');
-    }
-    sb_append_char(&right, ' ');
-    append_block_size(window, &right);
-    sb_append(&right, document_is_modified(window->document) ? "* " : "  ");
-    append_file_format(window->document, &right);
-    sb_append_format(&right, "  Line: %-5d Col: %-4d ", window->cursor_line + 1, window->cursor_column + 1);
+    append_fields(window, insert_mode, recorder, &right);
     int right_width = display_width_of_text(sb_text(&right));
     if (right_width < width)
     {

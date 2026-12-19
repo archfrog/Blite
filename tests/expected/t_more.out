@@ -4,17 +4,17 @@ repeat -> (3, 0)
 paste: ['  pasted', '    more', '', '']
 C-k: 'å line one'
 M-Bksp: 'line one'
-EEE (5, 8) -8 CRLF RW  Line: 5     Col: 9
+EEE (5, 8) -8  CRLF  RW  Line: 5  Char: 9
 HHH (1, 0)
 b'line one\r\n>    indented: \xe6\x97\xa5\xe6\x9c\xac\r\n>    nextthird\r\n  pasted\r\n    more\r\n'
 b'caf\xe9 latin1!\n'
- File: /tmp/t5/l1.txt  (1 lines, LF, Latin-1, syntax: default)
+ File: /tmp/t5/l1.txt  (1 lines, LF, Latin-1, syntax: default)  Latin-1  LF  RW  Line: 1  Char: 13
      ║   End  / End End  / End End End       Line end / end of window / end of buffer        ║
 complete: File: u.txt
 exit True
 ruler: [('(', 'bcbcbc', '0000af'), ('v', '5fff5f', '0000d7'), ('o', '5fff5f', '0000af')] [(' ', 'bcbcbc', '0000d7')]
 ruler+block: [('v', '00005f', 'afd7d7')] [(' ', '00005f', 'afd7d7')] [(' ', 'bcbcbc', '0000d7')]
- Ruler at column 20.     UTF-8 [('v', '5fff5f', '0000af'), ('o', '00afaf', '0000d7')]
- No ruler.               UTF-8 [('o', '00afaf', '0000af')]
+ Ruler at column 20.      UTF- [('v', '5fff5f', '0000af'), ('o', '00afaf', '0000d7')]
+ No ruler.                UTF- [('o', '00afaf', '0000af')]
 exit True
 blite: -r needs a column number from 1 to 9999 (0: no ruler)

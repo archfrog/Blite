@@ -129,12 +129,15 @@ Alt+H help text and README.md with it.
 
 ## Decisions already made (don't undo without asking)
 
-- **Status line**, right side: mode flags (`Ovr`, `Rec`/`Paused`), then the marked block's size if any (`12 chars`, `3 lines`,
-  `3 x 10`), then `*` if the buffer is modified (a fixed two-column slot so nothing shifts), then the encoding (`UTF-8`,
-  `UTF-8 BOM` or `Latin-1`) and line endings (`LF`/`CRLF`/`CR`), then `RO`/`RW`, then `Line:` and
-  `Col:`. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until input instead of waking every minute. Don't bring either back.
-- **Window title:** the file's full path (`file_names_shorten` puts `…` for middle folders when it is too wide), then `*` if
-  modified; nothing for a buffer without a file.
+- **Status line:** messages on the left, fields on the right, every field followed by two spaces and none padded to a fixed width,
+  in this order: `Ovr`, then `Rec`/`Paused` (only while on), the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`), the line endings
+  (`LF`/`CRLF`/`CR`), `RO`/`RW`, `Size:` (only while a block is marked: `lines x chars` for Alt+C, the total number of characters
+  for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a modified buffer: that is in the window title. There is
+  **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until input instead of waking every
+  minute. Don't bring either back.
+- **Window title:** the file's full path, then `*` if modified, then the syntax: `/home/me/TEST.md* (Markdown)` (names in
+  `syntax_title.c`; nothing for nano's `default` syntax or with coloring off). When it is too wide the syntax goes first, then
+  `file_names_shorten` puts `…` for middle folders. No path for a buffer without a file.
 - **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
   every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default, `-s` toggles it,
   `strip-trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or extension), where they mean

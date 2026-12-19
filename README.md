@@ -265,7 +265,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `editing/` | `marked_block`, `scrap`, `bookmark_table`, `keymap` |
 | `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
 | `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
-| `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
+| `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `syntax_title`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
 | `dialogs/` | `prompter`, `popup_list`, `file_name_completer`, `help_text` |
 | `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
 | `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark` |
@@ -338,12 +338,14 @@ Spaces and tabs at the ends of lines are always shown on a green background, als
 `strip-trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
 
-Each window's top border shows the full path of its file, followed by `*` when the buffer is modified (a buffer without a file
-shows no path). A path too long for the window keeps its first folder and as many of the last ones as fit, with `…` for the rest:
+Each window's top border shows the full path of its file, followed by `*` when the buffer is modified and the name of its syntax:
+`/home/me/TEST.md* (Markdown)`. A buffer without a file shows no path. A window too narrow for all of it leaves out the syntax; a
+path that is still too long keeps its first folder and as many of the last ones as fit, with `…` for the rest:
 `/home/…/src/main.c`.
 
-Next to the cursor position, the status line shows an asterisk when the current buffer is modified, its encoding (`UTF-8`,
-`UTF-8 BOM` or `Latin-1`) and its line endings (`LF`, `CRLF` or `CR`). F10 `line_ending lf`, `line_ending crlf` or
+The status line shows messages on the left and these fields on the right: `Ovr` in overstrike mode, `Rec` or `Paused` while
+recording keystrokes, the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`), the line endings (`LF`, `CRLF` or `CR`), `RO` or `RW`, the
+size of the marked block if there is one, and the cursor's position, `Line` and `Char`. F10 `line_ending lf`, `line_ending crlf` or
 `line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).
 
 **Read-only buffers** show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still
@@ -351,8 +353,8 @@ move, search, mark and copy, and write a marked block to a file. `--readonly` op
 (not the session's buffers), and a file you may not write opens read-only by itself. F10 `read_only off` makes the current buffer
 writable and `read_only on` makes it read-only; a modified buffer must be saved first.
 
-While a block is marked, the status line also shows its size: the number of characters for an Alt+M or Alt+A block (a line ending
-counts as one), the number of lines for an Alt+L block, and lines x columns for an Alt+C block (`5 x 12`).
+While a block is marked, `Size` is its number of characters, a line ending counting as one (`Size: 240`), and for an Alt+C block
+lines x characters (`Size: 5 x 12`).
 
 ## Cursor
 

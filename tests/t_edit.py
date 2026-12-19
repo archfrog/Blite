@@ -59,17 +59,17 @@ def block_size(keys):
     status = e.status()
     e.close()
     return status
-assert ' 1 char  ' in block_size(['right', alt('m')])
-assert ' 4 chars  ' in block_size(['right', alt('m'), 'right', 'right', 'right'])
-assert ' 3 chars  ' in block_size(['right', alt('a'), 'right', 'right', 'right'])
-assert ' 6 chars  ' in block_size(['right', alt('a'), 'down', 'home'])
-assert ' 5 chars  ' in block_size(['right', 'right', alt('m'), 'end'])
-assert ' 1 line  ' in block_size([alt('l')])
-assert ' 3 lines  ' in block_size([alt('l'), 'down', 'down'])
-assert ' 2 x 3  ' in block_size([alt('c'), 'right', 'right', 'down'])
-assert ' 3 x 1  ' in block_size(['down', 'down', alt('c'), 'up', 'up'])
-assert 'Ovr  2 chars    UTF-8 LF RW  Line: 1 ' in block_size([alt('i'), alt('m'), 'right'])
-status = block_size([alt('m'), 'right', alt('m')]); assert 'char' not in status, status
+assert ' Size: 1  Line' in block_size(['right', alt('m')])
+assert ' Size: 4  Line' in block_size(['right', alt('m'), 'right', 'right', 'right'])
+assert ' Size: 3  Line' in block_size(['right', alt('a'), 'right', 'right', 'right'])
+assert ' Size: 6  Line' in block_size(['right', alt('a'), 'down', 'home'])
+assert ' Size: 5  Line' in block_size(['right', 'right', alt('m'), 'end'])
+assert ' Size: 7  Line' in block_size([alt('l')])
+assert ' Size: 19  Line' in block_size([alt('l'), 'down', 'down'])
+assert ' Size: 2 x 3  Line' in block_size([alt('c'), 'right', 'right', 'down'])
+assert ' Size: 3 x 1  Line' in block_size(['down', 'down', alt('c'), 'up', 'up'])
+assert '  Ovr  UTF-8  LF  RW  Size: 2  Line: 1  Char: 2' in block_size([alt('i'), alt('m'), 'right'])
+status = block_size([alt('m'), 'right', alt('m')]); assert 'Size' not in status, status
 print("ok block size")
 
 # Trailing whitespace: always shown on a green background (every syntax, nano's default, -y); removed when saving only with -s
@@ -113,8 +113,8 @@ os.remove(d+'/.blite.cfg')
 # Undo after saving brings the whitespace back into the buffer, which is then modified.
 open(d+'/u.c','w').write('int x;  \n')
 e = Ed(['-b', '-s', 'u.c'], cwd=d)
-e.send(alt('w')); assert e.line(1) == 'int x;' and '* UTF-8' not in e.status(), (e.line(1), e.status())
-e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and '* UTF-8' in e.status(), e.status()
+e.send(alt('w')); assert e.line(1) == 'int x;' and '*' not in e.line(0), (e.line(1), e.line(0))
+e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and 'u.c* (C)' in e.line(0), e.line(0)
 e.close()
 assert open(d+'/u.c').read() == 'int x;\n'
 print("ok trailing whitespace")
@@ -129,8 +129,8 @@ def title(cols, keys=[], args=['main.c'], cwd=deep):
     text = e.screen.display[0].strip('═ ')
     e.close()
     return text
-assert title(100) == '/tmp/t2/deep/folder/with/many/levels/main.c', title(100)
-assert title(100, keys=['end', 'x']) == '/tmp/t2/deep/folder/with/many/levels/main.c*'
+assert title(100) == '/tmp/t2/deep/folder/with/many/levels/main.c (C)', title(100)
+assert title(100, keys=['end', 'x']) == '/tmp/t2/deep/folder/with/many/levels/main.c* (C)'
 assert title(36) == '/tmp/…/with/many/levels/main.c', title(36)
 assert title(30) == '/tmp/…/many/levels/main.c', title(30)
 assert title(26) == '/tmp/…/levels/main.c', title(26)
@@ -139,6 +139,12 @@ assert title(11) == '…main.c', title(11)
 assert title(9) == '…in.c', title(9)
 assert title(40, args=[]) == '', title(40, args=[])  # no file
 assert title(40, args=[], keys=['x']) == '*', title(40, args=[], keys=['x'])
+assert title(51) == '/tmp/t2/deep/folder/with/many/levels/main.c (C)', title(51)  # just room for the syntax
+assert title(50) == '/tmp/t2/deep/folder/with/many/levels/main.c', title(50)
+for name, syntax in {'T.md': ' (Markdown)', 'T.cs': ' (C#)', 'T.py': ' (Python)', 'T.sh': ' (Shell)', 'T.txt': ''}.items():
+    open(d + '/' + name, 'w').write('x\n')
+    assert title(100, args=[name], cwd=d) == d + '/' + name + syntax, title(100, args=[name], cwd=d)
+assert title(100, args=['-y', 'T.md'], cwd=d) == d + '/T.md'  # coloring off
 print("ok window title")
 
 # Line endings: a file with CRs and no LF has CR line ends; all kinds are written back as they were.
@@ -152,12 +158,12 @@ def line_endings(data, keys=[]):
     return lines, status, open(d+'/e.txt','rb').read()
 def f10(command): return ['\x1b[21~', command, 'enter']
 lines, status, written = line_endings(b'one\rtwo\r')
-assert lines == ['one', 'two'] and ' CR RW  Line:' in status and written == b'one\rtwo\r', (lines, status, written)
+assert lines == ['one', 'two'] and '  CR  RW  Line:' in status and written == b'one\rtwo\r', (lines, status, written)
 assert line_endings(b'one\rtwo', keys=['X'])[2] == b'Xone\rtwo'  # no final line end
 assert line_endings(b'caf\xe9\r\r', keys=['X'])[2] == b'Xcaf\xe9\r\r'  # Latin-1, an empty last line
 for data in (b'one\rtwo\n', b'one\r\ntwo\r\n', b'a\rb\r\nc\r\n', b''):  # stray CRs stay characters
     lines, status, written = line_endings(data)
-    assert written == data and ' CR RW  Line:' not in status, (data, status, written)
+    assert written == data and '  CR  RW  Line:' not in status, (data, status, written)
 for name, ending in (('lf', b'\n'), ('crlf', b'\r\n'), ('CR', b'\r')):
     lines, status, written = line_endings(b'one\rtwo\r', keys=f10('line_ending ' + name))
     assert 'Line endings: ' + name.upper() + '.' in status and written == b'one' + ending + b'two' + ending, (status, written)
@@ -235,7 +241,7 @@ for what, keys in {'block delete': ['del'], 'block cut': ['kp-'], 'indent': ['ta
     e.send(alt('l'))
 for command in ('toupper', 'line_ending crlf', 'crlf on'):
     e.send('cpgup', 'f10'); e.type(command + '\r')
-    assert 'Buffer is read-only.' in e.screen.display[-1] and ' LF' in e.screen.display[-1], (command, e.screen.display[-1])
+    assert 'Buffer is read-only.' in e.screen.display[-1] and '  LF  ' in e.screen.display[-1], (command, e.screen.display[-1])
     unchanged(command)
 e.send('cpgup', 'f5'); e.type('gamma\r'); assert e.cursor()[0] == 2, e.cursor()  # searching works
 e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]  # a file that does not exist yet is to be written
@@ -250,3 +256,25 @@ e = Ed(['-b','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.screen.displa
 e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]
 e.close(); os.chmod(d+'/ro.txt', 0o644)
 print("ok read-only buffers")
+
+# The status line's fields: in a fixed order, each followed by exactly two spaces and none padded.
+open(d+'/long.txt','w').write('some text here\n' * 12345)
+open(d+'/latin.txt','wb').write(b'caf\xe9\r\nx\r\n')
+open(d+'/bom.txt','wb').write(b'\xef\xbb\xbfabc\rdef\r')
+for expected, args, keys in [
+        ('UTF-8  LF  RW  Line: 1  Char: 1  ', ['long.txt'], []),
+        ('UTF-8  LF  RW  Line: 12345  Char: 15  ', ['long.txt'], ['cpgdn', 'end']),
+        ('Ovr  UTF-8  LF  RW  Line: 1  Char: 1  ', ['long.txt'], [alt('i')]),
+        ('Rec  UTF-8  LF  RW  Line: 1  Char: 1  ', ['long.txt'], ['f7']),
+        ('Ovr  Paused  UTF-8  LF  RW  Line: 1  Char: 1  ', ['long.txt'], [alt('i'), 'f7', 'sf7']),
+        ('UTF-8  LF  RW  Size: 30  Line: 2  Char: 1  ', ['long.txt'], [alt('l'), 'down']),
+        ('UTF-8  LF  RW  Size: 2 x 2  Line: 2  Char: 2  ', ['long.txt'], [alt('c'), 'down', 'right']),
+        ('UTF-8  LF  RW  Line: 1  Char: 2  ', ['long.txt'], ['x']),
+        ('Latin-1  CRLF  RO  Line: 1  Char: 1  ', ['--readonly', 'latin.txt'], []),
+        ('UTF-8 BOM  CR  RW  Size: 1  Line: 1  Char: 1  ', ['bom.txt'], [alt('m')])]:
+    e = Ed(['-b'] + args, cwd=d)
+    e.send(*keys)
+    row = e.screen.display[-1]
+    e.close()
+    assert row.endswith('  ' + expected), (expected, row)
+print("ok status line fields")

@@ -101,14 +101,16 @@ int marked_block_contains_character(const MarkedBlock *block, int line, int inde
 
 long long marked_block_character_count(const MarkedBlock *block, const Document *document)
 {
+    /* A line block is copied and written with the ending of its last line too. */
+    int last_ending = block->kind == MARK_LINE ? 1 : 0;
     if (block->start.line == block->end.line)
     {
-        return block->end.index - block->start.index;
+        return block->end.index - block->start.index + last_ending;
     }
     long long count = document_line(document, block->start.line)->length - block->start.index + 1;
     for (int line = block->start.line + 1; line < block->end.line; line++)
     {
         count += document_line(document, line)->length + 1;
     }
-    return count + block->end.index;
+    return count + block->end.index + last_ending;
 }

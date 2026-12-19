@@ -1,17 +1,38 @@
 #include "window_painter.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "characters/display_width.h"
 #include "color_attributes.h"
 #include "core/file_names.h"
 #include "editing/marked_block.h"
 #include "editor_renderer.h"
+#include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "highlighting/syntax_highlighter.h"
+#include "highlighting/syntax_title.h"
+
+/* " (Markdown)": the syntax that colors the document, malloc'd; "" if there is none, or only the one for unknown files. */
+static char *syntax_suffix(const Editor *editor, Document *document)
+{
+    const char *name = syntax_highlighter_name_for(editor->highlighter, document);
+    if (strcmp(name, "none") == 0 || strcmp(name, "default") == 0)
+    {
+        return mem_strdup("");
+    }
+    char *title = syntax_title(name);
+    StringBuilder suffix;
+    sb_init(&suffix);
+    sb_append_format(&suffix, " (%s)", title);
+    free(title);
+    return sb_take(&suffix);
+}
 
 /*
- * The top border, with the full path of the window's file in the middle (shortened to fit, see file_names_shorten) and "*" after
- * it if the buffer is modified. A buffer without a file shows no path.
+ * The top border, with the full path of the window's file in the middle, "*" after it if the buffer is modified, and the name of
+ * its syntax. If the window is too narrow, the syntax is left out first and then the path is shortened (see file_names_shorten).
+ * A buffer without a file shows only the asterisk.
  */
 static void paint_title(Editor *editor, EditorWindow *window, int is_current)
 {
@@ -26,17 +47,18 @@ static void paint_title(Editor *editor, EditorWindow *window, int is_current)
         return;
     }
     /* Room for the path: the window's width less a space on each side, the asterisk and a border character on each side. */
-    char *shortened = file_names_shorten(path, window->width - 4 - (modified ? 1 : 0));
+    int room = window->width - 4 - (modified ? 1 : 0);
+    char *suffix = path[0] != '\0' ? syntax_suffix(editor, document) : mem_strdup("");
+    if (display_width_of_text(path) + display_width_of_text(suffix) > room)
+    {
+        suffix[0] = '\0';
+    }
+    char *shortened = file_names_shorten(path, room);
     StringBuilder label;
     sb_init(&label);
-    sb_append_char(&label, ' ');
-    sb_append(&label, shortened);
-    if (modified)
-    {
-        sb_append_char(&label, '*');
-    }
-    sb_append_char(&label, ' ');
+    sb_append_format(&label, " %s%s%s ", shortened, modified ? "*" : "", suffix);
     free(shortened);
+    free(suffix);
     int width = display_width_of_text(sb_text(&label));
     int x = window->x + (window->width - width) / 2;
     if (x < window->x)
