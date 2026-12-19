@@ -45,6 +45,29 @@ e.send('f10'); e.type('ruler 20\r'); print(e.status()[:30], cells(1, (9, 19)))
 e.send('f10'); e.type('ruler off\r'); print(e.status()[:30], cells(1, (19,)))
 e.send(alt('x')); print('exit', e.wait_exit())
 e = Ed(['--ruler','x','--no-restore'], cwd=d); e.pump(0.4); print(e.line(0))
+# C# keywords in three colors, all different from each other and from types, numbers, strings, comments and plain text, at 16 and 256
+# colors; not inside strings, comments or longer words. Each line is followed by a mask: one letter per kind of color.
+csharp = [
+    ('public static int N { get; }',              'dddddd dddddd ttt . . ddd. .'),
+    ('if (a is null) return new T();',            'ss .. ee llll. ssssss eee ....'),
+    ('var q = from x in y where x > 1 select x;', 'ttt . . eeee . ss . eeeee . . l eeeeee ..'),
+    ('s = "public new if"; // public new if',     '. . +++++++++++++++. ################'),
+    ('newest = publicity;',                       '...... . ..........'),
+]
+assert all(len(text) == len(mask) for text, mask in csharp)
+open(d+'/k.cs','w').write(''.join(text + '\n' for text, mask in csharp))
+for options in (['--colors','16'], ['--colors','256'], ['--colors','16','--theme','dark'], ['--colors','256','--theme','dark'],
+                ['--colors','256','--theme','light']):
+    e = Ed(options + ['--no-restore','k.cs'], cwd=d, cols=60, rows=12); e.pump(0.4)
+    kinds = {}
+    for y, (text, mask) in enumerate(csharp):
+        for x, (character, kind) in enumerate(zip(text, mask)):
+            if character != ' ' and kind != ' ':
+                cell = e.screen.buffer[y + 1][x]; kinds.setdefault(kind, set()).add((cell.fg, cell.bold))
+    assert all(len(colors) == 1 for colors in kinds.values()), (options, kinds)
+    assert len(set.union(*kinds.values())) == len(kinds) == 8, (options, kinds)
+    e.close()
+
 # Python strings: only the strings are colored as such, not the text between two of them. Each line is followed by a mask with "s"
 # under the characters of strings.
 python = [

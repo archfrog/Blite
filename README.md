@@ -375,7 +375,9 @@ Files are colored according to nano-style syntax definitions (`.nanorc`).
 
 * **Built in** (identical on Windows and Linux): C#, PHP, C/C++, Go, Python, shell, Makefile, Markdown, JSON, XML/HTML (including
   .csproj, .xaml, .config), Windows batch files and PowerShell. These use white keywords, green types, yellow strings, magenta
-  numbers, cyan comments and red preprocessor lines and attributes (shown in each theme's own shades). In C#, PHP, C/C++, Go,
+  numbers, cyan comments and red preprocessor lines and attributes (shown in each theme's own shades). C# has three colors of
+  keywords: white for statements (`if`, `return`), light blue for declarations (`public`, `static`, `using`) and golden brown for
+  operators and queries (`new`, `is`, `from`, `where`). In C#, PHP, C/C++, Go,
   Python and PowerShell, `//` or `#` inside a string is not mistaken for a comment.
 * **PHP** covers PHP 8: attributes (`#[...]`), `match`, enums, readonly, named arguments, heredoc/nowdoc strings, `//`, `#` and
   `/* */` comments, and variables in their own color. Ctrl+G lists classes, interfaces, traits, enums, functions and methods.

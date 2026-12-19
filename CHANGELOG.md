@@ -80,6 +80,8 @@
 - A file that holds only a single line ending is saved as it was, no longer as an empty file.
 - Files with CR line endings (classic Mac OS) are read and written as such instead of showing as one long line; the status line
   and Alt+F say `CR`. F10 `line_ending [lf|crlf|cr]` shows or changes a buffer's line endings.
+- C#: keywords have three colors instead of one: white for statements, light blue for declarations such as `public` and `static`,
+  and golden brown for operators and queries such as `new` and `from`.
 
 ## Blite 1.6.1 (2026.12.12) C99
 - The status line shows an asterisk when the current buffer is modified, so it is visible even with window borders turned off
