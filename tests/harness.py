@@ -35,9 +35,20 @@ class Ed:
             e['BLITE_FLAGS'] = (options + ' ' + e['BLITE_FLAGS']).strip()
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)
         self.pid, self.fd = pid, fd
+        self.ended = False
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
         os.kill(pid, signal.SIGWINCH)
         self.pump(0.4)
+        self.wait_first_screen()
+
+    def wait_first_screen(self, t=10):
+        """Waits until Blite has drawn its first screen, however slow the machine is; returns at once if Blite has ended."""
+        end = time.time() + t
+        while not self.status() and not self.ended:
+            assert time.time() < end, 'Blite has not drawn its screen after %d seconds' % t
+            self.pump(0.05)
+            if self.status():
+                self.pump(0.4)
 
     def pump(self, t=0.15):
         end = time.time() + t
@@ -49,8 +60,10 @@ class Ed:
             try:
                 data = os.read(self.fd, 65536)
             except OSError:
+                data = b''
+            if not data:
+                self.ended = True
                 break
-            if not data: break
             self.stream.feed(data)
 
     def send(self, *keys, wait=0.12):
