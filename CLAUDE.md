@@ -66,7 +66,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-three `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty-four `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -168,8 +168,12 @@ Alt+H help text and README.md with it.
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
   only goes there (and in the help text and README.md).
 - **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip_empty_lines`): off by
-  default, never in diff/patch files, but also in Markdown. Pasting columns into the last line adds one for the cursor, on
-  purpose.
+  default, never in diff/patch files, but also in Markdown.
+- **Lines below the end of the file** (as in BRIEF): Down goes on below the end, PgDn one page below it. They are empty lines
+  that only the cursor uses: `document_line` gives an empty line there, and inserting there (`document_insert`) first adds the
+  lines up to it, in the same undo step, without an empty line after pasted lines. Enter only moves down there; the keys that
+  delete do nothing. Search and blocks treat a place below the end as the end of the last line (`editor_window_cursor_in_text`,
+  `marked_block_of`). `EDITOR_WINDOW_LINES_BELOW_END` limits it. Pasting columns adds no line for the cursor anymore.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

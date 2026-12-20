@@ -29,14 +29,15 @@ os.remove(d+'/.blite.cfg')
 # Lines added in a file whose last line has no ending: the line before the empty ones keeps the ending it got, and only that.
 assert saved('l.txt', b'a', args=EMPTY, keys=['end', 'enter', 'enter', 'enter', alt('w')]) == b'a\n'
 assert saved('l.txt', b'a', args=EMPTY, keys=['end', 'enter', alt('w')]) == b'a\n'
-# The cursor moves up to the last line, in every window; undo brings the lines back, and redo removes them again.
+# The current window's cursor stays where it was, now below the end; another window's follows the removed lines up to the last
+# line. Undo brings the lines back, and redo removes them again.
 open(d+'/v.txt','w').write('one\ntwo\n\n\n\n')
 e = Ed(['--no-backups', 'v.txt'] + EMPTY, cwd=d, cols=100, rows=24)
 e.send('cpgdn'); assert 'Line: 5' in e.status(), e.status(); e.send('f3', 'down', 'cpgdn', alt('w')); e.wait_status('Write successful.')
-assert 'Line: 2  ' in e.status(), e.status(); e.send('f1', 'up'); assert 'Line: 2  ' in e.status(), e.status()
+assert 'Line: 5  ' in e.status(), e.status(); e.send('f1', 'up'); assert 'Line: 2  ' in e.status(), e.status()
 e.send('kp*', 'cpgdn'); assert 'Line: 5  ' in e.status() and 'v.txt*' in e.line(0), (e.status(), e.line(0))
 e.send(ctrl('u'), 'cpgdn'); assert 'Line: 2  ' in e.status() and 'v.txt*' not in e.line(0), (e.status(), e.line(0)); e.close()
 assert open(d+'/v.txt').read() == 'one\ntwo\n'
-# Pasting columns into the last line adds an empty one for the cursor, which is gone after saving.
+# Pasting columns into the last line adds no empty line: the cursor goes below the end, where nothing is added.
 assert saved('l.txt', b'xy\n12\n', args=EMPTY, keys=[alt('c'), 'kp+', 'down', 'ins', alt('w')]) == b'xy\nx12\n'
 print("ok empty last lines")

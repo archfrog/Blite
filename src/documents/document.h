@@ -30,6 +30,10 @@ Document *document_new(DocumentHost *host, int tab_width, int use_tabs);
 void document_free(Document *self);
 
 int document_line_count(const Document *self);
+/*
+ * Line `index`. The lines below the end (index >= document_line_count) are empty and can't be changed: the cursor can be there, as
+ * in BRIEF, and inserting there (document_insert) first adds the lines up to it. Deleting there deletes nothing.
+ */
 const IntList *document_line(const Document *self, int index);
 /* All lines (count = document_line_count). */
 const IntList *document_lines(const Document *self);

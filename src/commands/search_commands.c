@@ -160,7 +160,7 @@ static void search(SearchCommands *self, int backward, int again)
     }
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
-    TextPosition from = text_position(window->cursor_line, editor_window_cursor_index(window));
+    TextPosition from = editor_window_cursor_in_text(window);
     const Mark *mark = document_mark(document);
     /* Only a locked block has been searched before; in another one, the cursor is at its end. */
     int goes_on = again && (mark == NULL || mark->is_locked);

@@ -306,13 +306,6 @@ static void paste_lines(Editor *editor, const Scrap *scrap)
     window->cursor_line += scrap->lines.length;
 }
 
-static void append_line(Document *document)
-{
-    int last = document_line_count(document) - 1;
-    int newline = '\n';
-    document_insert_at(document, last, document_line(document, last)->length, &newline, 1);
-}
-
 static void paste_columns(Editor *editor, const Scrap *scrap)
 {
     EditorWindow *window = command_window(editor);
@@ -320,11 +313,7 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
     int column = window->cursor_column;
     for (int k = 0; k < scrap->lines.length; k++)
     {
-        int line = window->cursor_line + k;
-        if (line >= document_line_count(document))
-        {
-            append_line(document);
-        }
+        int line = window->cursor_line + k; /* below the end, inserting adds the lines up to it (see document_line) */
         const IntList *piece = &scrap->lines.data[k];
         if (column >= document_line_width(document, line))
         {
@@ -345,13 +334,11 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
         int index = document_prepare_insert(document, line, column);
         document_insert_at(document, line, index, piece->data, piece->length);
     }
-    /* As in BRIEF, the cursor goes below the pasted text, so that pasting again (or Ctrl+R) continues down the same column. */
-    int below = window->cursor_line + scrap->lines.length;
-    if (below >= document_line_count(document))
-    {
-        append_line(document);
-    }
-    window->cursor_line = below;
+    /*
+     * As in BRIEF, the cursor goes below the pasted text, so that pasting again (or Ctrl+R) continues down the same column; below
+     * the end of the document too, where that line is there for the cursor without being added.
+     */
+    window->cursor_line = clamp(window->cursor_line + scrap->lines.length, 0, editor_window_last_cursor_line(window));
     document_set_cursor_after_changes(document, editor_window_cursor(window));
 }
 

@@ -205,7 +205,7 @@ void translate_session_run(Editor *editor, const CompiledPattern *pattern, const
     session.window = editor_current_window(editor);
     session.document = session.window->document;
     session.original_cursor = editor_window_cursor(session.window);
-    session.position = text_position(session.window->cursor_line, editor_window_cursor_index(session.window));
+    session.position = editor_window_cursor_in_text(session.window);
     session.has_bounds = 0;
     session.line = 0;
     session.lines_below = 0;

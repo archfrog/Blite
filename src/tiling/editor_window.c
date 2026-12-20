@@ -32,6 +32,26 @@ CursorPosition editor_window_cursor(const EditorWindow *self)
     return cursor_position(self->cursor_line, self->cursor_column);
 }
 
+int editor_window_is_below_end(const EditorWindow *self)
+{
+    return self->cursor_line >= document_line_count(self->document);
+}
+
+TextPosition editor_window_cursor_in_text(const EditorWindow *self)
+{
+    if (editor_window_is_below_end(self))
+    {
+        int last = document_line_count(self->document) - 1;
+        return text_position(last, document_line(self->document, last)->length);
+    }
+    return text_position(self->cursor_line, editor_window_cursor_index(self));
+}
+
+int editor_window_last_cursor_line(const EditorWindow *self)
+{
+    return document_line_count(self->document) - 1 + EDITOR_WINDOW_LINES_BELOW_END;
+}
+
 int editor_window_contains(const EditorWindow *self, int x, int y)
 {
     return x >= self->x && x < self->x + self->width && y >= self->y && y < self->y + self->height;
@@ -39,7 +59,7 @@ int editor_window_contains(const EditorWindow *self, int x, int y)
 
 void editor_window_move_to(EditorWindow *self, TextPosition position)
 {
-    self->cursor_line = clamp(position.line, 0, document_line_count(self->document) - 1);
+    self->cursor_line = clamp(position.line, 0, editor_window_last_cursor_line(self));
     self->cursor_column = document_column_of(self->document, self->cursor_line, position.index);
 }
 
@@ -56,9 +76,9 @@ void editor_window_move_cursor(EditorWindow *self, CursorPosition position)
 
 void editor_window_clamp_to_document(EditorWindow *self)
 {
-    if (self->cursor_line >= document_line_count(self->document))
+    if (self->cursor_line > editor_window_last_cursor_line(self))
     {
-        self->cursor_line = document_line_count(self->document) - 1;
+        self->cursor_line = editor_window_last_cursor_line(self);
     }
     if (self->cursor_line < 0)
     {

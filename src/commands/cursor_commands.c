@@ -77,7 +77,8 @@ void cursor_down(void *context)
 {
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
-    if (window->cursor_line < document_line_count(window->document) - 1)
+    /* As in BRIEF, also below the end of the document: the lines there are empty until something is typed on them. */
+    if (window->cursor_line < editor_window_last_cursor_line(window))
     {
         window->cursor_line++;
     }
@@ -193,11 +194,14 @@ void cursor_page_down(void *context)
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     int rows = command_text_rows(editor);
-    if (window->top_line + rows < document_line_count(window->document))
+    /* As in BRIEF, a page below the end of the document too, but no further once the window shows none of the text. */
+    if (window->top_line >= document_line_count(window->document))
     {
-        window->top_line += rows;
+        return;
     }
-    window->cursor_line = minimum(window->cursor_line + rows, document_line_count(window->document) - 1);
+    int last = editor_window_last_cursor_line(window);
+    window->top_line = minimum(window->top_line + rows, last);
+    window->cursor_line = minimum(window->cursor_line + rows, last);
 }
 
 void cursor_page_up(void *context)
@@ -261,6 +265,10 @@ void cursor_next_word(void *context)
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int last_line = document_line_count(document) - 1;
+    if (window->cursor_line > last_line)
+    {
+        return; /* below the end there are no more words */
+    }
     int line = window->cursor_line;
     int index = word_stops_next(document_line(document, line), document_locate(document, line, window->cursor_column).index);
     while (index >= document_line(document, line)->length && line < last_line)

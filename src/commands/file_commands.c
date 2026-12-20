@@ -263,7 +263,7 @@ static int is_patch(Document *document)
     return is_of_kind(document, &patch);
 }
 
-/* Moves cursors that were on lines that are gone to the last line. */
+/* Keeps the cursors of the document's windows where they can be after lines are removed (editor_window_clamp_to_document). */
 static void clamp_windows_of(Editor *editor, const Document *document)
 {
     PointerList windows;

@@ -40,6 +40,8 @@ struct Document
     FileStamp file_stamp;       /* of the file as last read or written */
     unsigned long long file_hash;
     FileStamp noticed_stamp;    /* see document_is_new_change */
+    IntList no_line;            /* every line below the end: empty, never changed, and never with a NULL data pointer */
+    int no_line_storage[1];
     HighlightState highlight;
 };
 
@@ -104,6 +106,7 @@ Document *document_new(DocumentHost *host, int tab_width, int use_tabs)
     self->full_path = mem_strdup("");
     self->disk_path = mem_strdup("");
     highlight_state_init(&self->highlight);
+    self->no_line.data = self->no_line_storage;
     insert_empty_lines(self, 0, 1);
     return self;
 }
@@ -131,6 +134,10 @@ int document_line_count(const Document *self)
 
 const IntList *document_line(const Document *self, int index)
 {
+    if (index >= self->line_count)
+    {
+        return &self->no_line;
+    }
     return &self->lines[index];
 }
 
@@ -355,25 +362,25 @@ HighlightState *document_highlight(Document *self)
 
 int document_line_width(const Document *self, int line)
 {
-    const IntList *text = &self->lines[line];
+    const IntList *text = document_line(self, line);
     return display_width_of_line(text->data, text->length, self->tab_width);
 }
 
 int document_column_of(const Document *self, int line, int index)
 {
-    const IntList *text = &self->lines[line];
+    const IntList *text = document_line(self, line);
     return display_width_column_of(text->data, text->length, index, self->tab_width);
 }
 
 ColumnLocation document_locate(const Document *self, int line, int column)
 {
-    const IntList *text = &self->lines[line];
+    const IntList *text = document_line(self, line);
     return display_width_locate(text->data, text->length, column, self->tab_width);
 }
 
 int document_index_at(const Document *self, int line, int column)
 {
-    const IntList *text = &self->lines[line];
+    const IntList *text = document_line(self, line);
     return display_width_index_at(text->data, text->length, column, self->tab_width);
 }
 
@@ -432,7 +439,7 @@ static void insert_without_undo(Document *self, TextPosition at, const int *text
 
 void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text)
 {
-    const IntList *first = &self->lines[start.line];
+    const IntList *first = document_line(self, start.line);
     if (start.line == end.line)
     {
         intlist_add_range(text, first->data + start.index, end.index - start.index);
@@ -441,11 +448,12 @@ void document_text_between(const Document *self, TextPosition start, TextPositio
     intlist_add_range(text, first->data + start.index, first->length - start.index);
     for (int line = start.line + 1; line < end.line; line++)
     {
+        const IntList *middle = document_line(self, line);
         intlist_add(text, '\n');
-        intlist_add_range(text, self->lines[line].data, self->lines[line].length);
+        intlist_add_range(text, middle->data, middle->length);
     }
     intlist_add(text, '\n');
-    intlist_add_range(text, self->lines[end.line].data, end.index);
+    intlist_add_range(text, document_line(self, end.line)->data, end.index);
 }
 
 static void delete_without_undo(Document *self, TextPosition start, TextPosition end, IntList *removed)
@@ -474,10 +482,17 @@ static void delete_without_undo(Document *self, TextPosition start, TextPosition
 
 /* ---- changes with undo ---- */
 
+static void insert_below_end(Document *self, TextPosition at, const int *text, int length);
+
 void document_insert(Document *self, TextPosition at, const int *text, int length)
 {
     if (length == 0)
     {
+        return;
+    }
+    if (at.line >= self->line_count)
+    {
+        insert_below_end(self, at, text, length);
         return;
     }
     int has_mark = self->has_mark;
@@ -489,6 +504,27 @@ void document_insert(Document *self, TextPosition at, const int *text, int lengt
                         self->host->command_start_cursor(self->host->context), has_mark ? &mark : NULL);
 }
 
+/*
+ * Inserts on a line below the end, which is empty: the text goes at the end of the last line, after the line endings that make the
+ * lines up to `at.line`. A line ending at the end of the text is left out, as the line after it is there anyway, below the end:
+ * pasting lines there adds no empty line.
+ */
+static void insert_below_end(Document *self, TextPosition at, const int *text, int length)
+{
+    int added_lines = at.line - self->line_count + 1;
+    if (text[length - 1] == '\n')
+    {
+        length--;
+    }
+    IntList moved;
+    intlist_init(&moved);
+    intlist_add_repeat(&moved, '\n', added_lines);
+    intlist_add_range(&moved, text, length);
+    int last = self->line_count - 1;
+    document_insert(self, text_position(last, self->lines[last].length), moved.data, moved.length);
+    intlist_free(&moved);
+}
+
 void document_insert_at(Document *self, int line, int index, const int *text, int length)
 {
     document_insert(self, text_position(line, index), text, length);
@@ -496,7 +532,12 @@ void document_insert_at(Document *self, int line, int index, const int *text, in
 
 void document_delete(Document *self, TextPosition start, TextPosition end, IntList *removed)
 {
-    if (start.line == end.line && start.index >= end.index)
+    int last = self->line_count - 1;
+    if (end.line > last)
+    {
+        end = text_position(last, self->lines[last].length); /* the lines below the end are empty: nothing to delete there */
+    }
+    if (start.line > end.line || (start.line == end.line && start.index >= end.index))
     {
         return;
     }
@@ -669,7 +710,7 @@ void document_pad_to(Document *self, int line, int column)
         IntList whitespace;
         intlist_init(&whitespace);
         document_whitespace_between(self, width, column, &whitespace);
-        document_insert_at(self, line, self->lines[line].length, whitespace.data, whitespace.length);
+        document_insert_at(self, line, document_line(self, line)->length, whitespace.data, whitespace.length);
         intlist_free(&whitespace);
     }
 }
@@ -688,13 +729,13 @@ void document_expand_tab(Document *self, int line, int index)
 int document_prepare_insert(Document *self, int line, int column)
 {
     ColumnLocation location = document_locate(self, line, column);
-    if (location.index >= self->lines[line].length)
+    if (location.index >= document_line(self, line)->length)
     {
         if (location.offset > 0)
         {
             document_pad_to(self, line, column);
         }
-        return self->lines[line].length;
+        return document_line(self, line)->length;
     }
     if (location.offset > 0 && self->lines[line].data[location.index] == '\t')
     {
@@ -707,7 +748,7 @@ int document_prepare_insert(Document *self, int line, int column)
 void document_split_tab_at(Document *self, int line, int column)
 {
     ColumnLocation location = document_locate(self, line, column);
-    if (location.index < self->lines[line].length && location.offset > 0 &&
+    if (location.index < document_line(self, line)->length && location.offset > 0 &&
         self->lines[line].data[location.index] == '\t')
     {
         document_expand_tab(self, line, location.index);

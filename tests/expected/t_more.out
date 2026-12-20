@@ -1,10 +1,10 @@
 join: ''
 ['>æøå line one', '>    indented: 日本', '>    nextthird', '']
-repeat -> (3, 0)
+repeat -> (4, 0)
 paste: ['  pasted', '    more', '', '']
 C-k: 'å line one'
 M-Bksp: 'line one'
-EEE (5, 8) -8  CRLF  RW  Line: 5  Char: 9
+EEE (1, 8) -8  CRLF  RW  Line: 5  Char: 9
 HHH (1, 0)
 b'line one\r\n>    indented: \xe6\x97\xa5\xe6\x9c\xac\r\n>    nextthird\r\n  pasted\r\n    more\r\n'
 b'caf\xe9 latin1!\n'

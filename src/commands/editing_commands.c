@@ -103,6 +103,24 @@ void editing_insert_text(EditingCommands *self, const int *text, int length)
     editor_window_move_to(window, text_position_after_insertion(start, text, length));
 }
 
+/*
+ * Below the end of the document, Enter and the other keys that would add a line only move the cursor to the start of the next
+ * line, as in BRIEF, so that the document doesn't change. Returns whether the cursor was below the end.
+ */
+static int move_down_below_end(EditorWindow *window)
+{
+    if (!editor_window_is_below_end(window))
+    {
+        return 0;
+    }
+    if (window->cursor_line < editor_window_last_cursor_line(window))
+    {
+        window->cursor_line++;
+    }
+    window->cursor_column = 0;
+    return 1;
+}
+
 void editing_enter(void *context)
 {
     if (!command_can_change(editor_of(context)))
@@ -111,6 +129,10 @@ void editing_enter(void *context)
     }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
+    if (move_down_below_end(window))
+    {
+        return;
+    }
     if (!editor->insert_mode)
     {
         if (window->cursor_line == document_line_count(window->document) - 1)
@@ -154,6 +176,10 @@ void editing_split_line(void *context)
     }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
+    if (move_down_below_end(window))
+    {
+        return;
+    }
     Document *document = window->document;
     int line = window->cursor_line;
     ColumnLocation location = document_locate(document, line, window->cursor_column);
@@ -206,6 +232,10 @@ void editing_open_line(void *context)
     }
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
+    if (move_down_below_end(window))
+    {
+        return;
+    }
     Document *document = window->document;
     int line = window->cursor_line;
     int newline = '\n';
@@ -281,7 +311,8 @@ static void backspace_at_line_start(Editor *editor)
     }
     int previous = window->cursor_line - 1;
     int width = document_line_width(document, previous);
-    if (editor->insert_mode)
+    /* Below the end there is no line to join with the one above: the cursor only goes to the end of that line. */
+    if (editor->insert_mode && !editor_window_is_below_end(window))
     {
         document_delete_range(document, previous, document_line(document, previous)->length, window->cursor_line, 0, NULL);
     }
@@ -393,6 +424,10 @@ void editing_delete_line(void *context)
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
+    if (editor_window_is_below_end(window))
+    {
+        return; /* the lines below the end are not in the document */
+    }
     if (document_line_count(document) == 1)
     {
         document_delete_range(document, 0, 0, 0, document_line(document, 0)->length, NULL);

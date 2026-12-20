@@ -181,7 +181,7 @@ static void go_to_other_end(EditorWindow *window)
         window->cursor_column = is_at_start ? block.last_column : block.first_column;
         return;
     }
-    TextPosition cursor = text_position(window->cursor_line, editor_window_cursor_index(window));
+    TextPosition cursor = editor_window_cursor_in_text(window);
     editor_window_move_to(window, text_position_compare(cursor, block.start) == 0 ? block.end : block.start);
 }
 

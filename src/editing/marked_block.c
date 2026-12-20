@@ -59,6 +59,17 @@ static void locked_block(Document *document, const Mark *mark, MarkedBlock *bloc
     }
 }
 
+/* A place below the end of the document counts as the end of the last line; a column block keeps its column. */
+static CursorPosition in_text(Document *document, CursorPosition position, MarkKind kind)
+{
+    int last = document_line_count(document) - 1;
+    if (position.line <= last)
+    {
+        return position;
+    }
+    return cursor_position(last, kind == MARK_COLUMN ? position.column : document_line_width(document, last));
+}
+
 int marked_block_of(const EditorWindow *window, MarkedBlock *block)
 {
     Document *document = window->document;
@@ -72,8 +83,8 @@ int marked_block_of(const EditorWindow *window, MarkedBlock *block)
         locked_block(document, mark, block);
         return 1;
     }
-    CursorPosition anchor = cursor_position(clamp(mark->line, 0, document_line_count(document) - 1), mark->column);
-    CursorPosition cursor = editor_window_cursor(window);
+    CursorPosition anchor = in_text(document, cursor_position(maximum(mark->line, 0), mark->column), mark->kind);
+    CursorPosition cursor = in_text(document, editor_window_cursor(window), mark->kind);
     CursorPosition first = anchor;
     CursorPosition last = cursor;
     if (cursor.line < anchor.line || (cursor.line == anchor.line && cursor.column < anchor.column))

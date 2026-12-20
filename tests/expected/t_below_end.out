@@ -1,0 +1,36 @@
+Down 4: 5:1 modified False
+Right 2: 5:3
+Up 3: 2:3
+typed: 5:4 modified True
+undone: 5:3 modified False
+Tab: 3:9 modified True
+Enter           6:1  modified False
+Del             5:3  modified False
+Alt+D           5:3  modified False
+Alt+K           5:3  modified False
+Ctrl+K          5:1  modified False
+Ctrl+Right      5:3  modified False
+Ctrl+Backspace  5:1  modified False
+Alt+Backspace   5:3  modified False
+End             5:1  modified False
+Ctrl+Left       2:1  modified False
+Backspace on the first line below: 2:4 modified False
+Backspace further down: 4:1 modified False
+PgDn 9:1 ''
+PgDn 9:1 ''
+PgDn 9:1 ''
+Ctrl+PgDn 2:4
+PgUp 1:4 'one'
+lines pasted: 5:1
+columns pasted: 5:3
+characters pasted: 5:4
+line block below the end: Size: 4 5:1
+cut to below the end: 1:1
+marked from below the end: Size: 7
+F5 from below the end: Pattern not found. 5:1
+Alt+F5 from below the end: 2:1
+other window after Alt+D in the first one: 5:1
+b'two\n\n\n\nz\n'
+strip on save: b'one\n' 3:1
+Alt+G far below the end: 2:1
+ok below end

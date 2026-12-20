@@ -12,7 +12,7 @@ plans to add BRIEF's macro language because Mikael didn't use that after 1993 an
 Blite supports a growing number of features from BRIEF v3.1:
 
 * BRIEF's keymap, including the keypad keys for copy, cut, paste and undo
-* The virtual cursor, which moves freely past the ends of lines and into tab space
+* The virtual cursor, which moves freely past the ends of lines, below the end of the file and into tab space
 * Any number of buffers, with a buffer list (Alt+B)
 * Tiled windows: split, resize, delete and zoom them, with or without borders
 * Inclusive, non-inclusive, line and column blocks, and a scrap to copy, cut and paste them with
@@ -409,7 +409,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
 
 * **Virtual cursor.** The cursor moves freely past the end of a line and into tab space. Up and down keep the column. Typing in
   virtual space fills the gap with tabs and spaces (or spaces only with `--no-use-tabs`). Over virtual space the cursor changes
-  shape where the terminal supports it.
+  shape where the terminal supports it. Down also goes on below the end of the file, and PgDn a page below it. The lines there are
+  empty, and the file only changes when you type, press Tab or paste there: then the empty lines up to the cursor are added too.
+  Enter only moves down there, and the keys that delete do nothing.
 * **Buffers.** You can load any number of files. Alt+E edits a file (Tab completes the name), Alt+B opens the buffer list, Alt+N /
   Alt+Minus switch buffers, Ctrl+Minus deletes a buffer, Alt+R reads a file in and Alt+O renames the output file. Each buffer
   remembers its last position. D in the buffer list deletes the selected buffer, also one that is shown: the next buffer in the
@@ -423,7 +425,7 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   the mark. Keypad +, Keypad − and Ins copy, cut and paste, and without a mark they act on the current line. Del deletes the
   block, Alt+W writes it to a file, Tab and Shift+Tab indent and outdent it. In a column block, Space moves its text one column to
   the right, on all its lines. After pasting columns, the cursor is below them, so that you can paste them again into the next
-  lines (or with Ctrl+R). Undoing a cut or a deletion brings back the mark too.
+  lines (or with Ctrl+R), also below the end of the file. Undoing a cut or a deletion brings back the mark too.
 * **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as
   in BRIEF, and `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks `Change [Yes|No|Global|One]?` for each
   match. If a block is marked, search and translate stay inside it; without a mark they use the whole buffer. The first search or
