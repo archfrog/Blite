@@ -52,9 +52,9 @@ void terminal_set_cursor_color(Terminal *self, const char *color)
     self->operations->set_cursor_color(self, color);
 }
 
-void terminal_set_cursor_shape(Terminal *self, int overstrike)
+void terminal_set_cursor_shape(Terminal *self, CursorShape shape)
 {
-    self->operations->set_cursor_shape(self, overstrike);
+    self->operations->set_cursor_shape(self, shape);
 }
 
 int terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event)

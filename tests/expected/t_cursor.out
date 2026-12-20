@@ -1,0 +1,31 @@
+--- xterm-256color
+on a character                           insert
+at the end of the line                   insert
+past the end of the line                 insert, steady
+back on the text                         insert
+at the start of a tab                    insert
+inside the tab                           insert, steady
+in the second cell of a wide character   insert
+below the end of the file                insert, steady
+overstrike, below the end                overstrike, steady
+overstrike, on the text                  overstrike
+overstrike, past the end of the line     overstrike, steady
+a prompt, from virtual space             insert
+back from the prompt                     overstrike, steady
+insert again                             insert
+--- linux
+on a character                           insert
+at the end of the line                   insert
+past the end of the line                 insert, in a steady gray cell
+back on the text                         insert
+at the start of a tab                    insert
+inside the tab                           insert, in a steady gray cell
+in the second cell of a wide character   insert
+below the end of the file                insert, in a steady gray cell
+overstrike, below the end                overstrike, in a steady gray cell
+overstrike, on the text                  overstrike
+overstrike, past the end of the line     overstrike, in a steady gray cell
+a prompt, from virtual space             insert
+back from the prompt                     overstrike, in a steady gray cell
+insert again                             insert
+ok cursor

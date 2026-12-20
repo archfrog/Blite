@@ -25,6 +25,9 @@ class Ed:
         """Starts Blite. `options` go first in BLITE_FLAGS: without borders, the text is at the screen's left edge."""
         self.cols, self.rows = cols, rows
         self.screen = pyte.Screen(cols, rows)
+        # pyte reads the Linux console's cursor sequences (\e[?113;0;112c) as a device query and fails on three numbers; it
+        # would answer nobody anyway.
+        self.screen.report_device_attributes = lambda *args, **kwargs: None
         self.stream = pyte.ByteStream(self.screen)
         pid, fd = pty.fork()
         if pid == 0:
@@ -38,6 +41,7 @@ class Ed:
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)
         self.pid, self.fd = pid, fd
         self.ended = False
+        self.output = b''
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
         os.kill(pid, signal.SIGWINCH)
         self.pump(0.4)
@@ -66,6 +70,7 @@ class Ed:
             if not data:
                 self.ended = True
                 break
+            self.output += data # everything Blite wrote, for what pyte doesn't keep (the cursor's shape)
             self.stream.feed(data)
 
     def send(self, *keys, wait=0.12):
@@ -84,6 +89,11 @@ class Ed:
     def line(self, n): return self.screen.display[n].rstrip()
     def status(self): return self.screen.display[-1].rstrip()
     def cursor(self): return (self.screen.cursor.y, self.screen.cursor.x)
+    def cursor_shape(self):
+        """The last cursor shape Blite asked for: xterm's DECSCUSR number, or the Linux console's \\e[?...c parameters."""
+        import re as _re
+        shapes = _re.findall(rb'\x1b\[(\d+) q|\x1b\[\?([\d;]+)c', self.output)
+        return (shapes[-1][0] or shapes[-1][1]).decode() if shapes else None
 
     def show(self, title=''):
         print('-----', title, 'cursor', self.cursor())

@@ -23,11 +23,11 @@ struct Screen
     int height;
     int redraw_everything;
     int cursor_shape_sent;
-    int overstrike_shape_sent;
+    CursorShape shape_sent;
     int cursor_x;
     int cursor_y;
     int cursor_visible;
-    int overstrike_cursor;
+    CursorShape cursor_shape;
     int bright_cursor_cell;
     char cursor_cell_codes[16];
 };
@@ -161,9 +161,14 @@ void screen_set_cursor_visible(Screen *self, int visible)
     self->cursor_visible = visible;
 }
 
-void screen_set_overstrike_cursor(Screen *self, int overstrike)
+void screen_set_cursor_shape(Screen *self, CursorShape shape)
 {
-    self->overstrike_cursor = overstrike;
+    self->cursor_shape = shape;
+}
+
+static int same_shape(CursorShape a, CursorShape b)
+{
+    return a.overstrike == b.overstrike && a.in_virtual_space == b.in_virtual_space;
 }
 
 void screen_set_bright_cursor_cell(Screen *self, int enabled)
@@ -389,10 +394,10 @@ void screen_flush(Screen *self, Terminal *terminal)
     append_changed_cells(self, &output);
     append_bright_cursor_cell(self, &output);
     sb_append(&output, "\x1b[0m");
-    if (!self->cursor_shape_sent || self->overstrike_cursor != self->overstrike_shape_sent)
+    if (!self->cursor_shape_sent || !same_shape(self->cursor_shape, self->shape_sent))
     {
-        terminal_set_cursor_shape(terminal, self->overstrike_cursor);
-        self->overstrike_shape_sent = self->overstrike_cursor;
+        terminal_set_cursor_shape(terminal, self->cursor_shape);
+        self->shape_sent = self->cursor_shape;
         self->cursor_shape_sent = 1;
     }
     if (self->cursor_visible)

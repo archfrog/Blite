@@ -42,7 +42,10 @@ void editor_renderer_prepare_frame(EditorRenderer *self)
     screen_set_cursor(editor->screen, window->x + window->cursor_column - window->left_column,
                       window->y + EDITOR_WINDOW_TITLE_ROWS + window->cursor_line - window->top_line);
     screen_set_cursor_visible(editor->screen, 1);
-    screen_set_overstrike_cursor(editor->screen, !editor->insert_mode);
+    CursorShape shape;
+    shape.overstrike = !editor->insert_mode;
+    shape.in_virtual_space = editor_window_cursor_in_virtual_space(window);
+    screen_set_cursor_shape(editor->screen, shape);
 }
 
 static void free_separator(void *separator)

@@ -26,7 +26,7 @@
 #endif
 
 #define INSERT_CURSOR_PERCENT 25 /* a DOS-style thick underline */
-#define OVERSTRIKE_CURSOR_PERCENT 50
+#define OVERSTRIKE_CURSOR_PERCENT 100 /* a full block, as in BRIEF */
 #define RECORDS_PER_READ 64
 
 static const char *enter_sequence = "\x1b[?1049h\x1b[?7l\x1b[0m\x1b[H\x1b[2J";
@@ -118,6 +118,7 @@ static void restore_original_cursor(WindowsConsole *self)
         info.bVisible = TRUE;
         SetConsoleCursorInfo(self->output, &info);
     }
+    write_utf8(self, "\x1b[?12h", 6); /* blinking again, as a console's cursor is */
 }
 
 static void console_close(Terminal *base)
@@ -179,13 +180,16 @@ static void console_set_cursor_color(Terminal *base, const char *color)
     write_cursor_color(self);
 }
 
-static void console_set_cursor_shape(Terminal *base, int overstrike)
+static void console_set_cursor_shape(Terminal *base, CursorShape shape)
 {
     WindowsConsole *self = (WindowsConsole *)base;
     CONSOLE_CURSOR_INFO info;
-    info.dwSize = overstrike ? OVERSTRIKE_CURSOR_PERCENT : INSERT_CURSOR_PERCENT;
+    info.dwSize = shape.overstrike ? OVERSTRIKE_CURSOR_PERCENT : INSERT_CURSOR_PERCENT;
     info.bVisible = TRUE;
     SetConsoleCursorInfo(self->output, &info);
+    /* The console API has no blinking: the escape sequence for it (ATT610) stops it in virtual space. */
+    const char *blinking = shape.in_virtual_space ? "\x1b[?12l" : "\x1b[?12h";
+    write_utf8(self, blinking, strlen(blinking));
 }
 
 static void queue_event(WindowsConsole *self, InputEvent event)

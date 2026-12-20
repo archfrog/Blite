@@ -33,7 +33,7 @@ void screen_clear(Screen *self, unsigned char attribute);
 
 void screen_set_cursor(Screen *self, int x, int y);
 void screen_set_cursor_visible(Screen *self, int visible);
-void screen_set_overstrike_cursor(Screen *self, int overstrike);
+void screen_set_cursor_shape(Screen *self, CursorShape shape);
 /* For the Linux console: the cell under the cursor is redrawn with `codes` (e.g. "1;37"; "" to leave it). */
 void screen_set_bright_cursor_cell(Screen *self, int enabled);
 void screen_set_cursor_cell_codes(Screen *self, const char *codes);

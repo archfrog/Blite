@@ -408,10 +408,10 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
 ## What works like BRIEF
 
 * **Virtual cursor.** The cursor moves freely past the end of a line and into tab space. Up and down keep the column. Typing in
-  virtual space fills the gap with tabs and spaces (or spaces only with `--no-use-tabs`). Over virtual space the cursor changes
-  shape where the terminal supports it. Down also goes on below the end of the file, and PgDn a page below it. The lines there are
-  empty, and the file only changes when you type, press Tab or paste there: then the empty lines up to the cursor are added too.
-  Enter only moves down there, and the keys that delete do nothing.
+  virtual space fills the gap with tabs and spaces (or spaces only with `--no-use-tabs`). In virtual space the cursor stops
+  blinking (see Cursor below). Down also goes on below the end of the file, and PgDn a page below it. The lines there are empty,
+  and the file only changes when you type, press Tab or paste there: then the empty lines up to the cursor are added too. Enter
+  only moves down there, and the keys that delete do nothing.
 * **Buffers.** You can load any number of files. Alt+E edits a file (Tab completes the name), Alt+B opens the buffer list, Alt+N /
   Alt+Minus switch buffers, Ctrl+Minus deletes a buffer, Alt+R reads a file in and Alt+O renames the output file. Each buffer
   remembers its last position. D in the buffer list deletes the selected buffer, also one that is shown: the next buffer in the
@@ -538,15 +538,17 @@ lines x characters (`Size: 5 x 12`).
 
 ## Cursor
 
-The insert cursor is a thick DOS-style underline and the overstrike cursor a half block. Both are bright white. In virtual space
-the shape stays the same.
+The insert cursor is a thick DOS-style underline and the overstrike cursor a full block, as in BRIEF. Both are bright white. They
+blink over the text and stop blinking in virtual space (past the end of a line, inside a tab and below the end of the file), so
+that you see where typing would first add spaces or lines.
 
-* **Windows console (conhost / CMD.EXE windows):** the height is set through the console API: 25% of the cell in insert mode, 50%
-  in overstrike.
-* **Linux console (Ubuntu Server without a desktop):** the console's own cursor sizes are used: lower third in insert mode, lower
-  half in overstrike.
+* **Windows console (conhost / CMD.EXE windows):** the height is set through the console API: 25% of the cell in insert mode, 100%
+  in overstrike. Blinking is turned on and off with an escape sequence.
+* **Linux console (Ubuntu Server without a desktop):** the console's own cursor sizes are used: lower third in insert mode, a full
+  block in overstrike. Its cursor always blinks, so in virtual space the cell around it is light gray instead.
 * **Terminal emulators (ssh from another machine, Windows Terminal, GNOME Terminal…):** the editor can only ask for "underline" or
-  "block". The terminal decides how thick the underline is, and most draw it thin.
+  "block", blinking or steady. The terminal decides how thick the underline is, and most draw it thin. A terminal set never to
+  blink its cursor shows no difference in virtual space.
 
 ## Terminal notes
 

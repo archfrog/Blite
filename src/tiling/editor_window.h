@@ -45,6 +45,8 @@ CursorPosition editor_window_cursor(const EditorWindow *self);
 int editor_window_is_below_end(const EditorWindow *self);
 /* The cursor's place in the text: the end of the last line when the cursor is below the end. */
 TextPosition editor_window_cursor_in_text(const EditorWindow *self);
+/* True if the cursor is in virtual space: past the end of its line, inside a tab, or below the end of the document. */
+int editor_window_cursor_in_virtual_space(const EditorWindow *self);
 /* The last line the cursor can go to. */
 int editor_window_last_cursor_line(const EditorWindow *self);
 int editor_window_contains(const EditorWindow *self, int x, int y);

@@ -62,7 +62,8 @@ void prompter_draw_prompt_line(Prompter *self, const char *label, const int *ans
     free(visible);
     screen_set_cursor(screen, label_width + width_of(answer, start, cursor), y);
     screen_set_cursor_visible(screen, 1);
-    screen_set_overstrike_cursor(screen, 0);
+    CursorShape insert = { 0, 0 };
+    screen_set_cursor_shape(screen, insert);
 }
 
 static void insert_quoted_key(Prompter *self, PromptAnswer *answer)

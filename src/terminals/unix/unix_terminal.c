@@ -158,19 +158,40 @@ static void unix_set_cursor_color(Terminal *base, const char *color)
     write_cursor_color(self);
 }
 
-static void unix_set_cursor_shape(Terminal *base, int overstrike)
+static void unix_set_cursor_shape(Terminal *base, CursorShape shape)
 {
     UnixTerminal *self = (UnixTerminal *)base;
+    const char *sequence;
     if (self->is_linux_console)
     {
-        /* Lower half / lower third: the console's own DOS-style sizes. */
-        write_all(overstrike ? "\x1b[?4c" : "\x1b[?3c", 5);
+        /*
+         * Full block (6) / lower third (3): the console's own DOS-style sizes. Its cursor always blinks, so in virtual space the
+         * console's steady software cursor (+16) is added: a light gray cell around it. No attribute bits flipped (0), the
+         * background bits set (112: light gray), a background that always changes (+32), and black text if it would match it
+         * (+64).
+         */
+        if (shape.in_virtual_space)
+        {
+            sequence = shape.overstrike ? "\x1b[?118;0;112c" : "\x1b[?115;0;112c";
+        }
+        else
+        {
+            sequence = shape.overstrike ? "\x1b[?6c" : "\x1b[?3c";
+        }
     }
     else
     {
-        /* Blinking block / blinking underline; the terminal decides the thickness. */
-        write_all(overstrike ? "\x1b[1 q" : "\x1b[3 q", 5);
+        /* Block / underline, blinking or steady (in virtual space); the terminal decides the underline's thickness. */
+        if (shape.overstrike)
+        {
+            sequence = shape.in_virtual_space ? "\x1b[2 q" : "\x1b[1 q";
+        }
+        else
+        {
+            sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
+        }
     }
+    write_all(sequence, strlen(sequence));
 }
 
 static void queue_event(void *context, InputEvent event)

@@ -47,6 +47,21 @@ TextPosition editor_window_cursor_in_text(const EditorWindow *self)
     return text_position(self->cursor_line, editor_window_cursor_index(self));
 }
 
+int editor_window_cursor_in_virtual_space(const EditorWindow *self)
+{
+    if (editor_window_is_below_end(self))
+    {
+        return 1;
+    }
+    ColumnLocation location = document_locate(self->document, self->cursor_line, self->cursor_column);
+    const IntList *line = document_line(self->document, self->cursor_line);
+    if (location.index >= line->length)
+    {
+        return location.offset > 0; /* the end of the line itself, where Enter splits it, is not virtual */
+    }
+    return location.offset > 0 && line->data[location.index] == '\t'; /* in a wide character's second cell it is not */
+}
+
 int editor_window_last_cursor_line(const EditorWindow *self)
 {
     return document_line_count(self->document) - 1 + EDITOR_WINDOW_LINES_BELOW_END;
