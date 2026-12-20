@@ -4,8 +4,8 @@
 #include "foundation/int_list.h"
 
 /*
- * Where the cursor stops when it moves by words: at the start of every word (letters, digits and "_"), and at every punctuation
- * character, with the same character repeated ("==", "----") as one stop. White space is never a stop.
+ * Where the cursor stops when it moves by words, as BRIEF does in C files: at the start of every word (letters, digits and "_"),
+ * and at the start of every run of punctuation ("->", "]++;", "//"). White space is never a stop.
  */
 
 /* The first stop at or after `index`, which must not be inside a word; the line's length if there is none. */

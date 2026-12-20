@@ -14,10 +14,14 @@ static int character_start(const IntList *line, int end)
     return start;
 }
 
-/* True if two characters next to each other, neither of them white space, have no stop between them. */
+/* True if two characters next to each other have no stop between them: both are word characters, or both are punctuation. */
 static int belong_together(int left, int right)
 {
-    return left == right || (character_is_word(left) && character_is_word(right));
+    if (character_is_white_space(left) || character_is_white_space(right))
+    {
+        return 0;
+    }
+    return character_is_word(left) == character_is_word(right);
 }
 
 int word_stops_first(const IntList *line, int index)

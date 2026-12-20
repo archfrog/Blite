@@ -24,8 +24,9 @@
 - Tab also completes the F10 commands and what can follow them, such as themes, syntaxes and file names. F10 and then Tab lists
   all commands with what they do.
 - Fixed: Tab after a lone `~` in a file name did not work.
-- Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace also stop at punctuation, as in BRIEF; before, they skipped it. The same
-  character repeated, such as `==` or `----`, is one stop.
+- Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace also stop at punctuation, as BRIEF does in C files; before, they
+  skipped it. A run of punctuation, such as `->`, `]++;` or `----`, is one stop. On the last word of the file, Ctrl+Right stays
+  where it is, as in BRIEF, instead of going to the end of the line.
 - Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show_tabs = yes` in a `[settings]`
   section, or F10 `show_tabs on` (off by default).
 - The line with the cursor can be highlighted, in 256 colors: `--highlight-line`, `highlight_line = yes` in a `[settings]`

@@ -1,5 +1,5 @@
 from harness import *
-import os, shutil
+import os, re, shutil
 
 # Moving and deleting by words: Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop at words and at punctuation.
 d='/tmp/t_words'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
@@ -27,8 +27,9 @@ for text in ('insert ("All rights reserved.\\n");', 'if (a == b && !c->d[i] || x
              'blåbær "æøå" naïve', '((a))  !!  ?!?  ...', 'word'): show(text)
 print('lines', both('one\n\n   \n  (two)\nthree\n')); print('empty', both('')); print('blanks', both('  \n  \n'))
 print('tabs', both('\ta\t\tb\n')); print('wide', both('中文 a 😀😀 b\n')); print('marks', both('e\u0301a (\u0301( ❤\ufe0f❤\ufe0f x\n'))
-# The example in BRIEF's manual: from "rights" to All, and then to the quote.
-start('insert ("All rights reserved.\\n");\n', *['right'] * 13); e.send('cleft'); assert place() == (1, 10); e.send('cleft'); assert place() == (1, 9); e.close()
+# The example in BRIEF's manual (page 39), with the line as BRIEF's COPYRITE.CB has it: from "rights" to All, then to the quote.
+start('insert ( "  All rights reserved.\\n" );\n', *['right'] * 16); e.send('cleft'); assert place() == (1, 13), place()
+e.send('cleft'); assert place() == (1, 10), place(); e.close()
 # From inside a word, inside a run of the same character, white space, and beyond the end of the line.
 start('alpha  ----  beta\ngamma\n', 'right', 'right'); e.send('cright'); assert place() == (1, 8), place(); e.send('right', 'right', 'cright'); assert place() == (1, 14)
 e.send('left', 'cright'); assert place() == (1, 14); e.send('left', 'left', 'left', 'left', 'cleft'); assert place() == (1, 8), place()
@@ -41,4 +42,41 @@ assert deleted('insert ("All rights\n', 'cbksp', 1, *['right'] * 13) == 'insert 
 assert deleted('   x\n', 'cbksp', 1, 'right', 'right', 'right') == 'x\n' and deleted('a\nb\n', 'cbksp', 1, 'down') == 'ab\n' and deleted('a\nb\n', 'abksp', 1, 'end') == 'ab\n'
 assert deleted('alpha beta\n', 'cbksp', 1, 'right', 'right') == 'pha beta\n' and deleted('alpha beta\n', 'abksp', 1, 'right', 'right') == 'albeta\n'
 start('foo.bar\n', 'end', 'cbksp', 'cbksp'); assert e.line(1) == 'foo'; e.send('kp*'); assert e.line(1) == 'foo.'; e.send('kp*'); assert e.line(1) == 'foo.bar'; e.close()
+# BRIEF 3.1 itself, measured in DOSEMU on a C file: from Home, the places (0-based characters) where each Ctrl+Right stopped, and
+# from End each Ctrl+Left, until the cursor left the line (["line", [line, character]]) or the line's length + 2 presses were done.
+BRIEF_C = [
+    ('a+)b', [1, 3, ["line", [1, 0]]], [3, 1, 0, 0, 0, 0]),
+    ('x == y', [2, 5, ["line", [2, 0]]], [5, 2, 0, ["line", [0, 3]]]),
+    ('x = -y;', [2, 4, 5, 6, ["line", [3, 0]]], [6, 5, 4, 2, 0, ["line", [1, 5]]]),
+    ('foo(bar, baz);', [3, 4, 7, 9, 12, ["line", [4, 0]]], [12, 9, 7, 4, 3, 0, ["line", [2, 6]]]),
+    ('a->b.c', [1, 3, 4, 5, ["line", [5, 0]]], [5, 4, 3, 1, 0, ["line", [3, 12]]]),
+    ('p[i]++;', [1, 2, 3, ["line", [6, 0]]], [3, 2, 1, 0, ["line", [4, 5]]]),
+    ('if (!a && b || c)', [3, 5, 7, 10, 12, 15, 16, ["line", [7, 0]]], [16, 15, 12, 10, 7, 5, 3, 0, ["line", [5, 3]]]),
+    ('/* comment */', [3, 11, ["line", [8, 0]]], [11, 3, 0, ["line", [6, 16]]]),
+    ('----====', [["line", [9, 0]]], [0, ["line", [7, 11]]]),
+    ('a  b', [3, ["line", [10, 3]]], [3, 0, ["line", [8, 0]]]),
+    ('   indented', [3, ["line", [11, 0]]], [3, ["line", [9, 3]]]),
+    ('x) ;', [1, 3, ["line", [12, 0]]], [3, 1, 0, ["line", [10, 3]]]),
+    ('end.', [3, ["line", [13, 0]]], [3, 0, ["line", [11, 3]]]),
+    ('12.5e3 x_1', [2, 3, 7, ["line", [14, 0]]], [7, 3, 2, 0, ["line", [12, 3]]]),
+    ('"hello, world"', [1, 6, 8, 13, ["line", [15, 0]]], [13, 8, 6, 1, 0, ["line", [13, 7]]]),
+    ('a+b', [1, 2, 2, 2, 2], [2, 1, 0, ["line", [14, 13]]]),
+]
+open(d+'/WORDS.C', 'w').write(''.join(line + '\n' for line, right, left in BRIEF_C))
+e = Ed(['--no-restore', 'WORDS.C'], cwd=d, cols=100, rows=30)
+def position():
+    m = re.search(r'Line: (\d+)  Char: (\d+)', e.status()); return int(m.group(1)) - 1, int(m.group(2)) - 1
+def presses(n, length, start, key):
+    e.send(alt('g')); e.type(str(n + 1)); e.send('enter', start); found = []
+    for i in range(length + 2):
+        e.send(key, wait=0.05); line, character = position()
+        if line != n:
+            found.append(['line', [line, character]]); break
+        found.append(character)
+    return found
+for n, (line, right, left) in enumerate(BRIEF_C):
+    assert presses(n, len(line), 'home', 'cright') == right, (line, 'Ctrl+Right', presses(n, len(line), 'home', 'cright'), right)
+    assert presses(n, len(line), 'end', 'cleft') == left, (line, 'Ctrl+Left', presses(n, len(line), 'end', 'cleft'), left)
+e.close()
+print('as BRIEF:', len(BRIEF_C), 'lines of C')
 print('ok words')

@@ -435,8 +435,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder
   of the current file (type `exit` to return). The shell is `$SHELL` on Linux; on Windows it is the one Blite was started from,
   such as PowerShell, or else CMD.EXE.
-* **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every punctuation character; the same
-  character repeated, such as `==` or `----`, is one stop. Ctrl+Backspace and Alt+Backspace delete to the same stops.
+* **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`,
+  `]++;` or `----`, as BRIEF does in C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace
+  delete to the same stops.
 * **The clipboard.** What you copy (Keypad +) or cut (Keypad -) also goes to the system's clipboard, and Ins pastes what was
   copied last, in Blite or in another program. Blocks copied in the same Blite are pasted as what they were: characters, lines or
   columns. On Linux this needs `wl-clipboard` or `xclip` (see [Installation](#installation)). `--no-clipboard`, or `clipboard =

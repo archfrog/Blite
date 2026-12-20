@@ -276,6 +276,10 @@ void cursor_next_word(void *context)
         line++;
         index = word_stops_first(document_line(document, line), 0);
     }
+    if (index >= document_line(document, line)->length)
+    {
+        return; /* as in BRIEF, the cursor stays when no word follows it, also on the last word of the last line */
+    }
     editor_window_move_to_index(window, line, index);
 }
 

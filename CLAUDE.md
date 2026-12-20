@@ -153,8 +153,9 @@ Alt+H help text and README.md with it.
   `--strip-trailing`, `strip_trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or
   extension), where they mean something.
 - **Word stops** (`src/editing/word_stops.h`; Ctrl+Left/Right, Ctrl+Backspace, Alt+Backspace): words of letters, digits and `_`,
-  and every punctuation character, the same one repeated being one stop. It follows the one example in BRIEF's manual (page 39);
-  BRIEF varied it by language, Blite doesn't.
+  and every run of punctuation (`->`, `]++;`) being one stop; Ctrl+Right stays on the last word of the file. It is BRIEF's rule
+  for C files (`.c_next_word` in SEARCH.CB), checked against BRIEF 3.1 itself, and agrees with the example in its manual (page
+  39). BRIEF used white space alone in other files; Blite has one rule for all files, as Mikael chose.
 - **Visible tabs** (`--show-tabs`, `show_tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
 - **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`; from SlickEdit): off by default,
