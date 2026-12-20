@@ -7,6 +7,7 @@
 
 /* The largest column --ruler and F10 ruler accept. */
 #define EDITOR_SETTINGS_MAX_RULER_COLUMN 9999
+#define EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS 86400 /* a day */
 /* The largest tab width --tab-width accepts. */
 #define EDITOR_SETTINGS_MAX_TAB_WIDTH 32
 
@@ -30,6 +31,7 @@ typedef struct EditorSettings
     int use_session;         /* --restore: restore and save the project's session */
     int show_borders;        /* --borders: borders on all sides of the windows, not only titles */
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
+    int autosave_seconds;    /* --autosave: write recovery files after this many seconds without input; 0 for never */
     char *syntax_folder;     /* --syntax-folder: a tree of syntax files that replace the embedded ones; owned, NULL for none */
 } EditorSettings;
 
@@ -57,6 +59,7 @@ int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
  *     borders = yes | no           borders on all sides of the windows
  *     restore_session = yes | no   restore and save the project's session (--restore)
  *     ruler = 1..9999 | off
+ *     autosave = 1..86400 | off    seconds without input before modified buffers go to recovery files
  *     theme = brief | dark | light | mono
  *     colors = 16 | 256
  *     syntax_folder = PATH | off   only in the global file (`is_global`): a project that came from somebody else must not make

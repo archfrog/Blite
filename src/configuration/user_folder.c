@@ -26,3 +26,32 @@ char *user_folder_path(void)
     free(config_folder);
     return folder;
 }
+
+char *user_folder_state_path(void)
+{
+#ifndef _WIN32
+    const char *state = getenv("XDG_STATE_HOME");
+    if (state != NULL && state[0] != '\0')
+    {
+        return fs_join(state, "blite");
+    }
+    const char *home = getenv("HOME");
+    if (home == NULL || home[0] == '\0')
+    {
+        return NULL;
+    }
+    char *local = fs_join(home, ".local");
+    char *state_folder = fs_join(local, "state");
+    char *folder = fs_join(state_folder, "blite");
+    free(local);
+    free(state_folder);
+    return folder;
+#else
+    const char *local = getenv("LOCALAPPDATA");
+    if (local == NULL || local[0] == '\0')
+    {
+        return NULL;
+    }
+    return fs_join(local, "Blite");
+#endif
+}

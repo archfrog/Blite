@@ -17,6 +17,7 @@
 #include "commands/navigation_commands.h"
 #include "commands/search_commands.h"
 #include "commands/window_commands.h"
+#include "configuration/user_folder.h"
 #include "dialogs/popup_list.h"
 #include "dialogs/prompter.h"
 #include "document_list.h"
@@ -28,6 +29,7 @@
 #include "platform/file_system.h"
 #include "rendering/editor_renderer.h"
 #include "rendering/themes.h"
+#include "sessions/recovery_store.h"
 #include "sessions/session.h"
 #include "wildcards.h"
 
@@ -77,6 +79,59 @@ static void host_lines_changed(void *context, Document *document, int line, int 
 
 /* ---- construction ---- */
 
+/* Where the recovery files go: "recovery" in the user's state folder; NULL if there is no home folder. */
+static char *recovery_folder(void)
+{
+    char *state = user_folder_state_path();
+    if (state == NULL)
+    {
+        return NULL;
+    }
+    char *folder = fs_join(state, "recovery");
+    free(state);
+    return folder;
+}
+
+/* Autosave: wait for input only so long when a modified buffer has changes that no recovery file has yet. */
+static int host_idle_timeout(void *context)
+{
+    Editor *self = context;
+    if (self->settings->autosave_seconds <= 0 || !recovery_store_is_behind(self->recovery, &self->documents->documents))
+    {
+        return -1;
+    }
+    return self->settings->autosave_seconds * 1000;
+}
+
+static void host_on_idle(void *context)
+{
+    Editor *self = context;
+    if (recovery_store_update(self->recovery, &self->documents->documents) > 0)
+    {
+        status_bar_show_error(&self->status, "Autosave failed: a recovery file could not be written.");
+    }
+}
+
+/*
+ * Blite is being stopped from outside (the terminal was closed, the system shuts down): the changes of modified buffers go to
+ * recovery files, the session is saved as at a normal exit, and Blite ends at once. Nothing is asked, and no file is saved.
+ */
+static void host_on_stop(void *context)
+{
+    Editor *self = context;
+    recovery_store_update(self->recovery, &self->documents->documents);
+    if (self->windows != NULL)
+    {
+        char *error = NULL;
+        if (editor_save_session(self, &error) != 0)
+        {
+            free(error);
+        }
+    }
+    terminal_close(self->terminal);
+    exit(EXIT_FAILURE);
+}
+
 Editor *editor_new(Terminal *terminal, EditorSettings *settings)
 {
     Editor *self = mem_zalloc(sizeof(Editor));
@@ -105,6 +160,15 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     self->host.lines_changed = host_lines_changed;
     self->documents = document_list_new(&self->host, self->highlighter, settings);
     input_queue_init(&self->input, terminal);
+    char *folder = recovery_folder();
+    self->recovery = recovery_store_new(folder);
+    free(folder);
+    InputQueueHost input_host;
+    input_host.context = self;
+    input_host.idle_timeout = host_idle_timeout;
+    input_host.on_idle = host_on_idle;
+    input_host.on_stop = host_on_stop;
+    input_queue_set_host(&self->input, &input_host);
     status_bar_init(&self->status);
     self->renderer = editor_renderer_new(self);
     self->prompter = prompter_new(self);
@@ -175,6 +239,7 @@ void editor_free(Editor *self)
     scrap_free(self->scrap);
     shared_clipboard_free(&self->clipboard);
     session_free(self->session);
+    recovery_store_free(self->recovery);
     screen_free(self->screen);
     free(self);
 }
@@ -481,6 +546,8 @@ int editor_save_session(Editor *self, char **error)
 
 void editor_run(Editor *self)
 {
+    editor_renderer_render(self->renderer);
+    files_offer_all_recovery(self->files);
     while (!self->quit_requested)
     {
         editor_renderer_render(self->renderer);

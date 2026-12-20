@@ -17,5 +17,10 @@ char *process_user_shell(void);
 #endif
 /* The id of the running process (for file names that must not collide with another Blite's). */
 unsigned long process_id(void);
+/*
+ * True if a process with this id is running (on Linux also one that Blite may not signal). An id can be used again by another
+ * program after its process ended, so this can be true for a process that is not a Blite.
+ */
+int process_is_running(unsigned long id);
 
 #endif

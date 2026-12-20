@@ -155,6 +155,14 @@ void document_accept_file(Document *self);
 int document_reload(Document *self, DocumentReload *reload, const char **error);
 /* Encodes the given lines as the file would be written. */
 void document_encode(const Document *self, const IntList *lines, int line_count, int final_line_ending, StringBuilder *output);
+/* Encodes the whole document as saving writes it. */
+void document_encode_for_saving(const Document *self, StringBuilder *output);
+/*
+ * Makes the text the same as `data`, which holds a file's bytes (as document_encode_for_saving gives them), taking its encoding
+ * and line endings too; for recovered text. One change that undo takes back, and the document is modified (unless nothing
+ * changed). What is known about the file on disk stays as it was.
+ */
+void document_restore_text(Document *self, const char *data, size_t length);
 /* Saves; returns 0 or -1 with a message in *error (malloc'd, caller frees). */
 int document_save(Document *self, int create_backup, char **error);
 

@@ -54,6 +54,11 @@ char *fs_full_path(const char *path);
  * where "link/.." is the folder above the one the link points to.
  */
 char *fs_fixed_path(const char *path);
+/*
+ * Makes a folder and the folders above it that are missing; those it makes can be entered only by the user (0700 on Linux; on
+ * Windows the user's own folders are already private). Returns 0 if the folder is there afterwards, else -1 (see fs_last_error).
+ */
+int fs_create_private_folder(const char *path);
 /* Changes the current folder; returns 0 or -1 (see fs_last_error). */
 int fs_change_directory(const char *path);
 /* Deletes a file; returns 0 or -1 (see fs_last_error). */

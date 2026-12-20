@@ -8,6 +8,15 @@ void input_queue_init(InputQueue *self, Terminal *terminal)
     keystroke_recorder_init(&self->recorder);
     self->focus_gained = 0;
     self->files_changed = 0;
+    self->host.context = NULL;
+    self->host.idle_timeout = NULL;
+    self->host.on_idle = NULL;
+    self->host.on_stop = NULL;
+}
+
+void input_queue_set_host(InputQueue *self, const InputQueueHost *host)
+{
+    self->host = *host;
 }
 
 void input_queue_free(InputQueue *self)
@@ -46,8 +55,17 @@ InputEvent input_queue_next(InputQueue *self)
         return played;
     }
     InputEvent received;
-    if (terminal_read_event(self->terminal, -1, &received))
+    int timeout = self->host.idle_timeout != NULL ? self->host.idle_timeout(self->host.context) : -1;
+    if (terminal_read_event(self->terminal, timeout, &received))
     {
+        if (received.kind == INPUT_STOP)
+        {
+            if (self->host.on_stop != NULL)
+            {
+                self->host.on_stop(self->host.context);
+            }
+            return input_event_redraw();
+        }
         if (received.kind == INPUT_FOCUS)
         {
             self->focus_gained = 1;
@@ -60,6 +78,10 @@ InputEvent input_queue_next(InputQueue *self)
         }
         keystroke_recorder_record(&self->recorder, &received);
         return received;
+    }
+    if (timeout >= 0 && self->host.on_idle != NULL)
+    {
+        self->host.on_idle(self->host.context);
     }
     return input_event_redraw();
 }

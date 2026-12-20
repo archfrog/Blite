@@ -7,5 +7,10 @@
  * is %USERPROFILE%. Returns a malloc'd path, or NULL if the home folder is not known (no HOME or USERPROFILE).
  */
 char *user_folder_path(void);
+/*
+ * The folder for what Blite keeps for itself between runs, such as recovery files: $XDG_STATE_HOME/blite on Linux, else
+ * ~/.local/state/blite; %LOCALAPPDATA%\Blite on Windows. Returns a malloc'd path, or NULL if the home folder is not known.
+ */
+char *user_folder_state_path(void);
 
 #endif

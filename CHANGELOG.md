@@ -12,6 +12,10 @@
   where typing would first add spaces or lines. BRIEF changed the cursor's shape there. On the Linux console, whose cursor always
   blinks, the cell around it turns light gray instead.
 - The overstrike cursor is a full block in the Windows and Linux consoles too, as in BRIEF; it was a half block there.
+- Recovery files: when Blite is stopped from outside with unsaved changes (its terminal or console window is closed, an ssh
+  connection drops, the system shuts down), it keeps them in recovery files in a private folder, and offers them back when the file
+  is opened again. `--autosave N` (`autosave = N`) also writes them after N seconds without a key, as BRIEF's autosave did; it is
+  off by default. Before, such changes were lost.
 - Saving no longer empties the file before writing it: Blite writes a new file next to it, flushes it to the disk, and puts it in
   the old file's place in one step. A full disk, a power cut or a crash while saving now leaves the old file whole, where before it
   could leave half a file. Permissions, owner, extended attributes and links are kept.

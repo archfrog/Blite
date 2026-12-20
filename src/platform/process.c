@@ -9,6 +9,7 @@
 #include <tlhelp32.h>
 #else
 #include <errno.h>
+#include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -230,5 +231,25 @@ unsigned long process_id(void)
     return (unsigned long)GetCurrentProcessId();
 #else
     return (unsigned long)getpid();
+#endif
+}
+
+int process_is_running(unsigned long id)
+{
+#ifdef _WIN32
+    HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)id);
+    if (process == NULL)
+    {
+        return GetLastError() == ERROR_ACCESS_DENIED; /* it exists, but belongs to somebody else */
+    }
+    int running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
+    CloseHandle(process);
+    return running;
+#else
+    if (id == 0 || id > (unsigned long)0x7fffffff)
+    {
+        return 0; /* 0 would ask about the process group, and a pid_t can't be larger */
+    }
+    return kill((pid_t)id, 0) == 0 || errno == EPERM;
 #endif
 }

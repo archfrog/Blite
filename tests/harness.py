@@ -1,4 +1,4 @@
-import os, pty, time, select, struct, fcntl, termios, signal
+import os, pty, sys, time, select, struct, fcntl, termios, signal
 import pyte
 
 K = {
@@ -34,6 +34,9 @@ class Ed:
             if cwd: os.chdir(cwd)
             # Not the user's own configuration: no global blite.cfg or syntax files, no BLITE_FLAGS (a test can set them).
             e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS='')
+            # Nor the user's recovery files: each suite has a state folder of its own, as the suites run at the same time.
+            suite = os.path.splitext(os.path.basename(sys.argv[0] or 'adhoc'))[0] or 'adhoc'
+            e['XDG_STATE_HOME'] = '/tmp/blite-tests-state/' + suite
             # Nor the user's clipboard: without these two, Blite doesn't run wl-copy or xclip (t_clipboard has stand-ins for them).
             for name in ('WAYLAND_DISPLAY', 'DISPLAY'): e.pop(name, None)
             if env: e.update(env)

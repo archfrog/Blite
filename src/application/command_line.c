@@ -31,6 +31,8 @@ const char *const command_line_usage =
     "\n"
     "  --tab-width N          tab width (default 8: stops at 9, 17, 25 ...)\n"
     "  --ruler N              show a vertical ruler at column N (off: none)\n"
+    "  --autosave N           after N seconds without a key, keep the changes of\n"
+    "                         modified buffers in recovery files (default off)\n"
     "  --theme NAME           color theme: brief (white on blue, the default),\n"
     "                         dark (nano's colors), light, or mono (the terminal's own)\n"
     "  --colors N             16 or 256 colors (default: from TERM; 256 on Windows)\n"
@@ -113,6 +115,19 @@ static int set_ruler_column(CommandLine *self, const char *value)
     return 1;
 }
 
+static int set_autosave(CommandLine *self, const char *value)
+{
+    int seconds = 0;
+    if (strcmp(value, "off") != 0 &&
+        (!parse_int(value, &seconds) || seconds < 0 || seconds > EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS))
+    {
+        report_error(self, "--autosave must be 1 to %d seconds, or off", EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS);
+        return 0;
+    }
+    self->settings.autosave_seconds = seconds;
+    return 1;
+}
+
 static int set_theme(CommandLine *self, const char *value)
 {
     const Theme *theme = themes_find(value);
@@ -161,6 +176,7 @@ typedef struct ValueOption
 static const ValueOption value_options[] = {
     { "--tab-width", set_tab_width },
     { "--ruler", set_ruler_column },
+    { "--autosave", set_autosave },
     { "--theme", set_theme },
     { "--colors", set_colors },
     { "--syntax-folder", set_syntax_folder },

@@ -787,25 +787,15 @@ static void split_lines(FileText *self, const DecodedText *decoded)
     }
 }
 
-/* Reads and decodes a file; returns 0 (free text->lines), or -1 with *error set (static text). */
-static int read_file(const char *path, FileText *text, const char **error)
+/* Splits a file's bytes into lines and finds its encoding and line endings; all but text->stamp. */
+static void decode_file_text(const char *data, size_t length, FileText *text)
 {
-    /* Before reading: if the file is written to meanwhile, its stamp is another one afterwards. */
-    text->stamp = fs_file_stamp(path);
-    size_t length;
-    char *data = fs_read_all(path, &length);
-    if (data == NULL)
-    {
-        *error = fs_last_error();
-        return -1;
-    }
     DecodedText decoded = file_codec_decode(data, length);
     text->hash = hash_of(data, length);
     text->is_latin1 = decoded.is_latin1;
     text->has_byte_order_mark = decoded.has_byte_order_mark;
     text->line_ending = line_ending_detect(data, length);
     text->missing_final_newline = 0;
-    free(data);
     linelist_init(&text->lines);
     split_lines(text, &decoded);
     LineList *lines = &text->lines;
@@ -820,6 +810,22 @@ static int read_file(const char *path, FileText *text, const char **error)
     text->keeps_empty_line = decoded.length > 0 && lines->length == 1 && !text->missing_final_newline &&
                              character_leading_blanks(lines->data[0].data, lines->data[0].length) == lines->data[0].length;
     free(decoded.code_points);
+}
+
+/* Reads and decodes a file; returns 0 (free text->lines), or -1 with *error set (static text). */
+static int read_file(const char *path, FileText *text, const char **error)
+{
+    /* Before reading: if the file is written to meanwhile, its stamp is another one afterwards. */
+    text->stamp = fs_file_stamp(path);
+    size_t length;
+    char *data = fs_read_all(path, &length);
+    if (data == NULL)
+    {
+        *error = fs_last_error();
+        return -1;
+    }
+    decode_file_text(data, length, text);
+    free(data);
     return 0;
 }
 
@@ -1028,6 +1034,39 @@ void document_encode(const Document *self, const IntList *lines, int line_count,
                       self->has_byte_order_mark, output);
 }
 
+void document_encode_for_saving(const Document *self, StringBuilder *output)
+{
+    if (self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line)
+    {
+        /* An empty buffer is an empty file. */
+        document_encode(self, self->lines, 0, 0, output);
+    }
+    else
+    {
+        document_encode(self, self->lines, self->line_count, !self->missing_final_newline, output);
+    }
+}
+
+void document_restore_text(Document *self, const char *data, size_t length)
+{
+    FileText text;
+    decode_file_text(data, length, &text);
+    DocumentReload change = find_changed_lines(self, &text.lines);
+    replace_changed_lines(self, &change, &text.lines);
+    /* How the file is written, but not what is known about the file on disk: the document stays modified. */
+    if (self->line_ending != text.line_ending || self->is_latin1 != text.is_latin1 ||
+        self->has_byte_order_mark != text.has_byte_order_mark || self->missing_final_newline != text.missing_final_newline)
+    {
+        undo_history_mark_unsaved(self->history); /* only how it is written differs: saving must still write it */
+    }
+    self->line_ending = text.line_ending;
+    self->is_latin1 = text.is_latin1;
+    self->has_byte_order_mark = text.has_byte_order_mark;
+    self->missing_final_newline = text.missing_final_newline;
+    self->keeps_empty_line = text.keeps_empty_line;
+    linelist_free(&text.lines);
+}
+
 int document_save(Document *self, int create_backup, char **error)
 {
     if (self->file_name[0] == '\0')
@@ -1037,15 +1076,7 @@ int document_save(Document *self, int create_backup, char **error)
     }
     StringBuilder data;
     sb_init(&data);
-    if (self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line)
-    {
-        /* An empty buffer is an empty file. */
-        document_encode(self, self->lines, 0, 0, &data);
-    }
-    else
-    {
-        document_encode(self, self->lines, self->line_count, !self->missing_final_newline, &data);
-    }
+    document_encode_for_saving(self, &data);
     if (create_backup && !self->backup_done)
     {
         if (fs_file_exists(self->disk_path))

@@ -67,7 +67,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-six `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty-seven `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -110,7 +110,8 @@ These are Mikael's rules; follow them exactly.
   obvious.
 - Header guards: `BLITE_<FILE>_H`. Includes: the file's own header first, then `<system>` headers, then project headers
   (`"folder/file.h"`, relative to `src/`), each group sorted.
-- **No global mutable state.** Everything hangs off the `Editor`. The one exception is the SIGWINCH self-pipe in `unix_terminal.c`.
+- **No global mutable state.** Everything hangs off the `Editor`. The exceptions are what signal and console handlers need: the
+  signal self-pipe in `unix_terminal.c` (SIGWINCH, SIGHUP, SIGTERM) and `stop_event` in `windows_console.c`.
 - **Memory:** `mem_alloc`, `mem_zalloc`, `mem_realloc` and `mem_strdup` (`foundation/memory.h`) never return NULL; use them, not
   raw `malloc`. Document ownership in comments: "malloc'd" for returned strings the caller frees, "owned" on struct fields. Every
   `x_new` has an `x_free`.
@@ -184,6 +185,12 @@ Alt+H help text and README.md with it.
 - **Saving** (`fs_save_file`) writes a new file in the same folder, flushes it, and renames it over the old one (`ReplaceFileW`
   on Windows), keeping permissions, owner and extended attributes; links are followed so that they stay links. A file with
   several names, or in a folder that takes no new files, or whose owner or attributes can't be kept, is written in place.
+- **Recovery files** (`sessions/recovery_store.h`): when Blite is stopped from outside (SIGHUP, SIGTERM, a terminal that is
+  gone, the Windows console closed or Ctrl+Break), the terminal gives `INPUT_STOP`; `InputQueue` calls the editor, which writes
+  recovery files for modified buffers, saves the session and exits, without asking anything. They are in a private folder
+  (`user_folder_state_path()/recovery`), one per buffer and process, offered (`[ynd]`) when their file is opened by a later Blite
+  if the one that wrote them no longer runs. Saving, deleting the buffer and an exit the user chose delete them. Autosave
+  (`--autosave N`, `autosave`) writes them after N idle seconds; off by default (Mikael's choice). Never the file itself.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
@@ -223,7 +230,7 @@ Alt+H help text and README.md with it.
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,
   `file_names_from_portable`); session paths are relative to the project folder.
 - **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
-  `BLITE_FLAGS`.
+  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in `/tmp/blite-tests-state`.
 - **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every other
   section (and the comments before the first one) as the file holds them then. The session is key = value, format version 2,
   described in `src/sessions/session.h` and `key_value_file.h`. It is always restored; files named on the command line are added to

@@ -13,7 +13,7 @@
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
     "tab_width", "use_tabs", "auto_indent", "backups", "auto_reload", "clipboard", "strip_trailing", "strip_empty_lines",
-    "syntax_coloring", "show_tabs", "highlight_line", "borders", "restore_session", "ruler", "theme", "colors", "syntax_folder",
+    "syntax_coloring", "show_tabs", "highlight_line", "borders", "restore_session", "ruler", "autosave", "theme", "colors", "syntax_folder",
 };
 
 void editor_settings_init(EditorSettings *self)
@@ -35,6 +35,7 @@ void editor_settings_init(EditorSettings *self)
     self->use_session = 1;
     self->show_borders = 1;
     self->ruler_column = 0;
+    self->autosave_seconds = 0;
     self->syntax_folder = NULL;
 }
 
@@ -124,6 +125,29 @@ static void read_ruler(EditorSettings *self, const KeyValueSection *section, Str
     char expected[64];
     snprintf(expected, sizeof(expected), "1 to %d or off", EDITOR_SETTINGS_MAX_RULER_COLUMN);
     report(problems, "ruler", expected);
+}
+
+static void read_autosave(EditorSettings *self, const KeyValueSection *section, StringList *problems)
+{
+    const char *text = key_value_section_get(section, "autosave");
+    if (text == NULL)
+    {
+        return;
+    }
+    if (strcmp(text, "off") == 0 || strcmp(text, "no") == 0)
+    {
+        self->autosave_seconds = 0;
+        return;
+    }
+    int seconds;
+    if (key_value_section_get_int(section, "autosave", 0, EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS, &seconds) == KEY_VALUE_VALID)
+    {
+        self->autosave_seconds = seconds;
+        return;
+    }
+    char expected[64];
+    snprintf(expected, sizeof(expected), "1 to %d seconds or off", EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS);
+    report(problems, "autosave", expected);
 }
 
 static void read_theme(EditorSettings *self, const KeyValueSection *section, StringList *problems)
@@ -240,6 +264,7 @@ void editor_settings_read_section(EditorSettings *self, const KeyValueSection *f
     read_yes_no(section, "borders", &self->show_borders, problems);
     read_yes_no(section, "restore_session", &self->use_session, problems);
     read_ruler(self, section, problems);
+    read_autosave(self, section, problems);
     read_theme(self, section, problems);
     read_colors(self, section, problems);
     read_syntax_folder(self, section, is_global, problems);

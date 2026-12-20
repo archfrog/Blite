@@ -28,6 +28,14 @@ void files_delete_current_buffer(void *context);
 void files_buffer_list(void *context);
 int files_save_all(FileCommands *self);
 void files_exit(void *context);
+/*
+ * Offers to restore what Blites that were stopped left in recovery files for the document's file, the newest first: y restores
+ * it into the document (one undo step; it is then modified), n leaves them all for another time, d deletes it and asks about the
+ * next. Shows the document while asking.
+ */
+void files_offer_recovery(FileCommands *self, Document *document);
+/* At the start: offers the recovery files of every open buffer, then those of buffers without a file. */
+void files_offer_all_recovery(FileCommands *self);
 void files_write_all_and_exit(void *context);
 
 #endif

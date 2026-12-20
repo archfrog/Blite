@@ -10,6 +10,7 @@ typedef enum InputEventKind
     INPUT_REDRAW,  /* window resized, or the screen must be drawn again */
     INPUT_FILES_CHANGED, /* the terminal's FileWatcher has seen changes (see InputQueue.files_changed) */
     INPUT_FOCUS,   /* the user came back to the terminal's window (see InputQueue.focus_gained) */
+    INPUT_STOP,    /* Blite must stop now: the terminal was closed, or the system is shutting down (see InputQueue) */
 } InputEventKind;
 
 /*
@@ -32,6 +33,7 @@ InputEvent input_event_paste(char *text);
 InputEvent input_event_redraw(void);
 InputEvent input_event_focus(void);
 InputEvent input_event_files_changed(void);
+InputEvent input_event_stop(void);
 InputEvent input_event_clone(const InputEvent *self);
 void input_event_dispose(InputEvent *self);
 

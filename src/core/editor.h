@@ -70,6 +70,7 @@ typedef struct Editor
     DocumentSearcher *searcher;
     WindowManager *windows;
     struct Session *session;
+    struct RecoveryStore *recovery; /* the recovery files of this Blite's modified buffers */
     DocumentHost host;
 
     struct CursorCommands *cursor;

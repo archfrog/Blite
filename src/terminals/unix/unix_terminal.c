@@ -41,18 +41,22 @@ typedef struct UnixTerminal
     InputEvent *events;
     int event_count;
     int event_capacity;
+    int must_stop; /* SIGHUP or SIGTERM came, or the terminal is gone: every read reports INPUT_STOP from then on */
 } UnixTerminal;
 
-static int resize_pipe[2] = { -1, -1 };
+/*
+ * The self-pipe of the signal handlers: 'r' for SIGWINCH (a resize), 's' for SIGHUP and SIGTERM (stop). Global, as a signal
+ * handler can reach nothing else.
+ */
+static int signal_pipe[2] = { -1, -1 };
 
-static void on_resize(int signal_number)
+static void on_signal(int signal_number)
 {
-    (void)signal_number;
     int saved = errno;
-    char byte = 'r';
-    if (write(resize_pipe[1], &byte, 1) < 0)
+    char byte = signal_number == SIGWINCH ? 'r' : 's';
+    if (write(signal_pipe[1], &byte, 1) < 0)
     {
-        /* nothing to do: a redraw is already pending */
+        /* nothing to do: the pipe is full, so the same news is already waiting */
     }
     errno = saved;
 }
@@ -205,12 +209,20 @@ static void queue_event(void *context, InputEvent event)
     self->events[self->event_count++] = event;
 }
 
-static void drain_resize_pipe(void)
+/* Empties the signal pipe; returns 1 if a stop signal was in it. */
+static int drain_signal_pipe(void)
 {
     char drain[64];
-    while (read(resize_pipe[0], drain, sizeof(drain)) > 0)
+    ssize_t count;
+    int stop = 0;
+    while ((count = read(signal_pipe[0], drain, sizeof(drain))) > 0)
     {
+        if (memchr(drain, 's', (size_t)count) != NULL)
+        {
+            stop = 1;
+        }
     }
+    return stop;
 }
 
 typedef enum FillResult
@@ -219,6 +231,7 @@ typedef enum FillResult
     FILL_BYTES, /* there are bytes in the buffer */
     FILL_RESIZED,
     FILL_FILES_CHANGED,
+    FILL_STOP, /* see UnixTerminal.must_stop */
 } FillResult;
 
 /*
@@ -230,6 +243,10 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
     {
         return FILL_BYTES;
     }
+    if (self->must_stop)
+    {
+        return FILL_STOP;
+    }
     long long deadline = clock_milliseconds() + timeout_ms;
     for (;;)
     {
@@ -237,7 +254,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
         descriptors[0].fd = STDIN_FILENO;
         descriptors[0].events = POLLIN;
         descriptors[0].revents = 0;
-        descriptors[1].fd = resize_pipe[0];
+        descriptors[1].fd = signal_pipe[0];
         descriptors[1].events = POLLIN;
         descriptors[1].revents = 0;
         descriptors[2].fd = watcher != NULL ? file_watcher_descriptor(watcher) : -1; /* -1 is ignored */
@@ -276,7 +293,11 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
         }
         if ((descriptors[1].revents & POLLIN) != 0)
         {
-            drain_resize_pipe();
+            if (drain_signal_pipe())
+            {
+                self->must_stop = 1;
+                return FILL_STOP;
+            }
             return FILL_RESIZED;
         }
         if ((descriptors[0].revents & (POLLIN | POLLHUP | POLLERR)) != 0)
@@ -292,8 +313,8 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
             {
                 continue;
             }
-            clock_sleep(100);
-            return FILL_TIMEOUT;
+            self->must_stop = 1; /* the end of the input, or an error: the terminal is gone */
+            return FILL_STOP;
         }
     }
 }
@@ -359,6 +380,11 @@ static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             *event = input_event_files_changed();
             return 1;
         }
+        if (result == FILL_STOP)
+        {
+            *event = input_event_stop();
+            return 1;
+        }
         unsigned char byte = self->buffer[self->buffer_start++];
         escape_parser_handle(&self->parser, byte, MODIFIER_NONE);
     }
@@ -409,16 +435,18 @@ Terminal *unix_terminal_open(const char **error)
     strcpy(self->cursor_color, "#ffffff");
     escape_parser_init(&self->parser, next_byte, self, queue_event, self, original.c_cc[VERASE]);
 
-    if (resize_pipe[0] < 0 && pipe(resize_pipe) == 0)
+    if (signal_pipe[0] < 0 && pipe(signal_pipe) == 0)
     {
-        fcntl(resize_pipe[0], F_SETFL, O_NONBLOCK);
-        fcntl(resize_pipe[1], F_SETFL, O_NONBLOCK);
+        fcntl(signal_pipe[0], F_SETFL, O_NONBLOCK);
+        fcntl(signal_pipe[1], F_SETFL, O_NONBLOCK);
         struct sigaction action;
         memset(&action, 0, sizeof(action));
-        action.sa_handler = on_resize;
+        action.sa_handler = on_signal;
         sigemptyset(&action.sa_mask);
         action.sa_flags = SA_RESTART;
         sigaction(SIGWINCH, &action, NULL);
+        sigaction(SIGHUP, &action, NULL);
+        sigaction(SIGTERM, &action, NULL);
     }
     apply_raw_mode(&original);
     write_all(enter_sequence, strlen(enter_sequence));

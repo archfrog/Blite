@@ -49,6 +49,24 @@ typedef struct WindowsConsole
     int event_capacity;
 } WindowsConsole;
 
+/*
+ * Set when Windows tells Blite to stop: the console window is closed, the user logs off, or Ctrl+Break. The control handler runs
+ * on a thread of its own and is given no context, so this is global, like the signal pipe on Linux. Made once, never reset.
+ */
+static HANDLE stop_event = NULL;
+
+/*
+ * Lets the main thread write the recovery files and exit: Windows ends the process when this returns, or after a few seconds
+ * (five when the window is closed), so it waits for the main thread's exit instead.
+ */
+static BOOL WINAPI on_console_control(DWORD type)
+{
+    (void)type;
+    SetEvent(stop_event);
+    Sleep(INFINITE);
+    return TRUE;
+}
+
 static void write_utf8(WindowsConsole *self, const char *text, size_t length)
 {
     int wide_length = MultiByteToWideChar(CP_UTF8, 0, text, (int)length, NULL, 0);
@@ -343,13 +361,15 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             }
             wait = (DWORD)left;
         }
-        void *handles[1 + FILE_WATCHER_MAX_HANDLES];
+        void *handles[2 + FILE_WATCHER_MAX_HANDLES];
         handles[0] = self->input;
-        int handle_count = 1;
+        handles[1] = stop_event;
+        int handle_count = stop_event != NULL ? 2 : 1; /* the watcher's handles come after these */
+        int first_watched = handle_count;
         int due = -1;
         if (base->watcher != NULL)
         {
-            handle_count += file_watcher_handles(base->watcher, handles + 1);
+            handle_count += file_watcher_handles(base->watcher, handles + first_watched);
             due = file_watcher_due_in(base->watcher);
         }
         int waits_for_files = due >= 0 && (wait == INFINITE || (DWORD)due <= wait);
@@ -358,9 +378,14 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
         {
             read_records(self);
         }
-        else if (result > WAIT_OBJECT_0 && result < WAIT_OBJECT_0 + (DWORD)handle_count)
+        else if (stop_event != NULL && result == WAIT_OBJECT_0 + 1)
         {
-            file_watcher_signaled(base->watcher, (int)(result - WAIT_OBJECT_0) - 1);
+            *event = input_event_stop();
+            return 1;
+        }
+        else if (result >= WAIT_OBJECT_0 + (DWORD)first_watched && result < WAIT_OBJECT_0 + (DWORD)handle_count)
+        {
+            file_watcher_signaled(base->watcher, (int)(result - WAIT_OBJECT_0) - first_watched);
         }
         else if (result == WAIT_TIMEOUT && waits_for_files)
         {
@@ -432,6 +457,14 @@ Terminal *windows_console_open(const char **error)
         free(self->shell);
         free(self);
         return NULL;
+    }
+    if (stop_event == NULL)
+    {
+        stop_event = CreateEventW(NULL, TRUE, FALSE, NULL); /* manual reset: every later wait sees it too */
+        if (stop_event != NULL)
+        {
+            SetConsoleCtrlHandler(on_console_control, TRUE);
+        }
     }
     write_utf8(self, enter_sequence, strlen(enter_sequence));
     write_cursor_color(self);

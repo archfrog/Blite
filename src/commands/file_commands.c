@@ -18,6 +18,7 @@
 #include "foundation/utf8.h"
 #include "highlighting/syntax_definition.h"
 #include "platform/file_system.h"
+#include "sessions/recovery_store.h"
 
 FileCommands *file_commands_new(Editor *editor)
 {
@@ -87,8 +88,14 @@ void files_edit(FileCommands *self, const char *file_name)
     Editor *editor = self->editor;
     StringList messages;
     PointerList opened;
+    PointerList open_before; /* to tell which of the opened buffers are new */
     strlist_init(&messages);
     ptrlist_init(&opened);
+    ptrlist_init(&open_before);
+    for (int i = 0; i < document_list_count(editor->documents); i++)
+    {
+        ptrlist_add(&open_before, document_list_get(editor->documents, i));
+    }
     char *error = NULL;
     if (!document_list_open_matching(editor->documents, file_name, &opened, &messages, &error))
     {
@@ -120,9 +127,17 @@ void files_edit(FileCommands *self, const char *file_name)
             status_bar_show(&editor->status, sb_text(&text));
             sb_free(&text);
         }
+        for (int i = opened.length - 1; i >= 0; i--)
+        {
+            if (ptrlist_index_of(&open_before, opened.data[i]) < 0)
+            {
+                files_offer_recovery(self, opened.data[i]); /* the first one last, so that it ends up shown */
+            }
+        }
     }
     strlist_free(&messages);
     ptrlist_free(&opened);
+    ptrlist_free(&open_before);
 }
 
 void files_edit_file(void *context)
@@ -280,6 +295,165 @@ static void clamp_windows_of(Editor *editor, const Document *document)
     ptrlist_free(&windows);
 }
 
+/* ---- recovery files ---- */
+
+/* Puts recovered text into a document as one undo step, keeping the windows that show it inside the text. */
+static void restore_into(FileCommands *self, Document *document, const RecoveredText *found)
+{
+    Editor *editor = self->editor;
+    editor_begin_undo_step(editor, editor_window_cursor(command_window(editor)));
+    document_restore_text(document, found->data, found->length);
+    recovery_store_adopt(editor->recovery, document, found);
+    clamp_windows_of(editor, document);
+}
+
+/* Asks about one recovery file: 'y', 'n' (also for Esc) or 'd'. Shows the question with the name and when it was written. */
+static int ask_about(FileCommands *self, const RecoveredText *found, const char *name)
+{
+    char when[32];
+    recovered_text_time(found, when, sizeof(when));
+    StringBuilder question;
+    sb_init(&question);
+    if (name != NULL)
+    {
+        sb_append_format(&question, "%s has unsaved changes from %s. Restore them [ynd]? ", name, when);
+    }
+    else
+    {
+        sb_append_format(&question, "A buffer without a file had unsaved text at %s. Restore it [ynd]? ", when);
+    }
+    int answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "ynd");
+    sb_free(&question);
+    return answer == 'y' || answer == 'd' ? answer : 'n';
+}
+
+static void show_restored(Editor *editor, const RecoveredText *found)
+{
+    char when[32];
+    recovered_text_time(found, when, sizeof(when));
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "Restored the changes from %s. Save them to keep them.", when);
+    status_bar_show(&editor->status, sb_text(&message));
+    sb_free(&message);
+}
+
+/* Deletes a recovery file the user no longer wants, saying so if it can't be deleted. */
+static void delete_recovery_file(Editor *editor, const RecoveredText *found)
+{
+    if (recovery_store_delete(found) != 0)
+    {
+        status_bar_show_error(&editor->status, "The recovery file could not be deleted.");
+    }
+    else
+    {
+        status_bar_show(&editor->status, "Recovery file deleted.");
+    }
+}
+
+void files_offer_recovery(FileCommands *self, Document *document)
+{
+    Editor *editor = self->editor;
+    if (document_file_name(document)[0] == '\0')
+    {
+        return;
+    }
+    PointerList found;
+    ptrlist_init(&found);
+    recovery_store_find(editor->recovery, document_disk_path(document), &found);
+    int asking = 1;
+    for (int i = 0; i < found.length; i++)
+    {
+        RecoveredText *recovered = found.data[i];
+        if (asking)
+        {
+            editor_window_show(command_window(editor), document);
+            int answer = ask_about(self, recovered, fs_file_name(document_disk_path(document)));
+            if (answer == 'y')
+            {
+                restore_into(self, document, recovered);
+                show_restored(editor, recovered);
+                asking = 0; /* older ones are kept: they can be restored after this one is deleted */
+            }
+            else if (answer == 'd')
+            {
+                delete_recovery_file(editor, recovered);
+            }
+            else
+            {
+                asking = 0;
+            }
+        }
+        recovered_text_free(recovered);
+    }
+    ptrlist_free(&found);
+}
+
+/* An unchanged buffer without a file, which restored text can go into instead of a new buffer. */
+static int is_unused(const Document *document)
+{
+    return document_file_name(document)[0] == '\0' && !document_is_modified(document) && document_line_count(document) == 1 &&
+           document_line(document, 0)->length == 0;
+}
+
+/* Offers the text of buffers without a file, the newest first; each one restored goes into a buffer of its own. */
+static void offer_unnamed_recovery(FileCommands *self)
+{
+    Editor *editor = self->editor;
+    PointerList found;
+    ptrlist_init(&found);
+    recovery_store_find(editor->recovery, "", &found);
+    int asking = 1;
+    for (int i = 0; i < found.length; i++)
+    {
+        RecoveredText *recovered = found.data[i];
+        if (asking)
+        {
+            int answer = ask_about(self, recovered, NULL);
+            if (answer == 'y')
+            {
+                Document *current = command_document(editor);
+                Document *document = is_unused(current) ? current : document_list_create_empty(editor->documents);
+                editor_window_show(command_window(editor), document);
+                restore_into(self, document, recovered);
+                show_restored(editor, recovered);
+            }
+            else if (answer == 'd')
+            {
+                delete_recovery_file(editor, recovered);
+            }
+            else
+            {
+                asking = 0;
+            }
+        }
+        recovered_text_free(recovered);
+    }
+    ptrlist_free(&found);
+}
+
+void files_offer_all_recovery(FileCommands *self)
+{
+    Editor *editor = self->editor;
+    Document *shown = command_document(editor);
+    PointerList documents; /* a copy: restoring text without a file can add buffers */
+    ptrlist_init(&documents);
+    for (int i = 0; i < document_list_count(editor->documents); i++)
+    {
+        ptrlist_add(&documents, document_list_get(editor->documents, i));
+    }
+    for (int i = 0; i < documents.length; i++)
+    {
+        files_offer_recovery(self, documents.data[i]);
+    }
+    ptrlist_free(&documents);
+    if (command_document(editor) != shown && ptrlist_index_of(&editor->documents->documents, shown) >= 0)
+    {
+        editor_window_show(command_window(editor), shown); /* back to the buffer the start showed */
+    }
+    offer_unnamed_recovery(self);
+}
+
 /*
  * Removes what the settings say before saving. In Markdown, two spaces at the end of a line are a line break; in a patch, an
  * unchanged empty line is a single space, and every line counts.
@@ -338,6 +512,7 @@ int files_save(FileCommands *self, Document *document)
         free(error);
         return 0;
     }
+    recovery_store_forget(editor->recovery, document);
     return 1;
 }
 
@@ -547,6 +722,7 @@ static void remove_document(FileCommands *self, Document *document, Document *ne
     {
         editor_clear_highlight(editor);
     }
+    recovery_store_forget(editor->recovery, document); /* the user chose to lose the changes */
     document_free(document);
 }
 

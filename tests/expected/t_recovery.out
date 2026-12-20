@@ -1,0 +1,33 @@
+ended on SIGTERM: True file: 'one\ntwo\n'
+recovery files: 1 a.txt
+header: Blite recovery 1 ['file', 'process', 'saved'] text: b'NEW one\ntwo\n'
+folder private: 0o700
+asks: a.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
+after n: 'one' True
+after y: Restored the changes from YYYY-MM-DD HH:MM. Save them to keep them. | 'NEW one' modified True
+undo: 'one' modified False
+saved: 'NEW one\ntwo\n' recovery files left: []
+after d: Recovery file deleted. | 'NEW one' []
+ended on SIGHUP: True 1
+ended when the terminal went away: True 1
+autosave wrote: 1
+exited: True recovery files: []
+while the other runs: Blite 2.0.0.
+after it was killed: a.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
+'ALIVE NEW one'
+left: []
+unmodified, after 2.5 s: 0
+1 s after a key: 0
+2.6 s after it: 1
+undone to the saved text: 0
+Latin-1 CRLF restored and saved: b'Xcaf\xe9\r\nline\r\n'
+unnamed: ['unnamed']
+asks: A buffer without a file had unsaved text at YYYY-MM-DD HH:MM. Restore it [ynd]?
+'no file yet' | Restored the changes from YYYY-MM-DD HH:MM. Save them to keep them.
+left: []
+Alt+E asks: b.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
+'B bee'
+buffer deleted: 1 -> 0
+project, plain start: c.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
+'C see' True
+ok recovery

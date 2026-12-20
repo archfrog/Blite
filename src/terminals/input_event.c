@@ -48,6 +48,11 @@ InputEvent input_event_files_changed(void)
     return make(INPUT_FILES_CHANGED, KEY_CHARACTER, 0, MODIFIER_NONE);
 }
 
+InputEvent input_event_stop(void)
+{
+    return make(INPUT_STOP, KEY_CHARACTER, 0, MODIFIER_NONE);
+}
+
 InputEvent input_event_clone(const InputEvent *self)
 {
     InputEvent copy = *self;

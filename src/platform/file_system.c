@@ -776,6 +776,39 @@ int fs_is_rooted(const char *path)
 
 #endif
 
+int fs_create_private_folder(const char *path)
+{
+    if (path[0] == '\0' || fs_directory_exists(path))
+    {
+        return 0;
+    }
+    char *parent = fs_directory_name(path);
+    int parent_ok = strcmp(parent, path) == 0 || parent[0] == '\0' || fs_create_private_folder(parent) == 0;
+    free(parent);
+    if (!parent_ok)
+    {
+        return -1;
+    }
+#ifdef _WIN32
+    wchar_t *wide_path = wide(path);
+    BOOL ok = CreateDirectoryW(wide_path, NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
+    free(wide_path);
+    if (!ok)
+    {
+        snprintf(last_error, sizeof(last_error), "cannot create %s (error %lu)", path, (unsigned long)GetLastError());
+        return -1;
+    }
+    return 0;
+#else
+    if (mkdir(path, 0700) != 0 && errno != EEXIST)
+    {
+        remember_error(errno);
+        return -1;
+    }
+    return 0;
+#endif
+}
+
 int fs_change_directory(const char *path)
 {
 #ifdef _WIN32
