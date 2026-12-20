@@ -8,7 +8,8 @@ ARGS = ['--no-restore', '--no-backups', '--no-auto-reload']
 def start(name, args=ARGS):
     global e
     e = Ed(args + [name], cwd=d, cols=100, rows=12)
-def save(): e.send(alt('w')); e.wait_status('Write'); return e.status().split('  ')[0].strip()
+# A long wait: typing thousands of keys first takes a while in a sanitizer build.
+def save(): e.send(alt('w')); e.wait_status('Write', 60); return e.status().split('  ')[0].strip()
 def edit_and_save(text='new '): e.type(text); message = save(); e.close(); return message
 def leftovers(folder=d): return sorted(n for n in os.listdir(folder) if '.blite-' in n)
 def mode(path): return oct(stat.S_IMODE(os.stat(path).st_mode))
