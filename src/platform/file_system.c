@@ -12,8 +12,13 @@
 #include <windows.h>
 #else
 #include <dirent.h>
+#include <fcntl.h>
 #include <sys/stat.h>
+#include <sys/types.h>
 #include <unistd.h>
+#ifdef __linux__
+#include <sys/xattr.h>
+#endif
 #endif
 
 static char last_error[256] = "";
@@ -150,6 +155,160 @@ int fs_copy_file(const char *from, const char *to)
     return 0;
 }
 
+static void remember_windows_error(const char *what, const char *path)
+{
+    snprintf(last_error, sizeof(last_error), "cannot %s %s (error %lu)", what, path, (unsigned long)GetLastError());
+}
+
+/* Writes all of `data` to an open file and flushes it to the disk; returns 0, or -1 with GetLastError set. */
+static int write_handle(HANDLE file, const char *data, size_t length)
+{
+    while (length > 0)
+    {
+        DWORD chunk = length > 0x40000000 ? 0x40000000 : (DWORD)length;
+        DWORD written = 0;
+        if (!WriteFile(file, data, chunk, &written, NULL))
+        {
+            return -1;
+        }
+        data += written;
+        length -= written;
+    }
+    return FlushFileBuffers(file) ? 0 : -1;
+}
+
+/* Writes the file over its old contents, keeping its attributes, and flushes it to the disk; returns 0 or -1. */
+static int save_in_place(const wchar_t *wide_path, const char *path, const char *data, size_t length)
+{
+    HANDLE file = CreateFileW(wide_path, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        remember_windows_error("write", path);
+        return -1;
+    }
+    int failed = !SetEndOfFile(file) || write_handle(file, data, length) != 0;
+    if (failed)
+    {
+        remember_windows_error("write", path);
+    }
+    CloseHandle(file);
+    return failed ? -1 : 0;
+}
+
+/* True if the file has more than one name (hard links): replacing it would leave the other names with the old contents. */
+static int has_several_names(const wchar_t *wide_path)
+{
+    HANDLE file = CreateFileW(wide_path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        return 0;
+    }
+    BY_HANDLE_FILE_INFORMATION information;
+    int several = GetFileInformationByHandle(file, &information) && information.nNumberOfLinks > 1;
+    CloseHandle(file);
+    return several;
+}
+
+/*
+ * Writes the new file next to the old one and puts it in its place, with ReplaceFileW for an existing file (which keeps its
+ * attributes, security and creation time). Returns 0 when saved, -1 on a failure (see fs_last_error) that left the file as it
+ * was, and 1 when the file must be written in place instead.
+ */
+static int save_by_replacing(const wchar_t *wide_path, const char *path, const char *data, size_t length)
+{
+    DWORD attributes = GetFileAttributesW(wide_path);
+    int exists = attributes != INVALID_FILE_ATTRIBUTES;
+    if (exists && (attributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0)
+    {
+        return 1; /* a link stays a link: written through, in place */
+    }
+    if (exists && (attributes & FILE_ATTRIBUTE_READONLY) != 0)
+    {
+        snprintf(last_error, sizeof(last_error), "cannot write %s: the file is read-only", path);
+        return -1;
+    }
+    if (exists && has_several_names(wide_path))
+    {
+        return 1;
+    }
+    char name[64];
+    snprintf(name, sizeof(name), ".blite-%lu-%lu", (unsigned long)GetCurrentProcessId(), (unsigned long)GetTickCount());
+    StringBuilder temporary;
+    sb_init(&temporary);
+    sb_append(&temporary, path);
+    sb_append(&temporary, name);
+    wchar_t *wide_temporary = wide(sb_text(&temporary));
+    HANDLE file = CreateFileW(wide_temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    int result = 0;
+    int keeps_temporary = 0; /* the only copy of the new text */
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        result = 1; /* the folder takes no new files */
+    }
+    else
+    {
+        int failed = write_handle(file, data, length) != 0;
+        if (failed)
+        {
+            remember_windows_error("write", sb_text(&temporary));
+        }
+        CloseHandle(file);
+        if (failed)
+        {
+            result = -1;
+        }
+        else if (exists ? ReplaceFileW(wide_path, wide_temporary, NULL, REPLACEFILE_IGNORE_MERGE_ERRORS, NULL, NULL)
+                        : MoveFileExW(wide_temporary, wide_path, MOVEFILE_WRITE_THROUGH))
+        {
+            /* ReplaceFileW keeps the attributes on Windows, but not everywhere (Wine doesn't): set them again if they changed. */
+            DWORD kept = FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
+            DWORD now = GetFileAttributesW(wide_path);
+            if (exists && now != INVALID_FILE_ATTRIBUTES && (now & kept) != (attributes & kept))
+            {
+                SetFileAttributesW(wide_path, (now & ~kept) | (attributes & kept));
+            }
+        }
+        else
+        {
+            DWORD error = GetLastError();
+            if (error == ERROR_UNABLE_TO_MOVE_REPLACEMENT || error == ERROR_UNABLE_TO_MOVE_REPLACEMENT_2)
+            {
+                /* The old file was moved away, but the new one could not take its name: try once more, else say where it is. */
+                if (!MoveFileExW(wide_temporary, wide_path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+                {
+                    snprintf(last_error, sizeof(last_error), "cannot replace %s; the new text is in %s (error %lu)", path,
+                             sb_text(&temporary), (unsigned long)GetLastError());
+                    result = -1;
+                    keeps_temporary = 1;
+                }
+            }
+            else
+            {
+                result = 1; /* for example a network share that can't replace files: in place */
+            }
+        }
+        if (result != 0 && !keeps_temporary)
+        {
+            DeleteFileW(wide_temporary);
+        }
+    }
+    free(wide_temporary);
+    sb_free(&temporary);
+    return result;
+}
+
+int fs_save_file(const char *path, const char *data, size_t length)
+{
+    wchar_t *wide_path = wide(path);
+    int result = save_by_replacing(wide_path, path, data, length);
+    if (result == 1)
+    {
+        result = save_in_place(wide_path, path, data, length);
+    }
+    free(wide_path);
+    return result;
+}
+
 char *fs_full_path(const char *path)
 {
     wchar_t *wide_path = wide(path);
@@ -281,6 +440,211 @@ int fs_copy_file(const char *from, const char *to)
             chmod(to, info.st_mode & 07777);
         }
     }
+    return result;
+}
+
+/* Writes all of `data` to an open file, going on after a short write or a signal; returns 0 or an errno code. */
+static int write_descriptor(int descriptor, const char *data, size_t length)
+{
+    while (length > 0)
+    {
+        ssize_t written = write(descriptor, data, length);
+        if (written < 0)
+        {
+            if (errno == EINTR)
+            {
+                continue;
+            }
+            return errno;
+        }
+        data += written;
+        length -= (size_t)written;
+    }
+    return 0;
+}
+
+/* Writes the file over its old contents, following a link, and flushes it to the disk; returns 0 or -1 (see fs_last_error). */
+static int save_in_place(const char *path, const char *data, size_t length)
+{
+    int descriptor = open(path, O_WRONLY | O_CREAT | O_TRUNC, 0666);
+    if (descriptor < 0)
+    {
+        remember_error(errno);
+        return -1;
+    }
+    int code = write_descriptor(descriptor, data, length);
+    if (code == 0 && fsync(descriptor) != 0)
+    {
+        code = errno;
+    }
+    if (close(descriptor) != 0 && code == 0)
+    {
+        code = errno;
+    }
+    if (code != 0)
+    {
+        remember_error(code);
+        return -1;
+    }
+    return 0;
+}
+
+/* Gives the new file the old one's owner and permissions (in that order: a new owner clears set-user-ID); 0 if it could. */
+static int copy_owner_and_permissions(int descriptor, const struct stat *old)
+{
+    struct stat created;
+    if (fstat(descriptor, &created) != 0)
+    {
+        return -1;
+    }
+    if ((created.st_uid != old->st_uid || created.st_gid != old->st_gid) && fchown(descriptor, old->st_uid, old->st_gid) != 0)
+    {
+        return -1;
+    }
+    return fchmod(descriptor, old->st_mode & 07777);
+}
+
+/* Copies the extended attributes (ACLs, SELinux labels, user attributes) of `path` to the new file; 0 if all of them could be. */
+static int copy_extended_attributes(const char *path, int descriptor)
+{
+#ifdef __linux__
+    ssize_t size = listxattr(path, NULL, 0);
+    if (size < 0)
+    {
+        return errno == ENOTSUP ? 0 : -1;
+    }
+    if (size == 0)
+    {
+        return 0;
+    }
+    char *names = mem_alloc((size_t)size);
+    size = listxattr(path, names, (size_t)size);
+    int result = size < 0 ? -1 : 0;
+    for (ssize_t at = 0; result == 0 && at < size; at += (ssize_t)strlen(names + at) + 1)
+    {
+        const char *name = names + at;
+        ssize_t value_size = getxattr(path, name, NULL, 0);
+        char *value = mem_alloc(value_size > 0 ? (size_t)value_size : 1);
+        value_size = value_size < 0 ? -1 : getxattr(path, name, value, value_size > 0 ? (size_t)value_size : 0);
+        if (value_size < 0 || fsetxattr(descriptor, name, value, (size_t)value_size, 0) != 0)
+        {
+            result = -1;
+        }
+        free(value);
+    }
+    free(names);
+    return result;
+#else
+    (void)path;
+    (void)descriptor;
+    return 0;
+#endif
+}
+
+/* Flushes a folder's list of files to the disk, so that a rename in it survives a power cut. Failures are harmless: ignored. */
+static void flush_folder(const char *folder)
+{
+    int descriptor = open(folder, O_RDONLY);
+    if (descriptor >= 0)
+    {
+        fsync(descriptor);
+        close(descriptor);
+    }
+}
+
+/* The permissions of a new file: 0666 less the umask, which can only be read by setting it. */
+static mode_t new_file_permissions(void)
+{
+    mode_t mask = umask(0);
+    umask(mask);
+    return 0666 & ~mask;
+}
+
+/*
+ * Writes the new file next to `target` and renames it over it. Returns 0 when saved, -1 on a failure (see fs_last_error) that left
+ * the file as it was, and 1 when the file must be written in place instead.
+ */
+static int save_by_replacing(const char *target, const char *data, size_t length)
+{
+    struct stat old;
+    int exists = stat(target, &old) == 0;
+    if (exists && (!S_ISREG(old.st_mode) || old.st_nlink > 1))
+    {
+        return 1; /* a device, or a file with several names: replacing would leave the other names with the old contents */
+    }
+    if (exists && access(target, W_OK) != 0)
+    {
+        remember_error(errno); /* writing in place would fail too: the folder's permissions must not let it through */
+        return -1;
+    }
+    char *folder = fs_directory_name(target);
+    StringBuilder temporary;
+    sb_init(&temporary);
+    sb_append(&temporary, folder);
+    sb_append(&temporary, "/.");
+    sb_append(&temporary, fs_file_name(target));
+    sb_append(&temporary, ".blite-XXXXXX");
+    int descriptor = mkstemp(temporary.data);
+    if (descriptor < 0)
+    {
+        sb_free(&temporary);
+        free(folder);
+        return 1; /* the folder takes no new files */
+    }
+    int keeps_all = exists ? copy_owner_and_permissions(descriptor, &old) == 0 &&
+                                 copy_extended_attributes(target, descriptor) == 0
+                           : fchmod(descriptor, new_file_permissions()) == 0;
+    int code = keeps_all ? write_descriptor(descriptor, data, length) : 0;
+    if (keeps_all && code == 0 && fsync(descriptor) != 0)
+    {
+        code = errno;
+    }
+    if (close(descriptor) != 0 && code == 0)
+    {
+        code = errno;
+    }
+    int result = !keeps_all ? 1 : 0;
+    if (keeps_all && code == 0 && rename(temporary.data, target) != 0)
+    {
+        code = errno;
+    }
+    if (!keeps_all || code != 0)
+    {
+        unlink(temporary.data);
+        if (code != 0)
+        {
+            remember_error(code);
+            result = -1;
+        }
+    }
+    else
+    {
+        flush_folder(folder);
+    }
+    sb_free(&temporary);
+    free(folder);
+    return result;
+}
+
+int fs_save_file(const char *path, const char *data, size_t length)
+{
+    /* A link stays a link: the file it leads to is replaced. A link that leads nowhere is written through, creating its file. */
+    struct stat link;
+    char *target = NULL;
+    if (lstat(path, &link) == 0 && S_ISLNK(link.st_mode))
+    {
+        target = realpath(path, NULL);
+        if (target == NULL)
+        {
+            return save_in_place(path, data, length);
+        }
+    }
+    int result = save_by_replacing(target != NULL ? target : path, data, length);
+    if (result == 1)
+    {
+        result = save_in_place(target != NULL ? target : path, data, length);
+    }
+    free(target);
     return result;
 }
 

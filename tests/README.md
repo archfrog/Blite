@@ -40,6 +40,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
 | `t_words.py` | Moving and deleting by words: where Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop, also against BRIEF 3.1's own stops on a C file |
 | `packages/install_test.sh` | Installs, runs and removes the `.deb` and `.rpm` packages in containers (needs Docker; CI runs it) |
+| `t_safe_save.py` | Saving by replacing: permissions, extended attributes, links, hard links, locked folders, a full disk, and the file watcher |
 | `t_cursor.py` | The cursor's shape: insert and overstrike, blinking over the text and steady in virtual space |
 | `t_below_end.py` | Lines below the end of the file: moving, typing, pasting, deleting, blocks and search there |
 | `t_setting_names.py` | The settings' old names with `-`, and `on`/`off` |
@@ -52,6 +53,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks), files named on the command line added to it, deleted buffers forgotten, read-only buffers, odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, `--new-session` and `--no-restore`, and writing nothing without the file or when it cannot be read |
 | `t_settings.py` | Settings: the global `blite.cfg`, `BLITE_FLAGS` (the old `BFLAGS` ignored), a project's `[settings]` found from a subfolder, the command line winning over both, several `[settings]` sections, backups, bad settings reported in one message, `[settings]` edited while Blite runs kept by the session save, `--syntax-folder` and its setting, and the global `[startup]` files (with `~`, wildcards, missing files, and never recorded in a project's session) |
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
+| `windows/save_test.c` | Not a suite: a Windows program (`make windows-tests`) that CI runs on Windows. It checks saving there: attributes, hard links, read-only, new and empty files, no files left |
 | `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()`. Blite runs without the user's own configuration (`XDG_CONFIG_HOME` points to an empty folder, `BLITE_FLAGS` is cleared) unless a test sets them |
 | `fixtures/` | Files used by `t_compare.py` |
 | `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 999 patterns (the syntax files of nano 7.2, 9.2 and 9.4, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |

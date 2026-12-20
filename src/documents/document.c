@@ -1069,7 +1069,7 @@ int document_save(Document *self, int create_backup, char **error)
         }
         self->backup_done = 1;
     }
-    if (fs_write_all(self->disk_path, data.data != NULL ? data.data : "", data.length) != 0)
+    if (fs_save_file(self->disk_path, data.data != NULL ? data.data : "", data.length) != 0)
     {
         *error = mem_strdup(fs_last_error());
         sb_free(&data);

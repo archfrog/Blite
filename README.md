@@ -502,6 +502,12 @@ Spaces and tabs at the ends of lines are always shown on a green background, als
 or `strip_trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
 patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
 
+Saving never leaves half a file. Blite writes the text to a new file in the same folder, flushes it to the disk, and then puts it
+in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The
+file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.
+A file with several names (hard links), or in a folder where Blite may not create files, is written in place instead, as most
+editors do then. With `--backups` (the default), the first save of a session also keeps the old file as `.bak`.
+
 With `--strip-empty-lines` or `strip_empty_lines = yes`, saving removes empty lines at the end of the file, except in diff and
 patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if `strip_trailing` is on too.
 Undo brings these back as well.

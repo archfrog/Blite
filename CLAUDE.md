@@ -35,6 +35,7 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
     make expected        # record new expected test output (only for intended changes)
     tests/regex/run.sh . # regex engine against .NET's results (161,000 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
+    make windows-tests   # Windows test programs in dist/tests/ (zig; CI runs them on Windows)
     make generate        # after changing a .nanorc file (CI checks it)
     ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
 
@@ -66,7 +67,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-five `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty-six `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -79,7 +80,9 @@ repository's `.venv` (never a global folder, never plain pip):
   suspecting a bug.
 - The tests can't run on Windows (they need `pty`). Windows behavior (console input, AltGr, keypad, Windows paths) can only be
   checked by Mikael on a real Windows machine: say so when a change touches `src/terminals/windows/`, `src/platform/` or anything
-  `#ifdef _WIN32`.
+  `#ifdef _WIN32`. What needs no console can be a small C program in `tests/windows/` (`make windows-tests`), which CI runs on
+  its Windows runners; `tests/windows/save_test.c` checks saving. They also run under Wine, with a prefix of their own (not
+  `~/.wine`) and without `DISPLAY` and `WAYLAND_DISPLAY`. Blite itself doesn't draw properly under Wine in the test pty.
 
 ## Code conventions (C99)
 
@@ -178,6 +181,9 @@ Alt+H help text and README.md with it.
 - **The cursor in virtual space** (past the end of a line, inside a tab, below the end of the file) keeps its insert or
   overstrike shape and stops blinking, the same on every platform (Mikael's choice over BRIEF's separate shapes); the Linux
   console, whose cursor always blinks, adds its steady software cursor, a light gray cell (`unix_set_cursor_shape`).
+- **Saving** (`fs_save_file`) writes a new file in the same folder, flushes it, and renames it over the old one (`ReplaceFileW`
+  on Windows), keeping permissions, owner and extended attributes; links are followed so that they stay links. A file with
+  several names, or in a folder that takes no new files, or whose owner or attributes can't be kept, is written in place.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

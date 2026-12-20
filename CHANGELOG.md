@@ -12,6 +12,9 @@
   where typing would first add spaces or lines. BRIEF changed the cursor's shape there. On the Linux console, whose cursor always
   blinks, the cell around it turns light gray instead.
 - The overstrike cursor is a full block in the Windows and Linux consoles too, as in BRIEF; it was a half block there.
+- Saving no longer empties the file before writing it: Blite writes a new file next to it, flushes it to the disk, and puts it in
+  the old file's place in one step. A full disk, a power cut or a crash while saving now leaves the old file whole, where before it
+  could leave half a file. Permissions, owner, extended attributes and links are kept.
 - Packages for Debian and Ubuntu (`.deb`) and for Fedora and openSUSE (`.rpm`), for x64 and ARM64.
 - The settings in `blite.cfg` and `.blite.cfg` are now written with `_` instead of `-`, as the F10 commands are: `tab_width = 4`.
   The old names still work. The options on the command line keep their `-`. The settings also take `on` and `off` for `yes` and

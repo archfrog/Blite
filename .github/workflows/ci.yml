@@ -71,11 +71,11 @@ jobs:
           python-version: '3.12'
       - name: Install zig
         run: pip install ziglang==0.17.1
-      - name: Build Linux x64/ARM64 and Windows x64/ARM64
+      - name: Build Linux x64/ARM64 and Windows x64/ARM64, and the Windows test programs
         run: |
-          make release
-          rm -f dist/*.pdb
-          ls -l dist
+          make release windows-tests
+          rm -f dist/*.pdb dist/tests/*.pdb
+          ls -l dist dist/tests
       - uses: actions/upload-artifact@v7
         with:
           name: blite-builds
@@ -162,6 +162,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           ./blite.exe --check-syntax
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Saving (attributes, hard links, read-only files)
+        shell: pwsh
+        run: |
+          dist/tests/save-test-win-x64.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
   windows-arm64:
     name: Windows ARM64 smoke test
@@ -182,4 +187,9 @@ jobs:
           ./blite.exe -v
           if ($LASTEXITCODE -ne 0) { exit 1 }
           ./blite.exe --check-syntax
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Saving (attributes, hard links, read-only files)
+        shell: pwsh
+        run: |
+          dist/tests/save-test-win-arm64.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }

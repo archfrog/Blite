@@ -31,6 +31,15 @@ char *fs_read_all(const char *path, size_t *length);
 int fs_write_all(const char *path, const char *data, size_t length);
 int fs_copy_file(const char *from, const char *to);
 /*
+ * Saves a whole file so that a failure (a full disk, a power cut, Blite being killed) never leaves it half written: the data goes
+ * to a new file in the same folder, which is flushed to the disk and then put in the file's place in one step. The file keeps its
+ * permissions, owner and extended attributes (on Windows its attributes and security, through ReplaceFileW), and a link to it
+ * stays a link. Where replacing would change what the file is (a hard link, an owner or attributes that can't be kept) or isn't
+ * possible (the folder takes no new files), the file is written in place, as fs_write_all does, and flushed.
+ * Returns 0, or -1 (see fs_last_error); on failure the file is as it was, unless it had to be written in place.
+ */
+int fs_save_file(const char *path, const char *data, size_t length);
+/*
  * Renames `from` to `to`, replacing `to` if it exists, in one step: `to` is either the old file or the new one, never a mix.
  * Both must be in the same folder. Returns 0, or -1 (see fs_last_error).
  */

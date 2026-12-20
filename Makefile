@@ -4,6 +4,7 @@
 #   make linux-x64    static Linux x64 build with zig cc (runs on any distribution)
 #   make linux-arm64  static Linux ARM64 build with zig cc
 #   make release      all four release builds in dist/
+#   make windows-tests  Windows test programs in dist/tests/ (CI runs them on Windows)
 #   make install      install ./blite under PREFIX (default /usr/local)
 #   make test         run the regression tests against ./blite (needs Python 3 and pyte)
 #   make expected     record the tests' expected output after an intended change
@@ -32,6 +33,20 @@ build/%.o: src/%.c
 -include $(OBJECTS:.o=.d)
 
 windows: dist/blite-win-x64.exe dist/blite-win-arm64.exe
+
+# Windows checks of what the tests in tests/ can't reach there (they need a Unix pty); CI runs them on its Windows runners.
+SAVE_TEST_SOURCES := tests/windows/save_test.c src/platform/file_system.c src/foundation/memory.c src/foundation/string_builder.c \
+                     src/foundation/utf8.c src/foundation/string_list.c src/foundation/int_list.c
+
+windows-tests: dist/tests/save-test-win-x64.exe dist/tests/save-test-win-arm64.exe
+
+dist/tests/save-test-win-x64.exe: $(SAVE_TEST_SOURCES) src/platform/file_system.h
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target x86_64-windows-gnu -o $@ $(SAVE_TEST_SOURCES)
+
+dist/tests/save-test-win-arm64.exe: $(SAVE_TEST_SOURCES) src/platform/file_system.h
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -o $@ $(SAVE_TEST_SOURCES)
 
 dist/blite-win-x64.exe: $(SOURCES)
 	@mkdir -p dist
@@ -78,4 +93,4 @@ unicode:
 clean:
 	rm -rf build blite dist
 
-.PHONY: windows linux-x64 linux-arm64 release install test expected style generate unicode clean
+.PHONY: windows windows-tests linux-x64 linux-arm64 release install test expected style generate unicode clean

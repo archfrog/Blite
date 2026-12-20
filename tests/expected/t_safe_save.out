@@ -1,0 +1,14 @@
+save: Write successful.
+replaced True mode 0o640 'new old\n' []
+new file: 0o644 umask 022
+extended attribute: b'kept'
+link still a link: True 'new old\n' []
+hard link: same inode True other name 'new old\n'
+locked folder: Write successful. 'new old\n'
+no permission: Write failed: Permission denied 'old\n' []
+full disk: Write failed: File too large
+kept whole: 'old\n' []
+after saving: Write successful.
+after a change outside: w.txt has changed on disk and was reloaded. 'from outside'
+backup: 'old\n' 'new old\n'
+ok safe save
