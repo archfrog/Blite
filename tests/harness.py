@@ -47,7 +47,6 @@ class Ed:
         self.output = b''
         fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
         os.kill(pid, signal.SIGWINCH)
-        self.pump(0.4)
         self.wait_first_screen()
 
     def wait_first_screen(self, t=10):
@@ -57,7 +56,7 @@ class Ed:
             assert time.time() < end, 'Blite has not drawn its screen after %d seconds' % t
             self.pump(0.05)
             if self.status():
-                self.pump(0.4)
+                self.settle(0.4, quiet_now=True)  # the rest of the first screen, and the redraw for the size
 
     def pump(self, t=0.15):
         end = time.time() + t
@@ -76,15 +75,45 @@ class Ed:
             self.output += data # everything Blite wrote, for what pyte doesn't keep (the cursor's shape)
             self.stream.feed(data)
 
+    # How long Blite's output must have been quiet before a key counts as handled. Blite draws all of a key's changes at once,
+    # so this only has to cover the gaps between its writes (also enough for a sanitizer build; BL_QUIET=0.1 for a very slow
+    # machine).
+    QUIET = float(os.environ.get('BL_QUIET', '0.03'))
+
+    def settle(self, t, quiet_now=False):
+        """
+        Reads Blite's output until it has been quiet for QUIET seconds after something came (or, with quiet_now, from now on), or
+        for t seconds at most.
+        """
+        end = time.time() + t
+        quiet_from = time.time() if quiet_now else None  # when the last output came
+        while not self.ended:
+            now = time.time()
+            limit = end if quiet_from is None else min(end, quiet_from + self.QUIET)
+            if now >= limit: break
+            r, _, _ = select.select([self.fd], [], [], limit - now)
+            if not r: continue
+            try:
+                data = os.read(self.fd, 65536)
+            except OSError:
+                data = b''
+            if not data:
+                self.ended = True
+                break
+            self.output += data
+            self.stream.feed(data)
+            quiet_from = time.time()
+
     def send(self, *keys, wait=0.12):
+        """Sends keys one at a time, each when Blite has drawn what the one before did (or after `wait` seconds of nothing)."""
         for k in keys:
             s = K.get(k, k)
             os.write(self.fd, s.encode())
-            self.pump(wait)
+            self.settle(wait)
 
     def type(self, text, wait=0.12):
         os.write(self.fd, text.encode())
-        self.pump(wait)
+        self.settle(wait)
 
     def text(self):
         return '\n'.join(l.rstrip() for l in self.screen.display)
@@ -107,7 +136,7 @@ class Ed:
         self.screen.resize(rows, cols)
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ, struct.pack('HHHH', rows, cols, 0, 0))
         os.kill(self.pid, signal.SIGWINCH)
-        self.pump(0.3)
+        self.settle(0.3)
 
     def close(self):
         try:

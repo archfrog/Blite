@@ -13,7 +13,6 @@ NO_FLAGS = {'BLITE_FLAGS': '', 'BFLAGS': ''}
 def start(args, cwd=d, env=None, cols=110):
     global e
     e = Ed(args, cwd=cwd, cols=cols, rows=16, env=dict(NO_FLAGS, **(env or {})))
-    e.pump(0.4)
 
 
 def f10(command):

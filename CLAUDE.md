@@ -76,8 +76,10 @@ repository's `.venv` (never a global folder, never plain pip):
 - `tests/harness.py` has the `Ed` class for ad-hoc checks: start Blite with arguments, `send()` keys (`ctrl('g')`, `alt('b')`, raw
   escape sequences), `pump()`, then read `screen.display`. Writing a short script with it is the best way to look at what a change
   does on screen.
-- Tests use short waits; a rare spurious diff on a busy machine can be a screen read before drawing finished. Rerun before
-  suspecting a bug.
+- After a key, the harness waits until Blite's output has been quiet for 30 ms (`settle`; `BL_QUIET`), not a fixed time, so the
+  whole run takes about 25 s; use `pump(t)` only for what takes time on purpose (autosave, file watching), and `wait_status` for
+  a message that can come late. A rare spurious diff on a busy machine can be a screen read before drawing finished. Rerun
+  before suspecting a bug.
 - The tests can't run on Windows (they need `pty`). Windows behavior (console input, AltGr, keypad, Windows paths) can only be
   checked by Mikael on a real Windows machine: say so when a change touches `src/terminals/windows/`, `src/platform/` or anything
   `#ifdef _WIN32`. What needs no console can be a small C program in `tests/windows/` (`make windows-tests`), which CI runs on

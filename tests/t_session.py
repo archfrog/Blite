@@ -34,7 +34,7 @@ def show_session():
 
 
 # 1. Two files with spaces, a third with a tab, quotes and a backslash; a split; a bookmark; a closed file; zoom.
-e = Ed(['my file.txt', 'sub dir/other file.c', odd, 'closed.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
+e = Ed(['my file.txt', 'sub dir/other file.c', odd, 'closed.txt'], cwd=d, cols=80, rows=20)
 e.send(alt('b')); e.send('end', 'enter')                 # closed.txt: move, then delete its buffer
 e.send('down', 'down', 'right'); e.send('cminus')
 e.send(alt('b')); e.send('home', 'enter')                # my file.txt: line 8, column 3, bookmark 3
@@ -46,7 +46,7 @@ e.send(alt('x')); print('1 exit', e.wait_exit())
 show_session()
 
 # 2. Restored: both buffers, the split with the right window current and zoomed, the bookmark.
-e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d, cols=80, rows=20)
 print('2', e.status(), '|', titles())
 e.send('af2'); print('2 unzoomed:', titles())
 e.send(alt('j')); e.type('3'); e.send('enter'); print('2 bookmark 3 ->', e.status()[-25:].strip())
@@ -54,7 +54,7 @@ print('2 buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
 # 3. A closed file is forgotten, so it opens at the top; named on the command line it is added to the restored session.
-e = Ed(['closed.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
+e = Ed(['closed.txt'], cwd=d, cols=80, rows=20)
 print('3 closed.txt at', e.status()[-25:].strip(), '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
@@ -62,7 +62,7 @@ e.send(alt('x')); e.wait_exit()
 old_session = '# Blite session\ncurrent\tmy file.txt\nbuffer\tmy file.txt\t5\t0\t0\n'
 open(d + '/.blite-session', 'w').write(old_session)
 open(session, 'w').write('[session]\nversion = 1\ncurrent = "my file.txt"\n[buffer]\npath = "my file.txt"\nline = 5\n')
-e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d, cols=80, rows=20)
 print('4', e.status().strip()[:40], '|', titles().strip())
 e.send(alt('x')); e.wait_exit()
 print('4 rewritten:', [line for line in open(session).read().splitlines() if not line.startswith('#')][:3])
@@ -79,7 +79,7 @@ open(session, 'w', newline='').write(
     '[buffer]\r\npath = "sub dir/other file.c"\r\n'
     '[split]\r\ndirection = stacked\r\n[window]\r\npath = "my file.txt"\r\n'
     '[later-feature]\r\nx = "y"\r\n')
-e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d, cols=80, rows=20)
 print('5', e.status(), '|', titles().strip())
 print('5 buffers:', buffer_list())
 e.send(alt('n')); print('5 my file.txt at', e.status()[-25:].strip())
@@ -90,7 +90,7 @@ print('5 sections now:', [line for line in open(session).read().splitlines() if 
 before = open(session).read()
 os.chmod(d, 0o555)
 try:
-    e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+    e = Ed([], cwd=d, cols=80, rows=20)
     e.send(alt('x')); e.wait_exit()
     shown = ''.join(line.rstrip() for line in e.screen.display)
     message = re.search(r'blite: the session was not saved: cannot write \S+/\.blite\.cfg\.\d+\.tmp: Permission denied', shown)
@@ -116,13 +116,13 @@ open(session, 'w').write(
     '[window]\npath = "my file.txt"\nline = 4\n'
     '[bookmark]\nnumber = 1\npath = "' + outside + '/secret.txt"\n'
     '[file]\npath = "sub dir/../../t_session_outside/secret.txt"\nline = 9\n')
-e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d, cols=80, rows=20)
 window_titles = [line.strip('─═ ') for line in e.screen.display if '═' in line or '──' in line]
 print('7', e.status().strip()[:30], '| windows:', window_titles[:2])
 print('7 buffers:', buffer_list())
 e.send(alt('j')); e.type('1'); e.send('enter'); print('7 bookmark 1 ->', e.status().strip()[:30])
 e.send(alt('x')); e.wait_exit()
-e = Ed([outside + '/secret.txt', 'my file.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
+e = Ed([outside + '/secret.txt', 'my file.txt'], cwd=d, cols=80, rows=20)
 e.send('down', 'down')
 e.send(alt('x')); e.wait_exit()
 print('7 paths now:', [line for line in open(session).read().splitlines() if line.startswith(('path', 'current'))])
@@ -132,25 +132,25 @@ shutil.rmtree(outside, ignore_errors=True)
 # 8. Where the project file is. Started in a subfolder, blite uses the one above, with paths from the project folder; the
 #    comments before the first section and other sections (settings) are kept, and stay the same over repeated exits.
 open(session, 'w').write('# my project\n\n[settings]\n# a comment of mine\ntab_width = 4\n\n\n')
-e = Ed(['other file.c', '../my file.txt'], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.4)
+e = Ed(['other file.c', '../my file.txt'], cwd=d + '/sub dir', cols=80, rows=20)
 e.send('down', 'down')
 e.send(alt('x')); e.wait_exit()
 show_session()
-e = Ed([], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d + '/sub dir', cols=80, rows=20)
 print('8 from sub dir:', e.status().strip()[:30], '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 before = open(session).read()
-e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d, cols=80, rows=20)
 e.send(alt('x')); e.wait_exit()
 print('8 unchanged by another exit:', open(session).read() == before)
 
 # 9. Only on request: without a project file nothing is written, and one deleted while blite runs is not created again.
 os.remove(session)
-e = Ed(['my file.txt'], cwd=d + '/sub dir', cols=80, rows=20); e.pump(0.4)
+e = Ed(['my file.txt'], cwd=d + '/sub dir', cols=80, rows=20)
 e.send('down'); e.send(alt('x')); e.wait_exit()
 print('9 without .blite.cfg:', sorted(n for n in os.listdir(d) + os.listdir(d + '/sub dir') if n.startswith('.')))
 open(session, 'w').close()
-e = Ed(['my file.txt'], cwd=d, cols=80, rows=20); e.pump(0.4)
+e = Ed(['my file.txt'], cwd=d, cols=80, rows=20)
 os.remove(session)
 e.send(alt('x')); e.wait_exit()
 print('9 deleted while running:', os.path.exists(session))
@@ -159,7 +159,7 @@ print('9 deleted while running:', os.path.exists(session))
 open(session, 'w').write('[settings]\ntab_width = 4\n')
 os.chmod(session, 0)
 try:
-    e = Ed(['my file.txt'], cwd=d, cols=130, rows=20); e.pump(0.4)
+    e = Ed(['my file.txt'], cwd=d, cols=130, rows=20)
     print('10', re.sub(r'/tmp/\S+', 'PATH', e.status().strip())[:90])
     e.send(alt('x')); e.wait_exit()
 finally:
@@ -175,7 +175,7 @@ open(session, 'w').write('[settings]\ntab_width = 4\n[session]\nversion = 2\ncur
                          '[buffer]\npath = "closed.txt"\nline = 2\n[buffer]\npath = "my file.txt"\nline = 7\n'
                          '[bookmark]\nnumber = 2\npath = "closed.txt"\nline = 3\n'
                          '[file]\npath = "sub dir/other file.c"\nline = 4\n')
-e = Ed(['+9', outside + '/big.log'], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed(['+9', outside + '/big.log'], cwd=d, cols=80, rows=20)
 print('11', e.status(), '|', titles().strip('═ '), '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 show_session()
@@ -185,16 +185,16 @@ open(session, 'w').write('[session]\nversion = 2\ncurrent = "my file.txt"\n'
                          '[buffer]\npath = "closed.txt"\n[buffer]\npath = "my file.txt"\nline = 7\n'
                          '[split]\ndirection = side-by-side\n[window]\npath = "my file.txt"\nline = 7\ncurrent = yes\n'
                          '[window]\npath = "my file.txt"\nline = 20\n')
-e = Ed(['closed.txt', 'sub dir/other file.c', 'new.txt'], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed(['closed.txt', 'sub dir/other file.c', 'new.txt'], cwd=d, cols=80, rows=20)
 print('12', titles(), '| buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 
 # 13. A deleted buffer is gone from the project file; --no-restore leaves the saved session as it was.
-e = Ed([], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed([], cwd=d, cols=80, rows=20)
 e.send('cminus'); e.send(alt('x')); e.wait_exit()
 before = open(session).read()
 print('13 buffers kept:', re.findall(r'\[buffer\]\npath = (.*)', before), '| [file]:', '[file]' in before)
-e = Ed(['--no-restore', outside + '/big.log'], cwd=d, cols=80, rows=20); e.pump(0.5)
+e = Ed(['--no-restore', outside + '/big.log'], cwd=d, cols=80, rows=20)
 print('13 --no-restore buffers:', buffer_list())
 e.send(alt('x')); e.wait_exit()
 print('13 session untouched:', open(session).read() == before)
@@ -209,11 +209,11 @@ for name in ('asked.txt', 'disk.txt', 'free.txt'):
     open(d + '/' + name, 'w').write('text\n')
 os.chmod(d + '/disk.txt', 0o444)
 open(session, 'w').write('[session]\nversion = 2\n[buffer]\npath = "free.txt"\n[buffer]\npath = "disk.txt"\n')
-e = Ed(['--readonly', 'asked.txt'], cwd=d, cols=130, rows=20); e.pump(0.5)
+e = Ed(['--readonly', 'asked.txt'], cwd=d, cols=130, rows=20)
 print('14', access(), end=' ')
 e.send(alt('x')); e.wait_exit(); print(read_only_fields())
 os.chmod(d + '/disk.txt', 0o644)
-e = Ed(['asked.txt'], cwd=d, cols=130, rows=20); e.pump(0.5)
+e = Ed(['asked.txt'], cwd=d, cols=130, rows=20)
 print('14', access(), end=' ')
 e.send('f10'); e.type('read_only off\r'); print(access(), end=' ')
 e.send(alt('x')); e.wait_exit(); print(read_only_fields())

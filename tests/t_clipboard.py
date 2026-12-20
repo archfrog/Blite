@@ -46,11 +46,8 @@ os.remove(d+'/.blite.cfg')
 start(tools='broken'); begun = time.time(); e.send('kp+', wait=0.1); e.wait_status('copied to scrap', 6); seconds = time.time() - begun; assert 1.5 < seconds < 5, seconds; look(); e.send('down', 'ins', wait=1.6); assert lines(2) == ['one', 'one'], lines(2); e.close()
 # Without a desktop the terminal is asked; the text is the same, and nothing of it is seen on the screen.
 class Raw(Ed):
-    raw = b''
-    def pump(self, t=0.15):
-        feed = self.stream.feed
-        def keep(data): self.raw += data; feed(data)
-        self.stream.feed = keep; super().pump(t); self.stream.feed = feed
+    @property
+    def raw(self): return self.output  # everything Blite wrote, which the harness keeps
 for text in 'a\n', 'ab\n', 'abc\n', 'blåbær 中文\n':
     open(d+'/a.txt', 'w').write(text); e = Raw(['--no-restore', 'a.txt'], cwd=d, cols=60, rows=8); before = lines(5); e.send('kp+', wait=WAIT)
     sent = e.raw.split(b'\x1b]52;c;')[1].split(b'\x1b\\')[0]; assert base64.b64decode(sent).decode() == text and lines(5) == before, (sent, lines(5)); e.send('ins'); assert e.line(1) == text[:-1]; e.close()

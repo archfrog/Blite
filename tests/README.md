@@ -82,6 +82,8 @@ If you change what Blite shows (a message, the status line), the suites report t
 
 ## Notes
 
-The suites use short waits between keys. On a slow or busy machine a rare spurious difference can come from reading the screen
-before Blite finished drawing; run it again before suspecting a bug. The expected outputs come from a 100×30 terminal with
+After each key, and after starting Blite, the harness waits until Blite's output has been quiet for 30 ms (`BL_QUIET`, in
+seconds), at most 0.12 s for a key; a fixed wait (`pump`) is only for what takes time on purpose, such as autosave. On a slow or
+busy machine a rare spurious difference can come from reading the screen before Blite finished drawing; run it again before
+suspecting a bug, and on a very slow one try `BL_QUIET=0.1`. The expected outputs come from a 100×30 terminal with
 `TERM=xterm-256color`, which the harness sets itself.

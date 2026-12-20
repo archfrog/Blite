@@ -37,14 +37,14 @@ e.send(alt('x')); print('exit', e.wait_exit())
 # vertical ruler (--ruler 10): column 10 gets the ruler's background, text keeps its syntax color, also below the end of the file;
 # a column block is drawn over it; F10 ruler moves and removes it; a bad --ruler is reported
 open(d+'/r.c','w').write('int main(void) /* comment */\n{\n}\n')
-e = Ed(['--colors','256','--ruler','10','--no-restore','r.c'], cwd=d, cols=60, rows=10); e.pump(0.4)
+e = Ed(['--colors','256','--ruler','10','--no-restore','r.c'], cwd=d, cols=60, rows=10)
 def cells(y, xs): return [(e.screen.buffer[y][x].data, e.screen.buffer[y][x].fg, e.screen.buffer[y][x].bg) for x in xs]
 print('ruler:', cells(1, (8, 9, 10)), cells(6, (9,)))
 e.send(alt('c'), 'down', *['right'] * 12); print('ruler+block:', cells(1, (9,)), cells(2, (9,)), cells(3, (9,))); e.send(alt('c'))
 e.send('f10'); e.type('ruler 20\r'); print(e.status()[:30], cells(1, (9, 19)))
 e.send('f10'); e.type('ruler off\r'); print(e.status()[:30], cells(1, (19,)))
 e.send(alt('x')); print('exit', e.wait_exit())
-e = Ed(['--ruler','x','--no-restore'], cwd=d); e.pump(0.4); print(e.line(0))
+e = Ed(['--ruler','x','--no-restore'], cwd=d); print(e.line(0))
 # C# keywords in three colors, all different from each other and from types, numbers, strings, comments and plain text, at 16 and 256
 # colors; not inside strings, comments or longer words. Each line is followed by a mask: one letter per kind of color.
 csharp = [
@@ -58,7 +58,7 @@ assert all(len(text) == len(mask) for text, mask in csharp)
 open(d+'/k.cs','w').write(''.join(text + '\n' for text, mask in csharp))
 for options in (['--colors','16'], ['--colors','256'], ['--colors','16','--theme','dark'], ['--colors','256','--theme','dark'],
                 ['--colors','256','--theme','light']):
-    e = Ed(options + ['--no-restore','k.cs'], cwd=d, cols=60, rows=12); e.pump(0.4)
+    e = Ed(options + ['--no-restore','k.cs'], cwd=d, cols=60, rows=12)
     kinds = {}
     for y, (text, mask) in enumerate(csharp):
         for x, (character, kind) in enumerate(zip(text, mask)):
@@ -110,7 +110,7 @@ typescript = [
 ]
 assert all(len(text) == len(mask) for text, mask in typescript), [text for text, mask in typescript if len(text) != len(mask)]
 open(d+'/k.ts','w').write(''.join(text + '\n' for text, mask in typescript))
-e = Ed(['--colors','256','--no-restore','k.ts'], cwd=d, cols=70, rows=20); e.pump(0.4); kinds = {}
+e = Ed(['--colors','256','--no-restore','k.ts'], cwd=d, cols=70, rows=20); kinds = {}
 for y, (text, mask) in enumerate(typescript):
     for x, (character, kind) in enumerate(zip(text, mask)):
         if character != ' ':
@@ -158,7 +158,7 @@ python = [
     ('end""" + os.sep + "x"',
      'ssssss            sss')]
 open(d+'/strings.py','w').write(''.join(text + '\n' for text, _ in python))
-e = Ed(['--colors','256','--no-restore','strings.py'], cwd=d, cols=60, rows=14); e.pump(0.4)
+e = Ed(['--colors','256','--no-restore','strings.py'], cwd=d, cols=60, rows=14)
 string_color = e.screen.buffer[1][6].fg
 for y, (text, mask) in enumerate(python, 1):
     row = e.screen.buffer[y]
