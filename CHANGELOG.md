@@ -58,6 +58,7 @@
   `--strip-empty-lines` while Blite runs; a bare name toggles the setting.
 - Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip_empty_lines = yes` in a `[settings]`
   section (off by default, and never in diff and patch files).
+- The hint below the list of routines (Ctrl+G) fits in 80 columns; its end was cut off.
 
 ## Blite 2.0.0 (2026.12.19) C99
 This is the first public release of Blite with binaries: ready-to-run programs for Linux and Windows, on x64 and ARM64.

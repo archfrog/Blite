@@ -135,7 +135,7 @@ void navigation_go_to_routine(void *context)
     routine_list_coloring_init(&coloring, &self->routines, NUMBER_WIDTH + 2);
     PopupColoring popup_coloring = routine_list_coloring_as_popup_coloring(&coloring);
     popup_list_show(editor->popup, sb_text(&title), routine_items, routine_at_cursor(self),
-                    "\xE2\x86\x91\xE2\x86\x93 select  Enter go to routine  letter: next routine starting with it  Esc cancel",
+                    "\xE2\x86\x91\xE2\x86\x93 select  Enter go to it  letter: next routine starting with it  Esc cancel",
                     handle_key, self, &popup_coloring);
     routine_list_coloring_free(&coloring);
     sb_free(&title);

@@ -132,6 +132,8 @@ export const add = (a: number): number => a;
 const limit = 5, other = call(1);
 export default async function* generate() { }
 """)
+# The routine list's hint is whole at 80 columns.
+e = Ed(['--no-restore','r.ts'], cwd=d, cols=80, rows=24); e.send(ctrl('g')); assert e.status().endswith('Esc cancel'), e.status(); e.close()
 e = Ed(['--no-restore','r.ts'], cwd=d, cols=100, rows=30); e.send(ctrl('g'))
 found = [int(m.group(1)) for m in (re.search(r'║ +(\d+)  \S', line) for line in e.screen.display) if m]
 assert found == [1, 2, 4, 5, 9, 10, 12], (found, e.text()); e.close()
