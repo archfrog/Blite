@@ -27,10 +27,10 @@ write('more', 'five\n'); shutil.copy(d + '/more', d + '/a.txt'); wait_line('five
 e.send(alt('u')); assert e.line(1) == 'four', e.line(1)
 e.close()
 # 2. A deleted file is reported; a file that Blite saves itself is not "changed".
-start(['a.txt'], 'one\n'); os.remove(d + '/a.txt'); e.pump(0.4); print('2', message(), e.line(1))
+start(['a.txt'], 'one\n'); os.remove(d + '/a.txt'); e.wait_status('no longer exists'); print('2', message(), e.line(1))
 e.type('x'); e.send(alt('w')); e.wait_status('Write successful.'); e.pump(0.5); print('2', message()); e.close()
 # 3. A modified buffer: told once, without a question, so typing goes on; saving asks.
-start(['a.txt'], 'one\n'); e.type('my '); write('a.txt', 'theirs\n'); e.pump(0.4); print('3', message())
+start(['a.txt'], 'one\n'); e.type('my '); write('a.txt', 'theirs\n'); e.wait_status('changed on disk'); print('3', message())
 e.type('yn'); assert e.line(1) == 'my ynone', e.line(1)
 write('other', 'x'); e.pump(0.3); assert 'changed' not in e.status(), e.status()
 e.send(alt('w')); print('3', e.status().strip()); e.send('y'); assert e.line(1) == 'theirs'; e.close()
@@ -44,16 +44,19 @@ wait_line('part 7', 8); assert longest > 0.08 or seen == {('one', '')}, seen; e.
 start(['a.txt'], 'log\n'); seen = set(); end = time.time() + 2.5; i = 0
 while time.time() < end:
     i += 1; write('a.txt', 'entry %d\n' % i, 'a'); write('noise', 'x'); e.pump(0.02); seen.add(e.line(2))
-print('5', seen == {'', 'entry 1'}); e.pump(0.4); e.send('cpgdn'); assert 'Line: %d ' % (i + 1) in e.status(), (i, e.status()); e.close()
+print('5', seen == {'', 'entry 1'})
+end = time.time() + 5; e.send('cpgdn')  # after reading a file, Blite leaves it alone for nine times as long as that took
+while 'Line: %d ' % (i + 1) not in e.status() and time.time() < end: e.pump(0.05); e.send('cpgdn')
+assert 'Line: %d ' % (i + 1) in e.status(), (i, e.status()); e.close()
 # 6. A buffer opened later, one in another folder, one in no window, and one no longer open.
 start(['a.txt'], 'one\n'); write('sub/b.txt', 'b\n'); e.send(alt('e')); e.type('sub/b.txt'); e.send('enter')
-write('sub/b.txt', 'new b\n'); wait_line('new b'); write('a.txt', 'new a\n'); e.pump(0.4); print('6', message())
+write('sub/b.txt', 'new b\n'); wait_line('new b'); write('a.txt', 'new a\n'); e.wait_status('a.txt has changed'); print('6', message())
 e.send(alt('n')); assert e.line(1) == 'new a', e.line(1); e.close()
 # 7. Through a link to a file in another folder.
 write('real/c.txt', 'c\n'); os.symlink(d + '/real/c.txt', d + '/link.txt')
 start(['link.txt']); write('real/c.txt', 'new c\n'); wait_line('new c'); e.close()
 # 8. The folder is deleted and created again.
-start(['sub/b.txt']); shutil.rmtree(d + '/sub'); e.pump(0.4); print('8', message()); os.makedirs(d + '/sub'); write('sub/b.txt', 'back\n')
+start(['sub/b.txt']); shutil.rmtree(d + '/sub'); e.wait_status('no longer exists'); print('8', message()); os.makedirs(d + '/sub'); write('sub/b.txt', 'back\n')
 e.send('\x1b[I'); wait_line('back'); write('sub/b.txt', 'again\n'); wait_line('again'); e.close()
 # 9. While a prompt waits, what is typed there stays; the file is read afterwards.
 start(['a.txt'], 'one\n'); e.send(alt('e')); e.type('su'); write('a.txt', 'two\n'); e.pump(0.4); e.type('b'); print('9', e.status().strip()); e.send('esc'); wait_line('two'); e.close()
