@@ -35,4 +35,21 @@ for term in 'xterm-256color', 'linux':
     e.send(alt('i'))
     at('insert again', 'home')
     e.close()
+# The cursor's color: on a block, a match and at a prompt, black on the light colors and white on the dark ones; the theme's elsewhere.
+import re
+def color(): return re.findall(rb'\x1b\]12;([^\x07\x1b]*)', e.output)[-1].decode()
+open(d + '/f.txt', 'w').write('one two three\nfour two six\nseven two nine\n')
+for theme in 'brief', 'dark', 'light', 'mono':
+    for depth in '256', '16':
+        e = Ed(['--no-restore', '--theme', theme, '--colors', depth, 'f.txt'], cwd=d, cols=60, rows=8); seen = [('text', color())]
+        def look(label, *keys): e.send(*keys); seen.append((label, color()))
+        look('block', alt('l')); look('text', 'esc'); look('prompt', 'f5'); e.type('two\r'); look('match'); look('text', 'home')
+        print('%-5s %-3s' % (theme, depth), ', '.join('%s %s' % pair for pair in seen)); e.close()
+# A match is seen in every kind of block.
+def background(x): return e.screen.buffer[1][x].bg
+for key in 'mlca':
+    e = Ed(['--no-restore', 'f.txt'], cwd=d, cols=60, rows=8); e.send('f5'); e.type('two\r'); match = background(5); e.send('cpgup', alt('l')); block = background(0)
+    e.send('esc', alt(key), 'down', *['right'] * 9); e.send('cf5', 'cf5', 'f5'); e.type('two\r')
+    y, x = e.cursor(); row = e.screen.buffer[y]
+    print(key, 'at', (y, x), 'match', row[x].bg == match, row[x + 2].bg == match, 'block before it', row[x - 1].bg == block, match != block); e.close()
 print('ok cursor')

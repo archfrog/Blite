@@ -132,6 +132,15 @@ static void host_on_stop(void *context)
     exit(EXIT_FAILURE);
 }
 
+static void set_cursor_colors(Editor *self)
+{
+    StringList colors;
+    strlist_init(&colors);
+    theme_cursor_colors(self->theme, self->color_depth, &colors);
+    screen_set_cursor_colors(self->screen, &colors);
+    strlist_free(&colors);
+}
+
 Editor *editor_new(Terminal *terminal, EditorSettings *settings)
 {
     Editor *self = mem_zalloc(sizeof(Editor));
@@ -150,7 +159,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     strlist_free(&sequences);
     screen_set_bright_cursor_cell(self->screen, terminal->needs_bright_cursor_cell);
     screen_set_cursor_cell_codes(self->screen, self->theme->linux_console_cursor_codes);
-    terminal_set_cursor_color(terminal, self->theme->cursor_color);
+    set_cursor_colors(self);
     self->highlighter = syntax_highlighter_new(syntax_library_load(settings->syntax_folder), self->screen,
                                                syntax_color_mapper(self->theme, self->color_depth),
                                                settings->syntax_coloring);
@@ -516,7 +525,7 @@ void editor_change_colors(Editor *self, const Theme *theme, ColorDepth depth)
     screen_set_colors(self->screen, &sequences);
     strlist_free(&sequences);
     screen_set_cursor_cell_codes(self->screen, theme->linux_console_cursor_codes);
-    terminal_set_cursor_color(self->terminal, theme->cursor_color);
+    set_cursor_colors(self);
     syntax_highlighter_recolor(self->highlighter, syntax_color_mapper(theme, depth));
 }
 

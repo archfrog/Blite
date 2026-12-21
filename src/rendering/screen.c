@@ -30,6 +30,8 @@ struct Screen
     CursorShape cursor_shape;
     int bright_cursor_cell;
     char cursor_cell_codes[16];
+    StringList cursor_colors;
+    const char *cursor_color_sent; /* one of cursor_colors, or NULL */
 };
 
 static ScreenCell unknown_cell(void)
@@ -41,6 +43,7 @@ Screen *screen_new(const StringList *sequences)
 {
     Screen *self = mem_zalloc(sizeof(Screen));
     strlist_init(&self->attributes);
+    strlist_init(&self->cursor_colors);
     self->attribute_index = strmap_new();
     strcpy(self->cursor_cell_codes, "1;37");
     screen_set_colors(self, sequences);
@@ -54,6 +57,7 @@ void screen_free(Screen *self)
         return;
     }
     strlist_free(&self->attributes);
+    strlist_free(&self->cursor_colors);
     strmap_free(self->attribute_index);
     free(self->cells);
     free(self->shown);
@@ -164,6 +168,37 @@ void screen_set_cursor_visible(Screen *self, int visible)
 void screen_set_cursor_shape(Screen *self, CursorShape shape)
 {
     self->cursor_shape = shape;
+}
+
+void screen_set_cursor_colors(Screen *self, const StringList *colors)
+{
+    self->cursor_color_sent = NULL;
+    strlist_clear(&self->cursor_colors);
+    for (int i = 0; i < colors->length; i++)
+    {
+        strlist_add(&self->cursor_colors, colors->data[i]);
+    }
+}
+
+/* The cursor's color where it is now; NULL if no colors were set. */
+static const char *current_cursor_color(const Screen *self)
+{
+    if (self->cursor_colors.length == 0)
+    {
+        return NULL;
+    }
+    int attribute = screen_attribute_at(self, self->cursor_x, self->cursor_y);
+    return self->cursor_colors.data[attribute < self->cursor_colors.length ? attribute : 0];
+}
+
+static void send_cursor_color(Screen *self, Terminal *terminal)
+{
+    const char *color = current_cursor_color(self);
+    if (color != NULL && (self->cursor_color_sent == NULL || strcmp(color, self->cursor_color_sent) != 0))
+    {
+        terminal_set_cursor_color(terminal, color);
+        self->cursor_color_sent = color;
+    }
 }
 
 static int same_shape(CursorShape a, CursorShape b)
@@ -370,6 +405,10 @@ static void append_bright_cursor_cell(Screen *self, StringBuilder *output)
     {
         return;
     }
+    if (self->cursor_colors.length > 0 && strcmp(current_cursor_color(self), self->cursor_colors.data[0]) != 0)
+    {
+        return;
+    }
     append_move_to(output, self->cursor_x, self->cursor_y);
     sb_append(output, self->attributes.data[cell->attribute]);
     sb_append_format(output, "\x1b[%sm", self->cursor_cell_codes);
@@ -402,6 +441,7 @@ void screen_flush(Screen *self, Terminal *terminal)
     }
     if (self->cursor_visible)
     {
+        send_cursor_color(self, terminal);
         append_move_to(&output, self->cursor_x, self->cursor_y);
         sb_append(&output, "\x1b[?25h");
     }

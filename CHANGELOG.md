@@ -9,6 +9,9 @@
   the cursor after an undo doesn't lose what can be redone; only a change to the text does.
 - Redo puts the cursor where it was after the command, and not always at the end of the changed text.
 - Undo and redo work for cursor moves and marks in read-only buffers.
+- The cursor is easy to see on marked blocks, search matches and at the prompts: it is black on light colors there, as it was in
+  DOS. It was always white in the `brief` and `dark` themes, almost the same as the colors below it.
+- Search and translate show the match in line and column blocks too. The block hid it before.
 
 ## Blite 2.1.0 (2026.12.21) C99
 - Space moves the text of a column block (Alt+C) one column to the right, on all its lines, and the block with it. Before, the

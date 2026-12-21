@@ -156,6 +156,15 @@ static void paint_line(Editor *editor, EditorWindow *window, int line, int y, co
     free(syntax_colors);
 }
 
+/* A search match stays on top of the block, so that it is seen. */
+static void paint_block_cell(Screen *screen, int x, int y)
+{
+    if (screen_attribute_at(screen, x, y) != COLOR_SEARCH_MATCH)
+    {
+        screen_set_attribute(screen, x, y, COLOR_BLOCK);
+    }
+}
+
 static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int line, int y, const MarkedBlock *block)
 {
     if (line < marked_block_first_line(block) || line > marked_block_last_line(block))
@@ -166,7 +175,7 @@ static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int
     {
         for (int x = 0; x < window->width; x++)
         {
-            screen_set_attribute(editor->screen, window->x + x, y, COLOR_BLOCK);
+            paint_block_cell(editor->screen, window->x + x, y);
         }
     }
     else if (block->kind == MARK_COLUMN)
@@ -175,7 +184,7 @@ static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int
         {
             if (column >= window->left_column && column < window->left_column + window->width)
             {
-                screen_set_attribute(editor->screen, window->x + column - window->left_column, y, COLOR_BLOCK);
+                paint_block_cell(editor->screen, window->x + column - window->left_column, y);
             }
         }
     }

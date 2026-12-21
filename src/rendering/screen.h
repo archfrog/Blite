@@ -34,7 +34,12 @@ void screen_clear(Screen *self, unsigned char attribute);
 void screen_set_cursor(Screen *self, int x, int y);
 void screen_set_cursor_visible(Screen *self, int visible);
 void screen_set_cursor_shape(Screen *self, CursorShape shape);
-/* For the Linux console: the cell under the cursor is redrawn with `codes` (e.g. "1;37"; "" to leave it). */
+/* `colors`: the cursor's color on each part of the screen, such as "#ffffff", in color_attributes.h order; the first elsewhere. */
+void screen_set_cursor_colors(Screen *self, const StringList *colors);
+/*
+ * For the Linux console: the cell under the cursor is redrawn with `codes` (e.g. "1;37"; "" to leave it), except where the
+ * cursor has another color than on the text.
+ */
 void screen_set_bright_cursor_cell(Screen *self, int enabled);
 void screen_set_cursor_cell_codes(Screen *self, const char *codes);
 

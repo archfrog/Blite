@@ -42,6 +42,12 @@ typedef struct Theme
 
 /* The escape sequences of the screen parts, in color_attributes.h order. */
 void theme_sequences(const Theme *self, ColorDepth depth, StringList *sequences);
+/*
+ * The cursor's color on each screen part, in the same order. On a marked block, a search match and the status line (the prompts),
+ * it is black or white, whichever is closer to the text there, as the cursor of a DOS screen had the color of the text; elsewhere
+ * it is cursor_color.
+ */
+void theme_cursor_colors(const Theme *self, ColorDepth depth, StringList *colors);
 /* The 16-color code for a nano color name used as a foreground; NULL if unknown. */
 const char *theme_basic_foreground_code(const Theme *self, const char *name);
 /* True if the theme leaves text and background to the terminal (mono). */

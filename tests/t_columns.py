@@ -13,11 +13,12 @@ def search(pattern, key='f5'): e.send(key); e.type(pattern); e.send('enter'); re
 def again(count): return [(e.send('sf5'), place())[1] for i in range(count)]
 def place(): return '%d:%d' % (e.cursor()[0], e.cursor()[1] + 1)
 def message(): return e.status().split('  ')[0].strip()
+MATCH_COLOR = 'ffd700'  # a search match in the block is part of it
 def marked():
     """The cells with the block's background, as {line: 'first-last'}."""
     cells = {}
     for y in range(1, 13):
-        columns = [x + 1 for x in range(110) if e.screen.buffer[y][x].bg == block_color]
+        columns = [x + 1 for x in range(110) if e.screen.buffer[y][x].bg in (block_color, MATCH_COLOR)]
         if columns: cells[y] = '%d-%d' % (columns[0], columns[-1])
     return cells
 start_marked(aa, [alt('l'), 'right']); block_color = e.screen.buffer[1][5].bg; e.close()

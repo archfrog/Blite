@@ -190,6 +190,8 @@ Alt+H help text and README.md with it.
 - **The cursor in virtual space** (past the end of a line, inside a tab, below the end of the file) keeps its insert or
   overstrike shape and stops blinking, the same on every platform (Mikael's choice over BRIEF's separate shapes); the Linux
   console, whose cursor always blinks, adds its steady software cursor, a light gray cell (`unix_set_cursor_shape`).
+- **The cursor's color** (`theme_cursor_colors`) is the theme's on the text, but black or white, like the text there, on a marked
+  block, a search match and the status line's prompts, as in DOS. `screen_flush` sends it when it changes.
 - **Saving** (`fs_save_file`) writes a new file in the same folder, flushes it, and renames it over the old one (`ReplaceFileW`
   on Windows), keeping permissions, owner and extended attributes; links are followed so that they stay links. A file with
   several names, or in a folder that takes no new files, or whose owner or attributes can't be kept, is written in place.

@@ -28,4 +28,16 @@ overstrike, past the end of the line     overstrike, in a steady gray cell
 a prompt, from virtual space             insert
 back from the prompt                     overstrike, in a steady gray cell
 insert again                             insert
+brief 256 text #ffffff, block #000000, text #ffffff, prompt #000000, match #000000, text #ffffff
+brief 16  text #ffffff, block #000000, text #ffffff, prompt #000000, match #000000, text #ffffff
+dark  256 text #ffffff, block #000000, text #ffffff, prompt #000000, match #000000, text #ffffff
+dark  16  text #ffffff, block #000000, text #ffffff, prompt #000000, match #000000, text #ffffff
+light 256 text #000000, block #000000, text #000000, prompt #000000, match #000000, text #000000
+light 16  text #000000, block #ffffff, text #000000, prompt #000000, match #000000, text #000000
+mono  256 text #ffffff, block #000000, text #ffffff, prompt #000000, match #000000, text #ffffff
+mono  16  text #ffffff, block #000000, text #ffffff, prompt #000000, match #000000, text #ffffff
+m at (1, 4) match True True block before it True True
+l at (1, 4) match True True block before it True True
+c at (1, 4) match True True block before it True True
+a at (1, 4) match True True block before it True True
 ok cursor
