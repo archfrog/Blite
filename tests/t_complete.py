@@ -34,6 +34,9 @@ e.send('tab'); print(popup()); e.send('enter'); print('folder chosen:', popup())
 e.send('up', 'enter'); print('..:', popup()[0]); e.send('bksp'); print('Backspace above the start:', popup()[0])
 e.send('enter'); print('Enter on the folder left:', popup()[0], popup()[1][:3])
 e.type('so'); e.send('enter', 'enter', 'down', 'enter'); assert popup() is None and e.line(1) == 'source/deep/three.c', e.text()
+# Left goes up as Backspace does, and Right opens or chooses as Enter does.
+e.send(alt('e')); e.type('source/'); e.send('tab'); print(popup()); e.send('right'); print('Right on deep/:', popup()); e.send('left')
+print('Left:', popup()); e.send('down', 'right'); assert popup() is None and e.line(1) == 'source/one.c', e.text()
 e.send(alt('e'), 'tab'); print(popup()); e.type('source/'); print(popup()); e.send('bksp'); print(popup()); e.send('esc'); assert status() == 'File:', status(); e.send('esc')
 # Letters outside ASCII are not cut in half; spaces; no matches; hidden files; the home folder; Tab and Shift+Tab move in the list.
 e.send(alt('e')); e.type('æ'); e.send('tab'); assert status() == 'File: æbler/', status(); e.send('tab'); assert status() == 'File: æbler/æble', status(); e.send('tab'); print(popup()); e.type('g'); print(popup())

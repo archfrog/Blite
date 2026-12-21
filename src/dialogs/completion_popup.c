@@ -180,8 +180,8 @@ static char *title_of(const CompletionPopup *self)
     return sb_take(&title);
 }
 
-/* Stands for the names of an open folder that has nothing to list. */
-#define EMPTY_FOLDER_ITEM "(nothing here: Enter takes the folder, Backspace goes back)"
+/* Stands for the names of an open folder that has nothing to list; the hint line says what Enter and Backspace do there. */
+#define EMPTY_FOLDER_ITEM "(empty)"
 
 static void add_items(void *context, StringList *items)
 {
@@ -309,10 +309,25 @@ static void update_title(CompletionPopup *self)
     free(title);
 }
 
+/* The key as the list takes it: in the navigator, Left goes up as Backspace does and Right opens or chooses as Enter does. */
+static KeyCode key_of(const CompletionPopup *self, const InputEvent *input)
+{
+    if (self->completer->lists_folders && input->key == KEY_LEFT)
+    {
+        return KEY_BACKSPACE;
+    }
+    if (self->completer->lists_folders && input->key == KEY_RIGHT)
+    {
+        return KEY_ENTER;
+    }
+    return input->key;
+}
+
 static PopupResponse handle_key(void *context, const InputEvent *input, int selection)
 {
     CompletionPopup *self = context;
-    if (input->key == KEY_ENTER)
+    KeyCode key = key_of(self, input);
+    if (key == KEY_ENTER)
     {
         int first_name = shows_parent(self) ? 1 : 0;
         if (selection < first_name)
@@ -341,13 +356,13 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
         self->chose_complete = !is_open_name(name);
         return popup_response(1, selection);
     }
-    if (input->key == KEY_TAB)
+    if (key == KEY_TAB)
     {
         int is_back = input_event_has_shift(input);
         return popup_response(0, is_back ? selection - 1 : selection + 1);
     }
     int is_changed = 0;
-    if (input->key == KEY_BACKSPACE)
+    if (key == KEY_BACKSPACE)
     {
         is_changed = delete_character(self);
         if (!is_changed && self->completer->lists_folders)
@@ -388,8 +403,8 @@ CompletionChoice completion_popup_choose(Editor *editor, const char *label, cons
         self.minimum_length = self.list.start;
         char *title = title_of(&self);
         const char *hint = completer->lists_folders
-                               ? "\xE2\x86\x91\xE2\x86\x93 select  Enter open or choose  Backspace up  letters: only names "
-                                 "starting with them  Esc back"
+                               ? "\xE2\x86\x91\xE2\x86\x93 select  \xE2\x86\x92/Enter open or choose  "
+                                 "\xE2\x86\x90/Backspace up  letters filter  Esc back"
                                : "\xE2\x86\x91\xE2\x86\x93 select  Enter choose  letters: only names starting with them  Esc back";
         popup_list_show(editor->popup, title, add_items, shows_parent(&self) ? 1 : 0, hint, handle_key, &self, NULL);
         free(title);

@@ -8,6 +8,9 @@ Backspace: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ..: File:
 Backspace above the start: File: /tmp/
 Enter on the folder left: File: /tmp/t_complete/ ['../', 'main.c', 'main.h']
+('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
+Right on deep/: ('File: source/deep/', ['../', 'three.c'])
+Left: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
 ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
@@ -77,8 +80,8 @@ write_buffer  Save the buffer, or write the marked block
 Unknown command: nonsense
 one match: File: empty/
 ('File: e', ['empty/'])
-empty folder: ('File: empty/', ['../', '(nothing here: Enter takes the folder, Backspace goes back)'])
-typing there: ('File: empty/', ['../', '(nothing here: Enter takes the folder, Backspace goes back)'])
+empty folder: ('File: empty/', ['../', '(empty)'])
+typing there: ('File: empty/', ['../', '(empty)'])
 Backspace: File: 10 names
 ['notes.txt', 'source/', 'æbler/']
 Esc: 'File:' None
