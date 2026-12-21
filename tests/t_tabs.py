@@ -6,7 +6,7 @@ d='/tmp/t_tabs'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 def start(name, text, *args, cols=60, options='--no-borders'):
     global e
     if text is not None: open(d+'/'+name, 'w', newline='').write(text)
-    e = Ed(['--no-restore', '--no-backups', name] + list(args), cwd=d, cols=cols, rows=12, options=options)
+    e = Ed(['--no-restore', '--no-backups', '--no-highlight-line', name] + list(args), cwd=d, cols=cols, rows=12, options=options)
 def f10(command): e.send('f10'); e.type(command); e.send('enter'); return e.status().split('   ')[0].strip()
 def color(x, y=1): c = e.screen.buffer[y][x]; return (c.fg, c.bg) + (('reverse',) if c.reverse else ())
 code = '\tint a;\nab\tc\n1234567\tx\n12345678\ty\n中\tz\n/* one\n\ttwo */\nend\t\n'

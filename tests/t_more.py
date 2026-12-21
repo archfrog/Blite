@@ -37,7 +37,7 @@ e.send(alt('x')); print('exit', e.wait_exit())
 # vertical ruler (--ruler 10): column 10 gets the ruler's background, text keeps its syntax color, also below the end of the file;
 # a column block is drawn over it; F10 ruler moves and removes it; a bad --ruler is reported
 open(d+'/r.c','w').write('int main(void) /* comment */\n{\n}\n')
-e = Ed(['--colors','256','--ruler','10','--no-restore','r.c'], cwd=d, cols=60, rows=10)
+e = Ed(['--colors','256','--ruler','10','--no-highlight-line','--no-restore','r.c'], cwd=d, cols=60, rows=10)
 def cells(y, xs): return [(e.screen.buffer[y][x].data, e.screen.buffer[y][x].fg, e.screen.buffer[y][x].bg) for x in xs]
 print('ruler:', cells(1, (8, 9, 10)), cells(6, (9,)))
 e.send(alt('c'), 'down', *['right'] * 12); print('ruler+block:', cells(1, (9,)), cells(2, (9,)), cells(3, (9,))); e.send(alt('c'))

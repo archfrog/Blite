@@ -18,7 +18,7 @@ def row(y):
         else: runs.append([background, 1])
     return ' '.join('%sx%d' % tuple(run) for run in runs)
 for theme in 'brief', 'dark', 'light':
-    start('--theme', theme); text = [cell(1, x) for x in range(40)]; assert row(2) == cell(5, 0)[1] + 'x40', row(2)
+    start('--no-highlight-line', '--theme', theme); text = [cell(1, x) for x in range(40)]; assert row(2) == cell(5, 0)[1] + 'x40', row(2)
     print(theme, f10('highlight_line on')); print(row(1)); print(row(2)); line = cell(1, 0)[1]; assert line != cell(2, 0)[1]
     assert [cell(1, x)[0] for x in range(40)] == [c[0] for c in text] and cell(1, 16) == text[16], 'the text keeps its colors, and the trailing spaces'
     e.send('down', 'down', 'down'); assert row(4) == line + 'x40' and line not in row(1) + row(2) + row(3), row(4)
@@ -35,9 +35,12 @@ for theme in 'brief', 'dark', 'light':
 start('--highlight-line', '--ruler', '2'); e.send('down', 'down', 'down'); print('wide', row(4), e.line(4)); e.close()
 # Only in the current window, over its whole width but not its borders.
 start('--highlight-line', options='--borders'); print('borders', row(1)); e.send('f3', 'right'); print('two', row(1)); e.send('f1', 'left'); print('two', row(1)); e.close()
-# The setting; nothing in 16 colors or mono, and F10 says why.
-open(d+'/.blite.cfg', 'w').write('[settings]\nhighlight_line = yes\n')
-start(); assert row(1) != row(2); e.close(); start('--no-highlight-line'); assert 'x40' in row(2) and cell(1, 0)[1] == cell(2, 0)[1]; e.close()
+# On by default; the setting; nothing in 16 colors or mono, and F10 says why.
+open(d+'/.blite.cfg', 'w').write('')
+start(); assert row(1) != row(2); e.close()
+open(d+'/.blite.cfg', 'w').write('[settings]\nhighlight_line = no\n')
+start(); assert cell(1, 0)[1] == cell(2, 0)[1]; e.close()
+start('--highlight-line'); assert cell(1, 0)[1] != cell(2, 0)[1]; e.close(); start('--no-highlight-line'); assert 'x40' in row(2) and cell(1, 0)[1] == cell(2, 0)[1]; e.close()
 for args in ((), ('--theme', 'mono')):
     start(*args, depth='256' if args else '16'); assert cell(1, 0)[1] == cell(2, 0)[1]; f10('highlight_line off'); e.send('f10'); e.type('highlight_line'); e.send('enter'); print(e.status()); e.close()
 print('ok current line')

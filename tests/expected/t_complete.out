@@ -17,6 +17,7 @@ Left: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ('File: æbler/æble', ['æble.txt', 'æblegrød.txt'])
 ('File: æbler/æbleg', ['æblegrød.txt'])
 Command:
+auto_reload  Read files changed by other programs again
 autoindent  Indent a new line as the one above
 backups  Keep the old file as .bak when saving
 cd  Show or change the current folder

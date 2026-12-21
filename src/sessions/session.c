@@ -11,7 +11,6 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
-#include "platform/process.h"
 
 /* Splits deeper than this are not read: no real layout comes near it, and it keeps a damaged file from exhausting the stack. */
 #define MAX_LAYOUT_DEPTH 32
@@ -671,28 +670,12 @@ int session_save(const Session *self, char **error)
     write_session(self, &writer);
     key_value_file_free(file);
     free(text);
-    const char *path = self->path;
-    StringBuilder temporary_name;
-    sb_init(&temporary_name);
-    sb_append_format(&temporary_name, "%s.%lu.tmp", CONFIG_FILE_PROJECT_NAME, process_id());
-    char *temporary = fs_join(self->folder, sb_text(&temporary_name));
-    sb_free(&temporary_name);
     int result = 0;
-    if (fs_write_all(temporary, key_value_writer_text(&writer), key_value_writer_length(&writer)) != 0)
+    if (fs_save_file(self->path, key_value_writer_text(&writer), key_value_writer_length(&writer)) != 0)
     {
-        *error = error_message("write", temporary);
+        *error = error_message("write", self->path);
         result = -1;
     }
-    else if (fs_replace_file(temporary, path) != 0)
-    {
-        *error = error_message("replace", path);
-        result = -1;
-    }
-    if (result != 0)
-    {
-        fs_delete_file(temporary);
-    }
-    free(temporary);
     key_value_writer_free(&writer);
     return result;
 }

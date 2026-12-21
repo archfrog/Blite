@@ -86,18 +86,30 @@ e.send(alt('n')); print('5 my file.txt at', e.status()[-25:].strip())
 e.send(alt('x')); e.wait_exit()
 print('5 sections now:', [line for line in open(session).read().splitlines() if line.startswith('[')])
 
-# 6. A folder blite cannot write to: the old session stays as it was, and the failure is reported after exit.
+# 6. A project file the user cannot write: the old session stays as it was, and the failure is reported after exit.
 before = open(session).read()
-os.chmod(d, 0o555)
+os.chmod(session, 0o444)
 try:
     e = Ed([], cwd=d, cols=80, rows=20)
     e.send(alt('x')); e.wait_exit()
     shown = ''.join(line.rstrip() for line in e.screen.display)
-    message = re.search(r'blite: the session was not saved: cannot write \S+/\.blite\.cfg\.\d+\.tmp: Permission denied', shown)
+    message = re.search(r'blite: the session was not saved: cannot write \S+/\.blite\.cfg: Permission denied', shown)
     print('6 reported:', message is not None)
 finally:
-    os.chmod(d, 0o755)
+    os.chmod(session, 0o644)
 print('6 old session kept:', open(session).read() == before)
+# A folder that takes no new files: the session is saved all the same. The file keeps its permissions, and a link stays one.
+def resave():
+    text = open(session).read(); open(session, 'w').write(text + '\n[bookmark]\nnumber = 99\n')
+    e = Ed([], cwd=d, cols=80, rows=20); e.send(alt('x')); e.wait_exit(); return 'number = 99' not in open(session).read()
+os.chmod(d, 0o555)
+try:
+    print('6 saved in a read-only folder:', resave())
+finally:
+    os.chmod(d, 0o755)
+os.chmod(session, 0o640); print('6 saved:', resave(), oct(os.stat(session).st_mode & 0o777)); os.chmod(session, 0o644)
+os.rename(session, d + '/real.cfg'); os.symlink('real.cfg', session)
+print('6 saved through a link:', resave(), os.path.islink(session)); os.remove(session); os.rename(d + '/real.cfg', session)
 show_session()
 
 # 7. Only files inside the folder tree: a session naming files outside it ("../", an absolute path, a window and a bookmark)

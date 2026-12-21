@@ -66,4 +66,16 @@ start(['a.txt'], 'one\n', ['--no-auto-reload']); write('a.txt', 'two\n'); e.pump
 start(['a.txt'], 'one\n'); write('a.txt', 'two\n'); wait_line('two'); before = cpu_ticks(); e.pump(1.5); print('11 idle:', cpu_ticks() - before <= 1); e.close()
 # 12. The shell does not inherit the watch.
 write('sh', '#!/bin/sh\nls -l /proc/$$/fd | grep -c inotify > %s/count\n' % d); os.chmod(d + '/sh', 0o755); os.environ['SHELL'] = d + '/sh'
-start(['a.txt']); e.send(alt('z'), wait=0.5); print('12', open(d + '/count').read().strip()); e.close()
+def count():
+    try: return open(d + '/count').read().strip()
+    except FileNotFoundError: return ''
+start(['a.txt']); e.send(alt('z')); end = time.time() + 10
+while count() == '' and time.time() < end: e.pump(0.05)  # the shell may be slow to start on a busy machine
+print('12', count()); e.close()
+# 13. F10 auto_reload: off, on again (which reads what has changed meanwhile), and a bare name toggles it.
+def run(command): e.send('f10'); e.type(command); e.send('enter')
+start(['a.txt'], 'one\n'); run('auto_reload off'); print('13', message())
+write('a.txt', 'two\n'); e.pump(0.5); assert e.line(1) == 'one', e.line(1)
+run('auto_reload on'); print('13', message()); assert e.line(1) == 'two', e.line(1); write('a.txt', 'three\n'); wait_line('three')
+run('auto_reload'); print('13', message()); run('auto_reload'); print('13', message())
+run('auto_reload off'); e.type('my '); write('a.txt', 'theirs\n'); e.pump(0.4); run('auto_reload on'); print('13', message()); e.close()

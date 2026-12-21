@@ -66,6 +66,9 @@ leftover files: []
 5 sections now: ['[later-feature]', '[session]', '[buffer]', '[buffer]']
 6 reported: True
 6 old session kept: True
+6 saved in a read-only folder: True
+6 saved: True 0o640
+6 saved through a link: True True
 ; edited by hand
 
 [later-feature]

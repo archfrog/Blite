@@ -13,6 +13,7 @@
 #include "core/file_names.h"
 #include "dialogs/file_name_completer.h"
 #include "file_commands.h"
+#include "file_reloader.h"
 #include "general_commands.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
@@ -461,6 +462,14 @@ static void set_use_tabs(Editor *editor, const char *argument)
                     document_use_tabs(document) ? "Tab characters will be used." : "Spaces will be used instead of tabs.");
 }
 
+static void set_auto_reload(Editor *editor, const char *argument)
+{
+    editor->settings->auto_reload = on_off(argument, editor->settings->auto_reload);
+    status_bar_show(&editor->status, editor->settings->auto_reload ? "Files changed by other programs are reloaded."
+                                                                   : "Files changed by other programs are not reloaded.");
+    file_reloader_check_watched(editor->reloader); /* what has changed while it was off; a message replaces the one above */
+}
+
 static void set_backups(Editor *editor, const char *argument)
 {
     general_set_backups(editor, on_off(argument, editor->settings->create_backups));
@@ -615,6 +624,7 @@ static void complete_syntax(Editor *editor, const char *argument, CompletionList
 /* In the order they are offered in. */
 static const ExtendedCommand commands[] =
 {
+    { "auto_reload", "Read files changed by other programs again", set_auto_reload, on_off_values, NULL },
     { "autoindent", "Indent a new line as the one above", set_auto_indent, on_off_values, NULL },
     { "backups", "Keep the old file as .bak when saving", set_backups, on_off_values, NULL },
     { "cd", "Show or change the current folder", change_directory, NULL, complete_folder },

@@ -39,11 +39,6 @@ int fs_copy_file(const char *from, const char *to);
  * Returns 0, or -1 (see fs_last_error); on failure the file is as it was, unless it had to be written in place.
  */
 int fs_save_file(const char *path, const char *data, size_t length);
-/*
- * Renames `from` to `to`, replacing `to` if it exists, in one step: `to` is either the old file or the new one, never a mix.
- * Both must be in the same folder. Returns 0, or -1 (see fs_last_error).
- */
-int fs_replace_file(const char *from, const char *to);
 /* A message for the last error of the functions above. */
 const char *fs_last_error(void);
 

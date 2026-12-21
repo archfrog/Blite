@@ -164,7 +164,7 @@ Alt+H help text and README.md with it.
   39). BRIEF used white space alone in other files; Blite has one rule for all files, as Mikael chose.
 - **Visible tabs** (`--show-tabs`, `show_tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
-- **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`; from SlickEdit): off by default,
+- **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`; from SlickEdit): on by default,
   only in the current window, and only in 256 colors with a theme that has its own background, as 16 colors have no subtle one.
   Blocks, matches, backgrounds from the syntax and the ruler are drawn over it.
 - **The scrap and the system's clipboard are one** (`src/core/shared_clipboard.h`; on by default, `--no-clipboard`, `clipboard`):
@@ -194,7 +194,7 @@ Alt+H help text and README.md with it.
   recovery files for modified buffers, saves the session and exits, without asking anything. They are in a private folder
   (`user_folder_state_path()/recovery`), one per buffer and process, offered (`[ynd]`) when their file is opened by a later Blite
   if the one that wrote them no longer runs. Saving, deleting the buffer and an exit the user chose delete them. Autosave
-  (`--autosave N`, `autosave`) writes them after N idle seconds; off by default (Mikael's choice). Never the file itself.
+  (`--autosave N`, `autosave`) writes them after N idle seconds; 30 by default (Mikael's choice). Never the file itself.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

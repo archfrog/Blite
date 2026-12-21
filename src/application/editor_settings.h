@@ -7,6 +7,7 @@
 
 /* The largest column --ruler and F10 ruler accept. */
 #define EDITOR_SETTINGS_MAX_RULER_COLUMN 9999
+#define EDITOR_SETTINGS_DEFAULT_AUTOSAVE_SECONDS 30
 #define EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS 86400 /* a day */
 /* The largest tab width --tab-width accepts. */
 #define EDITOR_SETTINGS_MAX_TAB_WIDTH 32

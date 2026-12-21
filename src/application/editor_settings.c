@@ -27,7 +27,7 @@ void editor_settings_init(EditorSettings *self)
     self->strip_trailing = 0;
     self->strip_empty_lines = 0;
     self->show_tabs = 0;
-    self->highlight_line = 0;
+    self->highlight_line = 1;
     strcpy(self->theme_name, THEMES_DEFAULT_NAME);
     self->has_color_depth = 0;
     self->color_depth = COLOR_DEPTH_16;
@@ -35,7 +35,7 @@ void editor_settings_init(EditorSettings *self)
     self->use_session = 1;
     self->show_borders = 1;
     self->ruler_column = 0;
-    self->autosave_seconds = 0;
+    self->autosave_seconds = EDITOR_SETTINGS_DEFAULT_AUTOSAVE_SECONDS;
     self->syntax_folder = NULL;
 }
 

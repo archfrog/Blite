@@ -90,6 +90,7 @@ const char *const help_text[] =
     "                       theme [brief|dark|light|mono], colors [16|256],\n"
     "                       ruler [N|off]  (vertical ruler at column N, as --ruler N)\n"
     "                       show_tabs [on|off]  (tabs as an arrow and dots)\n"
+    "                       auto_reload [on|off]  (files changed by other programs)\n"
     "                       backups [on|off]  (.bak files, as Ctrl+W)\n"
     "                       strip_trailing [on|off]  (saving removes trailing blanks)\n"
     "                       strip_empty_lines [on|off]  (saving removes empty last lines)\n"

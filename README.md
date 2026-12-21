@@ -45,9 +45,9 @@ Blite also has features of its own:
 * UTF-8, with double-width and combining characters; LF, CRLF and CR line endings are kept as they are
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
 * Reloading files that other programs have changed
-* Recovery files: unsaved changes survive the terminal being closed or the system shutting down, and autosave if you want it
+* Recovery files: unsaved changes survive the terminal being closed or the system shutting down, crashes and power cuts
 * Copying to and pasting from the system's clipboard
-* Highlighting the line with the cursor, if you want that
+* Highlighting the line with the cursor
 * Showing tabs (if you want) and trailing whitespace, and removing it when saving if you want that
 * Wildcards in file names, such as `src/**/*.c`
 
@@ -101,42 +101,43 @@ with the terminal's own key, often Ctrl+Shift+V. Windows needs nothing for the c
     blite [options] [+line] [file ...]
 
     +N                     go to line N of the first file
+    -h, --help             this help
+    -n, --no-restore       don't restore or save the project's session
     -r, --readonly         open the files named here read-only
     -s, --new-session      make the current folder a project that keeps a session:
                            create .blite.cfg in it, unless it has one
-    -n, --no-restore       don't restore or save the project's session
-    -h, --help             this help
     -v, --version          version
 
-    --tab-width N          tab width (default 8: stops at 9, 17, 25 ...)
-    --ruler N              show a vertical ruler at column N (off: none)
     --autosave N           after N seconds without a key, keep the changes of
-                           modified buffers in recovery files (default off)
-    --theme NAME           color theme: brief (white on blue, the default),
-                           dark (nano's colors), light, or mono (the terminal's own)
+                           modified buffers in recovery files (default 30;
+                           off: never)
+    --check-syntax         report syntax-file patterns that cannot be used
     --colors N             16 or 256 colors (default: from TERM; 256 on Windows)
+    --ruler N              show a vertical ruler at column N (off: none)
     --syntax-folder DIR    use the .nanorc files in this folder and those below it
                            before the built-in syntaxes (off: none)
+    --tab-width N          tab width (default 8: stops at 9, 17, 25 ...)
+    --theme NAME           color theme: brief (white on blue, the default),
+                           dark (nano's colors), light, or mono (the terminal's own)
 
     Each of these also has a --no- form, such as --no-auto-indent:
-    --use-tabs             insert tab characters, not spaces (default on)
     --auto-indent          indent a new line as the one above (default on)
-    --backups              keep the old version of a saved file as .bak (default off)
     --auto-reload          read files changed by other programs again (default on)
+    --backups              keep the old version of a saved file as .bak (default off)
+    --borders              borders on all sides of the windows (default on; off: titles)
     --clipboard            copy to and paste from the system's clipboard (default on)
-    --strip-trailing       remove trailing whitespace when saving (default off;
-                           Markdown, diff and patch files keep theirs)
+    --highlight-line       highlight the line with the cursor (default on; needs
+                           256 colors)
+    --restore              restore and save the project's session (default on)
+    --show-tabs            show tab characters as an arrow and dots (default off)
     --strip-empty-lines    remove empty lines at the end of the file when saving
                            (default off; diff and patch files keep theirs)
-    --show-tabs            show tab characters as an arrow and dots (default off)
-    --highlight-line       highlight the line with the cursor (default off; needs
-                           256 colors)
+    --strip-trailing       remove trailing whitespace when saving (default off;
+                           Markdown, diff and patch files keep theirs)
     --syntax-coloring      color the text by its syntax (default on)
-    --borders              borders on all sides of the windows (default on; off: titles)
-    --restore              restore and save the project's session (default on)
+    --use-tabs             insert tab characters, not spaces (default on)
 
-    --check-syntax         report syntax-file patterns that cannot be used
-    --                     the rest are file names, also if they start with -
+    --                     ignore options from here on; file names may start with -
 
 Only the options you are likely to type often have a short form. A value can follow a space or `=`: `--ruler 132` or
 `--ruler=132`.  The old DOS-style options (`-t`, `-b`, `-T4` and so on) are gone since Blite 2.0.
@@ -199,10 +200,10 @@ text, the cursor and copying work as without it. They have a dim color in each t
 tabs at the end of a line. Spaces are not shown. Put `show_tabs = yes` in the `[settings]` of your global `blite.cfg` to always
 have it, and use **F10** `show_tabs on` or `show_tabs off` while editing.
 
-`--highlight-line` gives the line with the cursor a slightly different background, in the current window only. The text keeps its
-syntax colors, and a marked block, search matches and trailing spaces keep theirs. It needs 256 colors and a theme other than
-`mono`; otherwise nothing is highlighted. Put `highlight_line = yes` in the `[settings]` of your global `blite.cfg` to always have
-it, and use **F10** `highlight_line on` or `highlight_line off` while editing.
+The line with the cursor has a slightly different background, in the current window only. The text keeps its syntax colors, and a
+marked block, search matches and trailing spaces keep theirs. It needs 256 colors and a theme other than `mono`; otherwise nothing
+is highlighted. It is on by default: `--no-highlight-line`, or `highlight_line = no` in the `[settings]` of your global
+`blite.cfg`, turns it off, as does **F10** `highlight_line off` while editing.
 
 ## Configuration files
 
@@ -240,7 +241,7 @@ instead of `-`; the names with `-` from Blite 2.0 still work. `on` and `off` mea
     borders = yes            # on all sides of the windows; no: only the titles
     restore_session = yes    # no: neither restore nor save the project's session (--no-restore)
     ruler = 132              # off for none
-    autosave = 120           # seconds without a key before changes go to recovery files; off (the default) for never
+    autosave = 30            # seconds without a key before changes go to recovery files; off for never
     theme = dark
     colors = 256
 
@@ -460,9 +461,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   forward again; past the newest one, the answer is empty. File names (Alt+E, Alt+R, Alt+W, Alt+O), search patterns (searching and
   translating share them), replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list. It lasts
   while Blite runs.
-* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `backups`, `toupper`,
-  `tolower`, `sort`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`,
-  `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
+* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `auto_reload`,
+  `backups`, `toupper`, `tolower`, `sort`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`, `edit_file`, `cd`,
+  `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
   whole lines by the text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and
   `sort reverse` sorts backwards; they can be combined. The order is that of the Unicode characters: capital letters come before
@@ -527,8 +528,9 @@ keeps the old file as `foo.c.bak`, next to it. While Blite runs, F10 `backups on
 
 **Recovery files.** When Blite is stopped from outside, with changes that are not saved, it keeps them in recovery files: when its
 terminal window is closed, an ssh connection drops, the system shuts down (SIGHUP or SIGTERM on Linux), or its console window is
-closed on Windows. With `--autosave 120` (or `autosave = 120`), it also writes them after two minutes without a key, which covers
-crashes and power cuts too, as BRIEF's autosave did. The file itself is never touched: you still save it yourself.
+closed on Windows. It also writes them after 30 seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave
+did; `--autosave N` (or `autosave = N`) sets another time, and `off` turns it off. The file itself is never touched: you still save
+it yourself.
 
 Recovery files are kept in a private folder: `~/.local/state/blite/recovery` on Linux (`$XDG_STATE_HOME/blite/recovery` if that is
 set), `%LOCALAPPDATA%\Blite\recovery` on Windows. When Blite opens a file that has one, left by a Blite that is no longer running,
@@ -541,13 +543,13 @@ With `--strip-empty-lines` or `strip_empty_lines = yes` (F10 `strip_empty_lines 
 the file, except in diff and patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if
 `strip_trailing` is on too. Undo brings these back as well.
 
-When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A
-buffer you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come
-back to Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported,
-and its buffer keeps the text. `--no-auto-reload`, or `auto_reload = no` in a `[settings]` section, turns this off. Blite cannot
-be told of changes on some network drives, nor under WSL of files on the Windows drives (`/mnt/c`). It looks at those when you
-come back to its window, if the terminal reports that: most do, but tmux only with `set -g focus-events on`, and the Linux console
-not at all.
+When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A buffer
+you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to
+Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its
+buffer keeps the text. `--no-auto-reload`, `auto_reload = no` in a `[settings]` section, or F10 `auto_reload off` turns this off.
+Blite cannot be told of changes on some network drives, nor under WSL of files on the Windows drives (`/mnt/c`). It looks at those
+when you come back to its window, if the terminal reports that: most do, but tmux only with `set -g focus-events on`, and the Linux
+console not at all.
 
 Each window has a border on all sides, shared with its neighbors, and the current window's is a double line.  Alt+F1 turns the
 borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves two more columns

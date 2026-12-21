@@ -9,3 +9,8 @@
 9 File: sub
 11 idle: True
 12 0
+13 Files changed by other programs are not reloaded.
+13 a.txt has changed on disk and was reloaded.
+13 Files changed by other programs are not reloaded.
+13 Files changed by other programs are reloaded.
+13 a.txt changed on disk and in Blite.

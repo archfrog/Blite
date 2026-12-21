@@ -16,8 +16,8 @@
   terminal's profile, a vertical bar by default. The underline is thin there, as Windows Terminal draws it.
 - Recovery files: when Blite is stopped from outside with unsaved changes (its terminal or console window is closed, an ssh
   connection drops, the system shuts down), it keeps them in recovery files in a private folder, and offers them back when the file
-  is opened again. `--autosave N` (`autosave = N`) also writes them after N seconds without a key, as BRIEF's autosave did; it is
-  off by default. Before, such changes were lost.
+  is opened again. It also writes them after 30 seconds without a key, as BRIEF's autosave did; `--autosave N` (`autosave = N`)
+  sets another time, and `off` turns it off. Before, such changes were lost.
 - Saving no longer empties the file before writing it: Blite writes a new file next to it, flushes it to the disk, and puts it in
   the old file's place in one step. A full disk, a power cut or a crash while saving now leaves the old file whole, where before it
   could leave half a file. Permissions, owner, extended attributes and links are kept.
@@ -49,11 +49,15 @@
   where it is, as in BRIEF, instead of going to the end of the line.
 - Tab characters can be shown, as an arrow and dots up to the next tab stop: `--show-tabs`, `show_tabs = yes` in a `[settings]`
   section, or F10 `show_tabs on` (off by default).
-- The line with the cursor can be highlighted, in 256 colors: `--highlight-line`, `highlight_line = yes` in a `[settings]`
-  section, or F10 `highlight_line on` (off by default).
+- The line with the cursor is highlighted, in 256 colors: `--no-highlight-line`, `highlight_line = no` in a `[settings]` section,
+  or F10 `highlight_line off` turns it off.
+- Saving the session keeps the permissions and attributes of `.blite.cfg` (such as hidden on Windows), and a link to it stays a
+  link. A project file you may not write is no longer replaced: Blite reports it when it exits.
 - F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked; with a column block by the text in its columns.
   `sort nocase` ignores case, and `sort reverse` sorts backwards.
 - F10 `backups on` and `backups off` turn the `.bak` files on and off; a bare `backups` toggles the setting, as Ctrl+W does.
+- F10 `auto_reload on|off` turns the reloading of files that other programs change on and off, as `--auto-reload` and
+  `--no-auto-reload` do; a bare `auto_reload` toggles the setting.
 - F10 `strip_trailing on|off` and `strip_empty_lines on|off` change the settings of `--strip-trailing` and
   `--strip-empty-lines` while Blite runs; a bare name toggles the setting.
 - Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip_empty_lines = yes` in a `[settings]`
