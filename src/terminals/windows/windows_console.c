@@ -25,8 +25,7 @@
 #define ENABLE_EXTENDED_FLAGS 0x0080
 #endif
 
-#define INSERT_CURSOR_PERCENT 25 /* a DOS-style thick underline */
-#define OVERSTRIKE_CURSOR_PERCENT 100 /* a full block, as in BRIEF */
+#define INSERT_CURSOR_PERCENT 25 /* a DOS-style thick underline, as in BRIEF */
 #define RECORDS_PER_READ 64
 
 static const char *enter_sequence = "\x1b[?1049h\x1b[?7l\x1b[0m\x1b[H\x1b[2J";
@@ -42,6 +41,8 @@ typedef struct WindowsConsole
     UINT original_code_page;
     CONSOLE_CURSOR_INFO original_cursor;
     int in_windows_terminal; /* which draws the cursor its profile says, whatever size the console API sets */
+    int has_cursor_shape;
+    CursorShape cursor_shape; /* the last one set, for when the alternate screen is entered again (after Alt+Z) */
     char cursor_color[16];
     char *shell;
     ConsoleKeyDecoder decoder;
@@ -128,8 +129,23 @@ static void restore_original_modes(WindowsConsole *self)
     SetConsoleMode(self->output, self->original_output_mode);
 }
 
+/*
+ * Switches to the alternate screen, where Blite draws. The classic console gives it a cursor of its own, which takes the size the
+ * cursor has when it is entered and ignores every size set later (SetConsoleCursorInfo, through any handle; measured on Windows 11
+ * 25H2 and 26H2): so the insert cursor's size is set here, and overstrike is a block made by DECSCUSR.
+ */
+static void enter_screen(WindowsConsole *self)
+{
+    CONSOLE_CURSOR_INFO info;
+    info.dwSize = INSERT_CURSOR_PERCENT;
+    info.bVisible = TRUE;
+    SetConsoleCursorInfo(self->output, &info);
+    write_utf8(self, enter_sequence, strlen(enter_sequence));
+}
+
 static void restore_original_cursor(WindowsConsole *self)
 {
+    write_utf8(self, "\x1b[0 q", 5); /* the console's own shape again (in Windows Terminal: the profile's) */
     if (self->original_cursor.dwSize != 0)
     {
         CONSOLE_CURSOR_INFO info;
@@ -138,10 +154,6 @@ static void restore_original_cursor(WindowsConsole *self)
         SetConsoleCursorInfo(self->output, &info);
     }
     write_utf8(self, "\x1b[?12h", 6); /* blinking again, as a console's cursor is */
-    if (self->in_windows_terminal)
-    {
-        write_utf8(self, "\x1b[0 q", 5); /* the shape of the user's profile again */
-    }
 }
 
 static void console_close(Terminal *base)
@@ -161,12 +173,18 @@ static void console_suspend(Terminal *base)
     restore_original_modes(self);
 }
 
+static void console_set_cursor_shape(Terminal *base, CursorShape shape);
+
 static void console_resume(Terminal *base)
 {
     WindowsConsole *self = (WindowsConsole *)base;
     apply_editor_modes(self);
-    write_utf8(self, enter_sequence, strlen(enter_sequence));
+    enter_screen(self);
     write_cursor_color(self);
+    if (self->has_cursor_shape)
+    {
+        console_set_cursor_shape(base, self->cursor_shape); /* the new alternate screen starts with the console's own cursor */
+    }
 }
 
 static TerminalSize console_get_size(Terminal *base)
@@ -203,34 +221,34 @@ static void console_set_cursor_color(Terminal *base, const char *color)
     write_cursor_color(self);
 }
 
+/*
+ * The shapes come from DECSCUSR, as no size set while Blite draws takes effect (see enter_screen): overstrike is a block,
+ * blinking or steady (in virtual space). For insert, the classic console gets its own cursor back (ESC[0 q), the 25% underline
+ * set before entering the alternate screen, as its DECSCUSR underline is a thin line. Windows Terminal draws its profile's shape
+ * for that, a bar by default, so it gets the DECSCUSR underline, thin there too: only the profile can make it thicker. The
+ * blinking sequence (ATT610) comes after the shape, which can set the blinking too.
+ */
 static void console_set_cursor_shape(Terminal *base, CursorShape shape)
 {
     WindowsConsole *self = (WindowsConsole *)base;
-    CONSOLE_CURSOR_INFO info;
-    info.dwSize = shape.overstrike ? OVERSTRIKE_CURSOR_PERCENT : INSERT_CURSOR_PERCENT;
-    info.bVisible = TRUE;
-    SetConsoleCursorInfo(self->output, &info);
-    /* The console API has no blinking: the escape sequence for it (ATT610) stops it in virtual space. */
+    self->cursor_shape = shape;
+    self->has_cursor_shape = 1;
+    const char *sequence;
+    if (shape.overstrike)
+    {
+        sequence = shape.in_virtual_space ? "\x1b[2 q" : "\x1b[1 q";
+    }
+    else if (self->in_windows_terminal)
+    {
+        sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
+    }
+    else
+    {
+        sequence = "\x1b[0 q";
+    }
+    write_utf8(self, sequence, strlen(sequence));
     const char *blinking = shape.in_virtual_space ? "\x1b[?12l" : "\x1b[?12h";
     write_utf8(self, blinking, strlen(blinking));
-    if (self->in_windows_terminal)
-    {
-        /*
-         * Windows Terminal ignores the size above, but follows DECSCUSR: a block or an underline, blinking or steady (in virtual
-         * space), as on Linux. Its underline is thin; only the user's profile can make it thicker. The classic console is not
-         * sent this, as it would replace its 25% cursor with a thin one too.
-         */
-        const char *sequence;
-        if (shape.overstrike)
-        {
-            sequence = shape.in_virtual_space ? "\x1b[2 q" : "\x1b[1 q";
-        }
-        else
-        {
-            sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
-        }
-        write_utf8(self, sequence, strlen(sequence));
-    }
 }
 
 static void queue_event(WindowsConsole *self, InputEvent event)
@@ -491,7 +509,7 @@ Terminal *windows_console_open(const char **error)
             SetConsoleCtrlHandler(on_console_control, TRUE);
         }
     }
-    write_utf8(self, enter_sequence, strlen(enter_sequence));
+    enter_screen(self);
     write_cursor_color(self);
     return &self->base;
 }
