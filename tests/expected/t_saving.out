@@ -8,3 +8,10 @@ on: .bak made: True 'old\n'
 Backups will be created. | Backups will be created.
 completed: 'Command: backups'
 ok backups
+Saving removes trailing spaces and tabs (not in Markdown, diff or patch files).
+Saving removes empty lines at the end of the file (not in diff or patch files).
+both on: 'a\nb\n'
+Saving keeps trailing spaces and tabs. | Saving keeps empty lines at the end of the file.
+both off: 'a  \nb\n\n\n'
+completed: 'Command: strip_empty_lines'
+ok strip commands

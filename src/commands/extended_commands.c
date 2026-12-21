@@ -466,6 +466,22 @@ static void set_backups(Editor *editor, const char *argument)
     general_set_backups(editor, on_off(argument, editor->settings->create_backups));
 }
 
+static void set_strip_trailing(Editor *editor, const char *argument)
+{
+    editor->settings->strip_trailing = on_off(argument, editor->settings->strip_trailing);
+    status_bar_show(&editor->status, editor->settings->strip_trailing
+                                         ? "Saving removes trailing spaces and tabs (not in Markdown, diff or patch files)."
+                                         : "Saving keeps trailing spaces and tabs.");
+}
+
+static void set_strip_empty_lines(Editor *editor, const char *argument)
+{
+    editor->settings->strip_empty_lines = on_off(argument, editor->settings->strip_empty_lines);
+    status_bar_show(&editor->status, editor->settings->strip_empty_lines
+                                         ? "Saving removes empty lines at the end of the file (not in diff or patch files)."
+                                         : "Saving keeps empty lines at the end of the file.");
+}
+
 static void set_show_tabs(Editor *editor, const char *argument)
 {
     editor->settings->show_tabs = on_off(argument, editor->settings->show_tabs);
@@ -614,6 +630,8 @@ static const ExtendedCommand commands[] =
     { "ruler", "A vertical ruler at a column", set_ruler, ruler_values, NULL },
     { "show_tabs", "Show tabs as an arrow and dots", set_show_tabs, on_off_values, NULL },
     { "sort", "Sort the marked lines or the whole buffer", sort_lines, sort_values, NULL },
+    { "strip_empty_lines", "Remove empty lines at the end when saving", set_strip_empty_lines, on_off_values, NULL },
+    { "strip_trailing", "Remove trailing spaces and tabs when saving", set_strip_trailing, on_off_values, NULL },
     { "swap_anchor", "Go to the other end of the marked block", swap_anchor, NULL, NULL },
     { "syntax", "Syntax coloring on or off, or another language", set_syntax, NULL, complete_syntax },
     { "tabs", "Set the tab stops", set_tabs, NULL, NULL },

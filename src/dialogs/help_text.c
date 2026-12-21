@@ -91,6 +91,8 @@ const char *const help_text[] =
     "                       ruler [N|off]  (vertical ruler at column N, as --ruler N)\n"
     "                       show_tabs [on|off]  (tabs as an arrow and dots)\n"
     "                       backups [on|off]  (.bak files, as Ctrl+W)\n"
+    "                       strip_trailing [on|off]  (saving removes trailing blanks)\n"
+    "                       strip_empty_lines [on|off]  (saving removes empty last lines)\n"
     "                       highlight_line [on|off]  (the line with the cursor)\n"
     "                       sort [nocase] [reverse]  (marked lines or whole buffer;\n"
     "                       by the marked columns of a column block)\n"

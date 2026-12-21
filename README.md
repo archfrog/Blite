@@ -460,8 +460,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   translating share them), replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list. It lasts
   while Blite runs.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `backups`, `toupper`,
-  `tolower`, `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`,
-  `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
+  `tolower`, `sort`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`,
+  `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
   whole lines by the text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and
   `sort reverse` sorts backwards; they can be combined. The order is that of the Unicode characters: capital letters come before
@@ -512,15 +512,16 @@ UTF-8 is treated as Latin-1 and written back byte for byte. Line endings (LF, CR
 are all preserved. A file is read as CR only if it has no LF at all.
 
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With `--strip-trailing`
-or `strip_trailing = yes`, saving removes them, except in Markdown files (where two trailing spaces are a line break) and diff or
-patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings them back into the buffer.
+or `strip_trailing = yes` (F10 `strip_trailing on|off` while Blite runs), saving removes them, except in Markdown files (where two
+trailing spaces are a line break) and diff or patch files (where an unchanged empty line is a single space). Undo (Alt+U) brings
+them back into the buffer.
 
 Saving never leaves half a file. Blite writes the text to a new file in the same folder, flushes it to the disk, and then puts it
 in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The
 file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.
 A file with several names (hard links), or in a folder where Blite may not create files, is written in place instead, as most
 editors do then. With `--backups` (`backups = yes`; off by default), the first save of a session also keeps the old file as
-`foo.c.bak`, next to it. Ctrl+W and F10 `backups on|off` switch it while Blite runs.
+`foo.c.bak`, next to it. While Blite runs, F10 `backups on|off` changes the setting and Ctrl+W toggles it.
 
 **Recovery files.** When Blite is stopped from outside, with changes that are not saved, it keeps them in recovery files: when its
 terminal window is closed, an ssh connection drops, the system shuts down (SIGHUP or SIGTERM on Linux), or its console window is
@@ -534,9 +535,9 @@ them out again), n asks again next time, and d deletes them. Text of buffers wit
 recovery file is deleted when its buffer is saved, when you delete the buffer, and when you exit Blite yourself, also if you chose
 not to save.
 
-With `--strip-empty-lines` or `strip_empty_lines = yes`, saving removes empty lines at the end of the file, except in diff and
-patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if `strip_trailing` is on too.
-Undo brings these back as well.
+With `--strip-empty-lines` or `strip_empty_lines = yes` (F10 `strip_empty_lines on|off`), saving removes empty lines at the end of
+the file, except in diff and patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if
+`strip_trailing` is on too. Undo brings these back as well.
 
 When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A
 buffer you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come

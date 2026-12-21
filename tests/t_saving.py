@@ -95,7 +95,7 @@ e = Ed(['--no-backups', 'empty-new.txt'], cwd=d); e.send(alt('w')); e.wait_statu
 assert open(d+'/empty-new.txt','rb').read() == b''
 print("ok single line ending")
 
-# F10 backups on|off: the same setting as Ctrl+W (and --backups), with the same messages; a bare `backups` switches it.
+# F10 backups on|off: the same setting as Ctrl+W (and --backups), with the same messages; a bare `backups` toggles it.
 def message(): return e.status().split('   ')[0].strip()
 def run(command): e.send('f10'); e.type(command); e.send('enter'); return message()
 for name in ('b1.txt', 'b2.txt'): open(d + '/' + name, 'w').write('old\n')
@@ -108,3 +108,17 @@ print('on: .bak made:', os.path.exists(d + '/b2.txt.bak'), repr(open(d + '/b2.tx
 print(run('backups on'), '|', run('backups yes'))
 e.send('f10'); e.type('back'); e.send('tab'); print('completed:', repr(e.status().strip()[:40])); e.send('esc'); e.close()
 print("ok backups")
+
+# F10 strip_trailing and strip_empty_lines on|off: the settings of --strip-trailing and --strip-empty-lines, for the next save;
+# a bare name toggles the setting.
+def save_changed(): e.type('x'); e.send('bksp', alt('w')); e.wait_status('Write')
+open(d + '/st.c', 'w').write('a  \nb\n\n\n')
+e = Ed(['--no-backups', 'st.c'], cwd=d)
+print(run('strip_trailing on')); print(run('strip_empty_lines')); save_changed()
+print('both on:', repr(open(d + '/st.c').read())); e.close()
+open(d + '/st.c', 'w').write('a  \nb\n\n\n')
+e = Ed(['--no-backups', '--strip-trailing', '--strip-empty-lines', 'st.c'], cwd=d)
+print(run('strip_trailing off'), '|', run('strip_empty_lines off')); save_changed()
+print('both off:', repr(open(d + '/st.c').read()))
+e.send('f10'); e.type('strip_e'); e.send('tab'); print('completed:', repr(e.status().strip()[:40])); e.send('esc'); e.close()
+print("ok strip commands")
