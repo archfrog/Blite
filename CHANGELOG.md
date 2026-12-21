@@ -1,6 +1,6 @@
 # Changelog
 
-## Blite 2.1.0 (not released yet) C99
+## Blite 2.1.0 (2026.12.21) C99
 - Space moves the text of a column block (Alt+C) one column to the right, on all its lines, and the block with it. Before, the
   space only went into the line with the cursor.
 - After pasting columns, the cursor is on the line below them, in the same column, as in BRIEF, so that they can be pasted again
@@ -19,7 +19,8 @@
 - Saving no longer empties the file before writing it: Blite writes a new file next to it, flushes it to the disk, and puts it in
   the old file's place in one step. A full disk, a power cut or a crash while saving now leaves the old file whole, where before it
   could leave half a file. Permissions, owner, extended attributes and links are kept.
-- Packages for Debian and Ubuntu (`.deb`) and for Fedora and openSUSE (`.rpm`), for x64 and ARM64.
+- Packages for Debian and Ubuntu (`.deb`) and for Fedora and openSUSE (`.rpm`), for x64 and ARM64, and for Arch Linux and its
+  derivatives on the AUR: `blite-bin`.
 - The settings in `blite.cfg` and `.blite.cfg` are now written with `_` instead of `-`, as the F10 commands are: `tab_width = 4`.
   The old names still work. The options on the command line keep their `-`. The settings also take `on` and `off` for `yes` and
   `no`.

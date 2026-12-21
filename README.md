@@ -75,6 +75,7 @@ Everything is on the [Releases page](https://github.com/archfrog/Blite/releases)
 | Debian, Ubuntu, Linux Mint | `.deb` | `sudo apt install ./blite_*.deb` in the folder you downloaded it to |
 | Fedora | `.rpm` | `sudo dnf install ./blite-*.rpm` |
 | openSUSE | `.rpm` | `sudo zypper install --allow-unsigned-rpm ./blite-*.rpm` |
+| Arch Linux, CachyOS, Manjaro | AUR | `blite-bin` on the AUR: `yay -S blite-bin` or `paru -S blite-bin` |
 | Other Linux distributions | `.tar.gz` | Unpack it and copy `blite` to a folder in your `PATH`, such as `~/.local/bin` |
 | Windows 10 and 11 | `.zip` | Unpack it and copy `blite.exe` to a folder in your `PATH` |
 

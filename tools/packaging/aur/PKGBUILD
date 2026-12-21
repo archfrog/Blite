@@ -1,0 +1,37 @@
+# Maintainer: Mikael Egevig <mikael at egevig dot org>
+#
+# The AUR package blite-bin: the static Linux build from Blite's GitHub release, unchanged. Update it with
+# tools/aur_update.sh VERSION after a release is published, then copy this file and .SRCINFO to the AUR repository.
+
+pkgname=blite-bin
+pkgver=2.0.0
+pkgrel=1
+pkgdesc='A console text editor with the keys and behavior of BRIEF 3.1, the DOS programmer'"'"'s editor'
+arch=('x86_64' 'aarch64')
+url='https://github.com/archfrog/Blite'
+license=('GPL-3.0-or-later')
+provides=('blite')
+conflicts=('blite' 'blite-git')
+optdepends=('wl-clipboard: share the scrap with the clipboard on Wayland'
+            'xclip: share the scrap with the clipboard on X11')
+options=('!strip' '!debug')
+source_x86_64=("$url/releases/download/v$pkgver/blite-$pkgver-linux-x64.tar.gz")
+source_aarch64=("$url/releases/download/v$pkgver/blite-$pkgver-linux-arm64.tar.gz")
+sha256sums_x86_64=('47cc3c4fad1d7fade5ed8b127465dc3f4e7227d8949bde9b665cc7e4e5d890cf')
+sha256sums_aarch64=('82afc8d45cd8bbc07bea2a274f28c02899edd9ae5bde2f14b99029d90c65a7ba')
+
+package()
+{
+    local folder
+    case "$CARCH" in
+        x86_64) folder="blite-$pkgver-linux-x64" ;;
+        aarch64) folder="blite-$pkgver-linux-arm64" ;;
+    esac
+    install -D -m 755 "$folder/blite" "$pkgdir/usr/bin/blite"
+    install -D -m 644 "$folder/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    # The notices of the embedded syntax files (GNU nano's and Galen Guyer's) must come with every copy.
+    install -D -m 644 "$folder/SYNTAXES.md" "$pkgdir/usr/share/licenses/$pkgname/SYNTAXES.md"
+    for file in README.md CHANGELOG.md SYNTAXES.md; do
+        install -D -m 644 "$folder/$file" "$pkgdir/usr/share/doc/blite/$file"
+    done
+}

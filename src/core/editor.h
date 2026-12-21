@@ -22,7 +22,7 @@
 #include "terminals/terminal.h"
 #include "tiling/window_manager.h"
 
-#define EDITOR_VERSION "2.0.0"
+#define EDITOR_VERSION "2.1.0"
 #define EDITOR_HOME_PAGE "https://github.com/archfrog/Blite"
 /* The command name recorded for typed characters. */
 #define SELF_INSERT_COMMAND "self"

@@ -57,7 +57,7 @@ leftover files: []
 2 bookmark 3 -> LF  RW  Line: 8  Char: 3
 2 buffers: ['my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
 3 closed.txt at LF  RW  Line: 1  Char: 1 | buffers: ['closed.txt', 'my file.txt', 'other file.c', 'tab?here "quoted" back\\slash.txt']
-4 Blite 2.0.0.  Alt+H for help.            | ════════════════════════════════════════════════════════════════════════════════
+4 Blite 2.1.0.  Alt+H for help.            | ════════════════════════════════════════════════════════════════════════════════
 4 rewritten: ['', '[session]', 'version = 2']
 4 .blite-session untouched: True
 5  Session restored: 2 buffers.               C  UTF-8  LF  RW  Line: 1  Char: 1 | ═════════════════════ /tmp/t_session/sub dir/other file.c ══════════════════════

@@ -12,7 +12,7 @@ ended on SIGHUP: True 1
 ended when the terminal went away: True 1
 autosave wrote: 1
 exited: True recovery files: []
-while the other runs: Blite 2.0.0.
+while the other runs: Blite 2.1.0.
 after it was killed: a.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
 'ALIVE NEW one'
 left: []
