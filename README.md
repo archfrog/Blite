@@ -1,9 +1,7 @@
-# BRIEF Lite (Blite), a BRIEF-style console editor (C99)
-
-**Home page:** <https://github.com/archfrog/Blite>, where you also find new versions and can report problems.
+# Blite (BRIEF Lite), a portable BRIEF-style console editor in C99
 
 Blite is a small console editor for Linux and Windows.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
-Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is and because Mikael has missed BRIEF deeply
+Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is, and because Mikael has missed BRIEF deeply
 ever since Borland purchased it and killed it off.  He even talked to the CEO of Borland once about porting BRIEF to 32-bit
 systems, but the talks didn't lead to anything useful.  Now, Blite offers true 64-bit editing and much more.  Claude and Mikael
 will continue to enhance Blite until it is even better than BRIEF v3.1 was.  The only notable exception is that there are **no**
@@ -66,6 +64,8 @@ groups.
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
 550 KB, syntax coloring for all the languages above included.
+
+The home page of Blite is <https://github.com/archfrog/Blite>, where you also find new versions and can report problems.
 
 ## Installation
 
@@ -356,10 +356,43 @@ files.
 GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release
 archives and puts them in a draft release on GitHub, to be tried and then published by hand.
 
+## History
+
+I, Mikael Egevig, designed Blite, and Claude Opus 5.5, an AI model made by Anthropic, wrote it. I decide how Blite behaves, set the
+rules for the code, and test it on real machines. I sometimes edit the documentation, but I haven't written a single line of the
+code: I wanted to see what today's AI can and cannot do. I scorned AI for a long time, because I had only tried weaker models. If
+you feel the same way, try a capable one before you decide.
+
+Blite has been written in three languages:
+
+* **Go**, because I forgot to say which language Claude should use. I don't use Go myself.
+* **C#**, because I know it well, and I wanted to see whether a .NET console program is almost as fast as one in C. It is.
+* **C99**, because it gives a small, static executable and code that is easy to port. In time, Blite will hopefully also run on
+  macOS and the BSDs.
+
+If you wonder why the C99 code is OOP-ish and why every "class" (structure) is in its own pair of `.c`/`.h` files, it is because
+I asked Claude to translate the C# version into C99 using Poor Man's OOP (PMOOP) in C.  I have used PMOOP since 1991, shortly after
+I learned to program in C++, and vehemently believe that "(Un)Structured Programming" (used for most C code) is about the worst
+form of code that exists.  I spent some four years maintaining a complex, commercial product written as "Structured Code" in C and
+I still get angry at the memory even three decades after it happened.
+
+In time, when the dust settles a bit, we will perhaps spend quality time working on the code quality of Blite, but as Claude once
+said, more or less, when porting the Go version to C#: "*The tests make it easy to port [and improve] the code.*" Claude is also
+very good at writing lots of tests, much more thorough than any I would ever write.  So the task of "improving" the code quality,
+for an OOP C99 project with 28 test suites, 161,000 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
+ARM64), is not a high priority.  I want to see exactly how useful Claude is when Claude is the software developer and I am the
+supervisor and the tester (of things that Claude cannot test).  I have never accomplished as much in less than ten days (not even
+working every day) as I have with Claude's help.  The current code base works very well and I see no need for a big overhaul.
+
+Vibe coding is, I now believe, much more than just asking AI to make something that can only be used by the vibe coder, or a mockup
+that is meant to be thrown away.  Entire tools and libraries can easily be vibe coded if you know what you want and set clear rules
+while providing ample friendly guidance to the agent.  Also, ask the agent to work as a senior developer who writes
+production-quality code instead of leaving something so important to chance.
+
 ## C compared with C#
 
-Blite was first written in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens, colors, syntax
-files and session format (Blite 1.6's `.blite-session`; 2.0 changed both).
+Blite was first written in Go, then in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens,
+colors, syntax files and session format (Blite 1.6's `.blite-session`; 2.0 changed both).
 
 Measured on the same Linux machine (x64), C# as Native AOT:
 
@@ -617,14 +650,8 @@ BSD 3-Clause License.
 
 ## Credits
 
-Blite was designed by Mikael Egevig and written by Claude, an AI model made by Anthropic, in a long conversation: first in Go, then
+Blite was designed by Mikael Egevig and written by Claude Opus 5.5, an AI model made by Anthropic, in stages: first in Go, then
 in C#, and finally in C99.
-
-To those who dislike "AI slop": Try out a capable model like Claude Opus 5.5! I scorned AI for a long time because I only tried
-ChatGPT and Claude Sonnet 5.5.  v1.6.1 of this editor is the result of perhaps 10-15 hours of work by Claude, with a small number
-of corrections and lots of enhancement requests from me.  Claude wrote roughly 50,000 lines of code in Go, C#, and C99 without
-breaking a sweat, and my testing of the Linux (x64/ARM64) and Windows (x64/ARM64) binaries turned up only a handful of bugs, mostly
-in situations Claude couldn't try itself: a real Windows console, an SSH session, and a buffer list with over a hundred files.
 
 ### Improved Nano Syntax Highlighting Files
 
