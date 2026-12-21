@@ -44,24 +44,6 @@ static int is_folder_name(const char *name)
     return length > 0 && fs_is_separator(name[length - 1]);
 }
 
-/* True for a folder that has none above it: "/", "\\", "C:\\". */
-static int is_root(const char *folder, size_t length)
-{
-    size_t i = length >= 2 && folder[1] == ':' ? 2 : 0;
-    if (i == length)
-    {
-        return 0;
-    }
-    for (; i < length; i++)
-    {
-        if (!fs_is_separator(folder[i]))
-        {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 /* The first `length` bytes of `folder`, then "..", then a separator; malloc'd. */
 static char *folder_with_dot_dot(const char *folder, size_t length)
 {
@@ -104,7 +86,7 @@ static int parent_of(const char *folder, ParentFolder *parent)
         sb_free(&full);
         return found;
     }
-    if (is_root(folder, length))
+    if (fs_is_root(folder))
     {
         return 0;
     }

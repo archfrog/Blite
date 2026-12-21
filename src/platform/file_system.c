@@ -108,12 +108,38 @@ int fs_file_exists(const char *path)
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
 }
 
+/*
+ * True for a file the user may not write: one with the read-only attribute, or one whose permissions deny it, which only opening
+ * it for writing tells (Samba, for one, does not set the attribute). A file in use by another program is not read-only.
+ */
+static int is_read_only(const wchar_t *wide_path)
+{
+    DWORD attributes = GetFileAttributesW(wide_path);
+    if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+    {
+        return 0;
+    }
+    if ((attributes & FILE_ATTRIBUTE_READONLY) != 0)
+    {
+        return 1;
+    }
+    HANDLE file = CreateFileW(wide_path, FILE_WRITE_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                              OPEN_EXISTING, 0, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+    {
+        DWORD error = GetLastError();
+        return error == ERROR_ACCESS_DENIED || error == ERROR_WRITE_PROTECT;
+    }
+    CloseHandle(file);
+    return 0;
+}
+
 int fs_is_read_only(const char *path)
 {
     wchar_t *wide_path = wide(path);
-    DWORD attributes = GetFileAttributesW(wide_path);
+    int read_only = is_read_only(wide_path);
     free(wide_path);
-    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) != 0;
+    return read_only;
 }
 
 int fs_directory_exists(const char *path)
@@ -195,7 +221,10 @@ static int save_in_place(const wchar_t *wide_path, const char *path, const char 
     return failed ? -1 : 0;
 }
 
-/* True if the file has more than one name (hard links): replacing it would leave the other names with the old contents. */
+/*
+ * True if the file has more than one name (hard links): replacing it would leave the other names with the old contents. On a
+ * network share, Windows can say that there is one name when there are more (seen with Samba 4.25).
+ */
 static int has_several_names(const wchar_t *wide_path)
 {
     HANDLE file = CreateFileW(wide_path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
@@ -222,8 +251,9 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     {
         return 1; /* a link stays a link: written through, in place */
     }
-    if (exists && (attributes & FILE_ATTRIBUTE_READONLY) != 0)
+    if (exists && is_read_only(wide_path))
     {
+        /* Replacing it only needs permission to change the folder, so it would work, against the file's own permissions. */
         snprintf(last_error, sizeof(last_error), "cannot write %s: the file is read-only", path);
         return -1;
     }
@@ -1150,13 +1180,25 @@ static int is_root_folder(const char *folder, size_t length)
     return 0;
 }
 
-char *fs_parent_folder(const char *folder)
+/* The length of `folder` without the separators at its end; a separator alone stays. */
+static size_t length_without_last_separators(const char *folder)
 {
     size_t length = strlen(folder);
     while (length > 1 && fs_is_separator(folder[length - 1]))
     {
         length--;
     }
+    return length;
+}
+
+int fs_is_root(const char *folder)
+{
+    return folder[0] != '\0' && is_root_folder(folder, length_without_last_separators(folder));
+}
+
+char *fs_parent_folder(const char *folder)
+{
+    size_t length = length_without_last_separators(folder);
     if (is_root_folder(folder, length))
     {
         return NULL;

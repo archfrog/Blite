@@ -58,6 +58,8 @@
   `--strip-empty-lines` while Blite runs; a bare name toggles the setting.
 - Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip_empty_lines = yes` in a `[settings]`
   section (off by default, and never in diff and patch files).
+- On Windows, a file whose permissions don't let you write it is read-only in Blite, also when it doesn't have the read-only
+  attribute, as on a Samba share. Saving never replaces such a file.
 - The hint below the list of routines (Ctrl+G) fits in 80 columns; its end was cut off.
 
 ## Blite 2.0.0 (2026.12.19) C99

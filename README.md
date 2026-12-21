@@ -521,8 +521,9 @@ Saving never leaves half a file. Blite writes the text to a new file in the same
 in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The
 file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.
 A file with several names (hard links), or in a folder where Blite may not create files, is written in place instead, as most
-editors do then. With `--backups` (`backups = yes`; off by default), the first save of a session also keeps the old file as
-`foo.c.bak`, next to it. While Blite runs, F10 `backups on|off` changes the setting and Ctrl+W toggles it.
+editors do then. On a network share, Windows may not tell Blite that a file has several names: only the name you save then gets the
+new text, and the others keep the old one. With `--backups` (`backups = yes`; off by default), the first save of a session also
+keeps the old file as `foo.c.bak`, next to it. While Blite runs, F10 `backups on|off` changes the setting and Ctrl+W toggles it.
 
 **Recovery files.** When Blite is stopped from outside, with changes that are not saved, it keeps them in recovery files: when its
 terminal window is closed, an ssh connection drops, the system shuts down (SIGHUP or SIGTERM on Linux), or its console window is

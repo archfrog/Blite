@@ -11,7 +11,7 @@
  */
 
 int fs_file_exists(const char *path);
-/* True for an existing file the user cannot write: by its permissions on Linux, by its read-only attribute on Windows. */
+/* True for an existing file the user cannot write: by its permissions, or its read-only attribute on Windows. */
 int fs_is_read_only(const char *path);
 int fs_directory_exists(const char *path);
 
@@ -99,6 +99,11 @@ char *fs_relative_path(const char *folder, const char *path);
  * are not followed.
  */
 int fs_is_inside(const char *folder, const char *path);
+/*
+ * True for a folder that has none above it, with or without a separator at its end: "/" on POSIX; "C:\\", "\\" or a share
+ * "\\\\server\\share" on Windows.
+ */
+int fs_is_root(const char *folder);
 /*
  * The folder above the full path `folder` (malloc'd), or NULL if it is a root: "/" on POSIX; "C:\\", "\\" or a share
  * "\\\\server\\share" on Windows. A drive's top folder is returned as "C:\\", not the drive-relative "C:".
