@@ -191,16 +191,22 @@ for folder in ('start', 'a b/c', 'gone'): os.makedirs(s + '/' + folder)
 for name in ('start/one.c', 'a b/c/two.c', 'gone/three.c'): open(s + '/' + name, 'w').write('x\n')
 os.symlink(s + '/a b', s + '/link')
 open(s + '/sh', 'w').write('#!/bin/sh\necho "$PWD|$(pwd -P)" >> "%s/log"\n' % s); os.chmod(s + '/sh', 0o755)
+Z = alt('z')
 def shell_folders(args, *keys):
     open(s + '/log', 'w').close()
     e = Ed(['--no-restore'] + args, cwd=s + '/start', env={'SHELL': s + '/sh', 'PWD': s + '/start'})
     for key in keys:
-        if callable(key): key()
-        else: e.send(key, wait=0.3)
+        if callable(key):
+            key()
+            continue
+        runs = open(s + '/log').read().count('\n'); e.send(key)
+        if key == Z:
+            end = time.time() + 10  # the shell may be slow to start; then Blite draws its screen again
+            while open(s + '/log').read().count('\n') == runs and time.time() < end: e.pump(0.02)
+            e.settle(0.3)
     assert 'Line:' in e.status(), e.status()
     e.close()
     return open(s + '/log').read().replace(s, 'S').split('\n')[:-1]
-Z = alt('z')
 print('shell:', shell_folders(['one.c', '../a b/c/two.c'], Z, alt('n'), Z, alt('n'), Z))
 print('shell, link:', shell_folders(['../link/c/two.c'], Z))
 print('shell, no file:', shell_folders([], Z))

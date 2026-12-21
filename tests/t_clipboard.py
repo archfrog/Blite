@@ -20,7 +20,7 @@ def start(text='one\ntwo\nthree\n', *args, tools='bin', desktop='WAYLAND_DISPLAY
     e = Ed(['--no-restore', '--no-backups', 'a.txt'] + list(args), cwd=d, cols=cols, rows=14, env=env)
 def look(): time.sleep(0.55)  # Blite looks at the clipboard at most every half second
 def lines(count): return [e.line(i) for i in range(1, count + 1)]
-WAIT = 0.4
+WAIT = 2  # at most: the programs may be slow to start on a busy machine
 
 # Every kind of block goes to the clipboard, and comes back as what it was.
 start('abc\ndefg\nhi\n'); e.send('kp+', wait=WAIT); assert clip() == 'abc\n', clip(); print(log()); e.send('down', 'ins', wait=WAIT); assert lines(4) == ['abc', 'abc', 'defg', 'hi'], lines(4); e.close()
