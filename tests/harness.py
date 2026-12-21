@@ -1,4 +1,4 @@
-import os, pty, sys, time, select, struct, fcntl, termios, signal
+import os, pty, shutil, sys, time, select, struct, fcntl, termios, signal
 import pyte
 
 K = {
@@ -16,6 +16,11 @@ K = {
     'sup': '\x1b[1;2A', 'sdown': '\x1b[1;2B', 'sleft': '\x1b[1;2D', 'sright': '\x1b[1;2C',
     'cbksp': '\x08', 'abksp': '\x1b\x7f', 'cminus': '\x1f',
 }
+
+# The suite's own state folder (recovery files), emptied when the suite starts: a Blite whose terminal a test closes without
+# stopping it first gets SIGHUP and leaves recovery files, which a later run would otherwise be asked about.
+STATE_FOLDER = '/tmp/blite-tests-state/' + (os.path.splitext(os.path.basename(sys.argv[0] or 'adhoc'))[0] or 'adhoc')
+shutil.rmtree(STATE_FOLDER, ignore_errors=True)
 
 def alt(c): return '\x1b' + c
 def ctrl(c): return chr(ord(c.lower()) - 96)
@@ -35,8 +40,7 @@ class Ed:
             # Not the user's own configuration: no global blite.cfg or syntax files, no BLITE_FLAGS (a test can set them).
             e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS='')
             # Nor the user's recovery files: each suite has a state folder of its own, as the suites run at the same time.
-            suite = os.path.splitext(os.path.basename(sys.argv[0] or 'adhoc'))[0] or 'adhoc'
-            e['XDG_STATE_HOME'] = '/tmp/blite-tests-state/' + suite
+            e['XDG_STATE_HOME'] = STATE_FOLDER
             # Nor the user's clipboard: without these two, Blite doesn't run wl-copy or xclip (t_clipboard has stand-ins for them).
             for name in ('WAYLAND_DISPLAY', 'DISPLAY'): e.pop(name, None)
             if env: e.update(env)

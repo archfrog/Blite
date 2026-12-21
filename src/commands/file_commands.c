@@ -47,11 +47,20 @@ void file_commands_register(FileCommands *self, Keymap *keymap)
     keymap_bind(keymap, "C-x", files_write_all_and_exit, self);
 }
 
-/* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
-static char *ask_file_name(FileCommands *self, const char *label, const char *default_name)
+/* How a file name question treats a file chosen from Tab's list. */
+typedef enum FileQuestion
 {
-    static const Completer file_names = { NULL, file_name_complete };
-    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", &file_names);
+    FILE_TO_READ,  /* choosing a file answers at once: opening or reading one can do no harm */
+    FILE_TO_WRITE  /* the chosen name only goes into the answer, as writing can replace the file */
+} FileQuestion;
+
+/* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
+static char *ask_file_name(FileCommands *self, const char *label, const char *default_name, FileQuestion question)
+{
+    static const Completer files_to_read = { NULL, file_name_complete, 1, 1 };
+    static const Completer files_to_write = { NULL, file_name_complete, 0, 1 };
+    const Completer *completer = question == FILE_TO_READ ? &files_to_read : &files_to_write;
+    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", completer);
     if (answer == NULL)
     {
         return NULL;
@@ -143,7 +152,7 @@ void files_edit(FileCommands *self, const char *file_name)
 void files_edit_file(void *context)
 {
     FileCommands *self = context;
-    char *name = ask_file_name(self, "File: ", "");
+    char *name = ask_file_name(self, "File: ", "", FILE_TO_READ);
     if (name != NULL)
     {
         files_edit(self, name);
@@ -485,7 +494,7 @@ int files_save(FileCommands *self, Document *document)
     }
     if (document_file_name(document)[0] == '\0')
     {
-        char *name = ask_file_name(self, "Write as: ", "");
+        char *name = ask_file_name(self, "Write as: ", "", FILE_TO_WRITE);
         if (name == NULL)
         {
             return 0;
@@ -526,7 +535,7 @@ static void write_marked_block(FileCommands *self)
         status_bar_show_error(&editor->status, "Can't write column blocks.");
         return;
     }
-    char *name = ask_file_name(self, "Write marked area as: ", "");
+    char *name = ask_file_name(self, "Write marked area as: ", "", FILE_TO_WRITE);
     if (name == NULL)
     {
         return;
@@ -575,7 +584,7 @@ void files_change_output_file(void *context)
     FileCommands *self = context;
     Editor *editor = self->editor;
     Document *document = command_document(editor);
-    char *answer = ask_file_name(self, "Enter new output file name: ", document_file_name(document));
+    char *answer = ask_file_name(self, "Enter new output file name: ", document_file_name(document), FILE_TO_WRITE);
     if (answer == NULL)
     {
         return;
@@ -658,7 +667,7 @@ void files_read_file(void *context)
     }
     FileCommands *self = context;
     Editor *editor = self->editor;
-    char *answer = ask_file_name(self, "File to read: ", "");
+    char *answer = ask_file_name(self, "File to read: ", "", FILE_TO_READ);
     if (answer == NULL)
     {
         return;

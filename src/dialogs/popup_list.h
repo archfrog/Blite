@@ -9,9 +9,12 @@ typedef struct PopupResponse
 {
     int close;
     int selection;
+    int shows_other_items; /* the items are now other ones (a folder was opened): the list scrolls back to the top */
 } PopupResponse;
 
 PopupResponse popup_response(int close, int selection);
+/* Stays open with other items than before, from the top of the list, with `selection` selected. */
+PopupResponse popup_response_other_items(int selection);
 
 /* Fills `items` with the lines to show; called again after each key. */
 typedef void (*PopupItems)(void *context, StringList *items);

@@ -449,8 +449,12 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   no` in a `[settings]` section, keeps Blite's scrap to itself.
 * **Completion.** Tab completes file names (Alt+E and the other questions about files) as far as all matching names agree. When it
   can't get any further, it opens a list: the arrow keys (or Tab and Shift+Tab) select, typing more of the name shortens the list,
-  Enter chooses, and Esc goes back to what you had typed. At the F10 question, Tab does the same for the commands and for what can
-  follow them, such as the themes after `theme`. F10 and then Tab lists all commands with what they do.
+  Enter chooses, and Esc goes back to what you had typed. For files it is a navigator, as a panel of Midnight Commander: choosing a
+  folder shows what is in it, and `../` at the top, or Backspace with no letters typed, goes to the folder above, the one you came
+  from selected, up to the root. A folder with nothing in it says so; Enter there puts the folder into the answer. Choosing a file
+  in Alt+E or Alt+R opens or reads it at once; in the questions that write a file, the name only goes into the answer, for you to
+  confirm with Enter. At the F10 question, Tab does the same for the commands and for what can follow them, such as the themes
+  after `theme`. F10 and then Tab lists all commands with what they do.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `backups`, `toupper`,
   `tolower`, `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`,
   `exit`, plus `syntax`, `theme`, `colors` and `ruler`.

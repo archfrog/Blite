@@ -234,7 +234,8 @@ Alt+H help text and README.md with it.
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,
   `file_names_from_portable`); session paths are relative to the project folder.
 - **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
-  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in `/tmp/blite-tests-state`.
+  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in `/tmp/blite-tests-state`, emptied when the
+  suite starts (a Blite whose terminal a test closes gets SIGHUP and leaves recovery files).
 - **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every other
   section (and the comments before the first one) as the file holds them then. The session is key = value, format version 2,
   described in `src/sessions/session.h` and `key_value_file.h`. It is always restored; files named on the command line are added to

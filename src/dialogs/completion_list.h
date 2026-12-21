@@ -20,6 +20,13 @@ typedef struct Completer
     void *context;
     /* Adds the names that match `answer` to an empty list, and sets its start. */
     void (*complete)(void *context, const char *answer, CompletionList *list);
+    /*
+     * Choosing a name from the list that is complete (not a folder, and nothing more can follow it) answers the question at once,
+     * as Enter would; otherwise the name only goes into the answer. For questions where that can do no harm (opening a file).
+     */
+    int chooses_answer;
+    /* The names are files and folders: the list can go up to the folder above (".." at the top, and Backspace). */
+    int lists_folders;
 } Completer;
 
 void completion_list_init(CompletionList *self);

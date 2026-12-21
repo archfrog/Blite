@@ -17,6 +17,14 @@ PopupResponse popup_response(int close, int selection)
     PopupResponse response;
     response.close = close;
     response.selection = selection;
+    response.shows_other_items = 0;
+    return response;
+}
+
+PopupResponse popup_response_other_items(int selection)
+{
+    PopupResponse response = popup_response(0, selection);
+    response.shows_other_items = 1;
     return response;
 }
 
@@ -204,6 +212,10 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
                 PopupResponse response = handler(context, &input, selection);
                 selection = response.selection;
                 done = response.close;
+                if (response.shows_other_items)
+                {
+                    top = 0;
+                }
                 break;
             }
         }

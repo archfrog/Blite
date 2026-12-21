@@ -23,19 +23,25 @@ def message(): return status().split('   ')[0]
 # Files: as far as all names agree, then the list. Programs, object files and hidden files are left out.
 start(); e.send(alt('e')); e.type('m'); e.send('tab'); print(popup()); e.send('esc'); assert status() == 'File: m' and popup() is None, status()
 e.type('a'); e.send('tab'); print(popup()); e.type('i'); print(popup()); e.type('x'); assert popup()[0].endswith('mai'), popup()
-e.send('bksp', 'bksp', 'bksp', 'bksp'); print(popup()); e.type('main.'); e.send('down', 'enter'); assert status() == 'File: main.h' and popup() is None, status()
-e.send('enter'); assert e.line(1) == 'main.h', e.text()
+# Choosing a file in Alt+E opens it at once.
+e.send('bksp', 'bksp', 'bksp'); print(popup()); e.type('main.'); e.send('down', 'enter'); assert popup() is None, popup()
+assert e.line(1) == 'main.h' and 'main.h' in e.line(0), e.text()
 # One match, a folder, and going on inside it.
 e.send(alt('e')); e.type('no'); e.send('tab'); assert status() == 'File: notes.txt', status(); e.send('esc', alt('e')); e.type('so'); e.send('tab'); assert status() == 'File: source/', status()
-e.send('tab'); print(popup()); e.send('enter'); assert status() == 'File: source/deep/', status(); e.send('tab'); assert status() == 'File: source/deep/three.c', status(); e.send('enter'); assert e.line(1) == 'source/deep/three.c'
+# Choosing a folder shows what is in it, Backspace goes back up, and choosing a file there opens it.
+# A navigator, as in Midnight Commander: ".." goes up, to the full path above the current folder, selecting the folder left.
+e.send('tab'); print(popup()); e.send('enter'); print('folder chosen:', popup()); e.send('bksp'); print('Backspace:', popup())
+e.send('up', 'enter'); print('..:', popup()[0]); e.send('bksp'); print('Backspace above the start:', popup()[0])
+e.send('enter'); print('Enter on the folder left:', popup()[0], popup()[1][:3])
+e.type('so'); e.send('enter', 'enter', 'down', 'enter'); assert popup() is None and e.line(1) == 'source/deep/three.c', e.text()
 e.send(alt('e'), 'tab'); print(popup()); e.type('source/'); print(popup()); e.send('bksp'); print(popup()); e.send('esc'); assert status() == 'File:', status(); e.send('esc')
 # Letters outside ASCII are not cut in half; spaces; no matches; hidden files; the home folder; Tab and Shift+Tab move in the list.
 e.send(alt('e')); e.type('æ'); e.send('tab'); assert status() == 'File: æbler/', status(); e.send('tab'); assert status() == 'File: æbler/æble', status(); e.send('tab'); print(popup()); e.type('g'); print(popup())
-e.send('enter', 'enter'); assert e.line(1) == 'æbler/æblegrød.txt', e.text()
+e.send('enter'); assert e.line(1) == 'æbler/æblegrød.txt', e.text()  # chosen: opened at once
 e.send(alt('e')); e.type('my'); e.send('tab', 'enter'); assert e.line(1) == 'my file.txt', e.text()
 e.send(alt('e')); e.type('zz'); e.send('tab'); assert 'No matches.' in e.text() and status() == 'File: zz', status(); e.type('z'); assert 'No matches.' not in e.text(); e.send('esc')
-e.send(alt('e')); e.type('.h'); e.send('tab'); assert status() == 'File: .hidden', status(); e.send('esc'); e.send(alt('e')); e.type('main.'); e.send('tab', 'tab', 'enter'); assert status() == 'File: main.h', status(); e.send('esc')
-e.send(alt('e')); e.type('main.'); e.send('tab', 'tab', 'stab', 'enter'); assert status() == 'File: main.c', status(); e.send('esc'); e.close()
+e.send(alt('e')); e.type('.h'); e.send('tab'); assert status() == 'File: .hidden', status(); e.send('esc'); e.send(alt('e')); e.type('main.'); e.send('tab', 'tab', 'enter'); assert e.line(1) == 'main.h', e.text()
+e.send(alt('e')); e.type('main.'); e.send('tab', 'tab', 'stab', 'enter'); assert e.line(1) == 'main.c', e.text(); e.close()
 start(env={'HOME': d}); e.send(alt('e')); e.type('~'); e.send('tab'); assert status() == 'File: ~/', (status(), e.ended); e.type('not'); e.send('tab', 'enter'); assert e.line(1) == 'notes.txt'
 e.send(alt('e')); e.type('/no/such/'); e.send('tab'); assert 'No matches.' in e.text(); e.send('esc'); e.close()
 
@@ -57,4 +63,17 @@ e.send('f10'); e.type('nonsense'); e.send('enter'); print(message()); e.close()
 start('main.c', cols=40, rows=10); e.send('f5'); e.type('ma'); e.send('tab'); assert popup() is None and 'ma' in status(), status(); e.send('esc', 'f10', 'tab'); title, items = popup(); assert title == 'Command:' and len(items) == 4, items
 e.send('end'); assert popup()[1][-1].startswith('write_buffer'), popup(); e.send('esc', 'esc'); e.close()
 start('main.c'); e.send('f7', 'f10'); e.type('theme '); e.send('tab', 'down', 'down', 'enter', 'enter', 'f7'); e.send('f10'); e.type('theme dark\r'); e.send('f8', wait=0.5); assert 'Theme light' in e.status(), e.status(); e.close()
+# A folder with nothing to show stays open: Backspace goes back, Enter takes the folder as the answer, Esc goes back to the question.
+os.makedirs(d + '/empty'); start(); e.send(alt('e')); e.type('e'); e.send('tab'); print('one match:', status())
+e.send('esc', alt('e')); e.send('tab'); e.type('e'); print(popup()); e.send('enter'); print('empty folder:', popup())
+e.type('x'); print('typing there:', popup()); e.send('bksp'); print('Backspace:', popup()[0], len(popup()[1]), 'names')
+e.send('end', 'up', 'up'); print(popup()[1][-3:]); e.type('e'); e.send('enter'); e.send('esc'); print('Esc:', repr(status()), popup())
+e.send('tab'); e.type('e'); e.send('enter', 'enter'); print('Enter:', repr(status()), popup()); e.send('esc')
+# Alt+R reads a chosen file at once; the questions that write only take the name, as writing could replace a file.
+e.send(alt('r')); e.type('source/'); e.send('tab', 'down', 'enter'); print('Alt+R:', popup(), repr(e.line(1)))
+e.close()
+start('main.c'); e.send(alt('o'))
+for _ in range(10): e.send('bksp')
+e.type('source/'); e.send('tab', 'down', 'enter'); print('Alt+O:', status(), popup()); e.send('esc'); e.close()
+os.rmdir(d + '/empty')
 print('ok completion')

@@ -35,6 +35,10 @@
   terminals can still be given what is copied. `--no-clipboard`, or `clipboard = no` in a `[settings]` section, turns it off.
 - Tab at a question about a file opens a list to choose from when several names match; before, they were only shown as text.
   Typing more of the name shortens the list.
+- That list of files is a navigator, as a panel of Midnight Commander: choosing a folder shows what is in it, and `../` at the
+  top, or Backspace with no letters typed, goes to the folder above, with the one you came from selected. Enter on a folder with
+  nothing in it puts the folder into the answer. Choosing a file in Alt+E or Alt+R opens or reads it at once, without a second
+  Enter; the questions that write a file still wait for Enter.
 - Tab also completes the F10 commands and what can follow them, such as themes, syntaxes and file names. F10 and then Tab lists
   all commands with what they do.
 - Fixed: Tab after a lone `~` in a file name did not work.

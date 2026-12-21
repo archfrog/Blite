@@ -1,11 +1,16 @@
 ('File: m', ['main.c', 'main.h', 'make.txt', 'my file.txt'])
 ('File: ma', ['main.c', 'main.h', 'make.txt'])
 ('File: mai', ['main.c', 'main.h'])
-('File:', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
-('File: source/', ['deep/', 'one.c', 'two.c'])
-('File:', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
-('File: source/', ['deep/', 'one.c', 'two.c'])
-('File: source', ['source/'])
+('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
+('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
+folder chosen: ('File: source/deep/', ['../', 'three.c'])
+Backspace: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
+..: File:
+Backspace above the start: File: /tmp/
+Enter on the folder left: File: /tmp/t_complete/ ['../', 'main.c', 'main.h']
+('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
+('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
+('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
 ('File: æbler/æble', ['æble.txt', 'æblegrød.txt'])
 ('File: æbler/æbleg', ['æblegrød.txt'])
 Command:
@@ -70,4 +75,14 @@ write_buffer  Save the buffer, or write the marked block
 'del source/o' Command: del source/one.c
 'theme dark x' Command: theme dark x
 Unknown command: nonsense
+one match: File: empty/
+('File: e', ['empty/'])
+empty folder: ('File: empty/', ['../', '(nothing here: Enter takes the folder, Backspace goes back)'])
+typing there: ('File: empty/', ['../', '(nothing here: Enter takes the folder, Backspace goes back)'])
+Backspace: File: 10 names
+['notes.txt', 'source/', 'æbler/']
+Esc: 'File:' None
+Enter: 'File: empty/' None
+Alt+R: None 'source/one.c'
+Alt+O: Enter new output file name: source/one.c None
 ok completion

@@ -82,19 +82,30 @@ static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
     input_event_dispose(&quoted);
 }
 
-/* Completes the answer as far as possible, or lets the user choose if that adds nothing. Returns a note to show, "" for none. */
-static const char *complete_answer(Prompter *self, const char *label, const Completer *completer, PromptAnswer *answer)
+/* What Tab did. */
+typedef struct CompletionOutcome
 {
+    const char *note;     /* to show under the question, "" for nothing */
+    int answers_question; /* a name chosen from the list answers the question, as Enter would */
+} CompletionOutcome;
+
+/* Completes the answer as far as possible, or lets the user choose if that adds nothing. */
+static CompletionOutcome complete_answer(Prompter *self, const char *label, const Completer *completer, PromptAnswer *answer)
+{
+    CompletionOutcome outcome;
+    outcome.answers_question = 0;
     char *typed = prompt_answer_text(answer);
     CompletionList list;
     completion_list_init(&list);
     completion_list_fill(&list, completer, typed);
-    const char *note = list.names.length == 0 ? "No matches." : "";
+    outcome.note = list.names.length == 0 ? "No matches." : "";
     char *completed = completion_list_common_answer(&list, typed);
     if (list.names.length > 1 && strcmp(completed, typed) == 0)
     {
         free(completed);
-        completed = completion_popup_choose(self->editor, label, typed, completer);
+        CompletionChoice choice = completion_popup_choose(self->editor, label, typed, completer);
+        completed = choice.answer;
+        outcome.answers_question = choice.answers_question;
     }
     if (completed != NULL)
     {
@@ -104,7 +115,7 @@ static const char *complete_answer(Prompter *self, const char *label, const Comp
     free(completed);
     completion_list_free(&list);
     free(typed);
-    return note;
+    return outcome;
 }
 
 char *prompter_ask(Prompter *self, const char *label, const char *default_answer, const char *history_kind,
@@ -185,7 +196,14 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
             case KEY_TAB:
                 if (completer != NULL)
                 {
-                    note = complete_answer(self, label, completer, &answer);
+                    CompletionOutcome outcome = complete_answer(self, label, completer, &answer);
+                    note = outcome.note;
+                    if (outcome.answers_question)
+                    {
+                        result = prompt_answer_text(&answer);
+                        prompt_history_add(&self->history, history_kind, result);
+                        goto done;
+                    }
                 }
                 break;
             case KEY_INSERT:
