@@ -117,10 +117,10 @@ with the terminal's own key, often Ctrl+Shift+V. Windows needs nothing for the c
     --syntax-folder DIR    use the .nanorc files in this folder and those below it
                            before the built-in syntaxes (off: none)
 
-    Each of these also has a --no- form, such as --no-backups:
+    Each of these also has a --no- form, such as --no-auto-indent:
     --use-tabs             insert tab characters, not spaces (default on)
     --auto-indent          indent a new line as the one above (default on)
-    --backups              keep the old version of a saved file as .bak (default on)
+    --backups              keep the old version of a saved file as .bak (default off)
     --auto-reload          read files changed by other programs again (default on)
     --clipboard            copy to and paste from the system's clipboard (default on)
     --strip-trailing       remove trailing whitespace when saving (default off;
@@ -228,7 +228,7 @@ instead of `-`; the names with `-` from Blite 2.0 still work. `on` and `off` mea
     tab_width = 4
     use_tabs = no            # insert spaces instead of tab characters
     auto_indent = yes        # indent a new line as the one above
-    backups = no             # .bak files
+    backups = yes            # .bak files (off by default)
     auto_reload = yes        # read files changed by other programs again
     clipboard = yes          # copy to and paste from the system's clipboard
     strip_trailing = yes     # remove trailing whitespace when saving
@@ -511,7 +511,8 @@ Saving never leaves half a file. Blite writes the text to a new file in the same
 in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The
 file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.
 A file with several names (hard links), or in a folder where Blite may not create files, is written in place instead, as most
-editors do then. With `--backups` (the default), the first save of a session also keeps the old file as `.bak`.
+editors do then. With `--backups` (`backups = yes`; off by default), the first save of a session also keeps the old file as
+`foo.c.bak`, next to it. Ctrl+W and F10 `backups on|off` switch it while Blite runs.
 
 **Recovery files.** When Blite is stopped from outside, with changes that are not saved, it keeps them in recovery files: when its
 terminal window is closed, an ssh connection drops, the system shuts down (SIGHUP or SIGTERM on Linux), or its console window is

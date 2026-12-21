@@ -187,6 +187,8 @@ Alt+H help text and README.md with it.
 - **Saving** (`fs_save_file`) writes a new file in the same folder, flushes it, and renames it over the old one (`ReplaceFileW`
   on Windows), keeping permissions, owner and extended attributes; links are followed so that they stay links. A file with
   several names, or in a folder that takes no new files, or whose owner or attributes can't be kept, is written in place.
+- **Backups** (`.bak`) are off by default since 2.1.0 (Mikael's choice over BRIEF's default): `--backups`, `backups = yes`,
+  Ctrl+W, F10 `backups`. The backup keeps the full name (`foo.c.bak`), so that `foo.c` and `foo.h` don't share one.
 - **Recovery files** (`sessions/recovery_store.h`): when Blite is stopped from outside (SIGHUP, SIGTERM, a terminal that is
   gone, the Windows console closed or Ctrl+Break), the terminal gives `INPUT_STOP`; `InputQueue` calls the editor, which writes
   recovery files for modified buffers, saves the session and exits, without asking anything. They are in a private folder

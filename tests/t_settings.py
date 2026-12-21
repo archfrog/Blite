@@ -57,7 +57,7 @@ open(cfg, 'a').write('[settings]\ntab_width = 3\nruler = off\nuse_tabs = yes\n')
 start(['--tab-width', '6', '--theme', 'mono', 'four.txt'], cwd=d + '/sub', env={'BLITE_FLAGS': '--tab-width=4'})
 report('4 command line', 'four.txt', ['\t', 'x'])
 
-# 5. Backups: on by default, off in the project.
+# 5. Backups: off by default (since 2.1.0), on in the project, and off again there.
 def backups_made(project_settings):
     for name in os.listdir(d + '/sub'):
         if name.endswith('.bak'):
@@ -69,7 +69,8 @@ def backups_made(project_settings):
     return sorted(name for name in os.listdir(d + '/sub') if name.endswith('.bak'))
 
 
-print('5 default:', backups_made(''), '| backups = no:', backups_made('[settings]\nbackups = no\n'))
+print('5 default:', backups_made(''), '| backups = yes:', backups_made('[settings]\nbackups = yes\n'), '| backups = no:',
+      backups_made('[settings]\nbackups = no\n'))
 
 # 6. Bad settings are reported and skipped; the good ones still apply. --no-restore does not turn settings off.
 open(cfg, 'w').write('[settings]\ntab_width = 40\nuse_tabs = maybe\nruler = 12\nthme = dark\ntheme = purple\ncolors = 24\n'
@@ -192,14 +193,14 @@ example = re.sub('^    ', '', example, flags=re.M)
 assert '#' in example, example
 print('12 README example:', problems(example)[:40], '|', f10('ruler'), '|', f10('theme')); e.close()
 # Saving with comments and trailing blanks after every value, as in the report: the setting applies, also to the settings file.
-blanks = '[settings]\nstrip_trailing = yes     # remove them \t \nbackups = no   # none   \n'
+blanks = '[settings]\nstrip_trailing = yes     # remove them \t \nbackups = yes   # one   \n'
 open(cfg, 'w').write(blanks)
 if os.path.exists(cfg + '.bak'):
     os.remove(cfg + '.bak')                          # from test 7
 start(['--no-restore', '.blite.cfg'])
 e.send('end', 'enter', alt('w')); e.wait_status('Write successful.'); e.close()
 assert open(cfg).read() == re.sub(r'[ \t]+\n', '\n', blanks).replace(']\n', ']\n\n'), open(cfg).read()
-assert not os.path.exists(cfg + '.bak')
+assert os.path.exists(cfg + '.bak')  # backups = yes was read, past its comment
 print('12 trailing blanks removed')
 
 # 13. --syntax-folder: a tree of nano syntax files that replaces built-in syntaxes of the same name. The last one that fits a file

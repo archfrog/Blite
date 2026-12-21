@@ -21,7 +21,7 @@ void editor_settings_init(EditorSettings *self)
     self->tab_width = 8;
     self->use_tabs = 1;
     self->auto_indent = 1;
-    self->create_backups = 1;
+    self->create_backups = 0; /* off by default since 2.1.0 (Mikael's choice): .bak files clutter the folders */
     self->auto_reload = 1;
     self->use_clipboard = 1;
     self->strip_trailing = 0;

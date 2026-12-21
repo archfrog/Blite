@@ -2,7 +2,7 @@
 2 BLITE_FLAGS | ruler: Ruler at column 10. | theme: Theme dark (nano's colors: light gray on black), 256 colors. | b'    x\n    y\n'
 3 project | ruler: Ruler at column 20. | theme: Theme light (black on white), 16 colors. | b'  x\ny\n'
 4 command line | ruler: No ruler. | theme: Theme mono (the terminal's own colors), 16 colors. | b'\tx\n'
-5 default: ['b.txt.bak'] | backups = no: []
+5 default: [] | backups = yes: ['b.txt.bak'] | backups = no: []
 6 .blite.cfg: 1 line could not be read
 6 unknown setting thme
 6 tab_width must be 1 to 32
