@@ -52,7 +52,7 @@ const char *const command_line_usage =
     "  --restore              restore and save the project's session (default on)\n"
     "  --show-tabs            show tab characters as an arrow and dots (default off)\n"
     "  --strip-empty-lines    remove empty lines at the end of the file when saving\n"
-    "                         (default off; diff and patch files keep theirs)\n"
+    "                         (default on; diff and patch files keep theirs)\n"
     "  --strip-trailing       remove trailing whitespace when saving (default off;\n"
     "                         Markdown, diff and patch files keep theirs)\n"
     "  --syntax-coloring      color the text by its syntax (default on)\n"

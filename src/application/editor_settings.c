@@ -25,7 +25,7 @@ void editor_settings_init(EditorSettings *self)
     self->auto_reload = 1;
     self->use_clipboard = 1;
     self->strip_trailing = 0;
-    self->strip_empty_lines = 0;
+    self->strip_empty_lines = 1;
     self->show_tabs = 0;
     self->highlight_line = 1;
     strcpy(self->theme_name, THEMES_DEFAULT_NAME);

@@ -8,7 +8,7 @@ d='/tmp/t6'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 # or strip_trailing = yes, and never in Markdown or diff/patch files.
 def trailing_colors(name, data, args=[]):
     open(d+'/'+name,'w').write(data)
-    e = Ed(['--no-backups'] + args + [name], cwd=d)
+    e = Ed(['--no-backups', '--no-strip-empty-lines'] + args + [name], cwd=d)
     row = e.screen.buffer[1]
     colors = [row[i].bg for i in range(len(data.rstrip('\n')) + 1)]
     e.close()
@@ -25,7 +25,7 @@ def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
     if cfg is not None:
         open(d+'/.blite.cfg','w').write(cfg)
     open(d+'/'+name,'wb').write(data)
-    e = Ed(['--no-backups'] + args + [name], cwd=d)
+    e = Ed(['--no-backups', '--no-strip-empty-lines'] + args + [name], cwd=d)
     e.send(*keys)
     e.wait_status('Write successful.')
     e.close()
@@ -56,7 +56,7 @@ print("ok trailing whitespace")
 # Line endings: a file with CRs and no LF has CR line ends; all kinds are written back as they were.
 def line_endings(data, keys=[]):
     open(d+'/e.txt','wb').write(data)
-    e = Ed(['--no-backups','e.txt'], cwd=d)
+    e = Ed(['--no-backups', '--no-strip-empty-lines', 'e.txt'], cwd=d)
     e.send(*keys)
     lines, status = [e.line(1), e.line(2)], e.status()
     e.send(alt('w'))
@@ -113,7 +113,7 @@ print("ok backups")
 # a bare name toggles the setting.
 def save_changed(): e.type('x'); e.send('bksp', alt('w')); e.wait_status('Write')
 open(d + '/st.c', 'w').write('a  \nb\n\n\n')
-e = Ed(['--no-backups', 'st.c'], cwd=d)
+e = Ed(['--no-backups', '--no-strip-empty-lines', 'st.c'], cwd=d)
 print(run('strip_trailing on')); print(run('strip_empty_lines')); save_changed()
 print('both on:', repr(open(d + '/st.c').read())); e.close()
 open(d + '/st.c', 'w').write('a  \nb\n\n\n')

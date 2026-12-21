@@ -131,7 +131,7 @@ with the terminal's own key, often Ctrl+Shift+V. Windows needs nothing for the c
     --restore              restore and save the project's session (default on)
     --show-tabs            show tab characters as an arrow and dots (default off)
     --strip-empty-lines    remove empty lines at the end of the file when saving
-                           (default off; diff and patch files keep theirs)
+                           (default on; diff and patch files keep theirs)
     --strip-trailing       remove trailing whitespace when saving (default off;
                            Markdown, diff and patch files keep theirs)
     --syntax-coloring      color the text by its syntax (default on)
@@ -539,9 +539,9 @@ them out again), n asks again next time, and d deletes them. Text of buffers wit
 recovery file is deleted when its buffer is saved, when you delete the buffer, and when you exit Blite yourself, also if you chose
 not to save.
 
-With `--strip-empty-lines` or `strip_empty_lines = yes` (F10 `strip_empty_lines on|off`), saving removes empty lines at the end of
-the file, except in diff and patch files. The last line keeps its line ending. Lines with only spaces and tabs count as empty if
-`strip_trailing` is on too. Undo brings these back as well.
+Saving also removes empty lines at the end of the file, except in diff and patch files. The last line keeps its line ending. Lines
+with only spaces and tabs count as empty if `strip_trailing` is on too. Undo brings these back as well. This is on by default:
+`--no-strip-empty-lines`, `strip_empty_lines = no` or F10 `strip_empty_lines off` turns it off.
 
 When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A buffer
 you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to

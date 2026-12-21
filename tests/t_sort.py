@@ -6,7 +6,7 @@ d='/tmp/t_sort'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 def start(text, *keys, args=[]):
     global e
     open(d+'/s.txt', 'w', newline='').write(text)
-    e = Ed(['--no-restore', '--no-backups', 's.txt'] + args, cwd=d, cols=110, rows=20); e.send(*keys)
+    e = Ed(['--no-restore', '--no-backups', '--no-strip-empty-lines', 's.txt'] + args, cwd=d, cols=110, rows=20); e.send(*keys)
 def f10(command): e.send('f10'); e.type(command); e.send('enter'); return e.status().split('   ')[0].strip()
 def place(): return '%d:%d' % (e.cursor()[0], e.cursor()[1] + 1)
 def saved(): e.send('esc', alt('w')); e.wait_status('Write successful.'); e.close(); return open(d+'/s.txt', newline='').read()

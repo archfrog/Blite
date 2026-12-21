@@ -174,8 +174,9 @@ Alt+H help text and README.md with it.
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
   only goes there (and in the help text and README.md).
-- **Empty lines at the end of the file** are removed when saving only with `--strip-empty-lines` (`strip_empty_lines`): off by
-  default, never in diff/patch files, but also in Markdown.
+- **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never in
+  diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
+  removing it changes lines the user never touched; and nothing in between, such as only changed lines (Mikael's choice).
 - **Lines below the end of the file** (as in BRIEF): Down goes on below the end, PgDn one page below it. They are empty lines
   that only the cursor uses: `document_line` gives an empty line there, and inserting there (`document_insert`) first adds the
   lines up to it, in the same undo step, without an empty line after pasted lines. Enter only moves down there; the keys that
