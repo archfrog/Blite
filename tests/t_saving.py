@@ -94,3 +94,17 @@ assert saved('one.txt', b'abc\n', keys=[alt('d'), alt('w')]) == b''
 e = Ed(['--no-backups', 'empty-new.txt'], cwd=d); e.send(alt('w')); e.wait_status('Write successful.'); e.close()
 assert open(d+'/empty-new.txt','rb').read() == b''
 print("ok single line ending")
+
+# F10 backups on|off: the same setting as Ctrl+W (and --backups), with the same messages; a bare `backups` switches it.
+def message(): return e.status().split('   ')[0].strip()
+def run(command): e.send('f10'); e.type(command); e.send('enter'); return message()
+for name in ('b1.txt', 'b2.txt'): open(d + '/' + name, 'w').write('old\n')
+e = Ed(['b1.txt', 'b2.txt'], cwd=d)
+print(run('backups off'), '|', run('backups'), '|', run('backups off'))
+e.type('x'); e.send(alt('w')); e.wait_status('Write'); print('off: .bak made:', os.path.exists(d + '/b1.txt.bak'))
+e.send(ctrl('w')); print('Ctrl+W:', message())
+e.send(alt('n')); e.type('y'); e.send(alt('w')); e.wait_status('Write')
+print('on: .bak made:', os.path.exists(d + '/b2.txt.bak'), repr(open(d + '/b2.txt.bak').read()))
+print(run('backups on'), '|', run('backups yes'))
+e.send('f10'); e.type('back'); e.send('tab'); print('completed:', repr(e.status().strip()[:40])); e.send('esc'); e.close()
+print("ok backups")

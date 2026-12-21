@@ -17,5 +17,7 @@ void general_help(void *context);
 void general_show_version(void *context);
 void general_shell(void *context);
 void general_toggle_backups(void *context);
+/* Turns the .bak files of saving on or off, and says so on the status line (Ctrl+W and F10 backups). */
+void general_set_backups(Editor *editor, int on);
 
 #endif

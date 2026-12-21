@@ -13,6 +13,7 @@
 #include "core/file_names.h"
 #include "dialogs/file_name_completer.h"
 #include "file_commands.h"
+#include "general_commands.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/string_list.h"
@@ -460,6 +461,11 @@ static void set_use_tabs(Editor *editor, const char *argument)
                     document_use_tabs(document) ? "Tab characters will be used." : "Spaces will be used instead of tabs.");
 }
 
+static void set_backups(Editor *editor, const char *argument)
+{
+    general_set_backups(editor, on_off(argument, editor->settings->create_backups));
+}
+
 static void set_show_tabs(Editor *editor, const char *argument)
 {
     editor->settings->show_tabs = on_off(argument, editor->settings->show_tabs);
@@ -594,6 +600,7 @@ static void complete_syntax(Editor *editor, const char *argument, CompletionList
 static const ExtendedCommand commands[] =
 {
     { "autoindent", "Indent a new line as the one above", set_auto_indent, on_off_values, NULL },
+    { "backups", "Keep the old file as .bak when saving", set_backups, on_off_values, NULL },
     { "cd", "Show or change the current folder", change_directory, NULL, complete_folder },
     { "colors", "Use 16 or 256 colors", set_color_depth, color_values, NULL },
     { "crlf", "Windows line endings (off: Linux)", set_crlf, on_off_values, NULL },

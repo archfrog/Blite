@@ -451,9 +451,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   can't get any further, it opens a list: the arrow keys (or Tab and Shift+Tab) select, typing more of the name shortens the list,
   Enter chooses, and Esc goes back to what you had typed. At the F10 question, Tab does the same for the commands and for what can
   follow them, such as the themes after `theme`. F10 and then Tab lists all commands with what they do.
-* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `toupper`, `tolower`,
-  `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus
-  `syntax`, `theme`, `colors` and `ruler`.
+* **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `backups`, `toupper`,
+  `tolower`, `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`,
+  `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
   whole lines by the text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and
   `sort reverse` sorts backwards; they can be combined. The order is that of the Unicode characters: capital letters come before

@@ -41,6 +41,8 @@
   section, or F10 `highlight_line on` (off by default).
 - F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked; with a column block by the text in its columns.
   `sort nocase` ignores case, and `sort reverse` sorts backwards.
+- F10 `backups on` and `backups off` turn the `.bak` files on and off, as Ctrl+W switches them; a bare `backups` switches them
+  too.
 - Saving can remove empty lines at the end of the file: `--strip-empty-lines`, or `strip_empty_lines = yes` in a `[settings]`
   section (off by default, and never in diff and patch files).
 

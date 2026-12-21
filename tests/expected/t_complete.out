@@ -10,6 +10,7 @@
 ('File: æbler/æbleg', ['æblegrød.txt'])
 Command:
 autoindent  Indent a new line as the one above
+backups  Keep the old file as .bak when saving
 cd  Show or change the current folder
 colors  Use 16 or 256 colors
 crlf  Windows line endings (off: Linux)

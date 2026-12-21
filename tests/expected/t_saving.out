@@ -1,3 +1,10 @@
 ok trailing whitespace
 ok line endings
 ok single line ending
+Backups will not be created. | Backups will be created. | Backups will not be created.
+off: .bak made: False
+Ctrl+W: Backups will be created.
+on: .bak made: True 'old\n'
+Backups will be created. | Backups will be created.
+completed: 'Command: backups'
+ok backups

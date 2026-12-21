@@ -130,9 +130,14 @@ void general_shell(void *context)
     }
 }
 
+void general_set_backups(Editor *editor, int on)
+{
+    editor->settings->create_backups = on;
+    status_bar_show(&editor->status, on ? "Backups will be created." : "Backups will not be created.");
+}
+
 void general_toggle_backups(void *context)
 {
     Editor *editor = ((GeneralCommands *)context)->editor;
-    editor->settings->create_backups = !editor->settings->create_backups;
-    status_bar_show(&editor->status, editor->settings->create_backups ? "Backups will be created." : "Backups will not be created.");
+    general_set_backups(editor, !editor->settings->create_backups);
 }
