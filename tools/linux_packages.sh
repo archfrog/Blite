@@ -21,7 +21,7 @@ trap 'rm -r "$WORK"' EXIT
 install_files()
 {
     install -D -m 755 "dist/blite-$1" "$2/usr/bin/blite"
-    for file in README.md CHANGELOG.md SYNTAXES.md LICENSE; do
+    for file in README.md CHANGELOG.md LICENSE-SYNTAXES.md LICENSE; do
         install -D -m 644 "$file" "$2/usr/share/doc/blite/$file"
     done
 }

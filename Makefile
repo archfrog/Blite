@@ -73,7 +73,7 @@ release: linux-x64 linux-arm64 windows
 install: blite
 	install -d $(DESTDIR)$(PREFIX)/bin $(DESTDIR)$(PREFIX)/share/doc/blite
 	install -m 755 blite $(DESTDIR)$(PREFIX)/bin/blite
-	install -m 644 README.md LICENSE SYNTAXES.md $(DESTDIR)$(PREFIX)/share/doc/blite/
+	install -m 644 README.md LICENSE LICENSE-SYNTAXES.md $(DESTDIR)$(PREFIX)/share/doc/blite/
 
 test: blite
 	tests/run_suites.sh $(CURDIR)/blite

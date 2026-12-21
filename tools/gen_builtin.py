@@ -1,7 +1,7 @@
 """Embeds the syntax files in Blite (run by "make generate", from the top of the repository).
 
 Writes src/highlighting/builtin_syntaxes.c, which holds Blite's own syntaxes (builtin_syntaxes.nanorc), GNU nano's (nano-syntax)
-and those of the larger collection (more-syntax), without their comments and empty lines, and SYNTAXES.md, which holds the
+and those of the larger collection (more-syntax), without their comments and empty lines, and LICENSE-SYNTAXES.md, which holds the
 comments that name authors and licenses, as these must come with every copy of Blite.
 """
 import glob
@@ -10,7 +10,7 @@ import re
 import textwrap
 
 TARGET = 'src/highlighting/builtin_syntaxes.c'
-NOTICES = 'SYNTAXES.md'
+NOTICES = 'LICENSE-SYNTAXES.md'
 # C99 compilers need not accept longer string literals (and -pedantic warns of them).
 LONGEST_LITERAL = 4000
 NOTICE = re.compile(r'licen[sc]e|copyright|\(c\)|\bauthors?:|written by|maintainer', re.IGNORECASE)

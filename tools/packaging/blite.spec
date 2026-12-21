@@ -32,5 +32,5 @@ cp -a %{blite_files}/. %{buildroot}/
 %attr(755, root, root) %dir /usr/share/doc/blite
 %attr(644, root, root) %doc /usr/share/doc/blite/README.md
 %attr(644, root, root) %doc /usr/share/doc/blite/CHANGELOG.md
-%attr(644, root, root) %doc /usr/share/doc/blite/SYNTAXES.md
+%attr(644, root, root) %doc /usr/share/doc/blite/LICENSE-SYNTAXES.md
 %attr(644, root, root) %license /usr/share/doc/blite/LICENSE

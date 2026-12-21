@@ -129,7 +129,7 @@ These are Mikael's rules; follow them exactly.
 
 - `src/characters/unicode_tables.c`, from `tools/gen_unicode.py` (`make unicode`; the result depends on the Python's Unicode
   version).
-- `src/highlighting/builtin_syntaxes.c` and `SYNTAXES.md`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
+- `src/highlighting/builtin_syntaxes.c` and `LICENSE-SYNTAXES.md`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
   and `tools/syntaxes_intro.md` (`make generate`). Edit the `.nanorc`, then regenerate.
 
 `make generate` is deliberately not an automatic dependency: git doesn't keep file times, so a fresh clone must build without
@@ -234,8 +234,8 @@ Alt+H help text and README.md with it.
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,
   `file_names_from_portable`); session paths are relative to the project folder.
 - **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
-  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in `/tmp/blite-tests-state`, emptied when the
-  suite starts (a Blite whose terminal a test closes gets SIGHUP and leaves recovery files).
+  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in `/tmp/blite-tests-state`, emptied
+  when the suite starts (a Blite whose terminal a test closes gets SIGHUP and leaves recovery files).
 - **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every other
   section (and the comments before the first one) as the file holds them then. The session is key = value, format version 2,
   described in `src/sessions/session.h` and `key_value_file.h`. It is always restored; files named on the command line are added to
@@ -273,7 +273,7 @@ Don't push, tag or publish without Mikael asking for it.
 Blite is under the GPL, version 3 or later (`LICENSE`, copyright Mikael Egevig; BSD 3-Clause before 2.0), so that it can embed the
 syntax files of `nano-syntax/` (GNU nano's) and `more-syntax/` (Galen Guyer's collection), which are under the same license.
 Anything new that is embedded or linked must be compatible with it. The authors' notices must come with every copy: the embedded
-files have no comments, so `SYNTAXES.md` is in every release archive. README.md credits both projects; keep those sections
+files have no comments, so `LICENSE-SYNTAXES.md` is in every release archive. README.md credits both projects; keep those sections
 accurate when the folders change.
 
 ## Where things are

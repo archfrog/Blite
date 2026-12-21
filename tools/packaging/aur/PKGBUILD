@@ -27,8 +27,8 @@ package()
     install -D -m 755 blite "$pkgdir/usr/bin/blite"
     install -D -m 644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
     # The notices of the embedded syntax files (GNU nano's and Galen Guyer's) must come with every copy.
-    install -D -m 644 SYNTAXES.md "$pkgdir/usr/share/licenses/$pkgname/SYNTAXES.md"
-    for file in README.md CHANGELOG.md SYNTAXES.md; do
+    install -D -m 644 LICENSE-SYNTAXES.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE-SYNTAXES.md"
+    for file in README.md CHANGELOG.md LICENSE-SYNTAXES.md; do
         install -D -m 644 "$file" "$pkgdir/usr/share/doc/blite/$file"
     done
 }

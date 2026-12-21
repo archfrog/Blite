@@ -59,7 +59,8 @@ Blite colors these languages and file types. If more than one source has a langu
 | **GNU nano** 9.4 | Ada, Assembly, Autoconf, AWK, ChangeLog, CMake, CSS, email, Fortran, Groff, Guile (Scheme), Haskell, Java, JavaScript, Lua, man pages, nano help, nanorc, nftables, Objective-C, OCaml, patch and diff files, Perl, PO (translations), POV-Ray, RPM spec, Ruby, Rust, sources.list (apt), SQL, Tcl, TeX, Texinfo, YAML |
 | **[Galen Guyer's collection](https://github.com/galenguyer/nano-syntax-highlighting)** | Apache, AsciiDoc, Beancount, BibTeX, Brainfuck, Brewfile, C shell, Clojure, CoffeeScript, .conf files, Conky, Creole, CSV, Cython, D, Dockerfile, DOT (Graphviz), Ebuild (Gentoo), Elixir, .env, /etc/hosts, Expect*, F#, Fish, GDScript (Godot), Gemini, Genie, Git commit messages, Git configuration, Git rebase lists, GLSL, Gophermap, Groovy (Gradle), Haml, HCL (Terraform), i3, iCalendar, INI, .inputrc, Jade, jrnl, JSX, Julia, Keymap, Kickstart, Kotlin, Ledger, Lisp (with Emacs Lisp), M3U playlists, MoonScript, MPD configuration, Mutt*, Nginx, Nmap, PEG, Perl 6, pkg-config, PKGBUILD, Portage (Gentoo), Privoxy, Prolog, .properties files, Pug, Puppet, Rego (Open Policy Agent), reStructuredText, Salt*, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh |
 
-All of them are part of the executable. [SYNTAXES.md](SYNTAXES.md) has the notices of the authors of the last two groups.
+All of them are part of the executable. [LICENSE-SYNTAXES.md](LICENSE-SYNTAXES.md) has the notices of the authors of the last two
+groups.
 
 \* Chosen with F10, such as `syntax Salt`, because the file name is not enough (see [Syntax coloring](#syntax-coloring)).
 
@@ -604,9 +605,9 @@ distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see `L
 
     Copyright (C) 2026 Mikael Egevig
 
-The executable holds syntax files by others, under the same license (see below). [SYNTAXES.md](SYNTAXES.md) has their authors and
-notices; keep it and `LICENSE` with the executable when you pass it on. Before version 2.0 Blite was under the BSD 3-Clause
-License.
+The executable holds syntax files by others, under the same license (see below). [LICENSE-SYNTAXES.md](LICENSE-SYNTAXES.md) has
+their authors and notices; keep it and `LICENSE` with the executable when you pass it on. Before version 2.0 Blite was under the
+BSD 3-Clause License.
 
 ## Credits
 
@@ -621,9 +622,10 @@ in situations Claude couldn't try itself: a real Windows console, an SSH session
 
 ### Improved Nano Syntax Highlighting Files
 
-The `more-syntax` folder of the source code holds 95 files from this collection (<https://github.com/galenguyer/nano-syntax-highlighting>, version
-2026.12.01), unchanged. Galen Guyer maintains it; Anthony Scopatz started it in 2010 (<https://github.com/scopatz/nanorc>), and at
-least a hundred people have contributed. Its copyright notice:
+The `more-syntax` folder of the source code holds 95 files from this collection
+(<https://github.com/galenguyer/nano-syntax-highlighting>, version 2026.12.01), unchanged. Galen Guyer maintains it; Anthony
+Scopatz started it in 2010 (<https://github.com/scopatz/nanorc>), and at least a hundred people have contributed. Its copyright
+notice:
 
     Copyright (C) 2022+ Galen Guyer
     Copyright (C) 2014+ Anthony Scopatz et al.

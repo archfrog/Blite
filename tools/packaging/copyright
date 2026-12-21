@@ -4,7 +4,7 @@ Source: https://github.com/archfrog/Blite
 
 Files: *
 Copyright: Mikael Egevig
-           the authors of the embedded syntax files, named in /usr/share/doc/blite/SYNTAXES.md
+           the authors of the embedded syntax files, named in /usr/share/doc/blite/LICENSE-SYNTAXES.md
 License: GPL-3+
  Blite is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published
  by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
