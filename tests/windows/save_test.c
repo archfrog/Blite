@@ -1,8 +1,8 @@
 /*
  * Checks fs_save_file and fs_is_root on Windows, where the tests in tests/ can't run: attributes, hard links, read-only files
- * (also by their permissions), new and empty files, no temporary files left, and the top folders of drives and shares. CI runs
- * it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder in %TEMP%. Exits with 0 if
- * every check passed.
+ * (also by their permissions), files shared with others, new and empty files, no temporary files left, and the top folders of
+ * drives and shares. CI runs it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder
+ * in %TEMP%. Exits with 0 if every check passed.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -74,6 +74,34 @@ static void check_denied_file(void)
     check(has_text("denied.txt", "old"), "  and leaves it as it was");
     system("icacls denied.txt /remove:d *S-1-1-0 >NUL");
     check(fs_save_file("denied.txt", "new", 3) == 0 && has_text("denied.txt", "new"), "  and it can be saved when allowed again");
+}
+
+/* A file that somebody else was given access to: saving, which puts a new file in its place, must not take that away. */
+static void check_shared_file(void)
+{
+    if (runs_under_wine())
+    {
+        printf("skip  a file shared with others (Wine)\n");
+        return;
+    }
+    fs_write_all("shared.txt", "old", 3);
+    system("icacls shared.txt > first.txt");
+    check(system("icacls shared.txt /grant *S-1-5-32-546:(R) >NUL") == 0, "let the Guests group read a file");
+    system("icacls shared.txt > before.txt");
+    check(fs_save_file("shared.txt", "new", 3) == 0 && has_text("shared.txt", "new"), "  it can be saved");
+    system("icacls shared.txt > after.txt");
+    size_t length = 0;
+    char *first = fs_read_all("first.txt", &length);
+    char *before = fs_read_all("before.txt", &length);
+    check(first != NULL && before != NULL && strcmp(first, before) != 0, "  its permissions had been changed");
+    int is_same = before != NULL && has_text("after.txt", before);
+    check(is_same, "  and are the same after saving");
+    if (!is_same)
+    {
+        system("type before.txt after.txt");
+    }
+    free(first);
+    free(before);
 }
 
 /* A file that another program has open, and lets nobody else write, is in use, not read-only. */
@@ -153,6 +181,7 @@ int main(void)
     SetFileAttributesA("ro.txt", FILE_ATTRIBUTE_NORMAL);
 
     check_denied_file();
+    check_shared_file();
     check_file_in_use();
     check_roots();
 
