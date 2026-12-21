@@ -279,47 +279,28 @@ void document_clear_mark(Document *self)
     self->mark.is_locked = 0;
 }
 
-static UndoStep *current_step(Document *self)
+/* The cursor when the current command started, and the mark now. */
+static ViewState view_before_change(const Document *self)
 {
-    return undo_history_step_of(self->history, self->host->command_sequence(self->host->context));
+    return view_state(self->host->command_start_cursor(self->host->context), self->has_mark ? &self->mark : NULL);
 }
 
-void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor)
+static void show_mark_of(Document *self, const ViewState *view)
 {
-    document_clear_mark(self);
-    UndoStep *step = current_step(self);
-    if (step == NULL || !step->has_mark_before)
-    {
-        return;
-    }
-    /* In played-back keystrokes, which are one step, the cursor may have moved to the block's other end after it started. */
-    int is_whole_block = step->mark_before.is_locked ||
-                         (cursor.line == step->cursor_before.line && cursor.column == step->cursor_before.column);
-    step->removed_mark = is_whole_block;
+    self->has_mark = view->has_mark;
+    self->mark = view->mark;
+}
+
+void document_record_view(Document *self, const ViewState *before, const ViewState *after)
+{
+    undo_history_record_view(self->history, self->host->command_sequence(self->host->context), before, after);
 }
 
 void document_move_mark_columns(Document *self, int columns)
 {
-    if (!self->has_mark)
+    if (self->has_mark)
     {
-        return;
-    }
-    mark_move_columns(&self->mark, columns);
-    UndoStep *step = current_step(self);
-    if (step != NULL && step->has_mark_before)
-    {
-        step->moved_mark = 1;
-        step->mark_after = self->mark;
-    }
-}
-
-void document_set_cursor_after_changes(Document *self, CursorPosition cursor)
-{
-    UndoStep *step = current_step(self);
-    if (step != NULL)
-    {
-        step->has_cursor_after = 1;
-        step->cursor_after = cursor;
+        mark_move_columns(&self->mark, columns);
     }
 }
 
@@ -495,13 +476,10 @@ void document_insert(Document *self, TextPosition at, const int *text, int lengt
         insert_below_end(self, at, text, length);
         return;
     }
-    int has_mark = self->has_mark;
-    Mark mark = self->mark; /* the change may move it */
+    ViewState before = view_before_change(self); /* the change may move the mark */
     insert_without_undo(self, at, text, length);
     EditOperation *operation = edit_operation_new(1, at, text, length);
-    undo_history_record(self->history, operation,
-                        self->host->command_sequence(self->host->context),
-                        self->host->command_start_cursor(self->host->context), has_mark ? &mark : NULL);
+    undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
 
 /*
@@ -541,8 +519,7 @@ void document_delete(Document *self, TextPosition start, TextPosition end, IntLi
     {
         return;
     }
-    int has_mark = self->has_mark;
-    Mark mark = self->mark; /* the change may move it */
+    ViewState before = view_before_change(self); /* the change may move the mark */
     IntList text;
     intlist_init(&text);
     delete_without_undo(self, start, end, &text);
@@ -552,9 +529,7 @@ void document_delete(Document *self, TextPosition start, TextPosition end, IntLi
     }
     EditOperation *operation = edit_operation_new(0, start, text.data, text.length);
     intlist_free(&text);
-    undo_history_record(self->history, operation,
-                        self->host->command_sequence(self->host->context),
-                        self->host->command_start_cursor(self->host->context), has_mark ? &mark : NULL);
+    undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
 
 void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, IntList *removed)
@@ -602,6 +577,18 @@ int document_strip_empty_last_lines(Document *self)
     return last - kept;
 }
 
+int document_undo_changes_text(const Document *self)
+{
+    const UndoStep *step = undo_history_next_undo(self->history);
+    return step != NULL && undo_step_changes_text(step);
+}
+
+int document_redo_changes_text(const Document *self)
+{
+    const UndoStep *step = undo_history_next_redo(self->history);
+    return step != NULL && undo_step_changes_text(step);
+}
+
 int document_undo(Document *self, CursorPosition *cursor_before)
 {
     UndoStep *step = undo_history_take_undo(self->history);
@@ -622,16 +609,8 @@ int document_undo(Document *self, CursorPosition *cursor_before)
             insert_without_undo(self, operation->position, operation->text, operation->length);
         }
     }
-    *cursor_before = step->cursor_before;
-    if (step->removed_mark)
-    {
-        self->has_mark = 1;
-        self->mark = step->mark_before;
-    }
-    else if (step->moved_mark && self->has_mark && mark_equals(&self->mark, &step->mark_after))
-    {
-        self->mark = step->mark_before;
-    }
+    *cursor_before = step->before.cursor;
+    show_mark_of(self, &step->before);
     return 1;
 }
 
@@ -658,21 +637,15 @@ int document_redo(Document *self, CursorPosition *cursor_after)
             last_change = operation->position;
         }
     }
-    if (step->removed_mark)
+    if (step->has_after)
     {
-        document_clear_mark(self);
-    }
-    else if (step->moved_mark && self->has_mark && mark_equals(&self->mark, &step->mark_before))
-    {
-        self->mark = step->mark_after;
-    }
-    if (step->has_cursor_after)
-    {
-        *cursor_after = step->cursor_after;
+        *cursor_after = step->after.cursor;
+        show_mark_of(self, &step->after);
     }
     else
     {
         *cursor_after = cursor_position(last_change.line, document_column_of(self, last_change.line, last_change.index));
+        document_clear_mark(self); /* as the file reloader did */
     }
     return 1;
 }

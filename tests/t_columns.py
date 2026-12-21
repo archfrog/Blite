@@ -34,7 +34,8 @@ for label, mark in ('downward', MARK), ('upward', UPWARD):
     assert states[3][0] == ['ab     cd', 'ab   cdef', 'ab', '', 'ab   cdefgh', 'end'] and states[3][1][5] == '6-7', states[3]
     for expected in reversed(states[:-1]): e.send('kp*'); assert state() == expected, (label, 'undo', state(), expected)
     for expected in states[1:]: e.send(ctrl('u')); assert state() == expected, (label, 'redo', state(), expected)
-    e.send('esc'); e.send('kp*'); assert marked() == {} and lines(6) == states[2][0], state()   # undo doesn't bring back a removed mark
+    e.send('esc'); e.send('kp*'); assert state() == states[3], state()   # removing the mark is a step of its own
+    e.send('kp*'); assert state() == states[2], state()
     e.close()
 # A locked block too, with the cursor in it or elsewhere.
 start_marked(table, MARK); search('c'); locked = state(); e.send('cpgdn'); at_end = place(); e.type(' ')

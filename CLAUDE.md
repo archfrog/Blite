@@ -67,7 +67,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-seven `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty-eight `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -177,6 +177,11 @@ Alt+H help text and README.md with it.
 - **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never in
   diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
   removing it changes lines the user never touched; and nothing in between, such as only changed lines (Mikael's choice).
+- **Undo** (`undo_history.c`; as BRIEF 3.1, tried in it): moves of the cursor and changes of the mark are undo steps too, recorded
+  at the end of every command by `editor_dispatch`, so a command does nothing for it itself. Ten single moves in a row join the
+  oldest five. Such a step has no operations, doesn't make the buffer modified, and is dropped first when there are too many.
+  Mikael chose two things that BRIEF does otherwise: redo still works after moving the cursor (only a change to the text ends it),
+  and typing is undone by words between spaces, not in smaller pieces.
 - **Lines below the end of the file** (as in BRIEF): Down goes on below the end, PgDn one page below it. They are empty lines
   that only the cursor uses: `document_line` gives an empty line there, and inserting there (`document_insert`) first adds the
   lines up to it, in the same undo step, without an empty line after pasted lines. Enter only moves down there; the keys that

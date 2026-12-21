@@ -584,6 +584,34 @@ static int continues_typing(const Editor *self, const InputEvent *input)
            !character_is_white_space(input->character);
 }
 
+static ViewState current_view(const Editor *self)
+{
+    const EditorWindow *window = editor_current_window(self);
+    return view_state(editor_window_cursor(window), document_mark(window->document));
+}
+
+static void remember_view(Editor *self)
+{
+    self->view_window = editor_current_window(self);
+    self->view_document_id = document_id(self->view_window->document);
+    self->view_before = current_view(self);
+}
+
+/*
+ * Records what the command did to the cursor and the mark, unless it went to another window or buffer. A command that dispatched
+ * others (Ctrl+R) has nothing left to record: they have done it.
+ */
+static void record_view(Editor *self)
+{
+    const EditorWindow *window = editor_current_window(self);
+    if (!self->is_view_recorded && window == self->view_window && document_id(window->document) == self->view_document_id)
+    {
+        ViewState after = current_view(self);
+        document_record_view(window->document, &self->view_before, &after);
+    }
+    self->is_view_recorded = 1;
+}
+
 void editor_dispatch(Editor *self, InputEvent *input)
 {
     if (input->kind == INPUT_REDRAW)
@@ -596,7 +624,9 @@ void editor_dispatch(Editor *self, InputEvent *input)
     {
         self->command_sequence++;
         self->command_start_cursor = editor_window_cursor(editor_current_window(self));
+        remember_view(self);
     }
+    self->is_view_recorded = 0;
     if (input->kind == INPUT_PASTE)
     {
         snprintf(self->current_command, COMMAND_NAME_SIZE, "%s", PASTE_COMMAND);
@@ -604,6 +634,7 @@ void editor_dispatch(Editor *self, InputEvent *input)
         int *text = utf8_code_points(input->pasted_text != NULL ? input->pasted_text : "", &length);
         editing_insert_text(self->editing, text, length);
         free(text);
+        record_view(self);
         snprintf(self->last_command, COMMAND_NAME_SIZE, "%s", self->current_command);
         return;
     }
@@ -618,6 +649,7 @@ void editor_dispatch(Editor *self, InputEvent *input)
         snprintf(self->current_command, COMMAND_NAME_SIZE, "%s", SELF_INSERT_COMMAND);
         editing_self_insert(self->editing, input->character);
     }
+    record_view(self);
     /* A repeated command (Ctrl+R) dispatches again, so the innermost name is remembered. */
     snprintf(self->last_command, COMMAND_NAME_SIZE, "%s", self->current_command);
 }
@@ -639,6 +671,7 @@ void editor_begin_undo_step(Editor *self, CursorPosition cursor)
     self->command_sequence++;
     self->command_start_cursor = cursor;
     self->last_command[0] = '\0';
+    remember_view(self);
 }
 
 void editor_set_scrap(Editor *self, Scrap *scrap)

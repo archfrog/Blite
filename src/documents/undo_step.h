@@ -1,29 +1,29 @@
 #ifndef BLITE_UNDO_STEP_H
 #define BLITE_UNDO_STEP_H
 
-#include "cursor_position.h"
 #include "edit_operation.h"
 #include "foundation/pointer_list.h"
-#include "mark.h"
+#include "view_state.h"
 
-/* The changes made by one command sequence, undone together. */
+/*
+ * What one command sequence did, undone together: changes to the text, or, without any, only a move of the cursor or a change of
+ * the mark.
+ */
 typedef struct UndoStep
 {
-    int id;
+    int id;                 /* of the text after the step: a step that doesn't change the text has the id of the one before */
     int command_sequence;
-    CursorPosition cursor_before;
-    int has_mark_before;
-    Mark mark_before;       /* the mark when the first change was made */
-    int removed_mark;       /* the step deleted the marked block: undoing it brings back the mark, and redoing it removes it */
-    int moved_mark;         /* the step moved the marked block with its text: undo and redo move it too, if it is still marked */
-    Mark mark_after;        /* the mark after moving it */
-    int has_cursor_after;   /* redoing the step puts the cursor at cursor_after, not at the end of the last change */
-    CursorPosition cursor_after;
+    ViewState before;
+    int has_after;          /* without it, redoing the step puts the cursor at the end of the last change */
+    ViewState after;
+    int is_joined;          /* several moves of the cursor, undone as one */
     PointerList operations; /* EditOperation*, owned */
 } UndoStep;
 
-/* `mark_before` is NULL if nothing was marked. */
-UndoStep *undo_step_new(int id, int command_sequence, CursorPosition cursor_before, const Mark *mark_before);
+UndoStep *undo_step_new(int id, int command_sequence, const ViewState *before);
 void undo_step_free(UndoStep *self);
+int undo_step_changes_text(const UndoStep *self);
+/* True if the step only moves the cursor. */
+int undo_step_is_move(const UndoStep *self);
 
 #endif

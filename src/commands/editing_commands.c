@@ -534,12 +534,12 @@ void editing_toggle_insert_mode(void *context)
 
 void editing_undo(void *context)
 {
-    if (!command_can_change(editor_of(context)))
+    Editor *editor = editor_of(context);
+    EditorWindow *window = command_window(editor);
+    if (document_undo_changes_text(window->document) && !command_can_change(editor))
     {
         return;
     }
-    Editor *editor = editor_of(context);
-    EditorWindow *window = command_window(editor);
     CursorPosition before;
     if (!document_undo(window->document, &before))
     {
@@ -548,17 +548,18 @@ void editing_undo(void *context)
     }
     editor_window_move_cursor(window, before);
     editor_window_clamp_to_document(window);
+    editor->is_view_recorded = 1;
     status_bar_show(&editor->status, "Undone.");
 }
 
 void editing_redo(void *context)
 {
-    if (!command_can_change(editor_of(context)))
+    Editor *editor = editor_of(context);
+    EditorWindow *window = command_window(editor);
+    if (document_redo_changes_text(window->document) && !command_can_change(editor))
     {
         return;
     }
-    Editor *editor = editor_of(context);
-    EditorWindow *window = command_window(editor);
     CursorPosition after;
     if (!document_redo(window->document, &after))
     {
@@ -567,6 +568,7 @@ void editing_redo(void *context)
     }
     editor_window_move_cursor(window, after);
     editor_window_clamp_to_document(window);
+    editor->is_view_recorded = 1;
     status_bar_show(&editor->status, "Redone.");
 }
 

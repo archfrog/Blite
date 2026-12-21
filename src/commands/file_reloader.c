@@ -113,7 +113,6 @@ static int reload(FileReloader *self, Document *document)
     DocumentReload change;
     const char *error = NULL;
     int failed = document_reload(document, &change, &error) != 0;
-    editor_begin_undo_step(editor, editor_window_cursor(editor_current_window(editor)));
     if (failed)
     {
         StringBuilder text;
@@ -143,6 +142,7 @@ static int reload(FileReloader *self, Document *document)
             editor_clear_highlight(editor);
         }
     }
+    editor_begin_undo_step(editor, editor_window_cursor(editor_current_window(editor)));
     free(positions);
     ptrlist_free(&windows);
     return !failed;

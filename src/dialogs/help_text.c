@@ -30,7 +30,7 @@ const char *const help_text[] =
     "  Alt+K / Ctrl+K       Delete to end / beginning of line\n"
     "  Ctrl+Bksp / Alt+Bksp Delete previous / next word\n"
     "  Alt+Q                Quote next key literally\n"
-    "  Alt+U, Keypad *      Undo\n"
+    "  Alt+U, Keypad *      Undo (also cursor moves and marks)\n"
     "  Ctrl+U               Redo\n"
     "  Ctrl+R               Repeat next command n times\n"
     "\n",

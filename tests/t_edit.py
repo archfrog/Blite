@@ -11,8 +11,8 @@ e.send(alt('w')); assert 'Write successful' in e.status(), e.status()
 assert open(d+'/a.txt').read() == 'alpha beta\n\tgamma\nlast   Z\n', repr(open(d+'/a.txt').read())
 # undo restores
 e.send(alt('u')); assert e.line(3) == 'last', repr(e.line(3))
-e.send('kp*')  # undo again (nothing more maybe)
-e.send(ctrl('u')); assert e.line(3) == 'last   Z', e.line(3)
+e.send('kp*')  # undo again: the last move to the right
+e.send(ctrl('u'), ctrl('u')); assert e.line(3) == 'last   Z', e.line(3)
 # line mark + copy + paste
 e.send(ctrl('pgup') if False else 'cpgup')
 e.send(alt('l'),'down','kp+'); assert 'copied' in e.status(), e.status()

@@ -18,7 +18,7 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Inclusive, non-inclusive, line and column blocks, and a scrap to copy, cut and paste them with
 * Indenting and outdenting a marked block
 * Search and translate, forward and backward, with BRIEF's regular expressions; both stay inside a marked block if there is one
-* Undo and redo
+* Undo and redo, of cursor moves and marks too
 * Ten bookmarks
 * Go to line, and go to routine (Ctrl+G)
 * Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
@@ -432,16 +432,19 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   the mark. Keypad +, Keypad − and Ins copy, cut and paste, and without a mark they act on the current line. Del deletes the
   block, Alt+W writes it to a file, Tab and Shift+Tab indent and outdent it. In a column block, Space moves its text one column to
   the right, on all its lines. After pasting columns, the cursor is below them, so that you can paste them again into the next
-  lines (or with Ctrl+R), also below the end of the file. Undoing a cut or a deletion brings back the mark too.
+  lines (or with Ctrl+R), also below the end of the file.
 * **Search and translate** use BRIEF regular expressions: `? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`. Matching is minimal, as
   in BRIEF, and `\0`–`\9` in the replacement refer to the `{ }` groups. Translate asks `Change [Yes|No|Global|One]?` for each
   match. If a block is marked, search and translate stay inside it; without a mark they use the whole buffer. The first search or
   translate locks the block: it stays the same when the cursor moves, so you can search it again, also after a mistake. Press Esc
   to remove it. Ctrl+F5 toggles case sensitivity and Ctrl+F6 toggles regular expressions.
-* **Other keys:** Undo (Alt+U, Keypad \*), redo (Ctrl+U), bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke
-  remember and playback, Alt+Q quote, Alt+I insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder
-  of the current file (type `exit` to return). The shell is `$SHELL` on Linux; on Windows it is the one Blite was started from,
-  such as PowerShell, or else CMD.EXE.
+* **Undo and redo.** Alt+U or Keypad \* takes back typing word by word, every other change, every cursor move (also PgDn, Go to
+  line and searches), and setting or removing a mark. So you can look at another place in the file and undo your way back. The
+  latest moves are undone one at a time, older ones five at a time. Ctrl+U redoes what was undone, also after moving the cursor;
+  only a change to the text throws it away. Each buffer has its own steps.
+* **Other keys:** bookmarks (Alt+0–9, Alt+J), Ctrl+R repeat, F7/Shift+F7/F8 keystroke remember and playback, Alt+Q quote, Alt+I
+  insert/overstrike, Home Home Home / End End End, and Alt+Z for a shell in the folder of the current file (type `exit` to return).
+  The shell is `$SHELL` on Linux; on Windows it is the one Blite was started from, such as PowerShell, or else CMD.EXE.
 * **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`,
   `]++;` or `----`, as BRIEF does in C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace
   delete to the same stops.

@@ -57,7 +57,7 @@ assert field() == 'RO', e.screen.display[-1]
 e.send('kp+')  # copying is allowed, and fills the scrap for the paste below
 for what, keys in {'typing': ['x'], 'enter': ['enter'], 'split': [ctrl('m')], 'tab': ['tab'], 'backspace': ['right', 'bksp'],
                    'delete': ['del'], 'line': [alt('d')], 'to end': [alt('k')], 'to start': [ctrl('k')], 'word': [K['abksp']],
-                   'undo': [alt('u')], 'redo': [ctrl('u')], 'quote': [alt('q')], 'paste': ['ins'], 'cut': ['kp-'],
+                   'quote': [alt('q')], 'paste': ['ins'], 'cut': ['kp-'],
                    'pasted text': ['\x1b[200~pasted\x1b[201~'], 'translate': [alt('t')], 'read file': [alt('r')],
                    'rename': [alt('o')], 'save': [alt('w')]}.items():
     e.send('cpgup'); e.send(*keys)

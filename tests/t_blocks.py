@@ -40,9 +40,9 @@ in_block('columns, last line', 'aa aa\naa aa', ['down', 'right', 'right', 'right
 # A tab or a double-width character that is only partly inside the columns is outside.
 in_block('columns, tabs', 'a\ta\ta\n' * 2, ['end', 'left', 'left', alt('c'), 'down', 'right', 'right'], '[\\ta]', 'X', 'g')
 in_block('columns, wide', '漢字漢字\n' * 2, ['right', alt('c'), 'down', 'right', 'right'], '?', 'X', 'g')
-# The whole translation is undone step by step, as for other translations, and the same block is still marked.
+# The whole translation is one undo step, and the same block is still marked.
 message = in_block('', aa, COLUMNS, 'a', 'X', 'g', keep=True)
-e.send(*[alt('u')] * 4); assert [e.line(i) for i in range(1, 5)] == ['aa aa aa'] * 4, e.text()
+e.send(alt('u')); assert [e.line(i) for i in range(1, 5)] == ['aa aa aa'] * 4, e.text()
 e.send('f6'); e.type('a'); e.send('enter'); e.type('Y'); e.send('enter'); e.type('g')
 assert [e.line(i) for i in range(1, 5)] == ['aa aa aa', 'aa YY aa', 'aa YY aa', 'aa aa aa'], e.text()
 e.close(); print('block undo and again: ok')
@@ -92,7 +92,7 @@ print('copied after a search:', [e.line(i) for i in range(1, 7)]); e.close()
 start_marked(aa * 2, ['down', alt('l'), 'down']); search('aa')
 e.send('end', 'enter'); e.type('aa'); changes = [marked()]
 e.send('cpgup', 'end', 'enter'); changes.append(marked())
-e.send(alt('u')); changes.append(marked()); e.send(alt('u'), alt('u'), alt('u')); changes.append(marked())
+e.send(alt('u')); changes.append(marked()); e.send(*[alt('u')] * 4); changes.append(marked())
 e.send('cpgup', alt('d')); changes.append(marked()); e.send(alt('d')); changes.append(marked())
 e.send(alt('d')); changes.append(marked()); print('lines, changed:', changes, 'Size:' in e.status()); e.close()
 start_marked('one two three\n' * 3, ['down'] + ['right'] * 4 + [alt('a')] + ['right'] * 3); search('w')

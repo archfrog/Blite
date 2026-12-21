@@ -10,6 +10,7 @@
 #include "line_ending.h"
 #include "mark.h"
 #include "text_position.h"
+#include "view_state.h"
 
 /*
  * The text of one buffer as lines of code points, with undo, file loading and
@@ -69,15 +70,13 @@ int document_id(const Document *self);
 Mark *document_mark(Document *self);
 void document_set_mark(Document *self, MarkKind kind, int line, int column);
 void document_clear_mark(Document *self);
-/*
- * Removes the mark after the current command deleted its block, so that undo brings it back. `cursor` is where the cursor was
- * before the deletion: the other end of the block.
- */
-void document_clear_mark_of_deleted_block(Document *self, CursorPosition cursor);
-/* Moves the marked column block to the right, after the current command moved its text, so that undo and redo move it too. */
+/* Moves the marked column block to the right, after the current command moved its text. */
 void document_move_mark_columns(Document *self, int columns);
-/* Where redoing the current command's changes puts the cursor, if not at the end of the last one. Call it after the changes. */
-void document_set_cursor_after_changes(Document *self, CursorPosition cursor);
+/*
+ * Records for undo and redo what the current command did to the cursor and the mark: `before` is where it started, `after` where
+ * it ended. To be called once, at its end; a command that changed neither these nor the text is not recorded.
+ */
+void document_record_view(Document *self, const ViewState *before, const ViewState *after);
 
 CursorPosition document_saved_cursor(const Document *self);
 void document_set_saved_cursor(Document *self, CursorPosition cursor);
@@ -111,6 +110,10 @@ int document_strip_trailing_whitespace(Document *self);
 int document_strip_empty_last_lines(Document *self);
 /* The text between two positions, lines joined with '\n'. */
 void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text);
+/* Whether the next undo or redo changes the text, not only the cursor or the mark. */
+int document_undo_changes_text(const Document *self);
+int document_redo_changes_text(const Document *self);
+/* Undo and redo one step, and the mark with it; the caller moves the cursor. They return 0 if there is no step left. */
 int document_undo(Document *self, CursorPosition *cursor_before);
 int document_redo(Document *self, CursorPosition *cursor_after);
 

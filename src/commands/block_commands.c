@@ -266,7 +266,6 @@ void blocks_delete_block(BlockCommands *self)
         return;
     }
     MarkedBlock block = current_block(self);
-    CursorPosition cursor = editor_window_cursor(window);
     if (block.kind == MARK_LINE)
     {
         delete_lines(document, marked_block_first_line(&block), marked_block_last_line(&block));
@@ -288,7 +287,7 @@ void blocks_delete_block(BlockCommands *self)
         document_delete(document, block.start, block.end, NULL);
         editor_window_move_to(window, block.start);
     }
-    document_clear_mark_of_deleted_block(document, cursor);
+    document_clear_mark(document);
 }
 
 static void paste_lines(Editor *editor, const Scrap *scrap)
@@ -339,7 +338,6 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
      * the end of the document too, where that line is there for the cursor without being added.
      */
     window->cursor_line = clamp(window->cursor_line + scrap->lines.length, 0, editor_window_last_cursor_line(window));
-    document_set_cursor_after_changes(document, editor_window_cursor(window));
 }
 
 void blocks_paste(void *context)
@@ -490,7 +488,6 @@ void blocks_insert_space_in_columns(BlockCommands *self)
     {
         window->cursor_column++;
     }
-    document_set_cursor_after_changes(document, editor_window_cursor(window));
 }
 
 /* The lines to sort, and the columns to sort them by. */
@@ -576,7 +573,6 @@ void blocks_sort(BlockCommands *self, SortOrder order)
             changed = 1;
         }
     }
-    document_set_cursor_after_changes(document, editor_window_cursor(window));
     StringBuilder message;
     sb_init(&message);
     if (changed)

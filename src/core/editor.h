@@ -6,6 +6,7 @@
 #include "configuration/config_file.h"
 #include "documents/cursor_position.h"
 #include "documents/document_host.h"
+#include "documents/view_state.h"
 #include "editing/bookmark_table.h"
 #include "editing/keymap.h"
 #include "editing/scrap.h"
@@ -96,6 +97,11 @@ typedef struct Editor
     int quit_requested;
     int command_sequence;
     CursorPosition command_start_cursor;
+    /* Where the command sequence started, for undo; only valid while that window shows that document. */
+    const EditorWindow *view_window;
+    int view_document_id;
+    ViewState view_before;
+    int is_view_recorded; /* nothing is left to record: undo and redo set it, as they are no undo steps themselves */
 } Editor;
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);

@@ -3,6 +3,12 @@
 ## Blite 2.2.0 (not released yet) C99
 - A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite
   stop for seconds at every key.
+- Undo (Alt+U) takes back cursor moves and marks too, as in BRIEF, and not only changes to the text: after Alt+M, Down and Down, it
+  moves the cursor up twice and then removes the mark. So you can look at another place in the file and undo your way back. The
+  latest moves are undone one at a time, older ones five at a time. Redo (Ctrl+U) brings all of it back. Unlike in BRIEF, moving
+  the cursor after an undo doesn't lose what can be redone; only a change to the text does.
+- Redo puts the cursor where it was after the command, and not always at the end of the changed text.
+- Undo and redo work for cursor moves and marks in read-only buffers.
 
 ## Blite 2.1.0 (2026.12.21) C99
 - Space moves the text of a column block (Alt+C) one column to the right, on all its lines, and the block with it. Before, the
