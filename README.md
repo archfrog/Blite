@@ -455,6 +455,10 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   the answer. Choosing a file in Alt+E or Alt+R opens or reads it at once; in the questions that write a file (Alt+O, Alt+W), the
   name only goes into the answer, for you to confirm with Enter. At the F10 question, Tab does the same for the commands and for
   what can follow them, such as the themes after `theme`. F10 and then Tab lists all commands with what they do.
+* **Answer history.** At a question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes
+  forward again; past the newest one, the answer is empty. File names (Alt+E, Alt+R, Alt+W, Alt+O), search patterns (searching and
+  translating share them), replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list. It lasts
+  while Blite runs.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `backups`, `toupper`,
   `tolower`, `sort`, `swap_anchor`, `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`,
   `exit`, plus `syntax`, `theme`, `colors` and `ruler`.

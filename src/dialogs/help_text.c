@@ -94,6 +94,7 @@ const char *const help_text[] =
     "                       highlight_line [on|off]  (the line with the cursor)\n"
     "                       sort [nocase] [reverse]  (marked lines or whole buffer;\n"
     "                       by the marked columns of a column block)\n"
+    "  Up / Down            At a question: earlier answers to that kind of question\n"
     "  Alt+H                This help      Alt+V  Version\n"
     "\n",
     "Home page: " EDITOR_HOME_PAGE,
