@@ -54,6 +54,9 @@ jobs:
         env:
           ASAN_OPTIONS: log_path=/tmp/asan:detect_leaks=1
           UBSAN_OPTIONS: log_path=/tmp/asan:print_stacktrace=1
+          # The sanitizers make Blite slow on these machines: the tests must wait longer for it (see tests/README.md).
+          BL_QUIET: '0.1'
+          BL_WAIT: '0.6'
         run: make test
       - name: Sanitizer reports
         if: always()

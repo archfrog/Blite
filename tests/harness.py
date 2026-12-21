@@ -83,6 +83,9 @@ class Ed:
     # so this only has to cover the gaps between its writes (also enough for a sanitizer build; BL_QUIET=0.1 for a very slow
     # machine).
     QUIET = float(os.environ.get('BL_QUIET', '0.03'))
+    # How long to wait for a key's first output, as not every key gives any. A machine where Blite needs longer than that needs a
+    # larger BL_WAIT, or the next key or check comes too early.
+    WAIT = float(os.environ.get('BL_WAIT', '0.12'))
 
     def settle(self, t, quiet_now=False):
         """
@@ -108,14 +111,14 @@ class Ed:
             self.stream.feed(data)
             quiet_from = time.time()
 
-    def send(self, *keys, wait=0.12):
+    def send(self, *keys, wait=WAIT):
         """Sends keys one at a time, each when Blite has drawn what the one before did (or after `wait` seconds of nothing)."""
         for k in keys:
             s = K.get(k, k)
             os.write(self.fd, s.encode())
             self.settle(wait)
 
-    def type(self, text, wait=0.12):
+    def type(self, text, wait=WAIT):
         os.write(self.fd, text.encode())
         self.settle(wait)
 
