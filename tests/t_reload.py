@@ -93,7 +93,7 @@ start(['later.txt']); write('later.txt', 'here now\n'); e.send(FOCUS); print('8'
 
 # 9. Back from the Alt+Z shell, which has changed the file.
 open(d + '/sh', 'w').write('#!/bin/sh\necho "from the shell" > a.txt\n'); os.chmod(d + '/sh', 0o755)
-start(['a.txt'], 'one\n', env={'SHELL': d + '/sh'}); e.send(alt('z'), wait=0.4); print('9', message(), lines(1)); e.close()
+start(['a.txt'], 'one\n', env={'SHELL': d + '/sh'}); e.send(alt('z')); e.wait_status('reloaded'); print('9', message(), lines(1)); e.close()
 
 # 10. Read-only buffers are reloaded too, and Latin-1, CRLF and a missing final line ending are as in the new file.
 start(['--readonly', 'a.txt'], 'log 1\n'); write('a.txt', 'log 1\r\nlog 2'); e.send(FOCUS); print('10', lines(2), e.status().split()[-7:]); e.close()

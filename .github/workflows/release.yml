@@ -11,6 +11,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # The regression tests wait longer for Blite than on a desktop, as these machines can be slow (see tests/README.md).
+  BL_QUIET: '0.1'
+  BL_WAIT: '0.6'
+
 jobs:
   release:
     runs-on: ubuntu-latest
