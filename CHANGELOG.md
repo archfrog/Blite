@@ -21,6 +21,8 @@
 - Saving no longer empties the file before writing it: Blite writes a new file next to it, flushes it to the disk, and puts it in
   the old file's place in one step. A full disk, a power cut or a crash while saving now leaves the old file whole, where before it
   could leave half a file. Permissions, owner, extended attributes and links are kept.
+- The `.tar.gz` and `.zip` archives have their files at the top, with no folder around them, so they unpack where you want
+  them. The text files in them are no longer marked as executable.
 - Packages for Debian and Ubuntu (`.deb`) and for Fedora and openSUSE (`.rpm`), for x64 and ARM64, and for Arch Linux and its
   derivatives on the AUR: `blite-bin`.
 - The settings in `blite.cfg` and `.blite.cfg` are now written with `_` instead of `-`, as the F10 commands are: `tab_width = 4`.
