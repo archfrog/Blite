@@ -17,7 +17,9 @@ color brightyellow "\$?"([^"\]|\\.)*""
 color brightyellow start="(\$@|@\$?)"" end="(\G|[^"])("")*(?P<paint>")([^"]|$)"
 color brightyellow start="\$*"""" end=""""+"
 color cyan "^(?:[^"'@/]|/[^/"'@*]|/$|/\*.*?\*/|@"(?:[^"]|"")*"|@|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?(?P<paint>//.*)"
-color cyan start="\G(?:[^"'@/]|/[^/"'@*]|@"(?:[^"]|"")*"|@|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?(?P<paint>/\*)" end="\*/"
+color cyan start="(?!^[[:blank:]]*#[[:blank:]]*(?:region|endregion|error|warning)\>)\G(?:[^"'@/]|/[^/"'@*]|@"(?:[^"]|"")*"|@|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?(?P<paint>/\*)" end="\*/"
+# The text of these directives is no code, up to the end of the line. (Above, it cannot start a comment of several lines either.)
+color cyan "^[[:blank:]]*#[[:blank:]]*(?:region|endregion|error|warning)\>(?P<paint>.+)"
 color brightwhite,red "\<(TODO|FIXME|XXX|HACK)\>"
 
 syntax c "\.([ch](pp|xx)?|C|cc|c\+\+|cu|H|hh|ii?|ino|inl|tcc)$"
@@ -39,6 +41,9 @@ color brightwhite "^[[:blank:]]*#[[:blank:]]*(?P<paint>if(n?def)?|elif(n?def)?|e
 color brightyellow "^[[:blank:]]*#[[:blank:]]*include[[:blank:]]*(?P<paint><[^>]+>)"
 color cyan "^(?:[^"'/]|/[^/"'*]|/$|/\*.*?\*/|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?(?P<paint>//.*)"
 color cyan start="\G(?:[^"'/]|/[^/"'*]|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')*?(?P<paint>/\*)" end="\*/"
+# The text of these directives is no code, up to the end of the line, and of the next one after a "\".
+color cyan "^[[:blank:]]*#[[:blank:]]*(?:error|warning)\>(?P<paint>.+)"
+color cyan start="^[[:blank:]]*#[[:blank:]]*(?:error|warning)\>(?P<paint>.*\\)$" end="(^|[^\])$"
 color brightwhite,red "\<(TODO|FIXME|XXX)\>"
 
 syntax typescript "\.[cm]?ts$"

@@ -59,7 +59,19 @@ assert at(3, 3) == type_color and at(4, 7) == at(6, 0) == at(6, 2) == comment; e
 directives('p.cs', '#region Names\n  #if DEBUG // x\n#endregion\n/*\n#if no\n*/\nint M;\nreturn;\n#nullable enable\n')
 red, plain, comment, keyword = at(1, 0), at(7, 4), at(4, 0), at(8, 0)
 assert len({red, plain, comment, keyword}) == 4 and at(2, 2) == at(3, 0) == at(9, 0) == red and at(5, 0) == at(5, 1) == at(2, 12) == comment
-assert at(1, 1) == at(1, 6) == at(2, 3) == at(3, 9) == at(9, 1) == keyword and at(1, 8) == at(2, 6) == at(9, 10) == plain
+assert at(1, 1) == at(1, 6) == at(2, 3) == at(3, 9) == at(9, 1) == keyword and at(1, 8) == comment and at(2, 6) == at(9, 10) == plain
+e.close()
+# The text of #region, #endregion, #error and #warning is no code: all of it has the color of a comment, and it starts none
+directives('r.cs', '#region if "a" /* 10\nint M; // x\n  # endregion for \'b\' int\n#error do // it\n#warning is null\n#pragma warning disable 10\nreturn 10;\n')
+comment = at(2, 7); assert comment != at(2, 0) != at(2, 4) == at(6, 16) and at(6, 24) == at(7, 7) != comment
+for y, name_end, end in (1, 7, 20), (3, 13, 25), (4, 6, 15), (5, 8, 16):
+    assert all(at(y, x) == comment for x in range(name_end + 1, end) if e.line(y)[x] != ' ') and at(y, name_end - 1) == at(7, 0), e.line(y)
+e.close()
+# The same for #error and #warning in C, also on the next lines after a "\\"
+directives('e.c', '#error do 10 "a" if\nint M; // x\n#warning int \\\n  if 10 \\\n  for\nint M;\n#error\nint M;\n#error \nint M;\n#pragma warning 10\n')
+comment = at(2, 7); assert comment != at(2, 0) == at(6, 0) == at(8, 0) == at(10, 0) and at(2, 4) == at(6, 4) == at(11, 8) != comment != at(11, 16)
+for y, begin, end in (1, 7, 19), (3, 9, 14), (4, 2, 9), (5, 2, 5):
+    assert all(at(y, x) == comment for x in range(begin, end) if e.line(y)[x] != ' '), e.line(y)
 print('directives ok'); e.close()
 # C# keywords in three colors, all different from each other and from types, numbers, strings, comments and plain text, at 16 and 256
 # colors; not inside strings, comments or longer words. Each line is followed by a mask: one letter per kind of color.

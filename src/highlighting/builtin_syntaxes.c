@@ -4,11 +4,11 @@
 /* src/highlighting/builtin_syntaxes.nanorc */
 static const struct
 {
-    char part0[3931];
-    char part1[3805];
-    char part2[3982];
-    char part3[3986];
-    char part4[3069];
+    char part0[3885];
+    char part1[3976];
+    char part2[3937];
+    char part3[3900];
+    char part4[3399];
 } text0 =
 {
     "syntax csharp \"\\.(cs|csx)$\"\n"
@@ -29,7 +29,8 @@ static const struct
     "color brightyellow start=\"(\\$@|@\\$\?)\"\" end=\"(\\G|[^\"])(\"\")*(\?P<paint>\")([^\"]|$)\"\n"
     "color brightyellow start=\"\\$*\"\"\"\" end=\"\"\"\"+\"\n"
     "color cyan \"^(\?:[^\"'@/]|/[^/\"'@*]|/$|/\\*.*\?\\*/|@\"(\?:[^\"]|\"\")*\"|@|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>//.*)\"\n"
-    "color cyan start=\"\\G(\?:[^\"'@/]|/[^/\"'@*]|@\"(\?:[^\"]|\"\")*\"|@|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>/\\*)\" end=\"\\*/\"\n"
+    "color cyan start=\"(\?!^[[:blank:]]*#[[:blank:]]*(\?:region|endregion|error|warning)\\>)\\G(\?:[^\"'@/]|/[^/\"'@*]|@\"(\?:[^\"]|\"\")*\"|@|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>/\\*)\" end=\"\\*/\"\n"
+    "color cyan \"^[[:blank:]]*#[[:blank:]]*(\?:region|endregion|error|warning)\\>(\?P<paint>.+)\"\n"
     "color brightwhite,red \"\\<(TODO|FIXME|XXX|HACK)\\>\"\n"
     "syntax c \"\\.([ch](pp|xx)\?|C|cc|c\\+\\+|cu|H|hh|ii\?|ino|inl|tcc)$\"\n"
     "header \"-\\*-[[:blank:]]*([Mm]ode:[[:blank:]]*)\?[Cc](\\+\\+)\?[[:blank:]]*(;.*)\?-\\*-\"\n"
@@ -37,8 +38,8 @@ static const struct
     "routine \"^[[:blank:]]*(\?!(\?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|do|sizeof|typeof|nameof|var|let|const|static_assert|co_return|co_await)\\b)(\?:[[:word:]$.:<>,*&\?~]+(\?:\\[\\])\?[[:blank:]]+)+[*&]*(\?!(\?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|defined)\\b)(\?P<name>(\?:[[:word:]]+::)*~\?[[:word:]$]+)[[:blank:]]*(\?:<[^>()]*>)\?[[:blank:]]*\\((\?!.*;[[:blank:]]*$)\"\n"
     "routine \"^(\?P<name>[[:word:]]+::~\?[[:word:]]+)[[:blank:]]*\\((\?!.*;[[:blank:]]*$)\"\n"
     "color brightgreen \"\\<(auto|bool|char|const|double|enum|extern|float|inline|int|long|register|restrict|short|signed|static|struct|typedef|union|unsigned|void|volatile|wchar_t|char8_t|char16_t|char32_t)\\>\"\n"
-    "color brightgreen \"\\<([[:lower:]][[:lower:][:digit:]_]*_t|size_t|ssize_t|ptrdiff_t|FILE)\\>\"\n"
-    "color brightgreen \"\\<(class|namespace|template|typename|constexpr|consteval|constinit|decltype|explicit|friend|mutable|virtual|override|final|concept|requires|noexcept|thread_local|alignas|alignof)\\>\"\n",
+    "color brightgreen \"\\<([[:lower:]][[:lower:][:digit:]_]*_t|size_t|ssize_t|ptrdiff_t|FILE)\\>\"\n",
+    "color brightgreen \"\\<(class|namespace|template|typename|constexpr|consteval|constinit|decltype|explicit|friend|mutable|virtual|override|final|concept|requires|noexcept|thread_local|alignas|alignof)\\>\"\n"
     "color brightwhite \"\\<(if|else|for|while|do|switch|case|default|break|continue|goto|return|sizeof|typeof|try|throw|catch|new|delete|operator|this|using|public|private|protected|static_assert|static_cast|dynamic_cast|const_cast|reinterpret_cast|co_await|co_return|co_yield)\\>\"\n"
     "color brightmagenta \"\\<(true|false|NULL|nullptr)\\>\"\n"
     "color brightmagenta \"\\<(0[xX][[:xdigit:]']+|0[bB][01']+|[0-9][0-9']*(\\.[0-9']*)\?([eE][+-]\?[0-9]+)\?)([uU]\?[lL]{0,2}|[lL]{0,2}[uU]\?|[fF])\\>\"\n"
@@ -49,6 +50,8 @@ static const struct
     "color brightyellow \"^[[:blank:]]*#[[:blank:]]*include[[:blank:]]*(\?P<paint><[^>]+>)\"\n"
     "color cyan \"^(\?:[^\"'/]|/[^/\"'*]|/$|/\\*.*\?\\*/|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>//.*)\"\n"
     "color cyan start=\"\\G(\?:[^\"'/]|/[^/\"'*]|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>/\\*)\" end=\"\\*/\"\n"
+    "color cyan \"^[[:blank:]]*#[[:blank:]]*(\?:error|warning)\\>(\?P<paint>.+)\"\n"
+    "color cyan start=\"^[[:blank:]]*#[[:blank:]]*(\?:error|warning)\\>(\?P<paint>.*\\\\)$\" end=\"(^|[^\\])$\"\n"
     "color brightwhite,red \"\\<(TODO|FIXME|XXX)\\>\"\n"
     "syntax typescript \"\\.[cm]\?ts$\"\n"
     "header \"^#!.*/(env +(-S +)\?)\?(ts-node|tsx|deno)([[:blank:]]|$)\"\n"
@@ -67,9 +70,9 @@ static const struct
     "color sky \"(\?<![^.]\\.)\\<(\?P<paint>accessor|get|set)[[:blank:]]+[[:alpha:]_$#[]\"\n"
     "color sky \"\\<(\?P<paint>from)[[:blank:]]*[\"']\"\n"
     "color tawny \"(\?<![^.]\\.)\\<(as|asserts|delete|in|infer|instanceof|is|keyof|new|satisfies|typeof)\\>\"\n"
-    "color brightmagenta \"(\?<![^.]\\.)\\<(true|false|null|undefined|NaN|Infinity)\\>\"\n"
+    "color brightmagenta \"(\?<![^.]\\.)\\<(true|false|null|undefined|NaN|Infinity)\\>\"\n",
     "color brightmagenta \"\\<(0[xX][[:xdigit:]_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)\?([eE][+-]\?[0-9]+)\?)n\?\\>\"\n"
-    "color brightred \"(\?:^|[[:blank:](,])(\?P<paint>@[[:alpha:]_$][[:word:]$.]*)\"\n",
+    "color brightred \"(\?:^|[[:blank:](,])(\?P<paint>@[[:alpha:]_$][[:word:]$.]*)\"\n"
     "color brightyellow \"//.*|/\\*.*\?\\*/|(\?:(\?:[(,=:;!&|\?{[]|\\<return\\>)[[:blank:]]*(\?=/)|(\?=[\"'`]))(\?P<paint>\"(\?:\\\\.|[^\"\\])*\"|'(\?:\\\\.|[^'\\])*'|`(\?:\\\\.|\\$\\{(\?:`(\?:\\\\.|[^`\\])*`|\\{[^{}]*\\}|[^`{}])*\\}|[^`\\])*`|/(\?![/*])(\?:\\\\.|\\[(\?:\\\\.|[^]\\])*\\]|[^/\\[])+/[[:alpha:]]*)\"\n"
     "color cyan \"^(\?>[(,=:;!&|\?{[][[:blank:]]*/(\?![/*])(\?:\\\\.|\\[(\?:\\\\.|[^]\\])*\\]|[^/\\[])+/|\"(\?:\\\\.|[^\"\\])*\"|'(\?:\\\\.|[^'\\])*'|`(\?:\\\\.|\\$\\{(\?:`(\?:\\\\.|[^`\\])*`|\\{[^{}]*\\}|[^`{}])*\\}|[^`\\])*`|/\\*.*\?\\*/|[^\"'/`]|/[^/*])*\?(\?P<paint>//.*)\"\n"
     "color cyan \"^(\?=(\?:[^`]*`[^`]*`)*[^`]*`[^`]*$)(\?:\\\\.|[^`\\])*`(\?>[(,=:;!&|\?{[][[:blank:]]*/(\?![/*])(\?:\\\\.|\\[(\?:\\\\.|[^]\\])*\\]|[^/\\[])+/|\"(\?:\\\\.|[^\"\\])*\"|'(\?:\\\\.|[^'\\])*'|`(\?:\\\\.|\\$\\{(\?:`(\?:\\\\.|[^`\\])*`|\\{[^{}]*\\}|[^`{}])*\\}|[^`\\])*`|/\\*.*\?\\*/|[^\"'/`]|/[^/*])*\?(\?P<paint>//.*)\"\n"
@@ -100,9 +103,9 @@ static const struct
     "color brightgreen \"\\<(bool|bytearray|bytes|complex|dict|float|frozenset|int|list|object|set|str|tuple)\\>\"\n"
     "color brightred \"\\<(abs|all|any|callable|chr|dir|divmod|enumerate|eval|exec|filter|format|getattr|globals|hasattr|hash|help|hex|id|input|isinstance|issubclass|iter|len|locals|map|max|min|next|oct|open|ord|pow|print|range|repr|reversed|round|setattr|sorted|sum|super|vars|zip|__import__)\\>\"\n"
     "color brightred \"^[[:blank:]]*@[[:alpha:]_][[:alnum:]_.]*\"\n"
-    "color brightmagenta \"\\<(True|False|None|NotImplemented|Ellipsis|self|cls)\\>\"\n"
+    "color brightmagenta \"\\<(True|False|None|NotImplemented|Ellipsis|self|cls)\\>\"\n",
     "color brightmagenta \"\\<(0[xX][[:xdigit:]_]+|0[bB][01_]+|0[oO][0-7_]+|[0-9][0-9_]*(\\.[0-9_]*)\?([eE][+-]\?[0-9]+)\?[jJ]\?)\\>\"\n"
-    "color brightyellow \"(\\<[rRbBuUfF]{1,2})\?(\"\"\"((\?:[^\\\\]|\\\\.)*\?\"\"\")\?|'''((\?:[^\\\\]|\\\\.)*\?''')\?|\"([^\"\\]|\\\\.)*\"|'([^'\\]|\\\\.)*')\"\n",
+    "color brightyellow \"(\\<[rRbBuUfF]{1,2})\?(\"\"\"((\?:[^\\\\]|\\\\.)*\?\"\"\")\?|'''((\?:[^\\\\]|\\\\.)*\?''')\?|\"([^\"\\]|\\\\.)*\"|'([^'\\]|\\\\.)*')\"\n"
     "color brightyellow start=\"[rRbBuUfF]{0,2}\"\"\"\" end=\"\"\"\"\n"
     "color brightyellow start=\"[rRbBuUfF]{0,2}'''\" end=\"'''\"\n"
     "color cyan \"^(\?:[^\"'#]|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>#.*)\"\n"
@@ -157,9 +160,9 @@ static const struct
     "color brightyellow start=\"<!\\[CDATA\\[\" end=\"\\]\\]>\"\n"
     "color cyan start=\"<!--\" end=\"-->\"\n"
     "syntax batch \"\\.(bat|cmd)$\"\n"
-    "routine \"^[[:blank:]]*:(\?!:)(\?P<name>[[:word:].-]+)\"\n"
+    "routine \"^[[:blank:]]*:(\?!:)(\?P<name>[[:word:].-]+)\"\n",
     "icolor brightwhite \"\\<(if|else|for|in|do|goto|call|exit|not|exist|defined|errorlevel|equ|neq|lss|leq|gtr|geq|shift|setlocal|endlocal|pushd|popd)\\>\"\n"
-    "icolor brightgreen \"\\<(set|echo|cd|chdir|copy|xcopy|robocopy|del|erase|md|mkdir|rd|rmdir|move|ren|rename|type|start|pause|cls|title|path|prompt|choice|timeout|where|findstr|find)\\>\"\n",
+    "icolor brightgreen \"\\<(set|echo|cd|chdir|copy|xcopy|robocopy|del|erase|md|mkdir|rd|rmdir|move|ren|rename|type|start|pause|cls|title|path|prompt|choice|timeout|where|findstr|find)\\>\"\n"
     "color brightred \"^[[:blank:]]*:[[:alnum:]_.-]+\"\n"
     "color brightmagenta \"%[[:alnum:]_~:*$-]*%|%~\?[0-9*]|%%~\?[[:alpha:]]|![[:alnum:]_:~=,-]*!\"\n"
     "color brightyellow \"\"[^\"]*\"\"\n"
