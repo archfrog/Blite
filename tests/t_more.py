@@ -45,6 +45,22 @@ e.send('f10'); e.type('ruler 20\r'); print(e.status()[:30], cells(1, (9, 19)))
 e.send('f10'); e.type('ruler off\r'); print(e.status()[:30], cells(1, (19,)))
 e.send(alt('x')); print('exit', e.wait_exit())
 e = Ed(['--ruler','x','--no-restore'], cwd=d); print(e.line(0))
+# C and C# directives: the "#" is red and the name is as a keyword; the rest is colored as other code, also on a macro's next lines;
+# a "#" in a comment is part of it
+def directives(name, text):
+    global e, at
+    open(d+'/'+name,'w').write(text)
+    e = Ed(['--colors','256','--no-highlight-line','--no-restore',name], cwd=d, cols=40, rows=14); at = lambda y, x: e.screen.buffer[y][x].fg
+directives('p.c', '#include <a.h>\n  # define M(a) \\\n  (int)a\n#if 10 // x\n/*\n# no\n*/\nint M;\nreturn;\n#elifdef M\n#other\n')
+red, plain, number, comment, type_color, string, keyword = at(1, 0), at(8, 4), at(4, 4), at(5, 0), at(8, 0), at(1, 9), at(9, 0)
+assert len({red, plain, number, comment, type_color, string, keyword}) == 7 and at(2, 2) == at(4, 0) == at(11, 0) == red
+assert at(1, 1) == at(1, 7) == at(2, 4) == at(2, 9) == at(4, 1) == at(10, 1) == at(10, 7) == keyword and at(2, 11) == at(2, 16) == at(11, 1) == plain
+assert at(3, 3) == type_color and at(4, 7) == at(6, 0) == at(6, 2) == comment; e.close()
+directives('p.cs', '#region Names\n  #if DEBUG // x\n#endregion\n/*\n#if no\n*/\nint M;\nreturn;\n#nullable enable\n')
+red, plain, comment, keyword = at(1, 0), at(7, 4), at(4, 0), at(8, 0)
+assert len({red, plain, comment, keyword}) == 4 and at(2, 2) == at(3, 0) == at(9, 0) == red and at(5, 0) == at(5, 1) == at(2, 12) == comment
+assert at(1, 1) == at(1, 6) == at(2, 3) == at(3, 9) == at(9, 1) == keyword and at(1, 8) == at(2, 6) == at(9, 10) == plain
+print('directives ok'); e.close()
 # C# keywords in three colors, all different from each other and from types, numbers, strings, comments and plain text, at 16 and 256
 # colors; not inside strings, comments or longer words. Each line is followed by a mask: one letter per kind of color.
 csharp = [

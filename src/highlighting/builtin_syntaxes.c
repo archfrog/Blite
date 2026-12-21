@@ -4,8 +4,8 @@
 /* src/highlighting/builtin_syntaxes.nanorc */
 static const struct
 {
-    char part0[3878];
-    char part1[3815];
+    char part0[3931];
+    char part1[3805];
     char part2[3982];
     char part3[3986];
     char part4[3069];
@@ -21,7 +21,8 @@ static const struct
     "color tawny \"\\<(and|as|ascending|descending|equals|from|group|into|is|join|let|nameof|new|not|or|orderby|select|sizeof|stackalloc|typeof|where|with)\\>\"\n"
     "color brightmagenta \"\\<(true|false|null)\\>\"\n"
     "color brightmagenta \"\\<(0[xX][[:xdigit:]_]+|0[bB][01_]+|[0-9][0-9_]*(\\.[0-9][0-9_]*)\?([eE][+-]\?[0-9]+)\?)([uU][lL]\?|[lL][uU]\?|[fFdDmM])\?\\>\"\n"
-    "color brightred \"^[[:blank:]]*#[[:blank:]]*(if|elif|else|endif|define|undef|warning|error|line|region|endregion|pragma|nullable)\\>.*\"\n"
+    "color brightred \"^[[:blank:]]*(\?P<paint>#)\"\n"
+    "color brightwhite \"^[[:blank:]]*#[[:blank:]]*(\?P<paint>if|elif|else|endif|define|undef|warning|error|line|region|endregion|pragma|nullable)\\>\"\n"
     "color brightred \"^[[:blank:]]*\\[[[:alpha:]_][^]]*\\][[:blank:]]*$\"\n"
     "color brightyellow \"'([^'\\]|\\\\.|\\\\u[[:xdigit:]]{4})'\"\n"
     "color brightyellow \"\\$\?\"([^\"\\]|\\\\.)*\"\"\n"
@@ -43,8 +44,8 @@ static const struct
     "color brightmagenta \"\\<(0[xX][[:xdigit:]']+|0[bB][01']+|[0-9][0-9']*(\\.[0-9']*)\?([eE][+-]\?[0-9]+)\?)([uU]\?[lL]{0,2}|[lL]{0,2}[uU]\?|[fF])\\>\"\n"
     "color brightyellow \"'([^'\\]|\\\\([\"'\\abfnrtv\?]|x[[:xdigit:]]{1,2}|[0-7]{1,3}|u[[:xdigit:]]{4}|U[[:xdigit:]]{8}))'\"\n"
     "color brightyellow \"(L|u8\?|U)\?\"([^\"\\]|\\\\.)*\"\"\n"
-    "color brightred start=\"^[[:blank:]]*#[[:blank:]]*(if(n\?def)\?|elif|define|warning|error|pragma)\\>\" end=\"(\\`|[^\\])$\"\n"
-    "color brightred \"^[[:blank:]]*#[[:blank:]]*(else|endif|include(_next)\?|line|undef|import|embed)\\>.*\"\n"
+    "color brightred \"^[[:blank:]]*(\?P<paint>#)\"\n"
+    "color brightwhite \"^[[:blank:]]*#[[:blank:]]*(\?P<paint>if(n\?def)\?|elif(n\?def)\?|else|endif|define|undef|include(_next)\?|import|embed|line|warning|error|pragma)\\>\"\n"
     "color brightyellow \"^[[:blank:]]*#[[:blank:]]*include[[:blank:]]*(\?P<paint><[^>]+>)\"\n"
     "color cyan \"^(\?:[^\"'/]|/[^/\"'*]|/$|/\\*.*\?\\*/|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>//.*)\"\n"
     "color cyan start=\"\\G(\?:[^\"'/]|/[^/\"'*]|\"(\?:[^\"\\\\]|\\\\.)*\"|'(\?:[^'\\\\]|\\\\.)*')*\?(\?P<paint>/\\*)\" end=\"\\*/\"\n"

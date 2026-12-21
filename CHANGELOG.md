@@ -64,6 +64,8 @@
   `strip_empty_lines = no` in a `[settings]` section, turns it off.
 - On Windows, a file whose permissions don't let you write it is read-only in Blite, also when it doesn't have the read-only
   attribute, as on a Samba share. Saving never replaces such a file.
+- C, C++ and C#: only the `#` of a preprocessor directive is red. Its name has the color of a keyword, and the rest of the line is
+  colored as other code. Before, the whole line was red.
 - The hint below the list of routines (Ctrl+G) fits in 80 columns; its end was cut off.
 
 ## Blite 2.0.0 (2026.12.19) C99
