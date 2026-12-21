@@ -41,6 +41,7 @@ typedef struct WindowsConsole
     DWORD original_output_mode;
     UINT original_code_page;
     CONSOLE_CURSOR_INFO original_cursor;
+    int in_windows_terminal; /* which draws the cursor its profile says, whatever size the console API sets */
     char cursor_color[16];
     char *shell;
     ConsoleKeyDecoder decoder;
@@ -137,6 +138,10 @@ static void restore_original_cursor(WindowsConsole *self)
         SetConsoleCursorInfo(self->output, &info);
     }
     write_utf8(self, "\x1b[?12h", 6); /* blinking again, as a console's cursor is */
+    if (self->in_windows_terminal)
+    {
+        write_utf8(self, "\x1b[0 q", 5); /* the shape of the user's profile again */
+    }
 }
 
 static void console_close(Terminal *base)
@@ -208,6 +213,24 @@ static void console_set_cursor_shape(Terminal *base, CursorShape shape)
     /* The console API has no blinking: the escape sequence for it (ATT610) stops it in virtual space. */
     const char *blinking = shape.in_virtual_space ? "\x1b[?12l" : "\x1b[?12h";
     write_utf8(self, blinking, strlen(blinking));
+    if (self->in_windows_terminal)
+    {
+        /*
+         * Windows Terminal ignores the size above, but follows DECSCUSR: a block or an underline, blinking or steady (in virtual
+         * space), as on Linux. Its underline is thin; only the user's profile can make it thicker. The classic console is not
+         * sent this, as it would replace its 25% cursor with a thin one too.
+         */
+        const char *sequence;
+        if (shape.overstrike)
+        {
+            sequence = shape.in_virtual_space ? "\x1b[2 q" : "\x1b[1 q";
+        }
+        else
+        {
+            sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
+        }
+        write_utf8(self, sequence, strlen(sequence));
+    }
 }
 
 static void queue_event(WindowsConsole *self, InputEvent event)
@@ -449,6 +472,8 @@ Terminal *windows_console_open(const char **error)
     self->original_code_page = GetConsoleOutputCP();
     SetConsoleOutputCP(65001);
     GetConsoleCursorInfo(self->output, &self->original_cursor);
+    const char *session = getenv("WT_SESSION"); /* set by Windows Terminal for the programs in its tabs */
+    self->in_windows_terminal = session != NULL && session[0] != '\0';
     if (!apply_editor_modes(self))
     {
         restore_original_modes(self);

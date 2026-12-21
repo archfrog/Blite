@@ -12,6 +12,8 @@
   where typing would first add spaces or lines. BRIEF changed the cursor's shape there. On the Linux console, whose cursor always
   blinks, the cell around it turns light gray instead.
 - The overstrike cursor is a full block in the Windows and Linux consoles too, as in BRIEF; it was a half block there.
+- In Windows Terminal, the cursor is an underline for insert and a block for overstrike; before, it was always the shape of the
+  terminal's profile, a vertical bar by default. The underline is thin there, as Windows Terminal draws it.
 - Recovery files: when Blite is stopped from outside with unsaved changes (its terminal or console window is closed, an ssh
   connection drops, the system shuts down), it keeps them in recovery files in a private folder, and offers them back when the file
   is opened again. `--autosave N` (`autosave = N`) also writes them after N seconds without a key, as BRIEF's autosave did; it is
