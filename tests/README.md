@@ -34,7 +34,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, saving, the setting |
 | `t_watch.py` | Files changed while Blite waits for input: every way to write a file, slow and constant writing, links, deleted folders, typing meanwhile |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, exit |
-| `t_search.py` | Search, regex, translate with y/n/global, search again, case |
+| `t_search.py` | Search, regex, translate with y/n/global, search again, case, and very long answers |
 | `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |

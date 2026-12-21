@@ -53,14 +53,16 @@ void prompter_draw_prompt_line(Prompter *self, const char *label, const int *ans
         available = 1;
     }
     int start = 0;
-    while (start < cursor && width_of(answer, start, cursor) >= available)
+    int width_before_cursor = width_of(answer, 0, cursor);
+    while (start < cursor && width_before_cursor >= available)
     {
-        start++; /* scroll so the cursor stays visible */
+        width_before_cursor -= display_width_of(answer[start]); /* scroll so the cursor stays visible */
+        start++;
     }
     char *visible = utf8_from_code_points(answer + start, length - start);
     screen_text(screen, label_width, y, visible, COLOR_STATUS, available);
     free(visible);
-    screen_set_cursor(screen, label_width + width_of(answer, start, cursor), y);
+    screen_set_cursor(screen, label_width + width_before_cursor, y);
     screen_set_cursor_visible(screen, 1);
     CursorShape insert = { 0, 0 };
     screen_set_cursor_shape(screen, insert);

@@ -100,3 +100,8 @@ orld, hi thereng                         Hi w
 exit prompt: 1 buffer has not been saved. Exit [ynw]?
 exited True
 'y, she sells sea shells by the sea shore.Toda\nook incook\t\t\t\t outl\norld, hi thereng\t\t\t Hi w\n'
+long answer: ↓ Search for: 90123456789012345678901234567890123456789abc (9, 58)
+cursor left: ↓ Search for: 67890123456789012345678901234567890123456789a (9, 58)
+double width: ↓ Search for: 中文字中文字中文字中文字中文字中文字中文字.ab (9, 57)
+its start: ↓ Search for: 012345678901234567890123456789012345678901234 (9, 14)
+very long answer: xxxxxxxEND (9, 58)

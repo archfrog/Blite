@@ -1,5 +1,9 @@
 # Changelog
 
+## Blite 2.2.0 (not released yet) C99
+- A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite
+  stop for seconds at every key.
+
 ## Blite 2.1.0 (2026.12.21) C99
 - Space moves the text of a column block (Alt+C) one column to the right, on all its lines, and the block with it. Before, the
   space only went into the line with the cursor.
