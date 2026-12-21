@@ -50,7 +50,7 @@ e.send(alt('e')); e.type('/no/such/'); e.send('tab'); assert 'No matches.' in e.
 
 # F10: commands with what they do, then their values.
 def tab(text, *keys): e.send('esc', 'esc', 'f10'); e.type(text); e.send('tab', *keys); return popup() or status()
-start('main.c'); title, items = tab(''); print(title); print('\n'.join(items))
+start('main.c', rows=40); title, items = tab(''); assert items[-1].startswith('write_buffer'), 'the screen is too low for all commands'; print(title); print('\n'.join(items))
 for text in 'so', 'SO', 'th', 'theme d', 'theme', 'sh', 'use', 'ex', 's', 't', 'to', 'theme ', 'theme x', 'line_ending c', 'sort ', 'sort n', 'sort nocase ', 'sort nocase reverse ', 'highlight_line o', 'colors 1', 'ruler ', \
             'exit ', 'zzz', 'zzz x', 'indent', 'indent o', 'syntax c', 'syntax CSH', 'syntax on', 'syntax o', '  so', 'cd ', 'cd source/', 'edit_file so', 'edit_file my', 'del source/o', 'theme dark x': print(repr(text), tab(text))
 assert len(tab('syntax ')[1]) > 20; e.type('pyth'); assert popup() == ('Command: syntax pyth', ['python  Python']), popup(); e.send('enter', 'enter'); assert 'Syntax coloring on (python)' in e.status(), e.status()

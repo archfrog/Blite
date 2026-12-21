@@ -30,6 +30,7 @@ goto_line  Go to a line number
 highlight_line  Highlight the line with the cursor
 line_ending  Show or change the line endings
 read_only  Protect the buffer against changes
+reform  Reformat the marked paragraphs or the current one
 ruler  A vertical ruler at a column
 show_tabs  Show tabs as an arrow and dots
 sort  Sort the marked lines or the whole buffer

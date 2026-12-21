@@ -1,0 +1,67 @@
+#ifndef BLITE_PARAGRAPH_READER_H
+#define BLITE_PARAGRAPH_READER_H
+
+#include "foundation/int_list.h"
+#include "paragraph.h"
+
+/* The sign that every line of a comment or a quotation starts with. */
+typedef enum LeaderKind
+{
+    LEADER_NONE,
+    LEADER_COMMENT_START, /* the first line of a comment such as this one */
+    LEADER_STAR,          /* a line inside it that starts with "*" */
+    LEADER_SIGN,          /* a line comment or a quotation: two slashes, "#", "--", ";", "%", ">" */
+} LeaderKind;
+
+/* A line taken apart. The numbers are indexes into it, except for the columns. */
+typedef struct ParagraphLine
+{
+    LeaderKind leader;
+    int leader_start;
+    int leader_end;      /* the same as leader_start without a leader */
+    int text_start;      /* the first character after the leader and the blanks */
+    int text_end;        /* after the last character that is not blank */
+    int text_column;
+    int indentation;     /* the columns between the leader, with one space after it, and the text */
+    int marker_length;   /* of a list marker at text_start, or 0 */
+    int is_tag;          /* starts with a documentation tag */
+    int is_in_comment;   /* between the signs that start and end a comment of several lines */
+    int ends_comment;
+    int is_text;         /* can be part of a paragraph; else it is left as it is */
+} ParagraphLine;
+
+/*
+ * Goes through lines from the first one and finds the paragraphs in them. Empty lines, tables, rules, code between fences and
+ * indented code are not in any paragraph, and in Markdown neither are headings and HTML. Comments are found by their signs, not
+ * by the language, so `#` starts a comment everywhere but in Markdown.
+ */
+typedef struct ParagraphReader
+{
+    const IntList *lines; /* borrowed; must not change while reading */
+    int line_count;
+    int tab_width;
+    int is_markdown;
+    int split_line;       /* a paragraph never goes on from the line before this one into it */
+    int next_line;
+    ParagraphLine current;
+    /* What the lines read so far mean for the next one. */
+    int is_after_empty;
+    int is_in_comment;
+    int fence_character;  /* 0: not in a fenced block of code */
+    int fence_length;
+    int fence_has_leader;
+    int is_in_table;
+    int is_in_html;
+    int is_in_html_comment;
+    int is_in_code;       /* indented code */
+    int is_in_front_matter;
+    int list_column;      /* the indentation of the text of the latest list item, 0 outside lists */
+} ParagraphReader;
+
+/* Reads lines[0..line_count). To reformat only some lines, end with the last of them and give the first as `split_line`. */
+void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line_count, int tab_width, int is_markdown,
+                           int split_line);
+/* Fills `paragraph` (initialized by the caller, who frees it) with the next one; returns 0 if there are no more. */
+int paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph);
+
+#endif

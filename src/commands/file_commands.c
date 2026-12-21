@@ -11,12 +11,12 @@
 #include "core/file_names.h"
 #include "dialogs/file_name_completer.h"
 #include "dialogs/popup_list.h"
+#include "documents/document_kind.h"
 #include "documents/file_codec.h"
 #include "file_reloader.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
-#include "highlighting/syntax_definition.h"
 #include "platform/file_system.h"
 #include "sessions/recovery_store.h"
 
@@ -218,75 +218,6 @@ static void show_write_failed(Editor *editor, const char *reason)
     sb_free(&message);
 }
 
-/* True if `text` ends with `suffix`, ignoring ASCII case. */
-static int ends_with_ignoring_case(const char *text, const char *suffix)
-{
-    size_t text_length = strlen(text);
-    size_t suffix_length = strlen(suffix);
-    if (suffix_length > text_length)
-    {
-        return 0;
-    }
-    const char *tail = text + text_length - suffix_length;
-    for (size_t i = 0; i < suffix_length; i++)
-    {
-        char a = tail[i];
-        char b = suffix[i];
-        if (a >= 'A' && a <= 'Z')
-        {
-            a = (char)(a - 'A' + 'a');
-        }
-        if (a != b)
-        {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-typedef struct FileKind
-{
-    const char *const *syntaxes;   /* names of syntaxes, NULL after the last one */
-    const char *const *extensions; /* also NULL after the last one */
-} FileKind;
-
-static int is_of_kind(Document *document, const FileKind *kind)
-{
-    const SyntaxDefinition *syntax = document_highlight(document)->syntax;
-    for (int i = 0; syntax != NULL && kind->syntaxes[i] != NULL; i++)
-    {
-        if (strcmp(syntax->name, kind->syntaxes[i]) == 0)
-        {
-            return 1;
-        }
-    }
-    for (int i = 0; kind->extensions[i] != NULL; i++)
-    {
-        if (ends_with_ignoring_case(document_file_name(document), kind->extensions[i]))
-        {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* By the syntax and by the extension, as the syntax can be off or chosen by the user. */
-static int is_markdown(Document *document)
-{
-    static const char *const syntaxes[] = { "markdown", "Markdown", NULL };
-    static const char *const extensions[] = { ".md", ".mkd", ".mkdn", ".mdown", ".mdx", ".markdown", NULL };
-    static const FileKind markdown = { syntaxes, extensions };
-    return is_of_kind(document, &markdown);
-}
-
-static int is_patch(Document *document)
-{
-    static const char *const syntaxes[] = { "patch", NULL };
-    static const char *const extensions[] = { ".diff", ".patch", ".debdiff", ".rej", NULL };
-    static const FileKind patch = { syntaxes, extensions };
-    return is_of_kind(document, &patch);
-}
-
 /* Keeps the cursors of the document's windows where they can be after lines are removed (editor_window_clamp_to_document). */
 static void clamp_windows_of(Editor *editor, const Document *document)
 {
@@ -470,11 +401,11 @@ void files_offer_all_recovery(FileCommands *self)
 static void strip_before_saving(Editor *editor, Document *document)
 {
     const EditorSettings *settings = editor->settings;
-    if ((!settings->strip_trailing && !settings->strip_empty_lines) || is_patch(document))
+    if ((!settings->strip_trailing && !settings->strip_empty_lines) || document_kind_is_patch(document))
     {
         return;
     }
-    if (settings->strip_trailing && !is_markdown(document))
+    if (settings->strip_trailing && !document_kind_is_markdown(document))
     {
         document_strip_trailing_whitespace(document);
     }

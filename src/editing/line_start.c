@@ -1,0 +1,226 @@
+#include "line_start.h"
+
+#include <stddef.h>
+#include <string.h>
+
+/* A longer number before a "." is more likely a year at the end of a sentence than a list item. */
+#define MAX_LIST_DIGITS 3
+#define BULLET 0x2022
+#define FIRST_BOX_DRAWING 0x2500
+#define LAST_BOX_DRAWING 0x257F
+
+static int is_ascii_digit(int character)
+{
+    return character >= '0' && character <= '9';
+}
+
+static int is_ascii_letter(int character)
+{
+    return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
+}
+
+static int is_end_of_word(const int *text, int index, int end)
+{
+    return index >= end || line_start_is_blank(text[index]);
+}
+
+int line_start_is_blank(int character)
+{
+    return character == ' ' || character == '\t';
+}
+
+int line_start_skip_blanks(const int *text, int start, int end)
+{
+    while (start < end && line_start_is_blank(text[start]))
+    {
+        start++;
+    }
+    return start;
+}
+
+int line_start_has_words(const int *text, int start, int end)
+{
+    for (int i = start; i < end; i++)
+    {
+        int character = text[i];
+        if (is_ascii_letter(character) || is_ascii_digit(character))
+        {
+            return 1;
+        }
+        if (character >= 128 && character != BULLET && (character < FIRST_BOX_DRAWING || character > LAST_BOX_DRAWING))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int line_start_list_marker(const int *text, int start, int end)
+{
+    if (start >= end)
+    {
+        return 0;
+    }
+    int first = text[start];
+    if (first == '*' || first == '-' || first == '+' || first == BULLET)
+    {
+        return is_end_of_word(text, start + 1, end) ? 1 : 0;
+    }
+    int i = start;
+    while (i < end && i - start < MAX_LIST_DIGITS && is_ascii_digit(text[i]))
+    {
+        i++;
+    }
+    int is_number = i > start;
+    if (!is_number && is_ascii_letter(first))
+    {
+        i++;
+    }
+    if (i == start || i >= end || !(text[i] == ')' || (is_number && text[i] == '.')))
+    {
+        return 0;
+    }
+    return is_end_of_word(text, i + 1, end) ? i + 1 - start : 0;
+}
+
+int line_start_fence(const int *text, int start, int end)
+{
+    if (start >= end || (text[start] != '`' && text[start] != '~'))
+    {
+        return 0;
+    }
+    int i = start;
+    while (i < end && text[i] == text[start])
+    {
+        i++;
+    }
+    int length = i - start;
+    if (length < 3)
+    {
+        return 0;
+    }
+    for (; text[start] == '`' && i < end; i++)
+    {
+        if (text[i] == '`')
+        {
+            return 0; /* code inside a line of text: ```code``` */
+        }
+    }
+    return length;
+}
+
+int line_start_is_tag(const int *text, int start, int end, int is_comment)
+{
+    if (start + 1 >= end || !is_ascii_letter(text[start + 1]))
+    {
+        return 0;
+    }
+    if (text[start] == '@' || text[start] == '\\')
+    {
+        return is_comment;
+    }
+    if (text[start] == ':')
+    {
+        for (int i = start + 1; i < end; i++)
+        {
+            if (text[i] == ':')
+            {
+                return is_end_of_word(text, i + 1, end);
+            }
+        }
+    }
+    return 0;
+}
+
+int line_start_is_link_definition(const int *text, int start, int end)
+{
+    if (start >= end || text[start] != '[')
+    {
+        return 0;
+    }
+    for (int i = start + 1; i < end; i++)
+    {
+        if (text[i] == ']')
+        {
+            return i + 1 < end && text[i + 1] == ':';
+        }
+    }
+    return 0;
+}
+
+static int is_inline_tag(const char *name)
+{
+    static const char *const names[] =
+    {
+        "a", "abbr", "b", "br", "cite", "code", "del", "em", "i", "img", "ins", "kbd", "mark", "q", "s", "small", "span", "strong",
+        "sub", "sup", "u", "var",
+    };
+    for (size_t i = 0; i < sizeof names / sizeof names[0]; i++)
+    {
+        if (strcmp(name, names[i]) == 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int line_start_is_html_block(const int *text, int start, int end, int is_after_empty)
+{
+    if (start + 1 >= end || text[start] != '<')
+    {
+        return 0;
+    }
+    int i = start + 1;
+    if (text[i] == '!' || text[i] == '?')
+    {
+        return 1;
+    }
+    if (text[i] == '/')
+    {
+        i++;
+    }
+    char name[16];
+    size_t length = 0;
+    while (i < end && length + 1 < sizeof name && (is_ascii_letter(text[i]) || is_ascii_digit(text[i])))
+    {
+        name[length++] = (char)(is_ascii_letter(text[i]) ? text[i] | 0x20 : text[i]);
+        i++;
+    }
+    name[length] = '\0';
+    if (length == 0 || (i < end && !line_start_is_blank(text[i]) && text[i] != '>' && text[i] != '/'))
+    {
+        return 0; /* such as <https://...> or <me@example.org> */
+    }
+    if (!is_inline_tag(name))
+    {
+        return 1;
+    }
+    while (i < end && text[i] != '>')
+    {
+        i++;
+    }
+    return is_after_empty && i == end - 1;
+}
+
+int line_start_allows_word(const int *word, int length, int is_markdown)
+{
+    if (!line_start_has_words(word, 0, length) || line_start_list_marker(word, 0, length) > 0 || word[0] == '|')
+    {
+        return 0;
+    }
+    if (length >= 3 && (word[0] == '`' || word[0] == '~') && word[1] == word[0] && word[2] == word[0])
+    {
+        return 0;
+    }
+    if (is_markdown)
+    {
+        return word[0] != '>' && !line_start_is_link_definition(word, 0, length) && !line_start_is_html_block(word, 0, length, 0);
+    }
+    if (length >= 2 && word[0] == '/' && (word[1] == '/' || word[1] == '*'))
+    {
+        return 0;
+    }
+    /* ":param" is not one word with its second colon, so any word that starts with a colon is kept back. */
+    return word[0] != ':' && !line_start_is_tag(word, 0, length, 1);
+}

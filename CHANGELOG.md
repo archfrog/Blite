@@ -1,6 +1,9 @@
 # Changelog
 
 ## Blite 2.2.0 (not released yet) C99
+- F10 `reform`, as in BRIEF, reformats the marked paragraphs or the current one, so that the lines end before the ruler, at the
+  column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in
+  Markdown alone.
 - A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite
   stop for seconds at every key.
 - Undo (Alt+U) takes back cursor moves and marks too, as in BRIEF, and not only changes to the text: after Alt+M, Down and Down, it

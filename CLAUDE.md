@@ -67,7 +67,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-eight `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the twenty-nine `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -190,6 +190,9 @@ Alt+H help text and README.md with it.
 - **The cursor in virtual space** (past the end of a line, inside a tab, below the end of the file) keeps its insert or
   overstrike shape and stops blinking, the same on every platform (Mikael's choice over BRIEF's separate shapes); the Linux
   console, whose cursor always blinks, adds its steady software cursor, a light gray cell (`unix_set_cursor_shape`).
+- **F10 `reform`** (`paragraph_reader.h`; BRIEF's name): the margin is the column before the ruler, a number, or 70. Comments are
+  found by their signs, not by the syntax, so it works with coloring off. A word that would mean something else at the start of a
+  line (`-`, `12.`, `#`, `*/`) is never put there. In Markdown the rendered page must stay the same.
 - **The cursor's color** (`theme_cursor_colors`) is the theme's on the text, but black or white, like the text there, on a marked
   block, a search match and the status line's prompts, as in DOS. `screen_flush` sends it when it changes.
 - **Saving** (`fs_save_file`) writes a new file in the same folder, flushes it, and renames it over the old one (`ReplaceFileW`

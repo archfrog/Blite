@@ -15,6 +15,7 @@
 #include "file_commands.h"
 #include "file_reloader.h"
 #include "general_commands.h"
+#include "paragraph_commands.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/string_list.h"
@@ -454,6 +455,30 @@ static void sort_lines(Editor *editor, const char *argument)
     blocks_sort(editor->blocks, order);
 }
 
+/* The ruler is in the first column that is too far to the right, so the text ends in the one before it. */
+static void reform_paragraphs(Editor *editor, const char *argument)
+{
+    int margin = PARAGRAPHS_DEFAULT_MARGIN;
+    if (argument[0] != '\0')
+    {
+        if (!parse_int(argument, &margin) || margin < 1 || margin > EDITOR_SETTINGS_MAX_RULER_COLUMN)
+        {
+            StringBuilder message;
+            sb_init(&message);
+            sb_append_format(&message, "Use reform, or reform N (the last column, from 1 to %d).",
+                             EDITOR_SETTINGS_MAX_RULER_COLUMN);
+            status_bar_show_error(&editor->status, sb_text(&message));
+            sb_free(&message);
+            return;
+        }
+    }
+    else if (editor->settings->ruler_column > 1)
+    {
+        margin = editor->settings->ruler_column - 1;
+    }
+    paragraphs_reform(editor, margin);
+}
+
 static void set_use_tabs(Editor *editor, const char *argument)
 {
     Document *document = command_document(editor);
@@ -637,6 +662,7 @@ static const ExtendedCommand commands[] =
     { "highlight_line", "Highlight the line with the cursor", set_highlight_line, on_off_values, NULL },
     { "line_ending", "Show or change the line endings", set_line_ending, line_ending_values, NULL },
     { "read_only", "Protect the buffer against changes", set_read_only, on_off_values, NULL },
+    { "reform", "Reformat the marked paragraphs or the current one", reform_paragraphs, NULL, NULL },
     { "ruler", "A vertical ruler at a column", set_ruler, ruler_values, NULL },
     { "show_tabs", "Show tabs as an arrow and dots", set_show_tabs, on_off_values, NULL },
     { "sort", "Sort the marked lines or the whole buffer", sort_lines, sort_values, NULL },

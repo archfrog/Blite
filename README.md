@@ -17,6 +17,7 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Indenting and outdenting a marked block
 * Search and translate, forward and backward, with BRIEF's regular expressions; both stay inside a marked block if there is one
 * Undo and redo, of cursor moves and marks too
+* Reformatting paragraphs to a right margin, also in comments and Markdown
 * Ten bookmarks
 * Go to line, and go to routine (Ctrl+G)
 * Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
@@ -31,7 +32,7 @@ These features of BRIEF v3.1 are not supported:
 * Saving keystroke macros to files, and loading them
 * Compiling from the editor (Alt+F10), and going through the compiler's errors
 * Language templates
-* Word wrap and paragraph reformatting
+* Word wrap while typing
 * Printing (Alt+P)
 * Extending a marked block by searching (a search stays inside the block), and the restore command
 * The mouse
@@ -379,7 +380,7 @@ I still get angry at the memory even three decades after it happened.
 In time, when the dust settles a bit, we will perhaps spend quality time working on the code quality of Blite, but as Claude once
 said, more or less, when porting the Go version to C#: "*The tests make it easy to port [and improve] the code.*" Claude is also
 very good at writing lots of tests, much more thorough than any I would ever write.  So the task of "improving" the code quality,
-for an OOP C99 project with 28 test suites, 161,000 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
+for an OOP C99 project with 29 test suites, 161,000 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
 ARM64), is not a high priority.  I want to see exactly how useful Claude is when Claude is the software developer and I am the
 supervisor and the tester (of things that Claude cannot test).  I have never accomplished as much in less than ten days (not even
 working every day) as I have with Claude's help.  The current code base works very well and I see no need for a big overhaul.
@@ -425,11 +426,11 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `application/` | `command_line` (options and BLITE_FLAGS), `editor_settings` (the options, and reading `[settings]`) |
 | `configuration/` | `config_file` (reading `blite.cfg` and finding `.blite.cfg`), `user_folder` (`~/.config/blite`), `key_value_file` + `key_value_section` (reading the key = value format) and `key_value_writer` |
 | `core/` | `editor` (owns everything, main loop, key dispatch), `document_list`, `wildcards`, `file_names` |
-| `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands` (+ `file_reloader`), `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `navigation_commands` (Ctrl+G) |
-| `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `file_codec`, `line_ending`, positions and marks |
+| `commands/` | The BRIEF commands in groups that bind their own keys: `cursor_commands`, `editing_commands`, `block_commands`, `search_commands` (+ `translate_session`), `file_commands` (+ `file_reloader`), `window_commands`, `macro_commands`, `bookmark_commands`, `general_commands`, `extended_commands` (F10), `paragraph_commands` (F10 `reform`), `navigation_commands` (Ctrl+G) |
+| `documents/` | `document` (text as lines of code points, editing, load/save), `undo_history`, `document_kind`, `file_codec`, `line_ending`, positions and marks |
 | `tiling/` | `editor_window`, `tile_node` (the split tree), `window_manager` |
 | `rendering/` | `screen` (double-buffered cells), `editor_renderer`, `window_painter`, `window_borders`, `status_bar`; colors: `themes`, `theme`, `ui_color`, `xterm256_palette`, `rgb_color`, `color_depth` |
-| `editing/` | `marked_block`, `line_sorter`, `word_stops`, `scrap`, `bookmark_table`, `keymap` |
+| `editing/` | `marked_block`, `line_sorter`, `paragraph_reader` + `paragraph` + `line_start` (reformatting), `word_stops`, `scrap`, `bookmark_table`, `keymap` |
 | `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
 | `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `syntax_title`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
@@ -498,13 +499,21 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   translating share them), replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list. It lasts
   while Blite runs.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `auto_reload`,
-  `backups`, `toupper`, `tolower`, `sort`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`, `edit_file`, `cd`,
-  `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and `ruler`.
+  `backups`, `toupper`, `tolower`, `sort`, `reform`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`,
+  `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and
+  `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
   whole lines by the text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and
   `sort reverse` sorts backwards; they can be combined. The order is that of the Unicode characters: capital letters come before
   small ones, and letters such as æ, ø and å after z, which is not the alphabetical order of every language. Equal lines keep
   their order.
+* **Reformatting paragraphs.** **F10** `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if
+  nothing is marked, so that they fit. They end before the ruler if there is one, else at column 70, as in BRIEF; `reform 100` uses
+  column 100. The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items
+  stay as they are. Comment signs (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.
+  Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone. Blite does not know what is code
+  in a program: if you mark it, its lines are joined too (Alt+U takes it back). Text without spaces between the words, such as
+  Chinese, is not broken.
 
 ## Syntax coloring
 

@@ -1,0 +1,166 @@
+--- reform : Reformatted 1 paragraph to 70 columns.
+one two three four five six seven eight nine ten eleven twelve
+thirteen fourteen fifteen sixteen seventeen eighteen
+widest 62
+--- reform --ruler 41: Reformatted 1 paragraph to 40 columns.
+one two three four five six seven eight
+nine ten eleven twelve thirteen fourteen
+fifteen sixteen seventeen eighteen
+widest 40
+--- reform 20 --ruler 41: Reformatted 1 paragraph to 20 columns.
+one two three four
+five six seven eight
+nine ten eleven
+twelve thirteen
+fourteen fifteen
+sixteen seventeen
+eighteen
+widest 20
+reform x: Use reform, or reform N (the last column, from 1 to 9999).
+reform 0: Use reform, or reform N (the last column, from 1 to 9999).
+reform -5: Use reform, or reform N (the last column, from 1 to 9999).
+reform 10000: Use reform, or reform N (the last column, from 1 to 9999).
+reform 99999999999999999999: Use reform, or reform N (the last column, from 1 to 9999).
+reform 7 8: Use reform, or reform N (the last column, from 1 to 9999).
+Nothing to reformat at 11 columns. / Reformatted 1 paragraph to 1 column.
+['aaa', 'bbb', 'ccc', '']
+--- one paragraph: Reformatted 1 paragraph to 60 columns.
+one two three four five six seven eight nine ten eleven
+twelve thirteen fourteen fifteen sixteen seventeen eighteen
+
+one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen
+--- one paragraph: Reformatted 1 paragraph to 60 columns.
+one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen
+
+one two three four five six seven eight nine ten eleven
+twelve thirteen fourteen fifteen sixteen seventeen eighteen
+There is no paragraph here to reformat.
+There is no paragraph here to reformat.
+There is no paragraph here to reformat.
+There is no paragraph here to reformat.
+--- joined: Reformatted 2 paragraphs to 36 columns.
+One two three. Four
+
+  Indented first and the others not,
+as in a book of old
+--- two spaces: Reformatted 2 paragraphs to 36 columns.
+Some people do.  They write two.
+Others do not.
+
+One only. As here. And here.
+--- long words: Reformatted 1 paragraph to 36 columns.
+See
+https://example.org/a/very/long/address/that/does/not/fit
+for more
+--- line starts: Reformatted 2 paragraphs to 36 columns.
+one two three four five six seven ei -
+dash
+
+one two three four five six seven
+eigh 12. number
+--- widths: Reformatted 1 paragraph to 36 columns.
+See 日本語 and 中文字 words with 😀
+emoji widths here now, ééé too
+--- lists: Reformatted 4 paragraphs to 36 columns.
+* An item that is long enough to be
+  broken
+* Two joined
+  1. Nested item that is long enough
+     to break
+
+10) Ten that is long enough to be
+    broken too
+--- comments: Reformatted 12 paragraphs to 36 columns.
+/*
+ * One two three four five six seven
+ * eight nine ten. Eleven.
+ *
+ * - an item that is long enough to
+ *   be broken here
+ *
+ *     some_code(that, is, not, touched, at, all);
+ */
+/* A single line that is much too
+ * long for this margin */
+/* Without stars, and also too long
+   for it, on two lines */
+/** Text of Javadoc that is long
+ * enough to be broken.
+ * @param x the x of the thing, long
+ * enough to break
+ * @return nothing
+ */
+  // Slashes one two three four five
+  // six seven more
+//no space after the slashes, and
+//too long for it
+# A shell comment that is too long
+# for the margin
+-- An SQL comment that is too long
+-- for the margin
+> A quotation that is too long for
+> the margin
+> > And one in it that is too long
+> > for the margin
+--- a comment in code: Reformatted 1 paragraph to 20 columns.
+int a;
+// One two three
+// four five six
+// seven eight
+int b;
+int c;
+--- Markdown: Reformatted 5 paragraphs to 36 columns.
+---
+title: something that is longer than the margin is
+---
+# A heading that is longer than the margin of it
+Text under it that is long enough to
+be broken
+```
+code in a fence that is longer than the margin
+```
+    not code, as it is indented
+* An item that is long enough to be
+  broken here
+
+      code in the item, longer than the margin
+
+| a table | with rows | longer than the margin |
+|:--|:--|:--|
+
+a table | without | outer | bars | long enough
+--- | --- | --- | --- | ---
+one | two | three | four | five six seven eight
+
+    indented code that is longer than the margin is
+
+A line break of two spaces at the
+end of it  
+stays, and one with a backslash does
+it too\
+as here.
+
+<div class="something longer than the margin">
+text in HTML that is longer than the margin is
+</div>
+
+[link]: https://example.org/longer-than-the-margin-is
+> A quotation that is long enough to
+> be broken
+# Not a comment sign here, but another heading
+Nothing to reformat at 36 columns.
+Alt+L Reformatted 1 paragraph to 100 columns. (2, 3) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
+Alt+M Reformatted 1 paragraph to 100 columns. (2, 15) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
+Alt+A Reformatted 1 paragraph to 100 columns. (2, 15) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
+Alt+C Reformatted 1 paragraph to 100 columns. (2, 3) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
+marked upward (2, 1) Reformatted 1 paragraph to 5 columns. (4, 1) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
+locked (3, 1) Reformatted 1 paragraph to 100 columns. (2, 4) 'aa bb\ncc dd ee ff\ngg hh\nii jj\n'
+cursor (3, 6) ten eleven
+bookmark last
+undo and redo: ok
+Buffer is read-only.
+'a b\r\nc d\r\ne f\r\n'
+random r.txt Nothing to reformat at 24 columns.
+random r.md Nothing to reformat at 24 columns.
+random r.c Nothing to reformat at 24 columns.
+ok reform

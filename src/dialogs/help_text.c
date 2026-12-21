@@ -97,6 +97,8 @@ const char *const help_text[] =
     "                       highlight_line [on|off]  (the line with the cursor)\n"
     "                       sort [nocase] [reverse]  (marked lines or whole buffer;\n"
     "                       by the marked columns of a column block)\n"
+    "                       reform [N]  (breaks the lines of the marked paragraphs, or\n"
+    "                       the current one, at the ruler, column N, or column 70)\n"
     "  Up / Down            At a question: earlier answers to that kind of question\n"
     "  Alt+H                This help      Alt+V  Version\n"
     "\n",
