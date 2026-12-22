@@ -644,7 +644,8 @@ that you see where typing would first add spaces or lines.
 
 * **Keypad + − \*** need a terminal that sends them differently from the main keyboard's + − \*. `blite` turns on both keypad
   application mode and the kitty keyboard protocol (which Alacritty needs), so most do; some send plain characters while Num Lock
-  is on, and COSMIC Terminal never sends them. When yours doesn't, use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins (paste).
+  is on, and COSMIC Terminal never sends them. Under WSL2 they always type + − \*, as WSL2 doesn't pass these keys on to Linux
+  programs; Blite cannot change that. When yours doesn't send them, use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins (paste).
 * **Ctrl+Enter** needs a terminal that reports it. Most do, using xterm's modifyOtherKeys mode, which `blite` turns on. Ctrl+J also
   works.
 * **Arrow and function keys** reach the editor as short Esc sequences. Over ssh the editor waits up to 250 ms for the rest of a
