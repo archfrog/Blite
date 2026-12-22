@@ -9,6 +9,7 @@
   command.
 - F10 `wrap` (BRIEF's `wp`) wraps the lines while typing, in the current buffer: a word typed past the margin reformats the
   paragraph as `reform` does. The margin follows the ruler, or is 70 without one; `wrap 60` sets it. The session keeps it.
+- Windows: Ctrl+C in the Alt+Z shell no longer stops Blite (it wrote recovery files and exited); it is for the shell's program.
 - A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite
   stop for seconds at every key.
 - Undo (Alt+U) takes back cursor moves and marks too, as in BRIEF, and not only changes to the text: after Alt+M, Down and Down, it

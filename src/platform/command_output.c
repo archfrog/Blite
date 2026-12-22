@@ -18,6 +18,7 @@
 
 #ifdef _WIN32
 #include "foundation/utf8.h"
+#include "process.h"
 #endif
 
 #define READ_SIZE 65536
@@ -54,12 +55,6 @@ static void keep(CommandOutput *self, const char *data, size_t length)
 }
 
 #ifdef _WIN32
-
-/* While the command runs, Ctrl+C and Ctrl+Break are for it: Blite's own handler would make Blite stop. */
-static BOOL WINAPI leave_interrupts_to_command(DWORD type)
-{
-    return type == CTRL_C_EVENT || type == CTRL_BREAK_EVENT;
-}
 
 /* UTF-8 to UTF-16; malloc'd. */
 static wchar_t *wide(const char *text)
@@ -155,14 +150,14 @@ void command_output_run(CommandOutput *self, const char *command)
     PROCESS_INFORMATION process;
     memset(&process, 0, sizeof(process));
     wchar_t *line = command_line_of(command);
-    SetConsoleCtrlHandler(leave_interrupts_to_command, TRUE);
+    process_leave_interrupts_to_child(true);
     BOOL started = CreateProcessW(NULL, line, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process);
     DWORD start_error = GetLastError();
     free(line);
     CloseHandle(write_end); /* Only the command's copy is left, so reading ends when the command does. */
     if (!started)
     {
-        SetConsoleCtrlHandler(leave_interrupts_to_command, FALSE);
+        process_leave_interrupts_to_child(false);
         CloseHandle(read_end);
         snprintf(self->error, sizeof(self->error), "cannot start cmd.exe (error %lu)", (unsigned long)start_error);
         return;
@@ -183,7 +178,7 @@ void command_output_run(CommandOutput *self, const char *command)
     GetExitCodeProcess(process.hProcess, &exit_code);
     CloseHandle(process.hProcess);
     CloseHandle(process.hThread);
-    SetConsoleCtrlHandler(leave_interrupts_to_command, FALSE);
+    process_leave_interrupts_to_child(false);
     self->end = exit_code == (DWORD)0xC000013A ? COMMAND_STOPPED : COMMAND_EXITED; /* STATUS_CONTROL_C_EXIT */
     self->exit_status = (int)exit_code;
     convert_to_utf8(self);

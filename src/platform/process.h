@@ -11,6 +11,12 @@
 int process_run_shell(const char *shell, const char *folder, char *error, size_t error_size);
 #ifdef _WIN32
 /*
+ * While a program that Blite started uses the console (the Alt+Z shell, F10 run), Ctrl+C and Ctrl+Break must reach only that
+ * program: Windows sends them to every process in the console, and Blite's own handler would stop Blite. True before the program
+ * starts, false after it has ended. Closing the console window still reaches Blite.
+ */
+void process_leave_interrupts_to_child(bool is_child_running);
+/*
  * The path of the shell that Blite was started from, also if other programs are in between (malloc'd): COMSPEC is CMD.EXE in
  * PowerShell too. Without one, such as when Blite was started from the Start menu, it is COMSPEC.
  */
