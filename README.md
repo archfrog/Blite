@@ -64,7 +64,7 @@ groups.
 \* Chosen with F10, such as `syntax Salt`, because the file name is not enough (see [Syntax coloring](#syntax-coloring)).
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
-550 KB, syntax coloring for all the languages above included.
+600 KB, syntax coloring for all the languages above included.
 
 The home page of Blite is <https://github.com/archfrog/Blite>, where you also find new versions and can report problems.
 
