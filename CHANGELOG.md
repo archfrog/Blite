@@ -1,6 +1,6 @@
 # Changelog
 
-## Blite 2.2.0 (not released yet) C99
+## Blite 2.2.0 (2026.12.22) C99
 - F10 `reform`, as in BRIEF, reformats the marked paragraphs or the current one, so that the lines end before the ruler, at the
   column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in
   Markdown alone.
