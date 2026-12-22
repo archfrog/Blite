@@ -26,4 +26,17 @@ Ctrl+Bksp 5 'x = foo.bar('  Alt+Bksp '(a, "b");'
 Ctrl+Bksp 6 'x = foo.bar'  Alt+Bksp 'a, "b");'
 Ctrl+Bksp 7 'x = foo.'  Alt+Bksp ', "b");'
 as BRIEF: 16 lines of C
+bracket, ( to ): (1, 15, ')', '')
+bracket, ) to (: (1, 6, '(', '')
+bracket, { to }: (8, 1, '}', '')
+bracket, } to {: (2, 1, '{', '')
+bracket, around, forward: (8, 1, '}', '')
+bracket, around, backward: (2, 1, '{', '')
+bracket, strings and literals: (4, 5, '{', '')
+bracket, strings, forward: (5, 27, ')', '')
+bracket, stray ]: (7, 17, ')', '')
+bracket, no partner: (7, 12, ']', 'This bracket has no partner.')
+bracket, below the end: (10, 2, '', 'The cursor is not between brackets.')
+bracket, none before: (1, 1, 'i', 'The cursor is not between brackets.')
+bracket, none after: (8, 2, '', 'The cursor is not between brackets.')
 ok words

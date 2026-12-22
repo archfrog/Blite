@@ -7,6 +7,7 @@
 #include "characters/character_class.h"
 #include "characters/display_width.h"
 #include "command_group.h"
+#include "editing/bracket_matcher.h"
 #include "editing/word_stops.h"
 #include "foundation/memory.h"
 
@@ -42,6 +43,8 @@ void cursor_commands_register(CursorCommands *self, Keymap *keymap)
     keymap_bind(keymap, "M-End", cursor_right_side_of_window, self);
     keymap_bind(keymap, "C-Left", cursor_previous_word, self);
     keymap_bind(keymap, "C-Right", cursor_next_word, self);
+    keymap_bind(keymap, "M-S-Left", cursor_previous_bracket, self);
+    keymap_bind(keymap, "M-S-Right", cursor_next_bracket, self);
     keymap_bind(keymap, "C-d", cursor_scroll_buffer_down, self);
     keymap_bind(keymap, "C-e", cursor_scroll_buffer_up, self);
     keymap_bind(keymap, "C-t", cursor_line_to_top, self);
@@ -321,4 +324,33 @@ void cursor_go_to_line(void *context)
     }
     EditorWindow *window = command_window(editor);
     window->cursor_line = clamp((int)number - 1, 0, document_line_count(window->document) - 1);
+}
+
+/* Moves to the bracket that bracket_matcher finds forward or backward, or says that there is none. */
+static void go_to_bracket(Editor *editor, bool is_forward)
+{
+    EditorWindow *window = command_window(editor);
+    Document *document = window->document;
+    TextPosition from = editor_window_cursor_in_text(window);
+    TextPosition found;
+    bool is_found = is_forward ? bracket_matcher_forward(document_lines(document), document_line_count(document), from, &found)
+                               : bracket_matcher_backward(document_lines(document), document_line_count(document), from, &found);
+    if (!is_found)
+    {
+        const RuneList *line = document_line(document, from.line);
+        bool is_on_bracket = from.index < line->length && bracket_matcher_starts_pair(line->data[from.index], is_forward);
+        status_bar_show(&editor->status, is_on_bracket ? "This bracket has no partner." : "The cursor is not between brackets.");
+        return;
+    }
+    editor_window_move_to(window, found);
+}
+
+void cursor_next_bracket(void *context)
+{
+    go_to_bracket(editor_of(context), true);
+}
+
+void cursor_previous_bracket(void *context)
+{
+    go_to_bracket(editor_of(context), false);
 }

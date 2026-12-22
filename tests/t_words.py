@@ -79,4 +79,18 @@ for n, (line, right, left) in enumerate(BRIEF_C):
     assert presses(n, len(line), 'end', 'cleft') == left, (line, 'Ctrl+Left', presses(n, len(line), 'end', 'cleft'), left)
 e.close()
 print('as BRIEF:', len(BRIEF_C), 'lines of C')
+# Alt+Shift+Right and Alt+Shift+Left: from a bracket to its partner, from elsewhere to the brackets of the pair around the
+# cursor. Brackets in strings and character literals don't count; one without a partner is passed over.
+code = 'int f(int a[3])\n{\n    if (a[0] > (b))\n    {\n        g(")", \'(\', "\\")(");\n    }\n    x = (1 ] + 2);\n}\n'
+BR, BL = '\x1b[1;4C', '\x1b[1;4D'
+def bracket(*keys):
+    start(code, *keys); y, x = e.cursor(); s = e.status().split('   ')[0].strip(); e.close()
+    lines = code.split('\n'); line = lines[y - 1] if y <= len(lines) else ''; return y, x + 1, line[x:x + 1], s
+for label, keys in (('( to )', ['right'] * 5 + [BR]), (') to (', ['right'] * 14 + [BL]), ('{ to }', ['down', BR]),
+                    ('} to {', ['down'] * 7 + [BL]), ('around, forward', ['down', 'down', 'end', BR]),
+                    ('around, backward', ['down', 'down', 'end', BL]), ('strings and literals', ['down'] * 4 + ['end', BL]),
+                    ('strings, forward', ['down'] * 4 + [*['right'] * 9, BR]), ('stray ]', ['down'] * 6 + [*['right'] * 8, BR]),
+                    ('no partner', ['down'] * 6 + [*['right'] * 11, BL]),
+                    ('below the end', ['cpgdn', 'down', 'down', BL]), ('none before', [BL]), ('none after', ['cpgdn', BR])):
+    print('bracket,', label + ':', bracket(*keys))
 print('ok words')

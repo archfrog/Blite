@@ -19,7 +19,7 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Undo and redo, of cursor moves and marks too
 * Reformatting paragraphs to a right margin, also in comments and Markdown
 * Ten bookmarks
-* Go to line, and go to routine (Ctrl+G)
+* Go to line, go to routine (Ctrl+G), and go to the matching bracket (Alt+Shift+Left and Alt+Shift+Right)
 * Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
 * Insert and overstrike mode, automatic indentation, and tabs or spaces
 * Read-only buffers and backup files
@@ -484,6 +484,10 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
 * **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`,
   `]++;` or `----`, as BRIEF does in C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace
   delete to the same stops.
+* **Brackets.** On an opening bracket, `(`, `[` or `{`, Alt+Shift+Right goes to the one that closes it, and on a closing bracket
+  Alt+Shift+Left goes back to the one that opens it. Elsewhere they go to the brackets of the pair the cursor is in, such as the
+  `{` and `}` of a block. Brackets in strings (`"..."`) and character literals (`'('`) don't count, those in comments do, and one
+  without a partner is passed over.
 * **The clipboard.** What you copy (Keypad +) or cut (Keypad -) also goes to the system's clipboard, and Ins pastes what was
   copied last, in Blite or in another program. Blocks copied in the same Blite are pasted as what they were: characters, lines or
   columns. On Linux this needs `wl-clipboard` or `xclip` (see [Installation](#installation)). `--no-clipboard`, or `clipboard =

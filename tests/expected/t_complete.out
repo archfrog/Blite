@@ -32,7 +32,7 @@ line_ending  Show or change the line endings
 read_only  Protect the buffer against changes
 reform  Reformat the marked paragraphs or the current one
 ruler  A vertical ruler at a column
-run  Run a command and put its output in a new buffer
+run  Run a command and show its output in a buffer
 show_tabs  Show tabs as an arrow and dots
 sort  Sort the marked lines or the whole buffer
 strip_empty_lines  Remove empty lines at the end when saving
