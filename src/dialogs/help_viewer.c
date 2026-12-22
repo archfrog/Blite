@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "characters/character_class.h"
+#include "characters/display_width.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
@@ -11,7 +12,6 @@
 #include "popup_list.h"
 #include "rendering/color_attributes.h"
 #include "rendering/editor_renderer.h"
-#include "terminals/key_names.h"
 
 /* The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen. */
 #define MAX_WIDTH 80
@@ -162,6 +162,41 @@ static void draw_line(HelpViewer *self, Screen *screen, const HelpFrame *frame, 
     free(colors);
 }
 
+/*
+ * The topic's keys, from the manual's "keys:" comments, in the frame's bottom border, so that they never go out of date; cut short
+ * with "…" when the screen is too narrow for them (--check-manual keeps them within MANUAL_KEYS_MAX_WIDTH).
+ */
+static void draw_keys(HelpViewer *self, Screen *screen, const HelpFrame *frame)
+{
+    char *keys = manual_topic_keys(self->manual, self->here.topic);
+    if (keys == NULL)
+    {
+        return;
+    }
+    int room = frame->width - 8; /* the corners, a space on each side, and the scroll arrow with its spaces */
+    if (room < 1)
+    {
+        free(keys);
+        return;
+    }
+    int width = display_width_of_text(keys);
+    int shown = width <= room ? width : room;
+    int x = frame->x + (frame->width - shown - 2) / 2;
+    int y = frame->y + frame->height - 1;
+    screen_set(screen, x, y, ' ', COLOR_POPUP);
+    if (width <= room)
+    {
+        screen_text(screen, x + 1, y, keys, COLOR_POPUP, shown);
+    }
+    else
+    {
+        screen_text(screen, x + 1, y, keys, COLOR_POPUP, room - 1);
+        screen_set(screen, x + room, y, 0x2026, COLOR_POPUP); /* … */
+    }
+    screen_set(screen, x + shown + 1, y, ' ', COLOR_POPUP);
+    free(keys);
+}
+
 static void draw(HelpViewer *self, const HelpFrame *frame)
 {
     Editor *editor = self->editor;
@@ -174,13 +209,7 @@ static void draw(HelpViewer *self, const HelpFrame *frame)
     {
         draw_line(self, screen, frame, row);
     }
-    const char *hint = " Keypad \xE2\x88\x92 menu, Alt+H keys, Esc to exit help ";
-    int hint_width = utf8_length(hint);
-    if (hint_width + 4 <= frame->width)
-    {
-        screen_text(screen, frame->x + (frame->width - hint_width) / 2, frame->y + frame->height - 1, hint, COLOR_POPUP,
-                    hint_width);
-    }
+    draw_keys(self, screen, frame);
     if (self->here.top > 0)
     {
         screen_set(screen, frame->x + frame->width - 3, frame->y, 0x25B2, COLOR_POPUP); /* ▲ */
@@ -193,7 +222,8 @@ static void draw(HelpViewer *self, const HelpFrame *frame)
     int screen_h = screen_height(screen);
     const char *status = self->message != NULL
                              ? self->message
-                             : "\xE2\x86\x91\xE2\x86\x93 PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close";
+                             : "\xE2\x86\x91\xE2\x86\x93 scroll  Tab link  Enter follow  Bksp back  Keypad \xE2\x88\x92 menu  "
+                               "Esc close";
     screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
     screen_text(screen, 1, screen_h - 1, status, COLOR_STATUS, screen_w - 2);
     screen_set_cursor_visible(screen, 0);
@@ -285,47 +315,6 @@ static void follow_link(HelpViewer *self)
     sb_free(&message);
 }
 
-static void key_lines(void *context, StringList *items)
-{
-    const StringList *keys = context;
-    for (int i = 0; i < keys->length; i++)
-    {
-        strlist_add(items, keys->data[i]);
-    }
-}
-
-static PopupResponse close_on_enter(void *context, const InputEvent *input, int selection)
-{
-    (void)context;
-    return popup_response(input->key == KEY_ENTER, selection);
-}
-
-/* Alt+H: the keys of the topic's "keys:" comments, as BRIEF listed the keys of a help page's commands. */
-static void show_keys(HelpViewer *self)
-{
-    const MarkdownPage *page = manual_page(self->manual, self->here.topic.page);
-    StringList keys;
-    strlist_init(&keys);
-    for (int i = self->here.topic.first; i < self->here.topic.end; i++)
-    {
-        const MarkdownBlock *block = markdown_page_block(page, i);
-        for (int k = 0; k < block->keys.length; k++)
-        {
-            strlist_add_owned(&keys, key_names_display_name(block->keys.data[k]));
-        }
-    }
-    if (keys.length == 0)
-    {
-        show_message(self, "This page describes no keys of its own.");
-    }
-    else
-    {
-        popup_list_show(self->editor->popup, "Keys", key_lines, 0, "\xE2\x86\x91\xE2\x86\x93 scroll   Esc close", close_on_enter,
-                        &keys, NULL);
-    }
-    strlist_free(&keys);
-}
-
 HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopic topic)
 {
     self->manual = manual;
@@ -400,10 +389,6 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
         {
             result = HELP_VIEWER_MENU;
             is_done = true;
-        }
-        else if (strcmp(name, "M-h") == 0)
-        {
-            show_keys(self);
         }
         else if (strcmp(name, "Esc") == 0)
         {

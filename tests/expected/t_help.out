@@ -14,9 +14,10 @@
     The screen
     Settings and sessions
     status: ↑↓ choose   Enter open   Esc close
-1 M opens: 'Moving the cursor' 6 lines
+1 M opens: 'Moving the cursor' 7 lines
     Characters and lines
-    Pages, windows and buffers
+    Pages and the buffer
+    The window
     Words
     Brackets
     Go to a line or a routine
@@ -38,7 +39,7 @@
     ─────────────────────────────────────────────────────────────
     Home  Start of the line  Top of the window  Top of the buffer
     End   End of the line    End of the window  End of the buffer
-    status: ↑↓ PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close
+    status: ↑↓ scroll  Tab link  Enter follow  Bksp back  Keypad − menu  Esc close
 2 quick reference: 'Quick reference' ['Cursor movement', '', 'Key                              What it does']
 2 more below: True more above: False
 2 after PgDn PgDn: Alt+D                          Delete the line | above: True
@@ -46,7 +47,7 @@
 2 Home: Cursor movement
 3 Keypad minus: 'Help Menu'
 3 section: 'Words'
-3 link selected: True | status: ↑↓ PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close
+3 link selected: True | status: ↑↓ scroll  Tab link  Enter follow  Bksp back  Keypad − menu  Esc close
 3 followed: 'Editing' 16 lines
     Key                            What it does
     ────────────────────────────────────────────────────────────────────────
@@ -64,12 +65,13 @@
     Alt+U, Keypad *                Undo (also cursor moves and marks)
     Ctrl+U                         Redo
     Ctrl+R                         Repeat the next command N times
-    status: ↑↓ PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close
+    status: ↑↓ scroll  Tab link  Enter follow  Bksp back  Keypad − menu  Esc close
 3 back: 'Words'
 3 back again: 'Moving the cursor'
 4 asks: Press the key you want help on, Esc to go back.
 4 Alt+Right: 'Brackets'
-4 keys: 'Keys' ['Alt+Left', 'Alt+Right']
+4 keys: ['╚═══════════════════════ Keys: Alt+Left, Alt+Right ════════════════════════╝']
+4 Alt+H there: 'Brackets'
 4 Alt+Up: The help doesn't describe Alt+Up. Press another key, or Esc to go back.
 4 Esc: 'Help Menu'
 4 Alt+H: 'Help on help'
@@ -86,7 +88,8 @@
     character literals ('(') don't
     count, those in comments do, and one
     without a partner is passed over.
-    status: ↑↓ PgUp PgDn scroll   Tab link   Enter fol
+    status: ↑↓ scroll  Tab link  Enter follow  Bksp ba
+5 cut short: ['╚══ Keys: Ctrl+D, Ctrl+E, Ctrl+T, C… ══╝']
 5 too small: The screen is too small f
 6 home page: ['Home page: https://brief-editor.org', 'https://github.com/archfrog/Blite']
 7 exit 0 | 0 problems | other than keys: []

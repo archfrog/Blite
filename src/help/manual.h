@@ -14,6 +14,12 @@
  */
 typedef struct Manual Manual;
 
+/*
+ * The widest a topic's keys line may be (manual_topic_keys): what fits in the bottom of the help's frame (76 columns) on an
+ * 80-column screen, beside its scroll arrow. --check-manual reports a section whose keys need more.
+ */
+#define MANUAL_KEYS_MAX_WIDTH 68
+
 /* What the help shows at a time: blocks `first` to `end` (not included) of a page. */
 typedef struct HelpTopic
 {
@@ -55,11 +61,19 @@ char *manual_topic_title(const Manual *self, HelpTopic topic);
  */
 bool manual_resolve_link(const Manual *self, int page, const char *target, HelpTopic *topic);
 /* The section whose "keys:" comment names `key` ("M-Left"), in the order of the menu; false if there is none. */
+/*
+ * The keys the "keys:" comments of a topic name, as the help shows them: "Keys: Alt+Left, Alt+Right"; ten keys that differ only
+ * in their digit, such as Alt+0 to Alt+9, as one ("Alt+digit"). NULL if the topic names no keys; else malloc'd.
+ */
+char *manual_topic_keys(const Manual *self, HelpTopic topic);
 bool manual_find_key(const Manual *self, const char *key, HelpTopic *topic);
 
 /* Adds what is wrong with the manual to `problems`: what the help can't show, links that lead nowhere, pages not in the menu. */
 void manual_check(const Manual *self, StringList *problems);
-/* Adds to `problems` the keys of `keys:` comments that aren't among `bound` (keymap names), and those of `bound` none names. */
+/*
+ * Adds to `problems` the keys of `keys:` comments that aren't among `bound` (keymap names), those of `bound` none names, and
+ * sections whose keys line is wider than MANUAL_KEYS_MAX_WIDTH.
+ */
 void manual_check_keys(const Manual *self, const StringList *bound, StringList *problems);
 
 #endif

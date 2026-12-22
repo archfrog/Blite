@@ -45,7 +45,7 @@ e.send('end'); print('2 End:', inside()[-3:]); e.send('home'); print('2 Home:', 
 # 3. Links: Tab selects one (in the selection's color), Enter follows it, Backspace goes back, and again to the menu.
 e.send('kp-')
 print('3 Keypad minus:', repr(title()))
-e.send('m', 'enter', 'down', 'down', 'enter'); print('3 section:', repr(title()))
+e.send('m', 'enter', 'down', 'down', 'down', 'enter'); print('3 section:', repr(title()))
 e.send('tab')
 row = [i for i, l in enumerate(e.screen.display) if 'Editing' in l and '\u2551' in l][0]
 column = e.screen.display[row].index('Editing')
@@ -56,11 +56,13 @@ e.send('bksp'); print('3 back:', repr(title()))
 e.send('bksp'); print('3 back again:', repr(title()))
 e.send('esc', 'esc')
 
-# 4. Key-specific help: the section that names the key; Alt+H there lists its keys; a key without help says so.
+# 4. Key-specific help: the section that names the key, with its keys in the bottom border; Alt+H there does nothing; a key
+#    without help says so.
 e.send(alt('h'), 'down', 'down', 'enter'); print('4 asks:', e.status().strip())
 e.send('\x1b[1;3C'); print('4 Alt+Right:', repr(title()))
-e.send(alt('h')); print('4 keys:', repr(title()), inside())
-e.send('esc', 'esc')
+print('4 keys:', [l.strip(' #a-z') for l in e.screen.display if '\u255a' in l])
+e.send(alt('h')); print('4 Alt+H there:', repr(title()))
+e.send('esc')
 e.send(alt('h'), 'down', 'down', 'enter', '\x1b[1;3A'); print('4 Alt+Up:', e.status().strip())
 e.send('esc'); print('4 Esc:', repr(title()))
 e.send('esc'); e.send(alt('h'), 'down', 'down', 'enter', alt('h')); print('4 Alt+H:', repr(title()))
@@ -68,9 +70,10 @@ e.send('esc')
 print('4 after the help:', repr(e.line(1)), e.cursor())
 e.close()
 
-# 5. A narrow screen wraps the text to its width; one too small says so.
+# 5. A narrow screen wraps the text to its width and cuts a keys line short; one too small says so.
 start(cols=44, rows=20)
-e.send(alt('h'), 'm', 'enter', 'down', 'down', 'down', 'enter'); report('5 narrow')
+e.send(alt('h'), 'm', 'enter', 'down', 'down', 'down', 'down', 'enter'); report('5 narrow')
+e.send('kp-', 'down', 'down', 'enter'); print('5 cut short:', [l.strip(' #a-z') for l in e.screen.display if '\u255a' in l])
 e.send('esc'); e.close()
 start(cols=26, rows=7)
 e.send(alt('h'), 'enter'); print('5 too small:', e.status().strip()); e.close()

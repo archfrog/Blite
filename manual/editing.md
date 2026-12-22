@@ -35,21 +35,29 @@ With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab i
 The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. F10 `tabs` sets them for the buffer, as in
 BRIEF: `tabs 5` (or `tabs 5 9`) gives stops at 5, 9, 13 and so on.
 
-## Deleting
-<!-- keys: Bksp S-Bksp Del M-d M-k C-k C-Bksp M-Bksp -->
+## Deleting characters
+<!-- keys: Bksp S-Bksp Del -->
 
 | Key | Deletes |
 | :-- | :-- |
 | Backspace | The character before the cursor (also Shift+Backspace) |
 | Del | The character at the cursor, or the marked block |
+
+At the start of a line, Backspace joins it to the line above, except in the window's top line, as in BRIEF. Below the end of the
+file, the keys that delete do nothing.
+
+## Deleting words and lines
+<!-- keys: M-d M-k C-k C-Bksp M-Bksp -->
+
+| Key | Deletes |
+| :-- | :-- |
 | Alt+D | The line |
 | Alt+K | To the end of the line |
 | Ctrl+K | To the start of the line |
 | Ctrl+Backspace | The word before the cursor |
 | Alt+Backspace | The word after the cursor |
 
-The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words). At the start of a line, Backspace joins it
-to the line above, except in the window's top line, as in BRIEF. Below the end of the file, the keys that delete do nothing.
+The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words).
 
 ## Undo and redo
 <!-- keys: M-u Pad* C-u -->

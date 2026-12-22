@@ -261,7 +261,7 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3187];
+    char part0[3245];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -281,14 +281,20 @@ static const struct
     "| Home | Start of the line | Top of the window | Top of the buffer |\n"
     "| End | End of the line | End of the window | End of the buffer |\n"
     "\n"
-    "## Pages, windows and buffers\n"
-    "<!-- keys: PgUp PgDn C-Home C-End C-PgUp C-PgDn S-Home S-End M-Home M-End -->\n"
+    "## Pages and the buffer\n"
+    "<!-- keys: PgUp PgDn C-PgUp C-PgDn -->\n"
     "\n"
     "| Key | Moves to |\n"
     "| :-- | :-- |\n"
     "| PgUp, PgDn | The page above or below; PgDn goes on a page below the end of the file |\n"
-    "| Ctrl+Home, Ctrl+End | The top or the bottom line of the window, in the same column |\n"
     "| Ctrl+PgUp, Ctrl+PgDn | The start or the end of the buffer |\n"
+    "\n"
+    "## The window\n"
+    "<!-- keys: C-Home C-End S-Home S-End M-Home M-End -->\n"
+    "\n"
+    "| Key | Moves to |\n"
+    "| :-- | :-- |\n"
+    "| Ctrl+Home, Ctrl+End | The top or the bottom line of the window, in the same column |\n"
     "| Shift+Home, Shift+End | The left or the right side of the window (also Alt+Home and Alt+End) |\n"
     "\n"
     "## Words\n"
@@ -334,8 +340,8 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3915];
-    char part1[1195];
+    char part0[3907];
+    char part1[1292];
 } text5 =
 {
     "# Editing\n"
@@ -375,21 +381,29 @@ static const struct
     "The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. F10 `tabs` sets them for the buffer, as in\n"
     "BRIEF: `tabs 5` (or `tabs 5 9`) gives stops at 5, 9, 13 and so on.\n"
     "\n"
-    "## Deleting\n"
-    "<!-- keys: Bksp S-Bksp Del M-d M-k C-k C-Bksp M-Bksp -->\n"
+    "## Deleting characters\n"
+    "<!-- keys: Bksp S-Bksp Del -->\n"
     "\n"
     "| Key | Deletes |\n"
     "| :-- | :-- |\n"
     "| Backspace | The character before the cursor (also Shift+Backspace) |\n"
     "| Del | The character at the cursor, or the marked block |\n"
+    "\n"
+    "At the start of a line, Backspace joins it to the line above, except in the window's top line, as in BRIEF. Below the end of the\n"
+    "file, the keys that delete do nothing.\n"
+    "\n"
+    "## Deleting words and lines\n"
+    "<!-- keys: M-d M-k C-k C-Bksp M-Bksp -->\n"
+    "\n"
+    "| Key | Deletes |\n"
+    "| :-- | :-- |\n"
     "| Alt+D | The line |\n"
     "| Alt+K | To the end of the line |\n"
     "| Ctrl+K | To the start of the line |\n"
     "| Ctrl+Backspace | The word before the cursor |\n"
     "| Alt+Backspace | The word after the cursor |\n"
     "\n"
-    "The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words). At the start of a line, Backspace joins it\n"
-    "to the line above, except in the window's top line, as in BRIEF. Below the end of the file, the keys that delete do nothing.\n"
+    "The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words).\n"
     "\n"
     "## Undo and redo\n"
     "<!-- keys: M-u Pad* C-u -->\n"
@@ -419,8 +433,8 @@ static const struct
     "\n"
     "- The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as\n"
     "  they are.\n"
-    "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
-    "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n",
+    "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n",
+    "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n"
     "- Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).\n"
     "- Text without spaces between the words, such as Chinese, is not broken.\n"
     "\n"
@@ -518,7 +532,7 @@ static const struct
 /* manual/help.md */
 static const struct
 {
-    char part0[898];
+    char part0[918];
 } text7 =
 {
     "# Help on help\n"
@@ -539,8 +553,9 @@ static const struct
     "| Enter | Follow the selected link |\n"
     "| Backspace | Go back to the page before |\n"
     "| Keypad \342\210\222 | Back to the menu |\n"
-    "| Alt+H | The keys that the page describes |\n"
     "| Esc | Leave the help |\n"
+    "\n"
+    "The bottom of the frame lists the keys that the page describes.\n"
     "\n"
     "The help is also a manual: these pages are the files of the `manual` folder in Blite's repository, and GitHub shows them there.\n"
     "\n"

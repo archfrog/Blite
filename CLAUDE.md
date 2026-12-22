@@ -191,9 +191,11 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **The help is the manual** (`manual/`, GitHub Markdown, embedded by `make generate`; read by `src/help/`, shown by
   `dialogs/help_browser.c` and `help_viewer.c`). Alt+H works as BRIEF's help did, in popups (Mikael's choice over a read-only
   buffer, to stay true to BRIEF): a Help Menu of the pages that `manual/README.md` lists, with "Key-specific help" third; a menu of
-  the chosen page's `##` sections; then the section, with links (Tab, Enter, Backspace), Keypad minus back to the menu and Alt+H
-  for its keys. A page without `##` sections opens at once. Only the Markdown that `markdown_page.h` lists is shown as such;
-  `--check-manual` reports the rest, links that lead nowhere, and keys that no `<!-- keys: -->` comment names.
+  the chosen page's `##` sections; then the section, with links (Tab, Enter, Backspace) and Keypad minus back to the menu. The
+  bottom of its frame lists the keys its `<!-- keys: -->` comments name (Alt+0 to Alt+9 as "Alt+digit"), so that they can't go out
+  of date; a section whose keys need more than `MANUAL_KEYS_MAX_WIDTH` (68) columns must be split. Alt+H does nothing there
+  (Mikael's choice). A page without `##` sections opens at once. Only the Markdown that `markdown_page.h` lists is shown as such;
+  `--check-manual` reports the rest, links that lead nowhere, keys that no `<!-- keys: -->` comment names, and keys lines too wide.
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
   only goes there (and in the manual, `manual/commands.md`).
@@ -241,7 +243,7 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   on hard times, and Mikael doesn't want Blite seen as competing with it. Notes about where an idea came from belong in WISHES.md,
   which is not checked in. Open-source projects (brief.el, GNU nano) may be credited; ask before naming another commercial editor.
 - **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
-  and the file navigator, the help's menus and Keys box) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
+  and the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
   and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
   taller than its text (at least 3 rows). A new popup must do the same, never take a fixed size.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a

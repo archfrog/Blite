@@ -16,8 +16,9 @@ On a page of help:
 | Enter | Follow the selected link |
 | Backspace | Go back to the page before |
 | Keypad − | Back to the menu |
-| Alt+H | The keys that the page describes |
 | Esc | Leave the help |
+
+The bottom of the frame lists the keys that the page describes.
 
 The help is also a manual: these pages are the files of the `manual` folder in Blite's repository, and GitHub shows them there.
 

@@ -1,11 +1,14 @@
 #include "manual.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include "characters/display_width.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "manual_files.h"
+#include "terminals/key_names.h"
 
 struct Manual
 {
@@ -349,6 +352,109 @@ void manual_check(const Manual *self, StringList *problems)
     check_keys(self, problems);
 }
 
+/* The length of a key name's modifiers ("M-" in "M-5", "C-M-" in "C-M-5") if one digit follows them; else -1. */
+static int digit_key_prefix(const char *key)
+{
+    int prefix = 0;
+    while ((key[prefix] == 'C' || key[prefix] == 'M' || key[prefix] == 'S') && key[prefix + 1] == '-')
+    {
+        prefix += 2;
+    }
+    bool is_digit = key[prefix] >= '0' && key[prefix] <= '9' && key[prefix + 1] == '\0';
+    return is_digit ? prefix : -1;
+}
+
+/* True if `keys` holds all ten keys of `prefix` ("M-") and a digit. */
+static bool has_every_digit(const StringList *keys, const char *prefix, int prefix_length)
+{
+    for (char digit = '0'; digit <= '9'; digit++)
+    {
+        char name[16];
+        snprintf(name, sizeof(name), "%.*s%c", prefix_length, prefix, digit);
+        if (strlist_index_of(keys, name) < 0)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* The keys line of blocks `first` to `end` of `page`, or NULL if they name no keys; malloc'd. */
+static char *keys_line(const MarkdownPage *page, int first, int end)
+{
+    StringList keys;
+    strlist_init(&keys);
+    for (int i = first; i < end; i++)
+    {
+        const MarkdownBlock *block = markdown_page_block(page, i);
+        for (int k = 0; k < block->keys.length; k++)
+        {
+            strlist_add(&keys, block->keys.data[k]);
+        }
+    }
+    if (keys.length == 0)
+    {
+        strlist_free(&keys);
+        return NULL;
+    }
+    StringBuilder line;
+    sb_init(&line);
+    sb_append(&line, "Keys: ");
+    StringList shown;
+    strlist_init(&shown);
+    for (int i = 0; i < keys.length; i++)
+    {
+        const char *key = keys.data[i];
+        int prefix_length = digit_key_prefix(key);
+        char *display;
+        if (prefix_length >= 0 && has_every_digit(&keys, key, prefix_length))
+        {
+            char name[16];
+            snprintf(name, sizeof(name), "%.*sdigit", prefix_length, key);
+            display = key_names_display_name(name);
+        }
+        else
+        {
+            display = key_names_display_name(key);
+        }
+        if (strlist_index_of(&shown, display) < 0)
+        {
+            sb_append(&line, shown.length > 0 ? ", " : "");
+            sb_append(&line, display);
+            strlist_add(&shown, display);
+        }
+        free(display);
+    }
+    strlist_free(&shown);
+    strlist_free(&keys);
+    return sb_take(&line);
+}
+
+/* Adds a problem if the keys line of block `index` (a heading) is too wide for the help's frame. */
+static void check_keys_width(const MarkdownPage *page, int index, StringList *problems)
+{
+    char *line = keys_line(page, index, index + 1);
+    if (line == NULL)
+    {
+        return;
+    }
+    int width = display_width_of_text(line);
+    if (width > MANUAL_KEYS_MAX_WIDTH)
+    {
+        StringBuilder message;
+        sb_init(&message);
+        sb_append_format(&message, "%s:%d: the keys line is %d columns, more than the %d that fit; split the section",
+                         markdown_page_name(page), markdown_page_block(page, index)->line, width, MANUAL_KEYS_MAX_WIDTH);
+        strlist_add_owned(problems, sb_take(&message));
+    }
+    free(line);
+}
+
+char *manual_topic_keys(const Manual *self, HelpTopic topic)
+{
+    return keys_line(self->pages[topic.page], topic.first, topic.end);
+}
+
 void manual_check_keys(const Manual *self, const StringList *bound, StringList *problems)
 {
     StringList named;
@@ -359,6 +465,7 @@ void manual_check_keys(const Manual *self, const StringList *bound, StringList *
         for (int i = 0; i < markdown_page_block_count(markdown); i++)
         {
             const MarkdownBlock *block = markdown_page_block(markdown, i);
+            check_keys_width(markdown, i, problems);
             for (int k = 0; k < block->keys.length; k++)
             {
                 const char *key = block->keys.data[k];

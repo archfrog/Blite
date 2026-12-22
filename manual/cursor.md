@@ -15,14 +15,20 @@ the cursor are added too.
 | Home | Start of the line | Top of the window | Top of the buffer |
 | End | End of the line | End of the window | End of the buffer |
 
-## Pages, windows and buffers
-<!-- keys: PgUp PgDn C-Home C-End C-PgUp C-PgDn S-Home S-End M-Home M-End -->
+## Pages and the buffer
+<!-- keys: PgUp PgDn C-PgUp C-PgDn -->
 
 | Key | Moves to |
 | :-- | :-- |
 | PgUp, PgDn | The page above or below; PgDn goes on a page below the end of the file |
-| Ctrl+Home, Ctrl+End | The top or the bottom line of the window, in the same column |
 | Ctrl+PgUp, Ctrl+PgDn | The start or the end of the buffer |
+
+## The window
+<!-- keys: C-Home C-End S-Home S-End M-Home M-End -->
+
+| Key | Moves to |
+| :-- | :-- |
+| Ctrl+Home, Ctrl+End | The top or the bottom line of the window, in the same column |
 | Shift+Home, Shift+End | The left or the right side of the window (also Alt+Home and Alt+End) |
 
 ## Words
