@@ -17,3 +17,8 @@
 __pycache__/
 /tests/regex/cs/bin/
 /tests/regex/cs/obj/
+
+# private notes, never checked in
+/CLAUDE.local.md
+/RELEASE.md
+/WISHES.md

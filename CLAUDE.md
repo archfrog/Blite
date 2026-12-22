@@ -239,9 +239,8 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   polls; the files are also checked when the terminal reports the focus, after Alt+Z and before saving, as a watch can miss
   changes. Only those three may ask: a watched change can come while the user types, so it only shows a message for a modified
   buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto_reload = no` turn off all of it.
-- **SlickEdit is never named** in anything checked in (code, comments, docs, CHANGELOG, commit messages): its makers have fallen
-  on hard times, and Mikael doesn't want Blite seen as competing with it. Notes about where an idea came from belong in WISHES.md,
-  which is not checked in. Open-source projects (brief.el, GNU nano) may be credited; ask before naming another commercial editor.
+- **Other editors:** open-source projects (brief.el, GNU nano) may be credited; ask before naming a commercial editor in anything
+  checked in. Notes about where an idea came from belong in WISHES.md, which is not checked in.
 - **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
   and the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
   and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
@@ -306,10 +305,8 @@ must stay identical to .NET's (`tests/regex/run.sh .`).
    GitHub with the CHANGELOG section as its text (`tools/release_notes.sh`, which joins the wrapped lines).
 4. Mikael tries the archives of the draft, above all on Windows, and publishes it on GitHub's Releases page.
 5. After publishing: `tools/aur_update.sh x.y.z` sets the AUR package `blite-bin` (`tools/packaging/aur/PKGBUILD`, the static
-   release builds unchanged) to the release and writes its `.SRCINFO`; commit both. Then copy the two files to Mikael's clone of
-   the AUR repository, `~/Projects/blite-bin` (`ssh://aur@aur.archlinux.org/blite-bin.git`), and commit them there as
-   "Blite x.y.z". When Mikael asks, push both, and check that https://aur.archlinux.org/packages/blite-bin shows x.y.z-1 (the
-   AUR's search data can lag a few minutes behind).
+   release builds unchanged) to the release and writes its `.SRCINFO`; commit both. Then the AUR repository gets the two files
+   (how is in CLAUDE.local.md).
 
 Don't push, tag or publish without Mikael asking for it.
 
