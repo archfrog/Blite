@@ -244,7 +244,8 @@ print('run:', run(''))
 print('run:', run('pwd'))
 e.send('f10'); e.type('run echo start; sleep 30; echo never'); e.send('enter'); e.pump(0.5); e.send('\x03')
 e.wait_status('stopped'); print('run, Ctrl+C:', message(), e.line(1).rstrip())
-print('run, Latin-1:', run('printf "\\xe6\\xf8\\n"'), 'Latin-1' in e.status())
+# Octal escapes: /bin/sh can be dash (Debian, Ubuntu), whose printf has no \x.
+print('run, Latin-1:', run('printf "\\346\\370\\n"'), 'Latin-1' in e.status())
 e.send(alt('e')); e.type('sub/a.txt'); e.send('enter')
 print('run, reloaded:', run('echo changed > sub/a.txt')[0], e.line(1).rstrip())
 def buffers():

@@ -33,6 +33,6 @@ run: ('Exit status 0.', ['/tmp/t5/run', '', ''])
 run, Ctrl+C: The command was stopped. start
 run, Latin-1: ('Exit status 0.', ['æø', '', '']) True
 run, reloaded: Exit status 0, and there is no output. changed
-run, buffers: ['1)   a.txt                      /tmp/t5/run/sub/a.txt', '2)   (run: printf "\\xe6\\xf8\\n") (no file)']
+run, buffers: ['1)   a.txt                      /tmp/t5/run/sub/a.txt', '2)   (run: printf "\\346\\370\\n") (no file)']
 run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt               /tmp/t5/run/sub/a.txt', '3)   (run: echo again)   (no file)']
 run: exit without questions
