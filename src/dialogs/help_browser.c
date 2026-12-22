@@ -120,7 +120,7 @@ static int run_menu(HelpBrowser *self, const char *title, HelpMenu *menu, int se
 {
     menu->chosen = -1;
     menu->title = title;
-    popup_list_show_fitted(self->editor->popup, title, menu_items, selection, hint, menu_key, menu, NULL);
+    popup_list_show(self->editor->popup, title, menu_items, selection, hint, menu_key, menu, NULL);
     return menu->chosen;
 }
 

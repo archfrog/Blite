@@ -94,4 +94,6 @@ Esc: 'File:' None
 Enter: 'File: empty/' None
 Alt+R: None 'source/one.c'
 Alt+O: Enter new output file name: source/one.c None
+width: 20 ('File: ma', ['main.c', 'main.h', 'make.txt'])
+width: 37 ('File: wide/', ['../', 'a_rather_long_name_for_a_file.txt', 'b.txt'])
 ok completion

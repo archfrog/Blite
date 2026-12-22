@@ -166,11 +166,11 @@ one line 8                                    │two line 8
 one line 9                                    │two line 9
 one line 10                                   │two line 10
 one line 11                                   │two line 11
-one line 12 ╔══════════════════════════════ Buffer List ═══════════════════════════════╗
-one line 13 ║ 1)   one.c   /tmp/t3/one.c                                               ║
-one line 14 ║ 2)   two.c   /tmp/t3/two.c                                               ║
-one line 15 ║ 3)   new.txt /tmp/t3/new.txt                                             ║
-one line 16 ╚══════════════════════════════════════════════════════════════════════════╝
+one line 12                       ╔════════ Buffer List ═════════╗
+one line 13                       ║ 1)   one.c   /tmp/t3/one.c   ║
+one line 14                       ║ 2)   two.c   /tmp/t3/two.c   ║
+one line 15                       ║ 3)   new.txt /tmp/t3/new.txt ║
+one line 16                       ╚══════════════════════════════╝
 one line 17                                   │two line 17
 one line 18                                   │two line 18
 one line 19                                   │two line 19

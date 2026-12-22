@@ -237,6 +237,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   polls; the files are also checked when the terminal reports the focus, after Alt+Z and before saving, as a watch can miss
   changes. Only those three may ask: a watched change can come while the user types, so it only shows a message for a modified
   buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto_reload = no` turn off all of it.
+- **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
+  and the file navigator, the help's menus and Keys box) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
+  and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
+  taller than its text (at least 3 rows). A new popup must do the same, never take a fixed size.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
 - **Search and translate with a marked block** stay inside it; without a mark they use the whole buffer. They lock the block

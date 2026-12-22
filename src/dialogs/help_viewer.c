@@ -15,6 +15,8 @@
 
 /* The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen. */
 #define MAX_WIDTH 80
+/* The fewest rows of text the popup has, so that a short topic still looks like a page. */
+#define MIN_ROWS 3
 /* The pages Backspace can go back to; older ones are forgotten. */
 #define HISTORY_DEPTH 64
 
@@ -74,6 +76,7 @@ static void show_message(HelpViewer *self, const char *message)
     self->message = mem_strdup(message);
 }
 
+/* The popup at its largest: as wide as the screen allows, up to MAX_WIDTH, and as tall as the screen but for two rows. */
 static HelpFrame frame_of(const Screen *screen)
 {
     int screen_w = screen_width(screen);
@@ -86,6 +89,18 @@ static HelpFrame frame_of(const Screen *screen)
     frame.rows = frame.height - 2;
     frame.text_width = frame.width - 4;
     return frame;
+}
+
+/* Makes the popup no taller than the topic's `line_count` lines need (at least MIN_ROWS), centered again on the screen. */
+static void fit_height(HelpFrame *frame, int line_count, int screen_h)
+{
+    int rows = line_count > MIN_ROWS ? line_count : MIN_ROWS;
+    if (rows < frame->rows)
+    {
+        frame->rows = rows;
+        frame->height = rows + 2;
+        frame->y = (screen_h - 1 - frame->height) / 2;
+    }
 }
 
 static void lay_out(HelpViewer *self, int width)
@@ -305,8 +320,8 @@ static void show_keys(HelpViewer *self)
     }
     else
     {
-        popup_list_show_fitted(self->editor->popup, "Keys", key_lines, 0, "\xE2\x86\x91\xE2\x86\x93 scroll   Esc close",
-                               close_on_enter, &keys, NULL);
+        popup_list_show(self->editor->popup, "Keys", key_lines, 0, "\xE2\x86\x91\xE2\x86\x93 scroll   Esc close", close_on_enter,
+                        &keys, NULL);
     }
     strlist_free(&keys);
 }
@@ -329,6 +344,7 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
             break;
         }
         lay_out(self, frame.text_width);
+        fit_height(&frame, self->layout.line_count, screen_height(self->editor->screen));
         int last_top = self->layout.line_count - frame.rows;
         self->here.top = clamp(self->here.top, 0, last_top > 0 ? last_top : 0);
         draw(self, &frame);

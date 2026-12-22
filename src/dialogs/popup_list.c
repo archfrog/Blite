@@ -9,8 +9,8 @@
 #include "rendering/color_attributes.h"
 #include "rendering/editor_renderer.h"
 
-/* The usual width; wider lists (long routine declarations) get up to the screen width. */
-#define MAX_WIDTH 76
+/* The narrowest a list gets, frame included, so that a short one still looks like a list (Mikael's choice). */
+#define MIN_WIDTH 20
 
 PopupResponse popup_response(bool close, int selection)
 {
@@ -126,21 +126,18 @@ void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, 
     }
 }
 
-/* The width of a list: its widest item or its title, and with `fits` nothing more; else at least MAX_WIDTH. */
-static int width_of(const StringList *list, const char *title, bool fits, int screen_w)
+/* The width of a list, frame included: what its widest item and its title need, at least MIN_WIDTH and at most the screen's. */
+static int width_of(const StringList *list, const char *title, int screen_w)
 {
     int wanted = widest_item(list) + 4;
     int title_width = display_width_of_text(title) + 6;
     wanted = title_width > wanted ? title_width : wanted;
-    if (!fits && wanted < MAX_WIDTH)
-    {
-        wanted = MAX_WIDTH;
-    }
+    wanted = MIN_WIDTH > wanted ? MIN_WIDTH : wanted;
     return wanted < screen_w - 4 ? wanted : screen_w - 4;
 }
 
-static void show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint, PopupHandler handler,
-                 void *context, const PopupColoring *coloring, bool fits)
+void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
+                     PopupHandler handler, void *context, const PopupColoring *coloring)
 {
     Editor *editor = self->editor;
     Screen *screen = editor->screen;
@@ -160,7 +157,7 @@ static void show(PopupList *self, const char *title, PopupItems items, int selec
         editor_renderer_draw_all(editor->renderer);
         int screen_w = screen_width(screen);
         int screen_h = screen_height(screen);
-        int width = width_of(&list, self->title, fits, screen_w);
+        int width = width_of(&list, self->title, screen_w);
         int height = (list.length < screen_h - 6 ? list.length : screen_h - 6) + 2;
         if (height < 3 || width < 10)
         {
@@ -236,16 +233,4 @@ static void show(PopupList *self, const char *title, PopupItems items, int selec
     strlist_free(&list);
     free(self->title);
     self->title = NULL;
-}
-
-void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
-                     PopupHandler handler, void *context, const PopupColoring *coloring)
-{
-    show(self, title, items, selection, hint, handler, context, coloring, false);
-}
-
-void popup_list_show_fitted(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
-                            PopupHandler handler, void *context, const PopupColoring *coloring)
-{
-    show(self, title, items, selection, hint, handler, context, coloring, true);
 }

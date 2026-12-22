@@ -48,12 +48,10 @@ void popup_list_free(PopupList *self);
 /*
  * Shows the list until Esc or until the handler closes it. Navigation keys
  * move the selection; other keys go to the handler. `coloring` may be NULL.
+ * The list is as wide as its items and title need, at least 20 columns and at most the screen's width.
  */
 void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
                      PopupHandler handler, void *context, const PopupColoring *coloring);
-/* As popup_list_show, but only as wide as its items and title need (a menu), instead of at least 76 columns. */
-void popup_list_show_fitted(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
-                            PopupHandler handler, void *context, const PopupColoring *coloring);
 /* Changes the title of the list being shown; for its handler. */
 void popup_list_set_title(PopupList *self, const char *title);
 /* Fills a box with `fill` and draws a double frame around it in `frame`, with `title` in the middle of its top. */

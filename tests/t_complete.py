@@ -79,4 +79,11 @@ start('main.c'); e.send(alt('o'))
 for _ in range(10): e.send('bksp')
 e.type('source/'); e.send('tab', 'down', 'enter'); print('Alt+O:', status(), popup()); e.send('esc'); e.close()
 os.rmdir(d + '/empty')
+# A list is only as wide as its names and its title need, and at least 20 columns, as the help's menus.
+def width():
+    top = [r for r in e.screen.display if '╔' in r][0]; return top.index('╗') - top.index('╔') + 1
+os.makedirs(d + '/wide'); open(d + '/wide/a_rather_long_name_for_a_file.txt', 'w').write('x\n'); open(d + '/wide/b.txt', 'w').write('x\n')
+start(); e.send(alt('e')); e.type('ma'); e.send('tab'); print('width:', width(), popup())
+e.send('esc', 'esc', alt('e')); e.type('wide/'); e.send('tab'); print('width:', width(), popup()); e.send('esc', 'esc'); e.close()
+shutil.rmtree(d + '/wide')
 print('ok completion')
