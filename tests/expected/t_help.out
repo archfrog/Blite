@@ -1,0 +1,83 @@
+1 menu: 'Help Menu' 4 lines
+    Help on help
+    Quick reference
+    Key-specific help
+    Moving the cursor
+    status: ↑↓ choose   Enter open   Esc close
+1 M opens: 'Moving the cursor' 6 lines
+    Characters and lines
+    Pages, windows and buffers
+    Words
+    Brackets
+    Go to a line or a routine
+    Scrolling
+    status: ↑↓ choose   Enter show   Esc back to the help menu
+1 Esc in a page menu: 'Help Menu'
+1 Esc in the help menu: None 'int main(void)'
+2 first section: 'Characters and lines' 19 lines
+    The arrows move the cursor one character or one line. Up and Down keep
+    the column, and the cursor moves freely past the end of a line and into
+    the space a tab takes. This is BRIEF's virtual space: nothing changes
+    until you type there, and then the gap is filled with tabs and spaces
+    (spaces only with --no-use-tabs). In virtual space the cursor stops
+    blinking.
+    Down goes on below the end of the file. The lines there are empty until
+    you type, press Tab or paste there; then the lines up to the cursor are
+    added too.
+    Key   Once               Twice              Three times
+    ─────────────────────────────────────────────────────────────
+    Home  Start of the line  Top of the window  Top of the buffer
+    End   End of the line    End of the window  End of the buffer
+    status: ↑↓ PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close
+2 quick reference: 'Quick reference' ['Cursor movement', '', 'Key                              What it does']
+2 more below: True more above: False
+2 after PgDn PgDn: Alt+D                          Delete the line | above: True
+2 End: ['wrap [on|off|N]                      Typing reformats as reform does, in', 'this buffer, at the ruler or column', '70, or column N']
+2 Home: Cursor movement
+3 Keypad minus: 'Help Menu'
+3 section: 'Words'
+3 link selected: True | status: ↑↓ PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close
+3 followed: 'Editing' 19 lines
+    Key                            What it does
+    ────────────────────────────────────────────────────────────────────────
+    Alt+I                          Insert or overstrike
+    Enter                          Insert a new line (overstrike: go to the
+    next line)
+    Ctrl+Enter                     Open a new line after the current one
+    Backspace, Del                 Delete the previous or the current
+    character (Del: the block)
+    Alt+D                          Delete the line
+    Alt+K, Ctrl+K                  Delete to the end or to the start of the
+    line
+    Ctrl+Backspace, Alt+Backspace  Delete the previous or the next word
+    Alt+Q                          Insert the next key as it is
+    Alt+U, Keypad *                Undo (also cursor moves and marks)
+    Ctrl+U                         Redo
+    Ctrl+R                         Repeat the next command N times
+    status: ↑↓ PgUp PgDn scroll   Tab link   Enter follow   Bksp back   Esc close
+3 back: 'Words'
+3 back again: 'Moving the cursor'
+4 asks: Press the key you want help on, Esc to go back.
+4 Alt+Right: 'Brackets'
+4 keys: 'Keys' ['Alt+Left', 'Alt+Right']
+4 Alt+Q: The help doesn't describe Alt+Q. Press another key, or Esc to go back.
+4 Esc: 'Help Menu'
+4 Alt+H: 'Help on help'
+4 after the help: 'int main(void)' (1, 0)
+5 narrow: 'Brackets' 14 lines
+    On an opening bracket, (, [ or {,
+    Alt+Right goes to the one that
+    closes it, and on a closing bracket
+    Alt+Left goes back to the one that
+    opens it. Elsewhere they go to the
+    brackets of the pair the cursor is
+    in, such as the { and } of a block.
+    Brackets in strings ("...") and
+    character literals ('(') don't
+    count, those in comments do, and one
+    without a partner is passed over.
+    status: ↑↓ PgUp PgDn scroll   Tab link   Enter fol
+5 too small: The screen is too small f
+6 home page: ['Home page: https://github.com/archfrog/Blite']
+7 exit 1 | 84 problems | other than keys: []
+ok help

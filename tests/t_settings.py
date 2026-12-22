@@ -270,4 +270,4 @@ print('13 project:', colored([], 't.zz')[0][:100].strip()); os.remove(cfg)
 for option in '--help', '--version':
     r = subprocess.run([os.environ.get('BL_BIN', 'blite'), option], capture_output=True, text=True)
     print('14', option, r.returncode, r.stdout.splitlines()[-1])
-start(['--no-restore', 't.c']); e.send(alt('h'), 'end'); print('14 Alt+H:', [l.strip(' │║') for l in e.screen.display if 'Home page' in l]); e.close()
+start(['--no-restore', 't.c']); e.send(alt('h'), 'enter', 'end'); print('14 Alt+H:', [l.strip(' │║') for l in e.screen.display if 'Home page' in l]); e.close()

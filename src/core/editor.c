@@ -19,6 +19,7 @@
 #include "commands/search_commands.h"
 #include "commands/window_commands.h"
 #include "configuration/user_folder.h"
+#include "dialogs/help_browser.h"
 #include "dialogs/popup_list.h"
 #include "dialogs/prompter.h"
 #include "document_list.h"
@@ -143,6 +144,22 @@ static void set_cursor_colors(Editor *self)
     strlist_free(&colors);
 }
 
+/* Binds the keys of every command group. Without an editor (NULL), the commands get no object: only to list the keys. */
+static void bind_keys(Editor *self, Keymap *keymap)
+{
+    cursor_commands_register(self != NULL ? self->cursor : NULL, keymap);
+    editing_commands_register(self != NULL ? self->editing : NULL, keymap);
+    block_commands_register(self != NULL ? self->blocks : NULL, keymap);
+    search_commands_register(self != NULL ? self->search : NULL, keymap);
+    file_commands_register(self != NULL ? self->files : NULL, keymap);
+    window_commands_register(self != NULL ? self->window_commands : NULL, keymap);
+    macro_commands_register(self != NULL ? self->macros : NULL, keymap);
+    bookmark_commands_register(self != NULL ? self->bookmark_commands : NULL, keymap);
+    general_commands_register(self != NULL ? self->general : NULL, keymap);
+    extended_commands_register(self != NULL ? self->extended : NULL, keymap);
+    navigation_commands_register(self != NULL ? self->navigation : NULL, keymap);
+}
+
 Editor *editor_new(Terminal *terminal, EditorSettings *settings)
 {
     Editor *self = mem_zalloc(sizeof(Editor));
@@ -184,6 +201,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     self->renderer = editor_renderer_new(self);
     self->prompter = prompter_new(self);
     self->popup = popup_list_new(self);
+    self->help = help_browser_new(self);
     self->keymap = keymap_new();
     bookmark_table_init(&self->bookmarks);
     self->searcher = document_searcher_new();
@@ -203,18 +221,16 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     self->extended = extended_commands_new(self);
     self->navigation = navigation_commands_new(self);
 
-    cursor_commands_register(self->cursor, self->keymap);
-    editing_commands_register(self->editing, self->keymap);
-    block_commands_register(self->blocks, self->keymap);
-    search_commands_register(self->search, self->keymap);
-    file_commands_register(self->files, self->keymap);
-    window_commands_register(self->window_commands, self->keymap);
-    macro_commands_register(self->macros, self->keymap);
-    bookmark_commands_register(self->bookmark_commands, self->keymap);
-    general_commands_register(self->general, self->keymap);
-    extended_commands_register(self->extended, self->keymap);
-    navigation_commands_register(self->navigation, self->keymap);
+    bind_keys(self, self->keymap);
     return self;
+}
+
+void editor_key_names(StringList *names)
+{
+    Keymap *keymap = keymap_new();
+    bind_keys(NULL, keymap);
+    keymap_names(keymap, names);
+    keymap_free(keymap);
 }
 
 void editor_free(Editor *self)
@@ -242,6 +258,7 @@ void editor_free(Editor *self)
     syntax_library_free(library);
     document_searcher_free(self->searcher);
     keymap_free(self->keymap);
+    help_browser_free(self->help);
     popup_list_free(self->popup);
     prompter_free(self->prompter);
     editor_renderer_free(self->renderer);

@@ -9,7 +9,7 @@ HHH (1, 0)
 b'line one\r\n>    indented: \xe6\x97\xa5\xe6\x9c\xac\r\n>    nextthird\r\n  pasted\r\n    more\r\n'
 b'caf\xe9 latin1!\n'
  File: /tmp/t5/l1.txt  (1 lines, LF, Latin-1, syntax: default)  Latin-1  LF  RW  Line: 1  Char: 13
-     ║   End  / End End  / End End End       Line end / end of window / end of buffer        ║
+help: ['Help Menu']
 complete: File: u.txt
 exit True
 ruler: [('(', 'bcbcbc', '0000af'), ('v', '5fff5f', '0000d7'), ('o', '5fff5f', '0000af')] [(' ', 'bcbcbc', '0000d7')]

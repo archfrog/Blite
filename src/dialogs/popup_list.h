@@ -51,7 +51,13 @@ void popup_list_free(PopupList *self);
  */
 void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
                      PopupHandler handler, void *context, const PopupColoring *coloring);
+/* As popup_list_show, but only as wide as its items and title need (a menu), instead of at least 76 columns. */
+void popup_list_show_fitted(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
+                            PopupHandler handler, void *context, const PopupColoring *coloring);
 /* Changes the title of the list being shown; for its handler. */
 void popup_list_set_title(PopupList *self, const char *title);
+/* Fills a box with `fill` and draws a double frame around it in `frame`, with `title` in the middle of its top. */
+void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, const char *title, unsigned char fill,
+                           unsigned char frame);
 
 #endif

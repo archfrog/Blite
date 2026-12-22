@@ -30,7 +30,7 @@ e.send(alt('n')); e.send('end'); e.type('!'); e.send(alt('w'))
 print(repr(open(d+'/l1.txt','rb').read()))
 e.send(alt('f')); print(e.status())
 # help
-e.send(alt('h')); print(e.line(5)); e.send('esc')
+e.send(alt('h')); print('help:', [l.strip(' \u2550\u2554\u2557') for l in e.screen.display if 'Help Menu' in l]); e.send('esc')
 # file completion in Alt-E
 e.send(alt('e')); e.type('u'); e.send('tab'); print('complete:', e.status()); e.send('esc')
 e.send(alt('x')); print('exit', e.wait_exit())

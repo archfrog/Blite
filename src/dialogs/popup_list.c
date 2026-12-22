@@ -92,10 +92,9 @@ static void draw_items(Screen *screen, const StringList *list, int x, int y, int
     }
 }
 
-static void draw_frame(Screen *screen, int x, int y, int width, int height, const char *title, const PopupColoring *coloring)
+void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, const char *title, unsigned char fill,
+                           unsigned char frame)
 {
-    unsigned char fill = coloring != NULL ? coloring->background_attribute : COLOR_POPUP;
-    unsigned char frame = coloring != NULL ? coloring->frame_attribute : COLOR_POPUP;
     for (int row = 0; row < height; row++)
     {
         screen_fill(screen, x, y + row, width, ' ', fill);
@@ -127,8 +126,21 @@ static void draw_frame(Screen *screen, int x, int y, int width, int height, cons
     }
 }
 
-void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
-                     PopupHandler handler, void *context, const PopupColoring *coloring)
+/* The width of a list: its widest item or its title, and with `fits` nothing more; else at least MAX_WIDTH. */
+static int width_of(const StringList *list, const char *title, bool fits, int screen_w)
+{
+    int wanted = widest_item(list) + 4;
+    int title_width = display_width_of_text(title) + 6;
+    wanted = title_width > wanted ? title_width : wanted;
+    if (!fits && wanted < MAX_WIDTH)
+    {
+        wanted = MAX_WIDTH;
+    }
+    return wanted < screen_w - 4 ? wanted : screen_w - 4;
+}
+
+static void show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint, PopupHandler handler,
+                 void *context, const PopupColoring *coloring, bool fits)
 {
     Editor *editor = self->editor;
     Screen *screen = editor->screen;
@@ -148,12 +160,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         editor_renderer_draw_all(editor->renderer);
         int screen_w = screen_width(screen);
         int screen_h = screen_height(screen);
-        int wanted = widest_item(&list) + 4;
-        int width = screen_w - 4;
-        if ((wanted > MAX_WIDTH ? wanted : MAX_WIDTH) < width)
-        {
-            width = wanted > MAX_WIDTH ? wanted : MAX_WIDTH;
-        }
+        int width = width_of(&list, self->title, fits, screen_w);
         int height = (list.length < screen_h - 6 ? list.length : screen_h - 6) + 2;
         if (height < 3 || width < 10)
         {
@@ -170,7 +177,9 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         {
             top = selection - rows + 1;
         }
-        draw_frame(screen, x, y, width, height, self->title, coloring);
+        unsigned char fill = coloring != NULL ? coloring->background_attribute : COLOR_POPUP;
+        unsigned char frame = coloring != NULL ? coloring->frame_attribute : COLOR_POPUP;
+        popup_list_draw_frame(screen, x, y, width, height, self->title, fill, frame);
         draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
         screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
         screen_text(screen, 1, screen_h - 1, hint, COLOR_STATUS, screen_w - 2);
@@ -227,4 +236,16 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
     strlist_free(&list);
     free(self->title);
     self->title = NULL;
+}
+
+void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
+                     PopupHandler handler, void *context, const PopupColoring *coloring)
+{
+    show(self, title, items, selection, hint, handler, context, coloring, false);
+}
+
+void popup_list_show_fitted(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
+                            PopupHandler handler, void *context, const PopupColoring *coloring)
+{
+    show(self, title, items, selection, hint, handler, context, coloring, true);
 }

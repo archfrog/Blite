@@ -4,6 +4,8 @@
 #include <string.h>
 
 #include "characters/unicode.h"
+#include "foundation/memory.h"
+#include "foundation/string_builder.h"
 #include "foundation/rune.h"
 #include "foundation/utf8.h"
 
@@ -56,4 +58,61 @@ const char *key_names_name_of(const InputEvent *event, char *buffer, int size)
     }
     snprintf(buffer, (size_t)size, "%s", name);
     return buffer;
+}
+
+typedef struct KeyWord
+{
+    const char *name;
+    const char *display;
+} KeyWord;
+
+static const KeyWord key_words[] =
+{
+    { "Bksp", "Backspace" },
+    { "Pad+", "Keypad +" },
+    { "Pad-", "Keypad \xE2\x88\x92" }, /* the minus sign that the keypad shows */
+    { "Pad*", "Keypad *" },
+    { "-", "Minus" },
+};
+
+char *key_names_display_name(const char *name)
+{
+    static const KeyWord prefixes[] = { { "C-", "Ctrl+" }, { "M-", "Alt+" }, { "S-", "Shift+" } };
+    StringBuilder display;
+    sb_init(&display);
+    bool is_prefix = true;
+    while (is_prefix)
+    {
+        is_prefix = false;
+        for (size_t i = 0; i < sizeof(prefixes) / sizeof(prefixes[0]); i++)
+        {
+            if (strncmp(name, prefixes[i].name, 2) == 0 && name[2] != '\0')
+            {
+                sb_append(&display, prefixes[i].display);
+                name += 2;
+                is_prefix = true;
+            }
+        }
+    }
+    const char *word = NULL;
+    for (size_t i = 0; i < sizeof(key_words) / sizeof(key_words[0]) && word == NULL; i++)
+    {
+        if (strcmp(name, key_words[i].name) == 0)
+        {
+            word = key_words[i].display;
+        }
+    }
+    if (word != NULL)
+    {
+        sb_append(&display, word);
+    }
+    else if (name[0] >= 'a' && name[0] <= 'z' && name[1] == '\0')
+    {
+        sb_append_char(&display, (char)(name[0] - 'a' + 'A'));
+    }
+    else
+    {
+        sb_append(&display, name);
+    }
+    return sb_take(&display);
 }

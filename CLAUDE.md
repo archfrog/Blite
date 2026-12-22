@@ -36,8 +36,9 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
     tests/regex/run.sh . # regex engine against .NET's results (161,000 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
     make windows-tests   # Windows test programs in dist/tests/ (zig; CI runs them on Windows)
-    make generate        # after changing a .nanorc file (CI checks it)
+    make generate        # after changing a .nanorc file or manual/ (CI checks it)
     ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
+    ./blite --check-manual   # links, Markdown the help can't show, and keys no section names
 
 **Before calling any change done**, run at least `make` (zero warnings), `make test` and `make style`. For changes to the regex
 engine, syntax loading or `posix_regex.c`, also run `tests/regex/run.sh .` and `./blite --check-syntax`. CI
@@ -67,7 +68,7 @@ repository's `.venv` (never a global folder, never plain pip):
     uv venv && uv pip install pyte
     source .venv/bin/activate
 
-- `tests/run_suites.sh [blite]` runs the twenty-nine `t_*` suites listed at its top, all at the same time, and diffs their output
+- `tests/run_suites.sh [blite]` runs the thirty `t_*` suites listed at its top, all at the same time, and diffs their output
   against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
@@ -139,12 +140,13 @@ These are Mikael's rules; follow them exactly.
   version).
 - `src/highlighting/builtin_syntaxes.c` and `LICENSE-SYNTAXES.md`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
   and `tools/syntaxes_intro.md` (`make generate`). Edit the `.nanorc`, then regenerate.
+- `src/help/manual_files.c`, from `manual/*.md` (`make generate`, `tools/gen_manual.py`).
 
 `make generate` is deliberately not an automatic dependency: git doesn't keep file times, so a fresh clone must build without
 Python.
 
 Adding or changing a command or key: see `.claude/rules/commands.md` (loads when you work in `src/commands/`). Always update the
-Alt+H help text and README.md with it.
+manual (`manual/`, which is the Alt+H help) and README.md with it.
 
 ## Decisions already made (don't undo without asking)
 
@@ -179,9 +181,15 @@ Alt+H help text and README.md with it.
   copying and cutting write it, and Ins looks first whether another program has changed it. Windows API; `wl-copy`/`wl-paste` or
   `xclip`, with a time limit; else OSC 52, only for copying. **Never let a test or a trial run reach the user's real clipboard:**
   `tests/harness.py` removes `WAYLAND_DISPLAY` and `DISPLAY`; do the same for Wine.
+- **The help is the manual** (`manual/`, GitHub Markdown, embedded by `make generate`; read by `src/help/`, shown by
+  `dialogs/help_browser.c` and `help_viewer.c`). Alt+H works as BRIEF's help did, in popups (Mikael's choice over a read-only
+  buffer, to stay true to BRIEF): a Help Menu of the pages that `manual/README.md` lists, with "Key-specific help" third; a menu of
+  the chosen page's `##` sections; then the section, with links (Tab, Enter, Backspace), Keypad minus back to the menu and Alt+H
+  for its keys. A page without `##` sections opens at once. Only the Markdown that `markdown_page.h` lists is shown as such;
+  `--check-manual` reports the rest, links that lead nowhere, and keys that no `<!-- keys: -->` comment names.
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
-  only goes there (and in the help text and README.md).
+  only goes there (and in the manual and README.md).
 - **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never in
   diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
   removing it changes lines the user never touched; and nothing in between, such as only changed lines (Mikael's choice).

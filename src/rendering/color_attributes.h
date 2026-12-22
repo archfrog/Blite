@@ -23,7 +23,10 @@ enum
     COLOR_RULER = 12,
     COLOR_TAB = 13,
     COLOR_CURRENT_LINE = 14, /* Only its 256-color background is used. */
-    COLOR_ATTRIBUTE_COUNT = 15,
+    COLOR_HELP_HEADING = 15, /* The help's headings and strong text, on the popup's background. */
+    COLOR_HELP_CODE = 16,
+    COLOR_HELP_LINK = 17,
+    COLOR_ATTRIBUTE_COUNT = 18,
 };
 
 #endif

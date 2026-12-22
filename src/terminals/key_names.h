@@ -11,5 +11,7 @@
 const char *key_names_name_of(const InputEvent *event, char *buffer, int size);
 /* The name of a key code ("Enter", "Bksp", "F1"...). */
 const char *key_names_of_code(KeyCode key);
+/* A keymap name as the help writes it: "Alt+Left" for "M-Left", "Ctrl+Minus" for "C--", "Keypad +" for "Pad+"; malloc'd. */
+char *key_names_display_name(const char *name);
 
 #endif

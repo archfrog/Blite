@@ -33,6 +33,7 @@ const char *const command_line_usage =
     "  --autosave N           after N seconds without a key, keep the changes of\n"
     "                         modified buffers in recovery files (default 30;\n"
     "                         off: never)\n"
+    "  --check-manual         report what is wrong with the built-in manual\n"
     "  --check-syntax         report syntax-file patterns that cannot be used\n"
     "  --colors N             16 or 256 colors (default: from TERM; 256 on Windows)\n"
     "  --ruler N              show a vertical ruler at column N (off: none)\n"
@@ -271,6 +272,11 @@ static bool parse_argument(CommandLine *self, const char *argument)
     {
         self->action = START_SHOW_VERSION;
         return false;
+    }
+    if (strcmp(argument, "--check-manual") == 0)
+    {
+        self->action = START_CHECK_MANUAL;
+        return true;
     }
     if (strcmp(argument, "--check-syntax") == 0)
     {

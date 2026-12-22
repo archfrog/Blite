@@ -10,6 +10,7 @@
 #include "configuration/user_folder.h"
 #include "core/editor.h"
 #include "foundation/string_list.h"
+#include "help/manual.h"
 #include "highlighting/syntax_library.h"
 #include "platform/arguments.h"
 #include "platform/file_system.h"
@@ -76,6 +77,29 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
     return 0;
 }
 
+/* --check-manual: prints what is wrong with the built-in manual; returns 1 if anything is, else 0. */
+static int check_manual(void)
+{
+    Manual *manual = manual_new();
+    StringList problems;
+    strlist_init(&problems);
+    manual_check(manual, &problems);
+    StringList keys;
+    strlist_init(&keys);
+    editor_key_names(&keys);
+    manual_check_keys(manual, &keys, &problems);
+    for (int i = 0; i < problems.length; i++)
+    {
+        print_line(stdout, problems.data[i]);
+    }
+    printf("%d problem%s\n", problems.length, problems.length == 1 ? "" : "s");
+    int result = problems.length == 0 ? 0 : 1;
+    strlist_free(&keys);
+    strlist_free(&problems);
+    manual_free(manual);
+    return result;
+}
+
 int main(int argc, char **argv)
 {
     StringList arguments;
@@ -127,6 +151,9 @@ int main(int argc, char **argv)
             syntax_library_free(library);
             break;
         }
+        case START_CHECK_MANUAL:
+            result = check_manual();
+            break;
         case START_REPORT_ERROR:
             fprintf(stderr, "blite: %s\n", command_line.error_message);
             result = 2;

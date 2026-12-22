@@ -145,7 +145,7 @@ Only the options you are likely to type often have a short form. A value can fol
 
 Options can also be placed in the `BLITE_FLAGS` environment variable (`BFLAGS` before Blite 2.0), and settings in your global
 `blite.cfg` and a project's `.blite.cfg` (see [Configuration files](#configuration-files)).  Press **Alt+H** in the editor for the
-key summary.
+help, which is also the [manual](manual/README.md).
 
 * **Linux:** any xterm-compatible terminal (GNOME Terminal, Konsole, xterm, kitty, Alacritty, Windows Terminal over ssh, the Linux
   console…). Alt must send ESC (the default almost everywhere; in xterm set `metaSendsEscape`).
@@ -353,7 +353,7 @@ files.
     make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
     make expected    # record the tests' new expected output after an intended change
     make style       # every if/else/loop body on its own lines, in braces
-    make generate    # after changing a .nanorc file: embeds them in the source code
+    make generate    # after changing a .nanorc file or manual/: embeds them in the source code
 
 `tests/README.md` describes the tests, including a check of the regex engine against 161,000 results from .NET's regex engine.
 GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release
@@ -436,7 +436,8 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `searching/` | `brief_pattern_translator`, `compiled_pattern`, `document_searcher`, `replacement_builder` |
 | `regex/` | The regular-expression engine: `regex_parser` (pattern to tree), `regex_program` (tree to instructions), `regex` (backtracking matcher with a step limit), `char_set` |
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `syntax_title`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
-| `dialogs/` | `prompter`, `popup_list`, `completion_list`, `completion_popup`, `file_name_completer`, `help_text` |
+| `dialogs/` | `prompter`, `popup_list`, `completion_list`, `completion_popup`, `file_name_completer`, `help_browser` (Alt+H), `help_viewer` |
+| `help/` | The manual as the help shows it: `manual` (the pages of `manual/`, embedded in `manual_files.c` by `tools/gen_manual.py`), `markdown_page` and `markdown_inline` (GitHub Markdown), `styled_text`, `help_layout` (lines at a width) |
 | `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
 | `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark`, `recovery_store` (recovery files) and `recovered_text` |
 | `input/` | `input_queue`, `keystroke_recorder` |

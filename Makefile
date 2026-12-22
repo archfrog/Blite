@@ -9,7 +9,7 @@
 #   make test         run the regression tests against ./blite (needs Python 3 and pyte)
 #   make expected     record the tests' expected output after an intended change
 #   make style        check the brace style of the C source
-#   make generate     regenerate builtin_syntaxes.c after changing a .nanorc file
+#   make generate     regenerate builtin_syntaxes.c after changing a .nanorc file, and manual_files.c after changing manual/
 #   make unicode      regenerate the Unicode tables from your Python's Unicode version
 #   make clean
 
@@ -86,6 +86,7 @@ style:
 
 generate:
 	python3 tools/gen_builtin.py
+	python3 tools/gen_manual.py
 
 unicode:
 	python3 tools/gen_unicode.py > src/characters/unicode_tables.c

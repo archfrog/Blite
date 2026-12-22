@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include "foundation/string_list.h"
+
 /* A command: a function and the object it works on (a C delegate). */
 typedef void (*CommandFunction)(void *context);
 
@@ -20,6 +22,8 @@ void keymap_free(Keymap *self);
 void keymap_bind(Keymap *self, const char *key_name, CommandFunction function, void *context);
 /* Finds the command for a key; returns false if the key is not bound. */
 bool keymap_find(const Keymap *self, const char *key_name, Command *command);
+/* Adds the names of the bound keys to `names`, sorted. */
+void keymap_names(const Keymap *self, StringList *names);
 bool command_equals(Command a, Command b);
 
 #endif

@@ -58,3 +58,9 @@ bool command_equals(Command a, Command b)
 {
     return a.function == b.function && a.context == b.context;
 }
+
+void keymap_names(const Keymap *self, StringList *names)
+{
+    strmap_keys(self->bindings, names);
+    strlist_sort(names, strlist_compare_ordinal);
+}

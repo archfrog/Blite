@@ -35,6 +35,7 @@ struct DocumentList;
 struct EditorRenderer;
 struct Prompter;
 struct PopupList;
+struct HelpBrowser;
 struct Session;
 struct CursorCommands;
 struct EditingCommands;
@@ -68,6 +69,7 @@ typedef struct Editor
     struct EditorRenderer *renderer;
     struct Prompter *prompter;
     struct PopupList *popup;
+    struct HelpBrowser *help;
     Keymap *keymap;
     BookmarkTable bookmarks;
     DocumentSearcher *searcher;
@@ -108,6 +110,8 @@ typedef struct Editor
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);
 void editor_free(Editor *self);
+/* Adds the names of all bound keys ("M-Left", "F5"), sorted, to `names`; for --check-manual. */
+void editor_key_names(StringList *names);
 /*
  * Restores the session's buffers, windows and bookmarks, then opens the command line's files, the first of which is shown in the
  * current window, and then the global file's [startup] files. The session comes from `project` (NULL: no project file). The

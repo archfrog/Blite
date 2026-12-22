@@ -6,8 +6,7 @@
 
 #include "command_group.h"
 #include "core/document_list.h"
-#include "dialogs/help_text.h"
-#include "dialogs/popup_list.h"
+#include "dialogs/help_browser.h"
 #include "file_reloader.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
@@ -55,36 +54,10 @@ void general_commands_register(GeneralCommands *self, Keymap *keymap)
     keymap_bind(keymap, "M-F10", compile_buffer, self);
 }
 
-static void help_lines(void *context, StringList *items)
-{
-    (void)context;
-    for (int i = 0; help_text[i] != NULL; i++)
-    {
-        const char *start = help_text[i];
-        while (*start != '\0')
-        {
-            size_t length = strcspn(start, "\n");
-            strlist_add_owned(items, mem_strndup(start, length));
-            start += length;
-            if (*start == '\n')
-            {
-                start++;
-            }
-        }
-    }
-}
-
-static PopupResponse close_on_enter(void *context, const InputEvent *input, int selection)
-{
-    (void)context;
-    return popup_response(input->key == KEY_ENTER, selection);
-}
-
 void general_help(void *context)
 {
     GeneralCommands *self = context;
-    popup_list_show(self->editor->popup, "Help \xE2\x80\x94 BRIEF keys", help_lines, 0,
-                    "\xE2\x86\x91\xE2\x86\x93 PgUp PgDn scroll   Esc close", close_on_enter, self, NULL);
+    help_browser_show(self->editor->help);
 }
 
 void general_show_version(void *context)

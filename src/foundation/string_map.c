@@ -110,3 +110,14 @@ int strmap_count(const StringMap *self)
 {
     return self->count;
 }
+
+void strmap_keys(const StringMap *self, StringList *keys)
+{
+    for (int i = 0; i < self->capacity; i++)
+    {
+        if (self->entries[i].key != NULL)
+        {
+            strlist_add(keys, self->entries[i].key);
+        }
+    }
+}

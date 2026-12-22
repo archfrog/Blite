@@ -81,6 +81,9 @@ static const UiColor brief_colors[] =
     { 250, 20, false, "0;37;40" },   /* Ruler */
     { 67, 19, false, "0;36;44" },    /* Tab */
     { 250, 20, false, "0;37;44" },   /* CurrentLine */
+    { 124, 252, true, "0;1;31;47" }, /* HelpHeading */
+    { 22, 252, false, "0;32;47" },   /* HelpCode */
+    { 19, 252, false, "0;34;47" },   /* HelpLink */
 };
 
 static const UiColor dark_colors[] =
@@ -100,6 +103,9 @@ static const UiColor dark_colors[] =
     { 250, 236, false, "0;37;44" },
     { 240, 16, false, "0;90;40" },
     { 250, 234, false, "0;37;40" },
+    { 231, 237, true, "0;1;31;47" },
+    { 150, 237, false, "0;32;47" },
+    { 117, 237, false, "0;34;47" },
 };
 
 static const UiColor light_colors[] =
@@ -119,6 +125,9 @@ static const UiColor light_colors[] =
     { 235, 254, false, "0;30;46" },
     { 246, 231, false, "0;90;47" },
     { 235, 255, false, "0;30;47" },
+    { 124, 254, true, "0;1;31;46" },
+    { 22, 254, false, "0;35;46" },
+    { 19, 254, false, "0;34;46" },
 };
 
 static const UiColor mono_colors[] =
@@ -138,6 +147,9 @@ static const UiColor mono_colors[] =
     { -1, -1, false, "0;7" },
     { -1, -1, false, "0;2" },
     { -1, -1, false, "0" },
+    { -1, -1, false, "0;1;7" },
+    { -1, -1, false, "0;7" },
+    { -1, -1, false, "0;4;7" },
 };
 
 const Theme theme_brief =
