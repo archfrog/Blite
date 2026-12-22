@@ -43,7 +43,7 @@ Installed-Size: $size
 Suggests: wl-clipboard | xclip
 Section: editors
 Priority: optional
-Homepage: https://github.com/archfrog/Blite
+Homepage: https://brief-editor.org
 Description: console text editor with the keys of BRIEF
  Blite is a small console text editor that uses the keymap and behavior of
  BRIEF 3.1, the DOS programmer's editor. It has multiple buffers, tiled

@@ -21,4 +21,6 @@ On a page of help:
 
 The help is also a manual: these pages are the files of the `manual` folder in Blite's repository, and GitHub shows them there.
 
-Home page: <https://github.com/archfrog/Blite>
+Home page: <https://brief-editor.org>
+
+Source code, new versions and problems: <https://github.com/archfrog/Blite>

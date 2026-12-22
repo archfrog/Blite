@@ -23,6 +23,8 @@
   Go to routine (Ctrl+G), and the lists of Tab at the questions, such as Alt+E's file navigator. They were at least 76 columns
   wide. A help page is no taller than its text, and Go to routine's line numbers are only as wide as the largest one.
 - In the buffer list, Alt+D deletes a buffer as D does, for a finger still on Alt; Alt+E and Alt+W already worked.
+- The home page is now <https://brief-editor.org> (in `--help`, `--version`, the help and the packages); the source code stays on
+  GitHub.
 - Windows: Ctrl+C in the Alt+Z shell no longer stops Blite (it wrote recovery files and exited); it is for the shell's program.
 - A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite
   stop for seconds at every key.

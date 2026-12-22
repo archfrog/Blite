@@ -65,7 +65,7 @@ const char *const command_line_usage =
     "Options can also be given in the BLITE_FLAGS environment variable, and\n"
     "settings in ~/.config/blite/blite.cfg and the project file .blite.cfg,\n"
     "each overriding the one before; the command line wins over all of them.\n"
-    "Press Alt+H inside the editor for the key summary.\n"
+    "Press Alt+H inside the editor for the help.\n"
     "\n"
     "Home page: " EDITOR_HOME_PAGE;
 

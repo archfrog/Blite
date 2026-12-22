@@ -4,7 +4,7 @@
 /* manual/README.md */
 static const struct
 {
-    char part0[710];
+    char part0[764];
 } text0 =
 {
     "# The Blite manual\n"
@@ -26,7 +26,7 @@ static const struct
     "- [The screen](screen.md)\n"
     "- [Settings and sessions](settings.md)\n"
     "\n"
-    "The home page is <https://github.com/archfrog/Blite>.\n",
+    "The home page is <https://brief-editor.org>, and the source code is on <https://github.com/archfrog/Blite>.\n",
 };
 
 /* manual/blocks.md */
@@ -517,7 +517,7 @@ static const struct
 /* manual/help.md */
 static const struct
 {
-    char part0[830];
+    char part0[898];
 } text7 =
 {
     "# Help on help\n"
@@ -543,7 +543,9 @@ static const struct
     "\n"
     "The help is also a manual: these pages are the files of the `manual` folder in Blite's repository, and GitHub shows them there.\n"
     "\n"
-    "Home page: <https://github.com/archfrog/Blite>\n",
+    "Home page: <https://brief-editor.org>\n"
+    "\n"
+    "Source code, new versions and problems: <https://github.com/archfrog/Blite>\n",
 };
 
 /* manual/keys.md */

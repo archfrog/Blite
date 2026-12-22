@@ -55,7 +55,8 @@ Blite also has features of its own:
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
 700 KB, including the manual and the syntax coloring for all its languages.
 
-The home page of Blite is <https://github.com/archfrog/Blite>, where you also find new versions and can report problems.
+The home page of Blite is <https://brief-editor.org>. The source code, new versions and the place to report problems are on GitHub,
+<https://github.com/archfrog/Blite>.
 
 ## Installation
 

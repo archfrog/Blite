@@ -77,7 +77,7 @@ e.send(alt('h'), 'enter'); print('5 too small:', e.status().strip()); e.close()
 
 # 6. The home page is in "Help on help".
 start()
-e.send(alt('h'), 'enter', 'end'); print('6 home page:', [l for l in inside() if 'github' in l]); e.close()
+e.send(alt('h'), 'enter', 'end'); print('6 home page:', [l for l in inside() if 'Home page' in l or 'github' in l]); e.close()
 
 # 7. --check-manual: every key is described and nothing else is wrong, so the exit status is 0.
 r = subprocess.run([BLITE, '--check-manual'], capture_output=True, text=True)

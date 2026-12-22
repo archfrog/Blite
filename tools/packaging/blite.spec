@@ -10,7 +10,7 @@ Version:        %{blite_version}
 Release:        1
 Summary:        Console text editor with the keys of BRIEF
 License:        GPL-3.0-or-later
-URL:            https://github.com/archfrog/Blite
+URL:            https://brief-editor.org
 AutoReqProv:    no
 Suggests:       wl-clipboard
 Suggests:       xclip

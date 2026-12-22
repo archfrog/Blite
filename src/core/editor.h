@@ -26,7 +26,7 @@
 #include "tiling/window_manager.h"
 
 #define EDITOR_VERSION "2.1.0"
-#define EDITOR_HOME_PAGE "https://github.com/archfrog/Blite"
+#define EDITOR_HOME_PAGE "https://brief-editor.org"
 /* The command name recorded for typed characters. */
 #define SELF_INSERT_COMMAND "self"
 #define COMMAND_NAME_SIZE 48

@@ -17,4 +17,4 @@ This manual is also its help: Alt+H shows these pages in Blite, and the menu the
 - [The screen](screen.md)
 - [Settings and sessions](settings.md)
 
-The home page is <https://github.com/archfrog/Blite>.
+The home page is <https://brief-editor.org>, and the source code is on <https://github.com/archfrog/Blite>.
