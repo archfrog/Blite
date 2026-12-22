@@ -53,7 +53,7 @@ Blite also has features of its own:
 * Wildcards in file names, such as `src/**/*.c`
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
-600 KB, syntax coloring for all its languages included.
+700 KB, including the manual and the syntax coloring for all its languages.
 
 The home page of Blite is <https://github.com/archfrog/Blite>, where you also find new versions and can report problems.
 
