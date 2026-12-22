@@ -5,11 +5,10 @@
   column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in
   Markdown alone.
 - The help (Alt+H) is new and works as BRIEF's did: a menu of topics, a menu of each topic's sections, and pages that scroll,
-  with links to follow (Tab, Enter, Backspace) and Keypad minus back to the menu. The bottom of a page's frame lists the keys
-  it describes.
-  "Key-specific help" asks for a key and shows what it does. The pages are the files of the new `manual` folder, in Markdown, so
-  that they are also the manual on GitHub: thirteen pages, from the quick reference (the old Alt+H list) and every key to the
-  settings and sessions. `--check-manual` reports links that lead nowhere and keys the manual doesn't describe.
+  with links to follow (Tab, Enter, Backspace) and Keypad minus back to the menu. The bottom of a page's frame lists the keys it
+  describes. "Key-specific help" asks for a key and shows what it does. The pages are the files of the new `manual` folder, in
+  Markdown, so that they are also the manual on GitHub: thirteen pages, from the quick reference (the old Alt+H list) and every
+  key to the settings and sessions. `--check-manual` reports links that lead nowhere and keys the manual doesn't describe.
 - README.md is short now: what Blite is, installing it, and where the manual is. What it said about using Blite is in the
   manual, and building, the tests, the source map and Blite's story are in the new CONTRIBUTING.md.
 - Alt+Right and Alt+Left go to the matching bracket, `(`, `[` or `{`, or to the brackets of the pair the cursor is in, as in
