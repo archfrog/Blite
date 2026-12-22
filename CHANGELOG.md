@@ -7,8 +7,8 @@
 - The help (Alt+H) is new and works as BRIEF's did: a menu of topics, a menu of each topic's sections, and pages that scroll,
   with links to follow (Tab, Enter, Backspace), Keypad minus back to the menu, and Alt+H for the keys a page describes.
   "Key-specific help" asks for a key and shows what it does. The pages are the files of the new `manual` folder, in Markdown, so
-  that they are also the manual on GitHub. The first pages are the quick reference (the old Alt+H list) and moving the cursor;
-  the others follow before 2.2.0. `--check-manual` reports links that lead nowhere and keys the manual doesn't describe.
+  that they are also the manual on GitHub: thirteen pages, from the quick reference (the old Alt+H list) and every key to the
+  settings and sessions. `--check-manual` reports links that lead nowhere and keys the manual doesn't describe.
 - Alt+Right and Alt+Left go to the matching bracket, `(`, `[` or `{`, or to the brackets of the pair the cursor is in, as in
   brief.el. Brackets in strings and character literals don't count. Alt+arrows no longer change windows (F1+arrow and Shift+arrow
   still do), and Alt+Up and Alt+Down do nothing for now.

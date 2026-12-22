@@ -1,0 +1,67 @@
+# Files on disk
+
+## Unicode and line endings
+
+Files are read as UTF-8, including combining marks, and double-width CJK and emoji are laid out correctly. A file that is not valid
+UTF-8 is read as Latin-1 and written back byte for byte. Line endings (LF, CRLF or CR), a UTF-8 BOM and a missing final newline are
+all kept. A file is read as CR only if it has no LF at all.
+
+The status line shows the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings. F10 `line_ending lf`, `line_ending
+crlf` or `line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).
+
+## Saving
+
+Saving never leaves half a file. Blite writes the text to a new file in the same folder, flushes it to the disk, and then puts it
+in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The
+file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.
+
+A file with several names (hard links), or in a folder where Blite may not create files, is written in place instead, as most
+editors do then. On a network share, Windows may not tell Blite that a file has several names: only the name you save then gets the
+new text, and the others keep the old one.
+
+## Trailing spaces and empty lines
+
+Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With
+`--strip-trailing` or `strip_trailing = yes` (F10 `strip_trailing on|off` while Blite runs), saving removes them, except in
+Markdown files, where two trailing spaces are a line break, and diff or patch files, where an unchanged empty line is a single
+space.
+
+Saving also removes empty lines at the end of the file, except in diff and patch files. The last line keeps its line ending, and
+lines with only spaces and tabs count as empty if `strip_trailing` is on too. This is on by default: `--no-strip-empty-lines`,
+`strip_empty_lines = no` or F10 `strip_empty_lines off` turns it off.
+
+Undo (Alt+U) brings both back into the buffer.
+
+## Read-only buffers
+
+Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still
+move, search, mark and copy, and write a marked block to a file.
+
+`--readonly` (`-r`) opens the files named on the command line read-only, and a file you may not write opens read-only by itself.
+F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified buffer must be saved first.
+
+## Files changed by other programs
+
+When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A buffer
+you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to
+Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its
+buffer keeps the text.
+
+`--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network
+drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the
+terminal reports that.
+
+## Recovery files
+
+When Blite is stopped from outside with changes that are not saved, it keeps them in recovery files: when its terminal window is
+closed, an ssh connection drops, the system shuts down, or its console window is closed on Windows. It also writes them after 30
+seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave did; `--autosave N` (or `autosave = N`) sets
+another time, and `off` turns it off. The file itself is never touched: you still save it yourself.
+
+When Blite opens a file that has one, left by a Blite that is no longer running, it asks:
+`TEST.md has unsaved changes from 2026-12-21 00:31. Restore them [ynd]?` y puts the changes into the buffer (Alt+U takes them out
+again), n asks again next time, and d deletes them. Text of buffers without a file is offered when Blite starts.
+
+A recovery file is deleted when its buffer is saved, when you delete the buffer, and when you exit Blite yourself, also if you
+chose not to save. The files are kept in a private folder: `~/.local/state/blite/recovery` on Linux
+(`$XDG_STATE_HOME/blite/recovery` if that is set), `%LOCALAPPDATA%\Blite\recovery` on Windows.

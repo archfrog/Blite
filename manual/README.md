@@ -6,5 +6,15 @@ This manual is also its help: Alt+H shows these pages in Blite, and the menu the
 - [Help on help](help.md)
 - [Quick reference](keys.md)
 - [Moving the cursor](cursor.md)
+- [Editing](editing.md)
+- [Blocks and the scrap](blocks.md)
+- [Search and translate](search.md)
+- [Buffers and files](buffers.md)
+- [Windows](windows.md)
+- [Commands (F10)](commands.md)
+- [Other keys](other.md)
+- [Files on disk](files.md)
+- [The screen](screen.md)
+- [Settings and sessions](settings.md)
 
 The home page is <https://github.com/archfrog/Blite>.

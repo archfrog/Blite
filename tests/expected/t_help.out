@@ -1,8 +1,18 @@
-1 menu: 'Help Menu' 4 lines
+1 menu: 'Help Menu' 14 lines
     Help on help
     Quick reference
     Key-specific help
     Moving the cursor
+    Editing
+    Blocks and the scrap
+    Search and translate
+    Buffers and files
+    Windows
+    Commands (F10)
+    Other keys
+    Files on disk
+    The screen
+    Settings and sessions
     status: ↑↓ choose   Enter open   Esc close
 1 M opens: 'Moving the cursor' 6 lines
     Characters and lines
@@ -60,7 +70,7 @@
 4 asks: Press the key you want help on, Esc to go back.
 4 Alt+Right: 'Brackets'
 4 keys: 'Keys' ['Alt+Left', 'Alt+Right']
-4 Alt+Q: The help doesn't describe Alt+Q. Press another key, or Esc to go back.
+4 Alt+Up: The help doesn't describe Alt+Up. Press another key, or Esc to go back.
 4 Esc: 'Help Menu'
 4 Alt+H: 'Help on help'
 4 after the help: 'int main(void)' (1, 0)
@@ -79,5 +89,5 @@
     status: ↑↓ PgUp PgDn scroll   Tab link   Enter fol
 5 too small: The screen is too small f
 6 home page: ['Home page: https://github.com/archfrog/Blite']
-7 exit 1 | 84 problems | other than keys: []
+7 exit 0 | 0 problems | other than keys: []
 ok help

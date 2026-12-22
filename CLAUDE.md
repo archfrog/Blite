@@ -4,6 +4,13 @@ This file is for Claude (and other coding agents) working in this repository. It
 conventions the code follows, and the decisions already made, so that a new session doesn't have to rediscover them. Read it fully
 before changing anything.
 
+## Directions to the agent
+Please always adhere to these wishes by Mikael:
+
+* Always code as a software developer making production-ready code.
+* Always code in OOP with one class in each `.c`/`.h` pair of files.
+* Always ask if you are in doubt about something: You help Mikael **a lot** and he is more than willing to help you too!
+
 ## The project and its owner
 
 Blite is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
@@ -38,7 +45,7 @@ of C# 1.5.2 and behaved identically, cell for cell. The C version is the only on
     make windows-tests   # Windows test programs in dist/tests/ (zig; CI runs them on Windows)
     make generate        # after changing a .nanorc file or manual/ (CI checks it)
     ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
-    ./blite --check-manual   # links, Markdown the help can't show, and keys no section names
+    ./blite --check-manual   # links, Markdown the help can't show, and keys no section names: "0 problems"
 
 **Before calling any change done**, run at least `make` (zero warnings), `make test` and `make style`. For changes to the regex
 engine, syntax loading or `posix_regex.c`, also run `tests/regex/run.sh .` and `./blite --check-syntax`. CI

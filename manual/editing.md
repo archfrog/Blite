@@ -1,0 +1,99 @@
+# Editing
+
+## Insert and overstrike
+<!-- keys: M-i -->
+
+Typing inserts text at the cursor. Alt+I switches to overstrike, where typing replaces the text, and back; the status line shows
+`Ovr` while it is on. The insert cursor is a thick underline and the overstrike cursor a block, as in BRIEF.
+
+Typing in virtual space, past the end of a line or below the end of the file, first fills the gap: with tabs and spaces, or
+spaces only with `--no-use-tabs`.
+
+## New lines
+<!-- keys: Enter S-Enter C-Enter C-m -->
+
+| Key | What it does |
+| :-- | :-- |
+| Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line |
+| Ctrl+Enter | Opens a new line after the current one, whatever the cursor's place in it |
+| Ctrl+M | Splits the line at the cursor, also in overstrike |
+
+Shift+Enter works as Enter. With auto-indent, on by default (`--no-auto-indent`, F10 `autoindent off`), a new line starts at the
+indentation of the line above. Below the end of the file Enter only moves down.
+
+Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J also works.
+
+## Tabs
+<!-- keys: Tab S-Tab -->
+
+Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tab_char off`). In overstrike it
+moves to the next tab stop instead. Shift+Tab moves back to the previous tab stop.
+
+With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see
+[Blocks](blocks.md#indenting-and-columns).
+
+The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. F10 `tabs` sets them for the buffer, as in
+BRIEF: `tabs 5` (or `tabs 5 9`) gives stops at 5, 9, 13 and so on.
+
+## Deleting
+<!-- keys: Bksp S-Bksp Del M-d M-k C-k C-Bksp M-Bksp -->
+
+| Key | Deletes |
+| :-- | :-- |
+| Backspace | The character before the cursor (also Shift+Backspace) |
+| Del | The character at the cursor, or the marked block |
+| Alt+D | The line |
+| Alt+K | To the end of the line |
+| Ctrl+K | To the start of the line |
+| Ctrl+Backspace | The word before the cursor |
+| Alt+Backspace | The word after the cursor |
+
+The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words). At the start of a line, Backspace joins it
+to the line above, except in the window's top line, as in BRIEF. Below the end of the file, the keys that delete do nothing.
+
+## Undo and redo
+<!-- keys: M-u Pad* C-u -->
+
+Alt+U, or Keypad \*, takes back the last change. Typing is taken back word by word, and every other change one at a time. Moves of
+the cursor (also PgDn, Go to line and searches) and setting or removing a mark are steps too, as in BRIEF, so you can look at
+another place in the file and undo your way back. The latest moves are undone one at a time, older ones five at a time.
+
+Ctrl+U redoes what was undone, also after moving the cursor; only a change to the text throws it away. Each buffer has its own
+steps.
+
+## Repeating a command
+<!-- keys: C-r -->
+
+Ctrl+R asks for a count (`Repeat count:`), and then runs the next key that many times: Ctrl+R, 10, Alt+D deletes ten lines.
+
+## Quoting a key
+<!-- keys: M-q -->
+
+Alt+Q inserts the next key as it is, instead of running its command: Alt+Q and then Tab inserts a tab character, also with
+`--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed.
+
+## Reformatting paragraphs
+
+F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they
+fit. They end before the ruler if there is one, else at column 70, as in BRIEF; `reform 100` uses column 100.
+
+- The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as
+  they are.
+- Comment signs (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.
+- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.
+- Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).
+- Text without spaces between the words, such as Chinese, is not broken.
+
+F10 `wrap` does the same while you type, in the current buffer: when a word you type makes the line too wide, the paragraph is
+reformatted and you go on typing on the next line. `wrap 60` makes the lines end at column 60, and `wrap on` and `wrap off` say
+what you want. Each buffer has its own, kept in the session. As with `reform`, a line of code you make too wide is broken too, so
+wrapping is meant for text, comments and Markdown.
+
+## Case and sorting
+
+F10 `toupper` and `tolower` change the marked block, or the current line, to uppercase or lowercase.
+
+F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the whole lines by the
+text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and `sort reverse` sorts
+backwards; they can be combined. The order is that of the Unicode characters: capital letters come before small ones, and letters
+such as æ, ø and å after z. Equal lines keep their order.

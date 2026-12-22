@@ -34,7 +34,7 @@ e.send('esc'); print('1 Esc in a page menu:', repr(title()))
 e.send('esc'); print('1 Esc in the help menu:', repr(title()), repr(e.line(1)))
 
 # 2. A section, and a page without sections, which opens at once; the long one scrolls, with arrows on the frame.
-e.send(alt('h'), 'end', 'enter', 'enter'); report('2 first section')
+e.send(alt('h'), 'm', 'enter', 'enter'); report('2 first section')
 e.send('esc'); e.send(alt('h'), 'down', 'enter'); print('2 quick reference:', repr(title()), inside()[:3])
 frame = [l for l in e.screen.display if '\u2551' in l or '\u2554' in l or '\u255a' in l]
 print('2 more below:', '\u25bc' in frame[-1], 'more above:', '\u25b2' in frame[0])
@@ -45,7 +45,7 @@ e.send('end'); print('2 End:', inside()[-3:]); e.send('home'); print('2 Home:', 
 # 3. Links: Tab selects one (in the selection's color), Enter follows it, Backspace goes back, and again to the menu.
 e.send('kp-')
 print('3 Keypad minus:', repr(title()))
-e.send('end', 'enter', 'down', 'down', 'enter'); print('3 section:', repr(title()))
+e.send('m', 'enter', 'down', 'down', 'enter'); print('3 section:', repr(title()))
 e.send('tab')
 row = [i for i, l in enumerate(e.screen.display) if 'Editing' in l and '\u2551' in l][0]
 column = e.screen.display[row].index('Editing')
@@ -61,7 +61,7 @@ e.send(alt('h'), 'down', 'down', 'enter'); print('4 asks:', e.status().strip())
 e.send('\x1b[1;3C'); print('4 Alt+Right:', repr(title()))
 e.send(alt('h')); print('4 keys:', repr(title()), inside())
 e.send('esc', 'esc')
-e.send(alt('h'), 'down', 'down', 'enter', alt('q')); print('4 Alt+Q:', e.status().strip())
+e.send(alt('h'), 'down', 'down', 'enter', '\x1b[1;3A'); print('4 Alt+Up:', e.status().strip())
 e.send('esc'); print('4 Esc:', repr(title()))
 e.send('esc'); e.send(alt('h'), 'down', 'down', 'enter', alt('h')); print('4 Alt+H:', repr(title()))
 e.send('esc')
@@ -70,7 +70,7 @@ e.close()
 
 # 5. A narrow screen wraps the text to its width; one too small says so.
 start(cols=44, rows=20)
-e.send(alt('h'), 'end', 'enter', 'down', 'down', 'down', 'enter'); report('5 narrow')
+e.send(alt('h'), 'm', 'enter', 'down', 'down', 'down', 'enter'); report('5 narrow')
 e.send('esc'); e.close()
 start(cols=26, rows=7)
 e.send(alt('h'), 'enter'); print('5 too small:', e.status().strip()); e.close()
@@ -79,7 +79,7 @@ e.send(alt('h'), 'enter'); print('5 too small:', e.status().strip()); e.close()
 start()
 e.send(alt('h'), 'enter', 'end'); print('6 home page:', [l for l in inside() if 'github' in l]); e.close()
 
-# 7. --check-manual: what isn't right yet (the keys no page describes so far), and an exit status of 1 for that.
+# 7. --check-manual: every key is described and nothing else is wrong, so the exit status is 0.
 r = subprocess.run([BLITE, '--check-manual'], capture_output=True, text=True)
 lines = r.stdout.splitlines()
 print('7 exit', r.returncode, '|', lines[-1], '| other than keys:', [l for l in lines[:-1] if 'names this key' not in l])

@@ -1,0 +1,49 @@
+# Windows
+
+## Changing window
+<!-- keys: F1 S-Up S-Down S-Left S-Right -->
+
+F1 and then an arrow goes to the window the arrow points to (`Point to destination (use cursor keys).`), as in BRIEF. Shift and an
+arrow does the same at once; that is Blite's own.
+
+## Creating a window
+<!-- keys: F3 -->
+
+F3 and then an arrow splits the current window toward the arrow, and the new window shows the same buffer. Any window can be split
+again, either way, as often as you like.
+
+## Resizing a window
+<!-- keys: F2 -->
+
+F2 and then an arrow picks the edge to move; then the arrows move it, and Enter finishes.
+
+## Deleting a window
+<!-- keys: F4 -->
+
+F4 and then an arrow deletes the window on the other side of that edge, and the current window takes its place.
+
+## Zooming
+<!-- keys: M-F2 C-z -->
+
+Alt+F2, or Ctrl+Z, zooms the current window to the whole screen, and back.
+
+## Borders
+<!-- keys: M-F1 -->
+
+Each window has a border on all sides, shared with its neighbors, and the current window's is a double line. Alt+F1 turns the
+borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for
+text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.
+
+Each window's title shows the full path of its file, followed by `*` when the buffer is modified. A path too long for the window
+keeps its first folder and as many of the last ones as fit, with `…` for the rest: `/home/…/src/main.c`.
+
+## The status line
+
+The status line shows messages on the left and these fields on the right:
+
+- `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;
+- the syntax that colors the file, such as `Markdown` (nothing for plain text);
+- the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings (`LF`, `CRLF` or `CR`);
+- `RO` or `RW`;
+- the size of the marked block, if there is one;
+- the cursor's position: `Line` and `Char`.

@@ -1,0 +1,79 @@
+# Buffers and files
+
+## Editing a file
+<!-- keys: M-e -->
+
+Alt+E asks for a file's name and opens it in a buffer of its own, or shows its buffer if it is open already. A file that doesn't
+exist yet gives an empty buffer, and is created when you save it. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h`
+or `file?.txt`, which opens every file it matches.
+
+Blite can have any number of buffers, and each one remembers where its cursor was.
+
+## Questions about files
+
+At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree. When it can't get any further, it
+opens a list:
+
+- The arrows (or Tab and Shift+Tab) select, typing more of the name shortens the list, Enter chooses, and Esc goes back to what
+  you had typed.
+- Enter or Right on a folder shows what is in it, and `../` at the top, or Backspace or Left with no letters typed, goes to the
+  folder above.
+- Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to
+  confirm with Enter.
+
+At any question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes forward again. File
+names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts
+while Blite runs.
+
+## The buffer list
+<!-- keys: M-b -->
+
+Alt+B lists the buffers, with the current one selected. Enter shows the selected buffer in the window. D deletes the selected
+buffer, also one that is shown: the next buffer in the list takes its place, so holding D down deletes one after the other,
+stopping to ask about modified ones.
+
+## Changing buffers
+<!-- keys: M-n M-- -->
+
+Alt+N shows the next buffer in the current window, and Alt+Minus the previous one.
+
+## Deleting a buffer
+<!-- keys: C-- -->
+
+Ctrl+Minus deletes the current buffer, not its file. For a modified buffer it asks first:
+`This buffer has not been saved.  Delete [ynw]?`, where w writes it first. Deleting the last buffer leaves an empty one without a
+file.
+
+## Reading a file into a buffer
+<!-- keys: M-r -->
+
+Alt+R asks for a file's name and inserts the file at the cursor.
+
+## Writing
+<!-- keys: M-w M-o -->
+
+Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a
+column block). See [Saving](files.md#saving) for how Blite writes files.
+
+Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.
+
+## The file's name
+<!-- keys: M-f -->
+
+Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is
+modified: `/home/me/TEST.md*`.
+
+## Backups
+<!-- keys: C-w -->
+
+With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`. They are off by
+default. Ctrl+W turns them on and off while Blite runs; so does F10 `backups on|off`, and `--backups` or `backups = yes` starts
+with them on.
+
+## Exiting
+<!-- keys: M-x C-x -->
+
+Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]?`, where y exits without
+saving them and w writes them first. Ctrl+X writes all modified buffers and exits.
+
+In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).
