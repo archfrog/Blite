@@ -21,7 +21,7 @@
   paragraph as `reform` does. The margin follows the ruler, or is 70 without one; `wrap 60` sets it. The session keeps it.
 - Every list is only as wide as its contents and title need, at least 20 columns, as the help's menus are: the buffer list (Alt+B),
   Go to routine (Ctrl+G), and the lists of Tab at the questions, such as Alt+E's file navigator. They were at least 76 columns
-  wide. A help page is no taller than its text.
+  wide. A help page is no taller than its text, and Go to routine's line numbers are only as wide as the largest one.
 - Windows: Ctrl+C in the Alt+Z shell no longer stops Blite (it wrote recovery files and exited); it is for the shell's program.
 - A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite
   stop for seconds at every key.

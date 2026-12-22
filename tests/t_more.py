@@ -164,7 +164,14 @@ export default async function* generate() { }
 e = Ed(['--no-restore','r.ts'], cwd=d, cols=80, rows=24); e.send(ctrl('g')); assert e.status().endswith('Esc cancel'), e.status(); e.close()
 e = Ed(['--no-restore','r.ts'], cwd=d, cols=100, rows=30); e.send(ctrl('g'))
 found = [int(m.group(1)) for m in (re.search(r'║ +(\d+)  \S', line) for line in e.screen.display) if m]
-assert found == [1, 2, 4, 5, 9, 10, 12], (found, e.text()); e.close()
+assert found == [1, 2, 4, 5, 9, 10, 12], (found, e.text())
+# The line numbers are as wide as the largest one: two digits here, four below.
+def routine_items():
+    return [l[l.index('║') + 1:l.rindex('║')].rstrip() for l in e.screen.display if re.search(r'║ +\d+  \S', l)]
+items = routine_items(); assert items[0].startswith('  1  export') and items[-1].startswith(' 12  export'), items; e.close()
+open(d+'/long.py','w').write('def first():\n    pass\n' + '\n' * 1497 + 'def last():\n    pass\n')
+e = Ed(['--no-restore','long.py'], cwd=d, cols=80, rows=24); e.send(ctrl('g'))
+assert routine_items() == ['    1  def first():', ' 1500  def last():'], routine_items(); e.close()
 
 # Python strings: only the strings are colored as such, not the text between two of them. Each line is followed by a mask with "s"
 # under the characters of strings.

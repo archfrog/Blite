@@ -14,9 +14,6 @@
 #include "foundation/utf8.h"
 #include "navigation/routine_list_coloring.h"
 
-/* The width of the line-number column of the routine list. */
-#define NUMBER_WIDTH 6
-
 NavigationCommands *navigation_commands_new(Editor *editor)
 {
     NavigationCommands *self = mem_zalloc(sizeof(NavigationCommands));
@@ -48,15 +45,35 @@ void navigation_commands_register(NavigationCommands *self, Keymap *keymap)
     keymap_bind(keymap, "C-g", navigation_go_to_routine, self);
 }
 
+/*
+ * The width of the routine list's line-number column: the digits of the largest line number, the last one's, as
+ * routine_finder_find gives the routines in line order.
+ */
+static int number_width_of(const PointerList *routines)
+{
+    if (routines->length == 0)
+    {
+        return 1;
+    }
+    const Routine *last = routines->data[routines->length - 1];
+    int width = 1;
+    for (int number = last->line + 1; number >= 10; number /= 10)
+    {
+        width++;
+    }
+    return width;
+}
+
 static void routine_items(void *context, StringList *items)
 {
     NavigationCommands *self = context;
+    int number_width = number_width_of(&self->routines);
     for (int i = 0; i < self->routines.length; i++)
     {
         const Routine *routine = self->routines.data[i];
         StringBuilder item;
         sb_init(&item);
-        sb_append_format(&item, "%*d  %s", NUMBER_WIDTH, routine->line + 1, routine->declaration);
+        sb_append_format(&item, "%*d  %s", number_width, routine->line + 1, routine->declaration);
         strlist_add_owned(items, sb_take(&item));
     }
 }
@@ -134,7 +151,7 @@ void navigation_go_to_routine(void *context)
     sb_append(&title, "Routines \xE2\x80\x94 ");
     sb_append(&title, document_display_name(document));
     RoutineListColoring coloring;
-    routine_list_coloring_init(&coloring, &self->routines, NUMBER_WIDTH + 2);
+    routine_list_coloring_init(&coloring, &self->routines, number_width_of(&self->routines) + 2);
     PopupColoring popup_coloring = routine_list_coloring_as_popup_coloring(&coloring);
     popup_list_show(editor->popup, sb_text(&title), routine_items, routine_at_cursor(self),
                     "\xE2\x86\x91\xE2\x86\x93 select  Enter go to it  letter: next routine starting with it  Esc cancel",
