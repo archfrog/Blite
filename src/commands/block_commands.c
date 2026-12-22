@@ -250,7 +250,7 @@ static void delete_columns(Document *document, int line, int first, int last)
     int end = document_index_at(document, line, last + 1);
     while (end < text->length && text->data[end] != '\t' && display_width_of(text->data[end]) == 0)
     {
-        end++; /* keep combining marks with their character */
+        end++; /* Keep combining marks with their character. */
     }
     if (start < end)
     {
@@ -313,7 +313,7 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
     int column = window->cursor_column;
     for (int k = 0; k < scrap->lines.length; k++)
     {
-        int line = window->cursor_line + k; /* below the end, inserting adds the lines up to it (see document_line) */
+        int line = window->cursor_line + k; /* Below the end, inserting adds the lines up to it (see document_line). */
         const RuneList *piece = &scrap->lines.data[k];
         if (column >= document_line_width(document, line))
         {
@@ -405,7 +405,7 @@ static int last_whole_line(const MarkedBlock *block)
     int last = marked_block_last_line(block);
     if (marked_block_is_character_block(block) && block->end.index == 0 && last > marked_block_first_line(block))
     {
-        last--; /* the block ends at the start of a line: that line is not included */
+        last--; /* The block ends at the start of a line: that line is not included. */
     }
     return last;
 }
@@ -509,7 +509,7 @@ static SortRange sort_range_of(BlockCommands *self)
     {
         while (range.last_line > 0 && document_line(document, range.last_line)->length == 0)
         {
-            range.last_line--; /* empty lines at the end of the file stay there, instead of coming first */
+            range.last_line--; /* Empty lines at the end of the file stay there, instead of coming first. */
         }
         return range;
     }

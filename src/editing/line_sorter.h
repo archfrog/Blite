@@ -28,7 +28,7 @@ typedef struct LineSorter
     SortLine *lines;
     int length;
     int capacity;
-    bool has_non_ascii_keys; /* code point order is not the alphabetical order of every language for these */
+    bool has_non_ascii_keys; /* Code point order is not the alphabetical order of every language for these. */
 } LineSorter;
 
 void line_sorter_init(LineSorter *self, SortOrder order);

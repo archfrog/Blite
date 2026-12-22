@@ -11,7 +11,7 @@ typedef struct PopupResponse
 {
     bool close;
     int selection;
-    bool shows_other_items; /* the items are now other ones (a folder was opened): the list scrolls back to the top */
+    bool shows_other_items; /* The items are now other ones (a folder was opened): the list scrolls back to the top. */
 } PopupResponse;
 
 PopupResponse popup_response(bool close, int selection);

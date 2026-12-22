@@ -240,7 +240,7 @@ bool process_is_running(unsigned long id)
     HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)id);
     if (process == NULL)
     {
-        return GetLastError() == ERROR_ACCESS_DENIED; /* it exists, but belongs to somebody else */
+        return GetLastError() == ERROR_ACCESS_DENIED; /* It exists, but belongs to somebody else. */
     }
     bool running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
     CloseHandle(process);

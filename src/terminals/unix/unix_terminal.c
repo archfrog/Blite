@@ -42,7 +42,7 @@ typedef struct UnixTerminal
     InputEvent *events;
     int event_count;
     int event_capacity;
-    bool must_stop; /* SIGHUP or SIGTERM came, or the terminal is gone: every read reports INPUT_STOP from then on */
+    bool must_stop; /* SIGHUP or SIGTERM came, or the terminal is gone: every read reports INPUT_STOP from then on. */
 } UnixTerminal;
 
 /*
@@ -57,7 +57,7 @@ static void on_signal(int signal_number)
     char byte = signal_number == SIGWINCH ? 'r' : 's';
     if (write(signal_pipe[1], &byte, 1) < 0)
     {
-        /* nothing to do: the pipe is full, so the same news is already waiting */
+        /* Nothing to do: the pipe is full, so the same news is already waiting. */
     }
     errno = saved;
 }
@@ -229,7 +229,7 @@ static bool drain_signal_pipe(void)
 typedef enum FillResult
 {
     FILL_TIMEOUT,
-    FILL_BYTES, /* there are bytes in the buffer */
+    FILL_BYTES, /* There are bytes in the buffer. */
     FILL_RESIZED,
     FILL_FILES_CHANGED,
     FILL_STOP, /* see UnixTerminal.must_stop */
@@ -276,7 +276,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
             {
                 continue;
             }
-            clock_sleep(100); /* the terminal has probably gone away */
+            clock_sleep(100); /* The terminal has probably gone away. */
             return FILL_TIMEOUT;
         }
         if (ready == 0)
@@ -314,7 +314,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
             {
                 continue;
             }
-            self->must_stop = true; /* the end of the input, or an error: the terminal is gone */
+            self->must_stop = true; /* The end of the input, or an error: the terminal is gone. */
             return FILL_STOP;
         }
     }
@@ -324,7 +324,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
 static bool next_byte(void *context, int timeout_ms, unsigned char *byte)
 {
     UnixTerminal *self = context;
-    FillResult result = fill_buffer(self, timeout_ms, NULL); /* files can wait until the key is complete */
+    FillResult result = fill_buffer(self, timeout_ms, NULL); /* Files can wait until the key is complete. */
     if (result == FILL_RESIZED)
     {
         queue_event(self, input_event_redraw());

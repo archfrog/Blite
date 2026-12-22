@@ -90,7 +90,7 @@ static void sort_names(StringList *names)
 
 static void names_in(const char *folder, bool folders_wanted, StringList *names)
 {
-    fs_list_directory(listing_path(folder), folders_wanted, names); /* unreadable folders contribute nothing */
+    fs_list_directory(listing_path(folder), folders_wanted, names); /* Unreadable folders contribute nothing. */
     sort_names(names);
 }
 
@@ -131,7 +131,7 @@ static Regex *segment_regex(const char *segment)
     sb_append_char(&regex, '^');
     if (segment[0] != '.')
     {
-        sb_append(&regex, "(?!\\.)"); /* hidden names only match patterns that start with "." */
+        sb_append(&regex, "(?!\\.)"); /* Hidden names only match patterns that start with ".". */
     }
     size_t i = 0;
     size_t length = strlen(segment);

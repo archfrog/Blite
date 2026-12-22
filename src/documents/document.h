@@ -133,8 +133,8 @@ void document_split_tab_at(Document *self, int line, int column);
 typedef enum DocumentFileState
 {
     DOCUMENT_FILE_SAME,
-    DOCUMENT_FILE_CHANGED, /* also: a file that was missing is there now */
-    DOCUMENT_FILE_MISSING, /* it has been deleted or renamed */
+    DOCUMENT_FILE_CHANGED, /* Also: a file that was missing is there now. */
+    DOCUMENT_FILE_MISSING, /* It has been deleted or renamed. */
 } DocumentFileState;
 
 /* The lines that a reload replaced: the old lines first_line..old_end_line - 1 are now first_line..new_end_line - 1. */

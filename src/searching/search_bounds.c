@@ -27,7 +27,7 @@ SearchBounds search_bounds_of_block(const MarkedBlock *block, const Document *do
     int end = minimum(document_locate(document, line, block->last_column + 1).index, text->length);
     while (end > start && end < text->length && text->data[end] != '\t' && display_width_of(text->data[end]) == 0)
     {
-        end++; /* keep combining marks with their character */
+        end++; /* Keep combining marks with their character. */
     }
     return bounds_between(joined, text_position(line, start), text_position(line, end > start ? end : start));
 }

@@ -14,7 +14,7 @@ typedef struct Filling
     int tab_width;
     RuneList line;
     int width;
-    bool has_word;       /* the line has more than its prefix */
+    bool has_word;       /* The line has more than its prefix. */
     rune last_character; /* of the word added last */
     int sentence_spaces; /* between sentences that are joined */
 } Filling;

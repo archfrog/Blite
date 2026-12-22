@@ -9,9 +9,9 @@
 /* The names that a partly typed answer can be completed with. */
 typedef struct CompletionList
 {
-    size_t start;     /* where in the answer the name begins, in bytes: a name replaces the text from here on */
-    bool ignores_case; /* names match what is typed in any case */
-    StringList names; /* a name ends with a space if more can follow it */
+    size_t start;     /* Where in the answer the name begins, in bytes: a name replaces the text from here on. */
+    bool ignores_case; /* Names match what is typed in any case. */
+    StringList names; /* A name ends with a space if more can follow it. */
     StringList notes; /* what each name means, "" for nothing to say */
 } CompletionList;
 

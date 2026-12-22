@@ -32,7 +32,7 @@ typedef struct TextPlace
 {
     int paragraph; /* an index into the ReformedList, or -1 */
     int count;     /* the characters before the place */
-    bool is_after; /* it belongs to the character before it, not to the one after it */
+    bool is_after; /* It belongs to the character before it, not to the one after it. */
     TextPosition position; /* where it was */
 } TextPlace;
 

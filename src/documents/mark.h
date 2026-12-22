@@ -24,7 +24,7 @@ typedef struct Mark
     int line;
     int column;
     bool is_locked;
-    TextPosition locked_start; /* line and column blocks only use the lines of these two */
+    TextPosition locked_start; /* Line and column blocks only use the lines of these two. */
     TextPosition locked_end;
     int locked_first_column;   /* column blocks */
     int locked_last_column;

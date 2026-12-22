@@ -61,7 +61,7 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
     Editor *editor = editor_new(terminal, &command_line->settings);
     editor_start(editor, command_line, project);
     editor_run(editor);
-    recovery_store_forget_all(editor->recovery); /* the user chose to exit: changes not saved were not wanted */
+    recovery_store_forget_all(editor->recovery); /* The user chose to exit: changes not saved were not wanted. */
     char *session_error = NULL;
     int session_result = editor_save_session(editor, &session_error);
     terminal_close(terminal);

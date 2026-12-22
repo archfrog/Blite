@@ -103,7 +103,7 @@ typedef struct Editor
     const EditorWindow *view_window;
     int view_document_id;
     ViewState view_before;
-    bool is_view_recorded; /* nothing is left to record: undo and redo set it, as they are no undo steps themselves */
+    bool is_view_recorded; /* Nothing is left to record: undo and redo set it, as they are no undo steps themselves. */
 } Editor;
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);

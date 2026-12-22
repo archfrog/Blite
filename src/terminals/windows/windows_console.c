@@ -89,7 +89,7 @@ static void write_utf8(WindowsConsole *self, const char *text, size_t length)
             count = 8192;
             if (wide[offset + count - 1] >= 0xD800 && wide[offset + count - 1] <= 0xDBFF)
             {
-                count--; /* don't split a surrogate pair */
+                count--; /* Don't split a surrogate pair. */
             }
         }
         if (!WriteConsoleW(self->output, wide + offset, (DWORD)count, &written, NULL) || written == 0)
@@ -184,7 +184,7 @@ static void console_resume(Terminal *base)
     write_cursor_color(self);
     if (self->has_cursor_shape)
     {
-        console_set_cursor_shape(base, self->cursor_shape); /* the new alternate screen starts with the console's own cursor */
+        console_set_cursor_shape(base, self->cursor_shape); /* The new alternate screen starts with the console's own cursor. */
     }
 }
 
@@ -406,7 +406,7 @@ static bool console_read_event(Terminal *base, int timeout_ms, InputEvent *event
         void *handles[2 + FILE_WATCHER_MAX_HANDLES];
         handles[0] = self->input;
         handles[1] = stop_event;
-        int handle_count = stop_event != NULL ? 2 : 1; /* the watcher's handles come after these */
+        int handle_count = stop_event != NULL ? 2 : 1; /* The watcher's handles come after these. */
         int first_watched = handle_count;
         int due = -1;
         if (base->watcher != NULL)
@@ -504,7 +504,7 @@ Terminal *windows_console_open(const char **error)
     }
     if (stop_event == NULL)
     {
-        stop_event = CreateEventW(NULL, TRUE, FALSE, NULL); /* manual reset: every later wait sees it too */
+        stop_event = CreateEventW(NULL, TRUE, FALSE, NULL); /* Manual reset: every later wait sees it too. */
         if (stop_event != NULL)
         {
             SetConsoleCtrlHandler(on_console_control, TRUE);

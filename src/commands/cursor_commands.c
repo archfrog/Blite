@@ -268,7 +268,7 @@ void cursor_next_word(void *context)
     int last_line = document_line_count(document) - 1;
     if (window->cursor_line > last_line)
     {
-        return; /* below the end there are no more words */
+        return; /* Below the end there are no more words. */
     }
     int line = window->cursor_line;
     int index = word_stops_next(document_line(document, line), document_locate(document, line, window->cursor_column).index);
@@ -279,7 +279,7 @@ void cursor_next_word(void *context)
     }
     if (index >= document_line(document, line)->length)
     {
-        return; /* as in BRIEF, the cursor stays when no word follows it, also on the last word of the last line */
+        return; /* As in BRIEF, the cursor stays when no word follows it, also on the last word of the last line. */
     }
     editor_window_move_to_index(window, line, index);
 }

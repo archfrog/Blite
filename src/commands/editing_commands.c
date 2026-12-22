@@ -428,7 +428,7 @@ void editing_delete_line(void *context)
     int line = window->cursor_line;
     if (editor_window_is_below_end(window))
     {
-        return; /* the lines below the end are not in the document */
+        return; /* The lines below the end are not in the document. */
     }
     if (document_line_count(document) == 1)
     {

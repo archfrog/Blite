@@ -2,7 +2,7 @@
 
 #ifdef _WIN32
 
-typedef int helper_program_is_for_posix; /* ISO C does not allow an empty file */
+typedef int helper_program_is_for_posix; /* ISO C does not allow an empty file. */
 
 #else
 
@@ -181,12 +181,12 @@ bool helper_program_run(const char *const arguments[], const char *input, size_t
     if (child > 0)
     {
         long long deadline = clock_milliseconds() + timeout_ms;
-        fcntl(to_child.write_end, F_SETFL, O_NONBLOCK); /* a program that does not read must not stop Blite */
+        fcntl(to_child.write_end, F_SETFL, O_NONBLOCK); /* A program that does not read must not stop Blite. */
         struct sigaction ignored = { 0 };
         struct sigaction previous;
         ignored.sa_handler = SIG_IGN;
         sigemptyset(&ignored.sa_mask);
-        sigaction(SIGPIPE, &ignored, &previous); /* the program can end before it has read everything */
+        sigaction(SIGPIPE, &ignored, &previous); /* The program can end before it has read everything. */
         bool is_transferred = transfer(&to_child, input, length, &from_child, output, deadline);
         sigaction(SIGPIPE, &previous, NULL);
         is_successful = wait_for(child, !is_transferred, deadline);

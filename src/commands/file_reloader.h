@@ -17,10 +17,10 @@ typedef struct FileReloader
 /* What became of a buffer whose file may have changed. */
 typedef enum ReloadResult
 {
-    RELOAD_NOT_NEEDED, /* the file has not changed, or auto-reload is off */
+    RELOAD_NOT_NEEDED, /* The file has not changed, or auto-reload is off. */
     RELOAD_DONE,
-    RELOAD_DECLINED,   /* the user keeps the buffer's text, and is not asked again about this change */
-    RELOAD_CANCELED,   /* Esc: the user is asked again at the next check */
+    RELOAD_DECLINED,   /* The user keeps the buffer's text, and is not asked again about this change. */
+    RELOAD_CANCELED,   /* Esc: the user is asked again at the next check. */
 } ReloadResult;
 
 FileReloader *file_reloader_new(Editor *editor);

@@ -29,7 +29,7 @@ typedef struct ParagraphLine
     bool is_tag;         /* starts with a documentation tag */
     bool is_in_comment;  /* between the signs that start and end a comment of several lines */
     bool ends_comment;
-    bool is_text;        /* can be part of a paragraph; else it is left as it is */
+    bool is_text;        /* Can be part of a paragraph; else it is left as it is. */
 } ParagraphLine;
 
 /*
@@ -43,7 +43,7 @@ typedef struct ParagraphReader
     int line_count;
     int tab_width;
     bool is_markdown;
-    int split_line;       /* a paragraph never goes on from the line before this one into it */
+    int split_line;       /* A paragraph never goes on from the line before this one into it. */
     int next_line;
     ParagraphLine current;
     /* What the lines read so far mean for the next one. */

@@ -29,9 +29,9 @@ const char *key_value_section_get(const KeyValueSection *self, const char *key);
 /* What reading a value found. */
 typedef enum KeyValueResult
 {
-    KEY_VALUE_MISSING,  /* the key is not in the section */
+    KEY_VALUE_MISSING,  /* The key is not in the section. */
     KEY_VALUE_VALID,
-    KEY_VALUE_INVALID,  /* the key is there, but its value is not what was asked for */
+    KEY_VALUE_INVALID,  /* The key is there, but its value is not what was asked for. */
 } KeyValueResult;
 
 /* Reads a whole decimal number from `minimum` to `maximum`; *value is set only if it is valid. */

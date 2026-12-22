@@ -357,7 +357,7 @@ static void emit_from_kitty_functional_code(EscapeSequenceParser *self, int code
             emit_key(self, KEY_DELETE, modifiers);
             return;
         default:
-            return; /* keypad 5 (Begin) and the protocol's other functional keys have no use here */
+            return; /* Keypad 5 (Begin) and the protocol's other functional keys have no use here. */
     }
 }
 
@@ -558,7 +558,7 @@ static void dispatch_csi(EscapeSequenceParser *self, const CsiSequence *sequence
             self->emit(self->emit_context, input_event_focus());
             return;
         case 'O':
-            return; /* the window lost the focus */
+            return; /* The window lost the focus. */
         case 'u':
             emit_from_key_code(self, csi_sequence_number(sequence, 0, 0), modifiers);
             return;

@@ -56,7 +56,7 @@ void prompter_draw_prompt_line(Prompter *self, const char *label, const rune *an
     int width_before_cursor = width_of(answer, 0, cursor);
     while (start < cursor && width_before_cursor >= available)
     {
-        width_before_cursor -= display_width_of(answer[start]); /* scroll so the cursor stays visible */
+        width_before_cursor -= display_width_of(answer[start]); /* Scroll so the cursor stays visible. */
         start++;
     }
     char *visible = utf8_from_code_points(answer + start, length - start);
@@ -88,7 +88,7 @@ static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
 typedef struct CompletionOutcome
 {
     const char *note;     /* to show under the question, "" for nothing */
-    bool answers_question; /* a name chosen from the list answers the question, as Enter would */
+    bool answers_question; /* A name chosen from the list answers the question, as Enter would. */
 } CompletionOutcome;
 
 /* Completes the answer as far as possible, or lets the user choose if that adds nothing. */

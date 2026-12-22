@@ -38,7 +38,7 @@ struct FileWatcher
     WatchedFolder *folders; /* owned */
     int folder_count;
     int folder_capacity;
-    bool must_watch_again; /* a folder has been deleted, and perhaps created again */
+    bool must_watch_again; /* A folder has been deleted, and perhaps created again. */
     bool has_changes;
     long long first_change;
     long long last_change;
@@ -267,7 +267,7 @@ static void watch_file(FileWatcher *self, const char *path)
     folder.path = folder_path;
     if (!start_watching(self, &folder))
     {
-        free(folder_path); /* missing, not allowed, or too many: the file is still checked on other occasions */
+        free(folder_path); /* Missing, not allowed, or too many: the file is still checked on other occasions. */
         return;
     }
     strlist_init(&folder.names);

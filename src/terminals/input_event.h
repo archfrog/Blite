@@ -10,10 +10,10 @@ typedef enum InputEventKind
 {
     INPUT_KEY,
     INPUT_PASTE,   /* bracketed paste: pasted_text */
-    INPUT_REDRAW,  /* window resized, or the screen must be drawn again */
-    INPUT_FILES_CHANGED, /* the terminal's FileWatcher has seen changes (see InputQueue.files_changed) */
-    INPUT_FOCUS,   /* the user came back to the terminal's window (see InputQueue.focus_gained) */
-    INPUT_STOP,    /* Blite must stop now: the terminal was closed, or the system is shutting down (see InputQueue) */
+    INPUT_REDRAW,  /* Window resized, or the screen must be drawn again. */
+    INPUT_FILES_CHANGED, /* The terminal's FileWatcher has seen changes (see InputQueue.files_changed). */
+    INPUT_FOCUS,   /* The user came back to the terminal's window (see InputQueue.focus_gained). */
+    INPUT_STOP,    /* Blite must stop now: the terminal was closed, or the system is shutting down (see InputQueue). */
 } InputEventKind;
 
 /*

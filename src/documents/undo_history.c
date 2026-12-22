@@ -109,7 +109,7 @@ void undo_history_record(UndoHistory *self, EditOperation *operation, int comman
         step = undo_step_new(next_step_id, command_sequence, before);
         ptrlist_add(&self->undo_steps, step);
     }
-    step->has_after = false; /* it was for the changes before this one */
+    step->has_after = false; /* It was for the changes before this one. */
     ptrlist_add(&step->operations, operation);
     self->current_state_id = step->id;
     drop_steps_when_full(self);

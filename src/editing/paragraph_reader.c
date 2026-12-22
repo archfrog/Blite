@@ -191,7 +191,7 @@ static bool read_fence(ParagraphReader *self, const RuneList *line, const Paragr
 {
     if (self->fence_character != 0 && self->fence_has_leader && parts->leader == LEADER_NONE)
     {
-        self->fence_character = 0; /* the comment or the quotation has ended, and the code in it too */
+        self->fence_character = 0; /* The comment or the quotation has ended, and the code in it too. */
     }
     int length = line_start_fence(line->data, parts->text_start, parts->text_end);
     if (self->fence_character == 0)
@@ -504,7 +504,7 @@ bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
     }
     if (!has_more)
     {
-        self->next_line = self->line_count + 1; /* the last line is in this paragraph */
+        self->next_line = self->line_count + 1; /* The last line is in this paragraph. */
     }
     if (paragraph->last_line == paragraph->first_line)
     {

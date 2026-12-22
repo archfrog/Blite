@@ -19,11 +19,11 @@ typedef struct CompletionPopup
     const Completer *completer;
     CompletionList list;
     StringBuilder typed;   /* the answer, with what is typed while the list is shown */
-    size_t minimum_length; /* without folders, Backspace stops at the start of the name */
+    size_t minimum_length; /* Without folders, Backspace stops at the start of the name. */
     PopupList *popup;
     const char *label;
     char *chosen;          /* NULL until Enter is pressed */
-    bool chose_complete;   /* the chosen name was a complete one: not a folder, and nothing more can follow it */
+    bool chose_complete;   /* The chosen name was a complete one: not a folder, and nothing more can follow it. */
 } CompletionPopup;
 
 /* The folder above another one, as an answer to show the list of, and the name to select there. */
@@ -325,7 +325,7 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
         }
         if (self->list.names.length == 0)
         {
-            self->chosen = mem_strdup(sb_text(&self->typed)); /* an empty folder: the folder is the answer */
+            self->chosen = mem_strdup(sb_text(&self->typed)); /* An empty folder: the folder is the answer. */
             self->chose_complete = false;
             return popup_response(true, 0);
         }

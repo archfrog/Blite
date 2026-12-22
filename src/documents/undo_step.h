@@ -13,10 +13,10 @@
  */
 typedef struct UndoStep
 {
-    int id;                 /* of the text after the step: a step that doesn't change the text has the id of the one before */
+    int id;                 /* Of the text after the step: a step that doesn't change the text has the id of the one before. */
     int command_sequence;
     ViewState before;
-    bool has_after;         /* without it, redoing the step puts the cursor at the end of the last change */
+    bool has_after;         /* Without it, redoing the step puts the cursor at the end of the last change. */
     ViewState after;
     bool is_joined;         /* several moves of the cursor, undone as one */
     PointerList operations; /* EditOperation*, owned */

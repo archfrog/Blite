@@ -182,7 +182,7 @@ char *posix_regex_convert(const char *pattern)
         {
             if (depth == 0)
             {
-                sb_append(&output, "\\)"); /* an unmatched ")" is literal in POSIX */
+                sb_append(&output, "\\)"); /* An unmatched ")" is literal in POSIX. */
             }
             else
             {

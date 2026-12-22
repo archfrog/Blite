@@ -51,8 +51,8 @@ void file_commands_register(FileCommands *self, Keymap *keymap)
 /* How a file name question treats a file chosen from Tab's list. */
 typedef enum FileQuestion
 {
-    FILE_TO_READ,  /* choosing a file answers at once: opening or reading one can do no harm */
-    FILE_TO_WRITE  /* the chosen name only goes into the answer, as writing can replace the file */
+    FILE_TO_READ,  /* Choosing a file answers at once: opening or reading one can do no harm. */
+    FILE_TO_WRITE  /* The chosen name only goes into the answer, as writing can replace the file. */
 } FileQuestion;
 
 /* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
@@ -314,7 +314,7 @@ void files_offer_recovery(FileCommands *self, Document *document)
             {
                 restore_into(self, document, recovered);
                 show_restored(editor, recovered);
-                asking = false; /* older ones are kept: they can be restored after this one is deleted */
+                asking = false; /* Older ones are kept: they can be restored after this one is deleted. */
             }
             else if (answer == 'd')
             {
@@ -377,7 +377,7 @@ void files_offer_all_recovery(FileCommands *self)
 {
     Editor *editor = self->editor;
     Document *shown = command_document(editor);
-    PointerList documents; /* a copy: restoring text without a file can add buffers */
+    PointerList documents; /* A copy: restoring text without a file can add buffers. */
     ptrlist_init(&documents);
     for (int i = 0; i < document_list_count(editor->documents); i++)
     {
@@ -663,7 +663,7 @@ static void remove_document(FileCommands *self, Document *document, Document *ne
     {
         editor_clear_highlight(editor);
     }
-    recovery_store_forget(editor->recovery, document); /* the user chose to lose the changes */
+    recovery_store_forget(editor->recovery, document); /* The user chose to lose the changes. */
     document_free(document);
 }
 

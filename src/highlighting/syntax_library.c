@@ -206,7 +206,7 @@ static void list_names(const char *folder, bool folders, ReadingOrder order, Str
 {
     StringList sorted;
     strlist_init(&sorted);
-    fs_list_directory(folder, folders, &sorted); /* an unreadable folder contributes nothing */
+    fs_list_directory(folder, folders, &sorted); /* An unreadable folder contributes nothing. */
     strlist_sort(&sorted, strlist_compare_ordinal);
     for (int i = 0; i < sorted.length; i++)
     {
@@ -233,7 +233,7 @@ static int read_folder(SyntaxLibrary *self, const char *folder, ReadingOrder ord
         char *text = fs_read_all(path, &length);
         if (text != NULL)
         {
-            read_text(self, text, length, path); /* unreadable files are skipped */
+            read_text(self, text, length, path); /* Unreadable files are skipped. */
             free(text);
             count++;
         }

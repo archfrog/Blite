@@ -22,7 +22,7 @@ enum
     COLOR_VIRTUAL_SPACE = 11,
     COLOR_RULER = 12,
     COLOR_TAB = 13,
-    COLOR_CURRENT_LINE = 14, /* only its 256-color background is used */
+    COLOR_CURRENT_LINE = 14, /* Only its 256-color background is used. */
     COLOR_ATTRIBUTE_COUNT = 15,
 };
 

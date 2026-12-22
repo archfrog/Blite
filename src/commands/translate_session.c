@@ -23,8 +23,8 @@ typedef struct TranslateSession
     bool has_bounds;
     SearchBounds bounds;
     MarkedBlock block;
-    int line;        /* column blocks are translated a line at a time: the line that `bounds` is on */
-    int lines_below; /* the lines of the document below it when its turn came: a replacement may add lines above them */
+    int line;        /* Column blocks are translated a line at a time: the line that `bounds` is on. */
+    int lines_below; /* The lines of the document below it when its turn came: a replacement may add lines above them. */
     int lines_left;  /* the lines of the block still to come */
     bool replace_all;
     bool return_to_start;

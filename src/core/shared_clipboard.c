@@ -84,7 +84,7 @@ static void ask_terminal(const SharedClipboard *self, const char *text, size_t l
 {
     if (self->terminal->needs_bright_cursor_cell || length > MAX_SEQUENCE_LENGTH / 4 * 3)
     {
-        return; /* the Linux console has no clipboard */
+        return; /* The Linux console has no clipboard. */
     }
     StringBuilder sequence;
     sb_init(&sequence);
@@ -110,7 +110,7 @@ void shared_clipboard_put(SharedClipboard *self, const Scrap *scrap)
     else
     {
         ask_terminal(self, sb_text(&text), text.length);
-        self->known_text = read_clipboard(self); /* what is there now is older than the scrap */
+        self->known_text = read_clipboard(self); /* What is there now is older than the scrap. */
     }
     sb_free(&text);
 }

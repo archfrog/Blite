@@ -249,7 +249,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     bool exists = attributes != INVALID_FILE_ATTRIBUTES;
     if (exists && (attributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0)
     {
-        return 1; /* a link stays a link: written through, in place */
+        return 1; /* A link stays a link: written through, in place. */
     }
     if (exists && is_read_only(wide_path))
     {
@@ -273,7 +273,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     bool keeps_temporary = false; /* the only copy of the new text */
     if (file == INVALID_HANDLE_VALUE)
     {
-        result = 1; /* the folder takes no new files */
+        result = 1; /* The folder takes no new files. */
     }
     else
     {
@@ -600,11 +600,11 @@ static int save_by_replacing(const char *target, const char *data, size_t length
     bool exists = stat(target, &old) == 0;
     if (exists && (!S_ISREG(old.st_mode) || old.st_nlink > 1))
     {
-        return 1; /* a device, or a file with several names: replacing would leave the other names with the old contents */
+        return 1; /* A device, or a file with several names: replacing would leave the other names with the old contents. */
     }
     if (exists && access(target, W_OK) != 0)
     {
-        remember_error(errno); /* writing in place would fail too: the folder's permissions must not let it through */
+        remember_error(errno); /* Writing in place would fail too: the folder's permissions must not let it through. */
         return -1;
     }
     char *folder = fs_directory_name(target);
@@ -619,7 +619,7 @@ static int save_by_replacing(const char *target, const char *data, size_t length
     {
         sb_free(&temporary);
         free(folder);
-        return 1; /* the folder takes no new files */
+        return 1; /* The folder takes no new files. */
     }
     bool keeps_all = exists ? copy_owner_and_permissions(descriptor, &old) == 0 &&
                                  copy_extended_attributes(target, descriptor) == 0

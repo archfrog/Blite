@@ -494,7 +494,7 @@ static void set_auto_reload(Editor *editor, const char *argument)
     editor->settings->auto_reload = on_off(argument, editor->settings->auto_reload);
     status_bar_show(&editor->status, editor->settings->auto_reload ? "Files changed by other programs are reloaded."
                                                                    : "Files changed by other programs are not reloaded.");
-    file_reloader_check_watched(editor->reloader); /* what has changed while it was off; a message replaces the one above */
+    file_reloader_check_watched(editor->reloader); /* What has changed while it was off; a message replaces the one above. */
 }
 
 static void set_backups(Editor *editor, const char *argument)
@@ -777,7 +777,7 @@ static void run(Editor *editor, const char *name, const char *argument)
 void extended_execute(void *context)
 {
     Editor *editor = ((ExtendedCommands *)context)->editor;
-    Completer completer = { editor, complete_command, false, false }; /* a command runs only on Enter */
+    Completer completer = { editor, complete_command, false, false }; /* A command runs only on Enter. */
     char *line = prompter_ask(editor->prompter, "Command: ", "", "command", &completer);
     if (line == NULL)
     {

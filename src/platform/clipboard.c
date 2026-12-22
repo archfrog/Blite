@@ -78,7 +78,7 @@ bool clipboard_write(const char *text, size_t length)
     }
     if (!is_written)
     {
-        GlobalFree(memory); /* otherwise it belongs to the clipboard now */
+        GlobalFree(memory); /* Otherwise it belongs to the clipboard now. */
     }
     return is_written;
 }

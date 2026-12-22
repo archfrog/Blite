@@ -26,7 +26,7 @@ struct Document
     bool is_latin1;
     bool has_byte_order_mark;
     bool missing_final_newline;
-    bool keeps_empty_line;      /* the file was one blank line with its line ending, not an empty file */
+    bool keeps_empty_line;      /* The file was one blank line with its line ending, not an empty file. */
     bool is_new;
     int tab_width;
     bool use_tabs;
@@ -175,7 +175,7 @@ void document_rename(Document *self, const char *file_name)
     self->full_path = file_name[0] == '\0' ? mem_strdup("") : fs_full_path(file_name);
     free(self->disk_path);
     self->disk_path = file_name[0] == '\0' ? mem_strdup("") : fs_fixed_path(file_name);
-    memset(&self->file_stamp, 0, sizeof(self->file_stamp)); /* nothing is known about the new file */
+    memset(&self->file_stamp, 0, sizeof(self->file_stamp)); /* Nothing is known about the new file. */
     self->file_hash = 0;
 }
 
@@ -476,7 +476,7 @@ void document_insert(Document *self, TextPosition at, const rune *text, int leng
         insert_below_end(self, at, text, length);
         return;
     }
-    ViewState before = view_before_change(self); /* the change may move the mark */
+    ViewState before = view_before_change(self); /* The change may move the mark. */
     insert_without_undo(self, at, text, length);
     EditOperation *operation = edit_operation_new(true, at, text, length);
     undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
@@ -513,13 +513,13 @@ void document_delete(Document *self, TextPosition start, TextPosition end, RuneL
     int last = self->line_count - 1;
     if (end.line > last)
     {
-        end = text_position(last, self->lines[last].length); /* the lines below the end are empty: nothing to delete there */
+        end = text_position(last, self->lines[last].length); /* The lines below the end are empty: nothing to delete there. */
     }
     if (start.line > end.line || (start.line == end.line && start.index >= end.index))
     {
         return;
     }
-    ViewState before = view_before_change(self); /* the change may move the mark */
+    ViewState before = view_before_change(self); /* The change may move the mark. */
     RuneList text;
     runelist_init(&text);
     delete_without_undo(self, start, end, &text);
@@ -568,7 +568,7 @@ int document_strip_empty_last_lines(Document *self)
     }
     if (self->missing_final_newline && kept < last)
     {
-        kept++; /* an empty last line without an ending of its own is what gives the line before it one */
+        kept++; /* An empty last line without an ending of its own is what gives the line before it one. */
     }
     if (kept < last)
     {
@@ -895,7 +895,7 @@ void document_accept_file(Document *self)
     self->file_stamp = fs_file_stamp(self->disk_path);
     if (!self->file_stamp.exists)
     {
-        return; /* the hash stays, so the same file is recognized if it comes back */
+        return; /* The hash stays, so the same file is recognized if it comes back. */
     }
     size_t length;
     char *data = fs_read_all(self->disk_path, &length);
@@ -1030,7 +1030,7 @@ void document_restore_text(Document *self, const char *data, size_t length)
     if (self->line_ending != text.line_ending || self->is_latin1 != text.is_latin1 ||
         self->has_byte_order_mark != text.has_byte_order_mark || self->missing_final_newline != text.missing_final_newline)
     {
-        undo_history_mark_unsaved(self->history); /* only how it is written differs: saving must still write it */
+        undo_history_mark_unsaved(self->history); /* Only how it is written differs: saving must still write it. */
     }
     self->line_ending = text.line_ending;
     self->is_latin1 = text.is_latin1;

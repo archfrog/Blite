@@ -57,9 +57,9 @@ bool editor_window_cursor_in_virtual_space(const EditorWindow *self)
     const RuneList *line = document_line(self->document, self->cursor_line);
     if (location.index >= line->length)
     {
-        return location.offset > 0; /* the end of the line itself, where Enter splits it, is not virtual */
+        return location.offset > 0; /* The end of the line itself, where Enter splits it, is not virtual. */
     }
-    return location.offset > 0 && line->data[location.index] == '\t'; /* in a wide character's second cell it is not */
+    return location.offset > 0 && line->data[location.index] == '\t'; /* In a wide character's second cell it is not. */
 }
 
 int editor_window_last_cursor_line(const EditorWindow *self)

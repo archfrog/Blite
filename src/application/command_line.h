@@ -17,7 +17,7 @@ typedef enum StartAction
     START_SHOW_VERSION,
     START_CHECK_SYNTAX,
     START_REPORT_ERROR,
-    START_FAILED,            /* something failed and has been reported */
+    START_FAILED,            /* Something failed and has been reported. */
 } StartAction;
 
 /*

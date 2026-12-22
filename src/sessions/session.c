@@ -351,7 +351,7 @@ static void read_file(Session *self, const KeyValueFile *file)
     const KeyValueSection *first = current_format_section(file);
     if (first == NULL)
     {
-        return; /* no session yet (a new, empty file), or one from another version: it is replaced at exit */
+        return; /* No session yet (a new, empty file), or one from another version: it is replaced at exit. */
     }
     char *current = read_path(self, first, "current");
     if (current != NULL)
@@ -657,13 +657,13 @@ int session_save(const Session *self, char **error)
     *error = NULL;
     if (!fs_file_exists(self->path))
     {
-        return 0; /* deleted while Blite ran: a session is only kept on request */
+        return 0; /* Deleted while Blite ran: a session is only kept on request. */
     }
     size_t length;
     char *text = fs_read_all(self->path, &length);
     if (text == NULL)
     {
-        *error = error_message("read", self->path); /* what it holds now is unknown: never overwrite it */
+        *error = error_message("read", self->path); /* What it holds now is unknown: never overwrite it. */
         return -1;
     }
     KeyValueFile *file = key_value_file_parse(text, length);
