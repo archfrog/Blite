@@ -134,6 +134,51 @@ void general_shell(void *context)
     }
 }
 
+#define RUN_LABEL_START "(run: "
+
+/*
+ * The buffer of an earlier F10 run that can take the new output: one with run's label that is still read-only and unchanged, as
+ * it was left. NULL if there is none.
+ */
+static Document *earlier_run_buffer(const Editor *editor)
+{
+    for (int i = 0; i < document_list_count(editor->documents); i++)
+    {
+        Document *document = document_list_get(editor->documents, i);
+        if (document_full_path(document)[0] == '\0' && document_access(document) == DOCUMENT_READ_ONLY &&
+            !document_is_modified(document) && strncmp(document_label(document), RUN_LABEL_START, strlen(RUN_LABEL_START)) == 0)
+        {
+            return document;
+        }
+    }
+    return NULL;
+}
+
+/* Puts the output into the earlier run's buffer, or a new one, and shows it in the current window from its start. */
+static void show_output(Editor *editor, const char *command, const CommandOutput *output)
+{
+    Document *document = earlier_run_buffer(editor);
+    if (document == NULL)
+    {
+        document = document_list_create_empty(editor->documents);
+    }
+    document_set_text(document, output->text.data, output->text.length);
+    StringBuilder label;
+    sb_init(&label);
+    sb_append_format(&label, RUN_LABEL_START "%s)", command);
+    document_set_label(document, sb_text(&label));
+    sb_free(&label);
+    document_set_access(document, DOCUMENT_READ_ONLY); /* F10 read_only off makes it writable. */
+    document_set_saved_cursor(document, cursor_position(0, 0));
+    document_set_saved_top_line(document, 0);
+    EditorWindow *window = command_window(editor);
+    editor_window_show(window, document);
+    window->cursor_line = 0;
+    window->cursor_column = 0;
+    window->top_line = 0;
+    window->left_column = 0;
+}
+
 /* How the command ended, and where its output went. */
 static void show_run_result(Editor *editor, const CommandOutput *output)
 {
@@ -159,12 +204,11 @@ static void show_run_result(Editor *editor, const CommandOutput *output)
         }
         else if (output->is_cut)
         {
-            sb_append_format(&message, ": the first %d MB of the output are in a new buffer.",
-                             COMMAND_OUTPUT_MAX_BYTES / (1024 * 1024));
+            sb_append_format(&message, "; only the first %d MB of the output are kept.", COMMAND_OUTPUT_MAX_BYTES / (1024 * 1024));
         }
         else
         {
-            sb_append(&message, ": the output is in a new buffer.");
+            sb_append(&message, ".");
         }
     }
     if (output->end == COMMAND_EXITED && output->exit_status == 0)
@@ -200,15 +244,7 @@ void general_run(Editor *editor, const char *command)
     file_reloader_check_all(editor->reloader); /* The command may have changed open files. */
     if (output.end != COMMAND_NOT_STARTED && output.text.length > 0)
     {
-        Document *document = document_list_create_empty(editor->documents);
-        document_set_text(document, output.text.data, output.text.length);
-        StringBuilder label;
-        sb_init(&label);
-        sb_append_format(&label, "Output of: %s", command);
-        document_set_label(document, sb_text(&label));
-        sb_free(&label);
-        document_set_access(document, DOCUMENT_READ_ONLY); /* F10 read_only off makes it writable. */
-        editor_window_show(command_window(editor), document);
+        show_output(editor, command, &output);
     }
     show_run_result(editor, &output);
     command_output_free(&output);

@@ -20,8 +20,8 @@ void general_show_version(void *context);
 void general_shell(void *context);
 /*
  * F10 run: runs `command` with the system's shell in Blite's current folder, with the terminal given to it as for Alt+Z, and
- * puts what it wrote into a new, read-only buffer without a file, called "Output of: COMMAND". The status line tells how it
- * ended.
+ * puts what it wrote into a read-only buffer without a file, called "(run: COMMAND)": the one of the run before, if it is still
+ * read-only, else a new one. The status line tells how it ended.
  */
 void general_run(Editor *editor, const char *command);
 void general_toggle_backups(void *context);

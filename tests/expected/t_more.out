@@ -25,12 +25,14 @@ shell, link: ['S/link/c|S/a b/c']
 shell, no file: ['S/start|S/start']
 shell, folder gone: ['S/start|S/start']
 shell, no access: ['S/start|S/start']
-run: ('Exit status 3: the output is in a new buffer.', ['one', 'two æøå', 'err'])
-run, read-only: 'Output of: printf "one\\ntwo æøå\\n"; echo err >&2; exit 3' Buffer is read-only. True
+run: ('Exit status 3.', ['one', 'two æøå', 'err'])
+run, read-only: '(run: printf "one\\ntwo æøå\\n"; echo err >&2; exit 3)' Buffer is read-only. True
 run: ('Exit status 0, and there is no output.', ['one', 'two æøå', 'err'])
 run: ('Use run COMMAND, such as run make.', ['one', 'two æøå', 'err'])
-run: ('Exit status 0: the output is in a new buffer.', ['/tmp/t5/run', '', ''])
-run, Ctrl+C: The command was stopped: the output is in a new buffer. start
-run, Latin-1: ('Exit status 0: the output is in a new buffer.', ['æø', '', '']) True
+run: ('Exit status 0.', ['/tmp/t5/run', '', ''])
+run, Ctrl+C: The command was stopped. start
+run, Latin-1: ('Exit status 0.', ['æø', '', '']) True
 run, reloaded: Exit status 0, and there is no output. changed
+run, buffers: ['1)   a.txt                      /tmp/t5/run/sub/a.txt', '2)   (run: printf "\\xe6\\xf8\\n") (no file)']
+run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt               /tmp/t5/run/sub/a.txt', '3)   (run: echo again)   (no file)']
 run: exit without questions

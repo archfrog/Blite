@@ -227,9 +227,9 @@ os.chmod(s + '/a b/c', 0o600)
 print('shell, no access:', shell_folders(['../a b/c/two.c'], Z)); os.chmod(s + '/a b/c', 0o755)
 
 # F10 run: the command runs with /bin/sh in Blite's current folder, and what it writes (standard error too) goes into a new,
-# read-only buffer without a file, called "Output of: COMMAND"; the status line tells how it ended. No output, no buffer. Ctrl+C
-# stops the command and not Blite; output that is not UTF-8 is Latin-1, as in a file; an open file the command changes is read
-# again.
+# read-only buffer without a file, called "(run: COMMAND)", which the next run uses again while it is read-only; the status line
+# tells how it ended. No output, no buffer. Ctrl+C stops the command and not Blite; output that is not UTF-8 is Latin-1, as in a
+# file; an open file the command changes is read again.
 r = d + '/run'; shutil.rmtree(r, ignore_errors=True); os.makedirs(r + '/sub')
 open(r + '/sub/a.txt', 'w').write('text\n')
 e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16)
@@ -247,4 +247,9 @@ e.wait_status('stopped'); print('run, Ctrl+C:', message(), e.line(1).rstrip())
 print('run, Latin-1:', run('printf "\\xe6\\xf8\\n"'), 'Latin-1' in e.status())
 e.send(alt('e')); e.type('sub/a.txt'); e.send('enter')
 print('run, reloaded:', run('echo changed > sub/a.txt')[0], e.line(1).rstrip())
+def buffers():
+    e.send(alt('b')); names = [l.strip('║ ') for l in e.screen.display if ') ' in l and '║' in l]; e.send('esc'); return names
+print('run, buffers:', buffers())
+run('echo again'); e.send('f10'); e.type('read_only off'); e.send('enter'); run('echo another')
+print('run, kept when writable:', buffers())
 e.send(alt('x')); e.wait_exit(); print('run: exit without questions')

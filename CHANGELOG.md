@@ -5,8 +5,8 @@
   column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in
   Markdown alone.
 - F10 `run` runs a command, such as `run make`, with the system's shell in Blite's current folder, and puts what it writes into a
-  new, read-only buffer called "Output of: make". The terminal shows the output meanwhile, as for Alt+Z, and Ctrl+C stops the
-  command.
+  read-only buffer called "(run: make)", the same one each time. The terminal shows the output meanwhile, as for Alt+Z, and
+  Ctrl+C stops the command.
 - F10 `wrap` (BRIEF's `wp`) wraps the lines while typing, in the current buffer: a word typed past the margin reformats the
   paragraph as `reform` does. The margin follows the ruler, or is 70 without one; `wrap 60` sets it. The session keeps it.
 - Windows: Ctrl+C in the Alt+Z shell no longer stops Blite (it wrote recovery files and exited); it is for the shell's program.

@@ -889,6 +889,10 @@ void document_set_text(Document *self, const char *data, size_t length)
 {
     FileText text;
     decode_file_text(data, length, &text);
+    touch(self, 0);
+    undo_history_free(self->history);
+    self->history = undo_history_new();
+    document_clear_mark(self);
     /* Not take_file_properties: there is no file whose stamp, hash or permissions would count. */
     self->line_ending = text.line_ending;
     self->is_latin1 = text.is_latin1;

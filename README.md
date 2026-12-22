@@ -519,9 +519,10 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
 * **Running a command.** **F10** `run` followed by a command, such as `run make` or `run diff -r old new`, runs it with the
   system's shell (`/bin/sh`, or `cmd.exe` on Windows) in Blite's current folder (F10 `cd` shows it). Blite steps aside as for
   Alt+Z, so you see the output as it comes, and Ctrl+C stops the command, not Blite. Then Blite comes back with what the command
-  wrote, standard error too, in a new buffer without a file, called "Output of: make" in its title and in the buffer list, and the
-  status line gives its exit status. The buffer is read-only, so that a stray key doesn't change the output; F10 `read_only off`
-  makes it writable. A command that writes nothing gives no buffer. Open files that the command changes are read again. On Windows,
+  wrote, standard error too, in a buffer without a file, called "(run: make)" in its title and in the buffer list, and the
+  status line gives its exit status. The buffer is read-only, so that a stray key doesn't change the output, and the next `run`
+  puts its output in the same buffer; F10 `read_only off` makes it writable, and keeps it. A command that writes nothing gives no
+  buffer. Open files that the command changes are read again. On Windows,
   `cmd.exe` cannot run in a network folder (`\\server\share`): use a drive letter for the share.
 * **Wrapping while typing.** **F10** `wrap` toggles it for the current buffer: when a word you type makes the line too wide, the
   paragraph is reformatted as `reform` does it, and you go on typing on the next line. The lines end before the ruler, also when
