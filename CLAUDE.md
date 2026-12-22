@@ -306,8 +306,10 @@ must stay identical to .NET's (`tests/regex/run.sh .`).
    GitHub with the CHANGELOG section as its text (`tools/release_notes.sh`, which joins the wrapped lines).
 4. Mikael tries the archives of the draft, above all on Windows, and publishes it on GitHub's Releases page.
 5. After publishing: `tools/aur_update.sh x.y.z` sets the AUR package `blite-bin` (`tools/packaging/aur/PKGBUILD`, the static
-   release builds unchanged) to the release and writes its `.SRCINFO`; commit both. Mikael copies the two files to his clone of
-   `ssh://aur@aur.archlinux.org/blite-bin.git` and pushes them there.
+   release builds unchanged) to the release and writes its `.SRCINFO`; commit both. Then copy the two files to Mikael's clone of
+   the AUR repository, `~/Projects/blite-bin` (`ssh://aur@aur.archlinux.org/blite-bin.git`), and commit them there as
+   "Blite x.y.z". When Mikael asks, push both, and check that https://aur.archlinux.org/packages/blite-bin shows x.y.z-1 (the
+   AUR's search data can lag a few minutes behind).
 
 Don't push, tag or publish without Mikael asking for it.
 
