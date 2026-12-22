@@ -28,7 +28,7 @@ sensitivity off and on, and Ctrl+F6 regular expressions; without them the patter
 
 Blite uses BRIEF's regular expressions:
 
-| Sign | Matches |
+| Pattern | Matches |
 | :-- | :-- |
 | `?` | Any character |
 | `*` | Any characters, as few as possible |
@@ -42,7 +42,7 @@ Blite uses BRIEF's regular expressions:
 | `{ }` | A group, for `\0` to `\9` in the replacement |
 | `\c` | Where the cursor goes after the match |
 | `\t`, `\n`, `\xHH` | A tab, a line break, the character HH (hexadecimal) |
-| `\` and another sign | That sign itself, such as `\?` |
+| `\` and another character | That character itself, such as `\?` |
 
 Matching is minimal, as in BRIEF: `a*b` matches from an `a` to the nearest `b`.
 

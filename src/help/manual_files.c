@@ -324,7 +324,7 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3913];
+    char part0[3915];
     char part1[1195];
 } text5 =
 {
@@ -409,7 +409,7 @@ static const struct
     "\n"
     "- The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as\n"
     "  they are.\n"
-    "- Comment signs (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
+    "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
     "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n",
     "- Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).\n"
     "- Text without spaces between the words, such as Chinese, is not broken.\n"
@@ -820,7 +820,7 @@ static const struct
 /* manual/search.md */
 static const struct
 {
-    char part0[2232];
+    char part0[2245];
 } text11 =
 {
     "# Search and translate\n"
@@ -853,7 +853,7 @@ static const struct
     "\n"
     "Blite uses BRIEF's regular expressions:\n"
     "\n"
-    "| Sign | Matches |\n"
+    "| Pattern | Matches |\n"
     "| :-- | :-- |\n"
     "| `\?` | Any character |\n"
     "| `*` | Any characters, as few as possible |\n"
@@ -867,7 +867,7 @@ static const struct
     "| `{ }` | A group, for `\\0` to `\\9` in the replacement |\n"
     "| `\\c` | Where the cursor goes after the match |\n"
     "| `\\t`, `\\n`, `\\xHH` | A tab, a line break, the character HH (hexadecimal) |\n"
-    "| `\\` and another sign | That sign itself, such as `\\\?` |\n"
+    "| `\\` and another character | That character itself, such as `\\\?` |\n"
     "\n"
     "Matching is minimal, as in BRIEF: `a*b` matches from an `a` to the nearest `b`.\n"
     "\n"

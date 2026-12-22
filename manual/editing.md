@@ -79,7 +79,7 @@ fit. They end before the ruler if there is one, else at column 70, as in BRIEF; 
 
 - The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as
   they are.
-- Comment signs (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.
+- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.
 - Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.
 - Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).
 - Text without spaces between the words, such as Chinese, is not broken.
