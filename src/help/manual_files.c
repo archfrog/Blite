@@ -97,7 +97,7 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3713];
+    char part0[3814];
 } text2 =
 {
     "# Buffers and files\n"
@@ -134,13 +134,14 @@ static const struct
     "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
-    "| Enter, E | Shows the selected buffer in the window |\n"
-    "| D, Del, Ctrl+Minus | Deletes the selected buffer |\n"
-    "| W | Writes the selected buffer to its file |\n"
+    "| A letter | Selects the next buffer whose name starts with it, ignoring case |\n"
+    "| Enter, Alt+E | Shows the selected buffer in the window |\n"
+    "| Alt+D, Del, Minus | Deletes the selected buffer |\n"
+    "| Alt+W | Writes the selected buffer to its file |\n"
     "\n"
-    "Each letter also works with Alt held down, so Alt+D deletes too.\n"
+    "BRIEF used plain E, D and W; Blite keeps the letters for finding a buffer.\n"
     "\n"
-    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding D down deletes one after\n"
+    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n"
     "the other, stopping to ask about modified ones.\n"
     "\n"
     "## Changing buffers\n"

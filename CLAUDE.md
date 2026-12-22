@@ -181,7 +181,7 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   39). BRIEF used white space alone in other files; Blite has one rule for all files, as Mikael chose.
 - **Visible tabs** (`--show-tabs`, `show_tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
-- **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`; from SlickEdit): on by default,
+- **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`): on by default,
   only in the current window, and only in 256 colors with a theme that has its own background, as 16 colors have no subtle one.
   Blocks, matches, backgrounds from the syntax and the ruler are drawn over it.
 - **The scrap and the system's clipboard are one** (`src/core/shared_clipboard.h`; on by default, `--no-clipboard`, `clipboard`):
@@ -232,11 +232,14 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.
-- **Files changed by other programs** (`file_reloader.c`, as in SlickEdit): an unmodified buffer is reloaded, for a modified one
+- **Files changed by other programs** (`file_reloader.c`): an unmodified buffer is reloaded, for a modified one
   the user is asked. The terminals wait for `FileWatcher` (inotify, Windows change notifications) along with the input, so nothing
   polls; the files are also checked when the terminal reports the focus, after Alt+Z and before saving, as a watch can miss
   changes. Only those three may ask: a watched change can come while the user types, so it only shows a message for a modified
   buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto_reload = no` turn off all of it.
+- **SlickEdit is never named** in anything checked in (code, comments, docs, CHANGELOG, commit messages): its makers have fallen
+  on hard times, and Mikael doesn't want Blite seen as competing with it. Notes about where an idea came from belong in WISHES.md,
+  which is not checked in. Open-source projects (brief.el, GNU nano) may be credited; ask before naming another commercial editor.
 - **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
   and the file navigator, the help's menus and Keys box) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
   and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no

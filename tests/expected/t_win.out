@@ -183,7 +183,7 @@ one line 25                                   │two line 25
 one line 26                                   │two line 26
 one line 27                                   │two line 27
 one line 28                                   │two line 28
- ↑↓ select  E/Enter edit  D/Del delete  W write  Esc exit
+ ↑↓ select  letter find  Enter edit  Alt+D/Del/- delete  Alt+W write  Esc exit
 ----- terminal resized cursor (1, 0)
 ════════ /tmp/t3/one.c ═════════│─────────── /tmp/t3/two.c ───────────
 one line 1                      │two line 1

@@ -14,9 +14,9 @@ def buffers():
 def title_of(row=0): return e.screen.display[row].strip('═─ ')
 e = Ed(['--no-backups','b1','b2','b3','b4'], cwd=d)
 e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
-e.send('d'); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
-e.send('end', alt('d')); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown; Alt+D as D
-e.send('home'); e.type('dddd'); assert buffers() == ['[No file]'], buffers()  # a held key
+e.send(alt('d')); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
+e.send('end', 'del'); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown; Del as Alt+D
+e.send('home', alt('d'), alt('d'), '-', '-'); assert buffers() == ['[No file]'], buffers()  # a held key; Minus as Alt+D
 e.send('esc'); assert title_of() == '' and e.line(1) == '', (title_of(), e.line(1))
 e.send('cminus'); assert 'No buffer to delete' in e.status(), e.status()
 e.type('x'); assert title_of() == '*' and e.line(1) == 'x', title_of()  # the empty buffer is usable
@@ -24,10 +24,10 @@ e.send('cminus', 'n'); assert e.line(1) == 'x', e.line(1)
 e.send('cminus', 'y'); assert title_of() == '' and e.line(1) == '', title_of()
 e.close()
 e = Ed(['--no-backups','b1','b2','b3'], cwd=d)
-e.type('changed '); e.send(alt('b')); e.type('ddd')  # modified: asked about, however long D is held
+e.type('changed '); e.send(alt('b'), alt('d'), alt('d'), alt('d'))  # modified: asked about, however long Alt+D is held
 assert 'has not been saved' in e.status(), e.status()
 e.send('n'); assert buffers() == ['b1', 'b2', 'b3'], buffers()
-e.send('d', 'y'); assert buffers() == ['b2', 'b3'], buffers()
+e.send(alt('d'), 'y'); assert buffers() == ['b2', 'b3'], buffers()
 e.send('esc'); assert title_of() == d+'/b2', title_of()
 e.send(alt('n'), 'cminus'); assert title_of() == d+'/b2', title_of()  # Ctrl+Minus: round to the first
 e.send('cminus'); assert title_of() == '' and 'Buffer deleted' in e.status(), (title_of(), e.status())  # the last one
@@ -38,11 +38,25 @@ e.send('f3', 'down', alt('n'))
 rows = [i for i, line in enumerate(e.screen.display) if '═══' in line or '───' in line]
 assert [title_of(i) for i in rows] == [d+'/b1', d+'/b2'], [title_of(i) for i in rows]
 e.send(alt('b')); assert buffers() == ['b2', 'b1', 'b3'], buffers()
-e.send('down', 'd', 'esc')
+e.send('down', alt('d'), 'esc')
 assert [title_of(i) for i in rows] == [d+'/b3', d+'/b2'], [title_of(i) for i in rows]
-e.send(alt('b')); e.type('ddd'); e.send('esc')  # both windows end up with the empty buffer
+e.send(alt('b'), alt('d'), alt('d'), alt('d'), 'esc')  # both windows end up with the empty buffer
 assert [title_of(i) for i in rows] == ['', ''], [title_of(i) for i in rows]
 e.send(alt('x')); assert e.wait_exit()
+# Letters select the next buffer whose name starts with them, ignoring case; they no longer run the commands.
+for name in ('apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt'):
+    open(d+'/'+name, 'w').write(name + '\n')
+def selected():
+    """The name on the row whose background differs from the others': the selection."""
+    rows = [(m.group(1), e.screen.buffer[y][m.start(1)].bg) for y, line in enumerate(e.screen.display)
+            for m in [re.search(r'\d\) [ *] (\S+) ', line)] if m]
+    return [name for name, bg in rows if [b for _, b in rows].count(bg) == 1]
+e = Ed(['--no-backups', 'apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt'], cwd=d); e.send(alt('b'))
+e.type('b'); print('b:', selected()); e.type('a'); print('a:', selected()); e.type('a'); print('a again:', selected())
+e.type('d'); print('d:', selected(), buffers()); e.type('w'); print('w, no match:', selected())
+e.send('enter'); assert title_of() == d+'/deleted.txt', title_of()
+e.send(alt('b')); e.type('A'); e.send(alt('e')); assert title_of() == d+'/apple.txt', title_of()
+e.close()
 print("ok deleting buffers")
 
 # Read-only buffers: no command changes the text, the modified flag or the file; moving, marking, copying and searching work.

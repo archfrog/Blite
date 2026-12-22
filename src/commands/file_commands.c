@@ -6,6 +6,7 @@
 
 #include "block_commands.h"
 #include "characters/display_width.h"
+#include "characters/unicode.h"
 #include "command_group.h"
 #include "core/document_list.h"
 #include "core/file_names.h"
@@ -748,6 +749,24 @@ static void buffer_list_items(void *context, StringList *items)
     ptrlist_free(&ordered);
 }
 
+/* The row after `selection` (round to the first) whose buffer's name starts with `character`, ignoring case; else `selection`. */
+static int next_buffer_starting_with(const PointerList *ordered, rune character, int selection)
+{
+    for (int step = 1; step <= ordered->length; step++)
+    {
+        int candidate = (selection + step) % ordered->length;
+        if (unicode_text_starts_with_ignoring_case(list_name_of(ordered->data[candidate]), character))
+        {
+            return candidate;
+        }
+    }
+    return selection;
+}
+
+/*
+ * Letters select a buffer by the first letter of its name, so the commands are on Alt+E, Alt+D and Alt+W, not on BRIEF's plain
+ * E, D and W (Mikael's choice). Minus deletes too, as hardly any file name starts with it.
+ */
 static PopupResponse handle_buffer_list_key(void *context, const InputEvent *input, int selection)
 {
     FileCommands *self = context;
@@ -757,16 +776,21 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     document_list_in_list_order(editor->documents, command_document(editor), &ordered);
     Document *document = ordered.data[selection];
     Document *next = ordered.data[(selection + 1) % ordered.length];
+    if (input_event_is_plain_character(input) && input->character != '-')
+    {
+        int found = next_buffer_starting_with(&ordered, input->character, selection);
+        ptrlist_free(&ordered);
+        return popup_response(false, found);
+    }
     ptrlist_free(&ordered);
     char name[48];
     input_event_name(input, name, sizeof(name));
-    if (input->key == KEY_ENTER || strcmp(name, "e") == 0 || strcmp(name, "E") == 0 || strcmp(name, "M-e") == 0)
+    if (input->key == KEY_ENTER || strcmp(name, "M-e") == 0)
     {
         editor_window_show(command_window(editor), document);
         return popup_response(true, selection);
     }
-    if (strcmp(name, "d") == 0 || strcmp(name, "D") == 0 || strcmp(name, "M-d") == 0 || strcmp(name, "C--") == 0 ||
-        input->key == KEY_DELETE)
+    if (strcmp(name, "M-d") == 0 || strcmp(name, "-") == 0 || input->key == KEY_DELETE)
     {
         /* The selection stays on its row, where the next buffer moves up, so holding the key deletes one after the other. */
         if (!has_only_an_empty_buffer(editor) && confirm_delete(self, document))
@@ -775,7 +799,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
         }
         return popup_response(false, selection);
     }
-    if (strcmp(name, "w") == 0 || strcmp(name, "W") == 0 || strcmp(name, "M-w") == 0)
+    if (strcmp(name, "M-w") == 0)
     {
         if (files_save(self, document))
         {
@@ -789,7 +813,7 @@ void files_buffer_list(void *context)
 {
     FileCommands *self = context;
     popup_list_show(self->editor->popup, "Buffer List", buffer_list_items, 0,
-                    "\xE2\x86\x91\xE2\x86\x93 select  E/Enter edit  D/Del delete  W write  Esc exit",
+                    "\xE2\x86\x91\xE2\x86\x93 select  letter find  Enter edit  Alt+D/Del/- delete  Alt+W write  Esc exit",
                     handle_buffer_list_key, self, NULL);
 }
 

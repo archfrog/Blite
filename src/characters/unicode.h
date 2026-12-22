@@ -25,5 +25,7 @@ bool unicode_is_white_space(rune code_point);
 int unicode_in_category(rune code_point, const char *name);
 rune unicode_to_lower(rune code_point);
 rune unicode_to_upper(rune code_point);
+/* True if the UTF-8 `text` starts with `character`, ignoring case: a list's selection by first letter. */
+bool unicode_text_starts_with_ignoring_case(const char *text, rune character);
 
 #endif

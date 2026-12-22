@@ -11,7 +11,6 @@
 #include "foundation/memory.h"
 #include "foundation/rune.h"
 #include "foundation/string_builder.h"
-#include "foundation/utf8.h"
 #include "navigation/routine_list_coloring.h"
 
 NavigationCommands *navigation_commands_new(Editor *editor)
@@ -93,13 +92,6 @@ static int routine_at_cursor(NavigationCommands *self)
     return selection;
 }
 
-static bool starts_with_ignoring_case(const char *name, rune character)
-{
-    rune first;
-    utf8_decode(name, strlen(name), &first, NULL);
-    return name[0] != '\0' && unicode_to_lower(first) == unicode_to_lower(character);
-}
-
 static int next_starting_with(NavigationCommands *self, rune character, int selection)
 {
     int count = self->routines.length;
@@ -107,7 +99,7 @@ static int next_starting_with(NavigationCommands *self, rune character, int sele
     {
         int candidate = (selection + step) % count;
         const Routine *routine = self->routines.data[candidate];
-        if (starts_with_ignoring_case(routine->name, character))
+        if (unicode_text_starts_with_ignoring_case(routine->name, character))
         {
             return candidate;
         }

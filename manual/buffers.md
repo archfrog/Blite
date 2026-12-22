@@ -32,13 +32,14 @@ Alt+B lists the buffers, with the current one selected.
 
 | Key | What it does |
 | :-- | :-- |
-| Enter, E | Shows the selected buffer in the window |
-| D, Del, Ctrl+Minus | Deletes the selected buffer |
-| W | Writes the selected buffer to its file |
+| A letter | Selects the next buffer whose name starts with it, ignoring case |
+| Enter, Alt+E | Shows the selected buffer in the window |
+| Alt+D, Del, Minus | Deletes the selected buffer |
+| Alt+W | Writes the selected buffer to its file |
 
-Each letter also works with Alt held down, so Alt+D deletes too.
+BRIEF used plain E, D and W; Blite keeps the letters for finding a buffer.
 
-Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding D down deletes one after
+Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after
 the other, stopping to ask about modified ones.
 
 ## Changing buffers

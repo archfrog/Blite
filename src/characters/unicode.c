@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "foundation/utf8.h"
 #include "unicode_tables.h"
 
 static bool in_ranges(rune code_point, const UnicodeRange *ranges, int count)
@@ -174,4 +175,15 @@ rune unicode_to_upper(rune code_point)
         return code_point;
     }
     return mapped(code_point, unicode_upper, unicode_upper_count);
+}
+
+bool unicode_text_starts_with_ignoring_case(const char *text, rune character)
+{
+    if (text[0] == '\0')
+    {
+        return false;
+    }
+    rune first;
+    utf8_decode(text, strlen(text), &first, NULL);
+    return unicode_to_lower(first) == unicode_to_lower(character);
 }

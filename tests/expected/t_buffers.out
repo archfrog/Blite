@@ -1,2 +1,7 @@
+b: ['Banana.txt']
+a: ['apple.txt']
+a again: ['avocado.txt']
+d: ['deleted.txt'] ['apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt']
+w, no match: ['deleted.txt']
 ok deleting buffers
 ok read-only buffers
