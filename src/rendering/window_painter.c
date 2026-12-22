@@ -1,5 +1,6 @@
 #include "window_painter.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -11,7 +12,7 @@
 #include "foundation/string_builder.h"
 #include "highlighting/syntax_highlighter.h"
 
-void window_painter_paint_title_line(Editor *editor, const EditorWindow *window, int is_current)
+void window_painter_paint_title_line(Editor *editor, const EditorWindow *window, bool is_current)
 {
     int line = is_current ? 0x2550 : 0x2500; /* ═ or ─ */
     screen_fill(editor->screen, window->x, window->y, window->width, line, is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE);
@@ -21,12 +22,12 @@ void window_painter_paint_title_line(Editor *editor, const EditorWindow *window,
  * The full path of the window's file in the middle of the title row, and "*" after it if the buffer is modified. If the window is
  * too narrow, the path is shortened (see file_names_shorten). A buffer without a file shows only the asterisk.
  */
-void window_painter_paint_title(Editor *editor, EditorWindow *window, int is_current)
+void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_current)
 {
     unsigned char attribute = is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE;
     Document *document = window->document;
     const char *path = document_full_path(document);
-    int modified = document_is_modified(document);
+    bool modified = document_is_modified(document);
     if (path[0] == '\0' && !modified)
     {
         return;
@@ -73,7 +74,7 @@ static unsigned char color_of(const Editor *editor, Document *document, int line
  */
 static void paint_tab(Editor *editor, const EditorWindow *window, int column, int width, int y, unsigned char attribute)
 {
-    int is_shown = editor->settings->show_tabs;
+    bool is_shown = editor->settings->show_tabs;
     if (is_shown && attribute != COLOR_BLOCK && attribute != COLOR_SEARCH_MATCH &&
         !syntax_highlighter_has_background(editor->highlighter, attribute))
     {
@@ -255,28 +256,28 @@ static void paint_current_line(Editor *editor, const EditorWindow *window, int y
     }
 }
 
-void window_painter_paint_text(Editor *editor, EditorWindow *window, int is_current)
+void window_painter_paint_text(Editor *editor, EditorWindow *window, bool is_current)
 {
     editor_window_clamp_to_document(window);
     int text_rows = editor_renderer_text_rows(editor->renderer, window);
     editor_window_scroll_to_cursor(window, text_rows);
     MarkedBlock block;
-    int has_block = is_current && marked_block_of(window, &block);
+    bool has_block = is_current && marked_block_of(window, &block);
     StringBuilder ruler_overlay;
     sb_init(&ruler_overlay);
-    int has_overlay = ui_color_append_background(&editor->theme->ui_colors[COLOR_RULER], editor->color_depth, &ruler_overlay);
+    bool has_overlay = ui_color_append_background(&editor->theme->ui_colors[COLOR_RULER], editor->color_depth, &ruler_overlay);
     StringBuilder line_overlay;
     sb_init(&line_overlay);
-    int has_line = is_current && editor->settings->highlight_line &&
+    bool has_line = is_current && editor->settings->highlight_line &&
                    ui_color_append_background(&editor->theme->ui_colors[COLOR_CURRENT_LINE], editor->color_depth, &line_overlay);
     /* Where the line crosses a ruler with the same background, that one cell keeps the text's, so that the ruler is still seen. */
-    int leaves_gap = has_line && editor->settings->ruler_column > 0 &&
+    bool leaves_gap = has_line && editor->settings->ruler_column > 0 &&
                      strcmp(sb_text(&line_overlay), sb_text(&ruler_overlay)) == 0;
     int gap_x = leaves_gap ? window->x + editor->settings->ruler_column - 1 - window->left_column : -1;
     for (int row = 0; row < text_rows; row++)
     {
         int line = window->top_line + row;
-        int is_highlighted = has_line && line == window->cursor_line;
+        bool is_highlighted = has_line && line == window->cursor_line;
         int y = window->y + EDITOR_WINDOW_TITLE_ROWS + row;
         screen_fill(editor->screen, window->x, y, window->width, ' ', COLOR_TEXT);
         if (line < document_line_count(window->document))

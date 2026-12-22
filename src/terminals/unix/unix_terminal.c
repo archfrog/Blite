@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
@@ -31,7 +32,7 @@ typedef struct UnixTerminal
 {
     Terminal base;
     struct termios original;
-    int is_linux_console;
+    bool is_linux_console;
     char cursor_color[16];
     char *shell;
     EscapeSequenceParser parser;
@@ -41,7 +42,7 @@ typedef struct UnixTerminal
     InputEvent *events;
     int event_count;
     int event_capacity;
-    int must_stop; /* SIGHUP or SIGTERM came, or the terminal is gone: every read reports INPUT_STOP from then on */
+    bool must_stop; /* SIGHUP or SIGTERM came, or the terminal is gone: every read reports INPUT_STOP from then on */
 } UnixTerminal;
 
 /*
@@ -209,17 +210,17 @@ static void queue_event(void *context, InputEvent event)
     self->events[self->event_count++] = event;
 }
 
-/* Empties the signal pipe; returns 1 if a stop signal was in it. */
-static int drain_signal_pipe(void)
+/* Empties the signal pipe; returns true if a stop signal was in it. */
+static bool drain_signal_pipe(void)
 {
     char drain[64];
     ssize_t count;
-    int stop = 0;
+    bool stop = false;
     while ((count = read(signal_pipe[0], drain, sizeof(drain))) > 0)
     {
         if (memchr(drain, 's', (size_t)count) != NULL)
         {
-            stop = 1;
+            stop = true;
         }
     }
     return stop;
@@ -267,7 +268,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
             wait = left > 0 ? (int)left : 0;
         }
         int due = watcher != NULL ? file_watcher_due_in(watcher) : -1;
-        int waits_for_files = due >= 0 && (wait < 0 || due <= wait);
+        bool waits_for_files = due >= 0 && (wait < 0 || due <= wait);
         int ready = poll(descriptors, 3, waits_for_files ? due : wait);
         if (ready < 0)
         {
@@ -295,7 +296,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
         {
             if (drain_signal_pipe())
             {
-                self->must_stop = 1;
+                self->must_stop = true;
                 return FILL_STOP;
             }
             return FILL_RESIZED;
@@ -313,43 +314,43 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
             {
                 continue;
             }
-            self->must_stop = 1; /* the end of the input, or an error: the terminal is gone */
+            self->must_stop = true; /* the end of the input, or an error: the terminal is gone */
             return FILL_STOP;
         }
     }
 }
 
 /* The parser's byte source; a resize while waiting counts as a timeout and is reported later. */
-static int next_byte(void *context, int timeout_ms, unsigned char *byte)
+static bool next_byte(void *context, int timeout_ms, unsigned char *byte)
 {
     UnixTerminal *self = context;
     FillResult result = fill_buffer(self, timeout_ms, NULL); /* files can wait until the key is complete */
     if (result == FILL_RESIZED)
     {
         queue_event(self, input_event_redraw());
-        return 0;
+        return false;
     }
     if (result != FILL_BYTES)
     {
-        return 0;
+        return false;
     }
     *byte = self->buffer[self->buffer_start++];
-    return 1;
+    return true;
 }
 
-static int take_event(UnixTerminal *self, InputEvent *event)
+static bool take_event(UnixTerminal *self, InputEvent *event)
 {
     if (self->event_count == 0)
     {
-        return 0;
+        return false;
     }
     *event = self->events[0];
     memmove(self->events, self->events + 1, sizeof(InputEvent) * (size_t)(self->event_count - 1));
     self->event_count--;
-    return 1;
+    return true;
 }
 
-static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
+static bool unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
 {
     UnixTerminal *self = (UnixTerminal *)base;
     long long deadline = clock_milliseconds() + timeout_ms;
@@ -357,7 +358,7 @@ static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
     {
         if (take_event(self, event))
         {
-            return 1;
+            return true;
         }
         int wait = timeout_ms;
         if (timeout_ms >= 0)
@@ -368,22 +369,22 @@ static int unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
         FillResult result = fill_buffer(self, wait, base->watcher);
         if (result == FILL_TIMEOUT)
         {
-            return 0;
+            return false;
         }
         if (result == FILL_RESIZED)
         {
             *event = input_event_redraw();
-            return 1;
+            return true;
         }
         if (result == FILL_FILES_CHANGED)
         {
             *event = input_event_files_changed();
-            return 1;
+            return true;
         }
         if (result == FILL_STOP)
         {
             *event = input_event_stop();
-            return 1;
+            return true;
         }
         unsigned char byte = self->buffer[self->buffer_start++];
         escape_parser_handle(&self->parser, byte, MODIFIER_NONE);

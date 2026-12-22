@@ -42,7 +42,7 @@ char fs_separator(void)
 #endif
 }
 
-int fs_is_separator(char c)
+bool fs_is_separator(char c)
 {
 #ifdef _WIN32
     return c == '\\' || c == '/';
@@ -51,12 +51,12 @@ int fs_is_separator(char c)
 #endif
 }
 
-int fs_ignores_case(void)
+bool fs_ignores_case(void)
 {
 #ifdef _WIN32
-    return 1;
+    return true;
 #else
-    return 0;
+    return false;
 #endif
 }
 
@@ -100,7 +100,7 @@ static FILE *open_file(const char *path, const char *mode)
     return file;
 }
 
-int fs_file_exists(const char *path)
+bool fs_file_exists(const char *path)
 {
     wchar_t *wide_path = wide(path);
     DWORD attributes = GetFileAttributesW(wide_path);
@@ -112,16 +112,16 @@ int fs_file_exists(const char *path)
  * True for a file the user may not write: one with the read-only attribute, or one whose permissions deny it, which only opening
  * it for writing tells (Samba, for one, does not set the attribute). A file in use by another program is not read-only.
  */
-static int is_read_only(const wchar_t *wide_path)
+static bool is_read_only(const wchar_t *wide_path)
 {
     DWORD attributes = GetFileAttributesW(wide_path);
     if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
     {
-        return 0;
+        return false;
     }
     if ((attributes & FILE_ATTRIBUTE_READONLY) != 0)
     {
-        return 1;
+        return true;
     }
     HANDLE file = CreateFileW(wide_path, FILE_WRITE_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
                               OPEN_EXISTING, 0, NULL);
@@ -131,18 +131,18 @@ static int is_read_only(const wchar_t *wide_path)
         return error == ERROR_ACCESS_DENIED || error == ERROR_WRITE_PROTECT;
     }
     CloseHandle(file);
-    return 0;
+    return false;
 }
 
-int fs_is_read_only(const char *path)
+bool fs_is_read_only(const char *path)
 {
     wchar_t *wide_path = wide(path);
-    int read_only = is_read_only(wide_path);
+    bool read_only = is_read_only(wide_path);
     free(wide_path);
     return read_only;
 }
 
-int fs_directory_exists(const char *path)
+bool fs_directory_exists(const char *path)
 {
     wchar_t *wide_path = wide(path);
     DWORD attributes = GetFileAttributesW(wide_path);
@@ -152,14 +152,14 @@ int fs_directory_exists(const char *path)
 
 FileStamp fs_file_stamp(const char *path)
 {
-    FileStamp stamp = { 0, 0, 0 };
+    FileStamp stamp = { false, 0, 0 };
     WIN32_FILE_ATTRIBUTE_DATA data;
     wchar_t *wide_path = wide(path);
     BOOL found = GetFileAttributesExW(wide_path, GetFileExInfoStandard, &data);
     free(wide_path);
     if (found && (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
     {
-        stamp.exists = 1;
+        stamp.exists = true;
         stamp.modified = ((long long)data.ftLastWriteTime.dwHighDateTime << 32) | data.ftLastWriteTime.dwLowDateTime;
         stamp.size = ((long long)data.nFileSizeHigh << 32) | data.nFileSizeLow;
     }
@@ -212,7 +212,7 @@ static int save_in_place(const wchar_t *wide_path, const char *path, const char 
         remember_windows_error("write", path);
         return -1;
     }
-    int failed = !SetEndOfFile(file) || write_handle(file, data, length) != 0;
+    bool failed = !SetEndOfFile(file) || write_handle(file, data, length) != 0;
     if (failed)
     {
         remember_windows_error("write", path);
@@ -225,15 +225,15 @@ static int save_in_place(const wchar_t *wide_path, const char *path, const char 
  * True if the file has more than one name (hard links): replacing it would leave the other names with the old contents. On a
  * network share, Windows can say that there is one name when there are more (seen with Samba 4.25).
  */
-static int has_several_names(const wchar_t *wide_path)
+static bool has_several_names(const wchar_t *wide_path)
 {
     HANDLE file = CreateFileW(wide_path, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
     if (file == INVALID_HANDLE_VALUE)
     {
-        return 0;
+        return false;
     }
     BY_HANDLE_FILE_INFORMATION information;
-    int several = GetFileInformationByHandle(file, &information) && information.nNumberOfLinks > 1;
+    bool several = GetFileInformationByHandle(file, &information) && information.nNumberOfLinks > 1;
     CloseHandle(file);
     return several;
 }
@@ -246,7 +246,7 @@ static int has_several_names(const wchar_t *wide_path)
 static int save_by_replacing(const wchar_t *wide_path, const char *path, const char *data, size_t length)
 {
     DWORD attributes = GetFileAttributesW(wide_path);
-    int exists = attributes != INVALID_FILE_ATTRIBUTES;
+    bool exists = attributes != INVALID_FILE_ATTRIBUTES;
     if (exists && (attributes & (FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY)) != 0)
     {
         return 1; /* a link stays a link: written through, in place */
@@ -270,14 +270,14 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     wchar_t *wide_temporary = wide(sb_text(&temporary));
     HANDLE file = CreateFileW(wide_temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
     int result = 0;
-    int keeps_temporary = 0; /* the only copy of the new text */
+    bool keeps_temporary = false; /* the only copy of the new text */
     if (file == INVALID_HANDLE_VALUE)
     {
         result = 1; /* the folder takes no new files */
     }
     else
     {
-        int failed = write_handle(file, data, length) != 0;
+        bool failed = write_handle(file, data, length) != 0;
         if (failed)
         {
             remember_windows_error("write", sb_text(&temporary));
@@ -309,7 +309,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
                     snprintf(last_error, sizeof(last_error), "cannot replace %s; the new text is in %s (error %lu)", path,
                              sb_text(&temporary), (unsigned long)GetLastError());
                     result = -1;
-                    keeps_temporary = 1;
+                    keeps_temporary = true;
                 }
             }
             else
@@ -377,7 +377,7 @@ char *fs_executable_directory(void)
     return folder;
 }
 
-int fs_list_directory(const char *path, int folders, StringList *names)
+bool fs_list_directory(const char *path, bool folders, StringList *names)
 {
     char *pattern = fs_join(path, "*");
     wchar_t *wide_pattern = wide(pattern);
@@ -387,7 +387,7 @@ int fs_list_directory(const char *path, int folders, StringList *names)
     free(wide_pattern);
     if (handle == INVALID_HANDLE_VALUE)
     {
-        return 0;
+        return false;
     }
     do
     {
@@ -395,22 +395,22 @@ int fs_list_directory(const char *path, int folders, StringList *names)
         {
             continue;
         }
-        int is_folder = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
-        if (is_folder == (folders != 0))
+        bool is_folder = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+        if (is_folder == folders)
         {
             strlist_add_owned(names, narrow(data.cFileName));
         }
     }
     while (FindNextFileW(handle, &data));
     FindClose(handle);
-    return 1;
+    return true;
 }
 
-int fs_is_rooted(const char *path)
+bool fs_is_rooted(const char *path)
 {
     if (fs_is_separator(path[0]))
     {
-        return 1;
+        return true;
     }
     return path[0] != '\0' && path[1] == ':';
 }
@@ -422,18 +422,18 @@ static FILE *open_file(const char *path, const char *mode)
     return fopen(path, mode);
 }
 
-int fs_file_exists(const char *path)
+bool fs_file_exists(const char *path)
 {
     struct stat info;
     return stat(path, &info) == 0 && !S_ISDIR(info.st_mode);
 }
 
-int fs_is_read_only(const char *path)
+bool fs_is_read_only(const char *path)
 {
     return access(path, W_OK) != 0 && (errno == EACCES || errno == EPERM || errno == EROFS);
 }
 
-int fs_directory_exists(const char *path)
+bool fs_directory_exists(const char *path)
 {
     struct stat info;
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
@@ -441,11 +441,11 @@ int fs_directory_exists(const char *path)
 
 FileStamp fs_file_stamp(const char *path)
 {
-    FileStamp stamp = { 0, 0, 0 };
+    FileStamp stamp = { false, 0, 0 };
     struct stat info;
     if (stat(path, &info) == 0 && !S_ISDIR(info.st_mode))
     {
-        stamp.exists = 1;
+        stamp.exists = true;
         stamp.modified = (long long)info.st_mtim.tv_sec * 1000000000LL + info.st_mtim.tv_nsec;
         stamp.size = (long long)info.st_size;
     }
@@ -597,7 +597,7 @@ static mode_t new_file_permissions(void)
 static int save_by_replacing(const char *target, const char *data, size_t length)
 {
     struct stat old;
-    int exists = stat(target, &old) == 0;
+    bool exists = stat(target, &old) == 0;
     if (exists && (!S_ISREG(old.st_mode) || old.st_nlink > 1))
     {
         return 1; /* a device, or a file with several names: replacing would leave the other names with the old contents */
@@ -621,7 +621,7 @@ static int save_by_replacing(const char *target, const char *data, size_t length
         free(folder);
         return 1; /* the folder takes no new files */
     }
-    int keeps_all = exists ? copy_owner_and_permissions(descriptor, &old) == 0 &&
+    bool keeps_all = exists ? copy_owner_and_permissions(descriptor, &old) == 0 &&
                                  copy_extended_attributes(target, descriptor) == 0
                            : fchmod(descriptor, new_file_permissions()) == 0;
     int code = keeps_all ? write_descriptor(descriptor, data, length) : 0;
@@ -773,12 +773,12 @@ char *fs_executable_directory(void)
     return fs_directory_name(buffer);
 }
 
-int fs_list_directory(const char *path, int folders, StringList *names)
+bool fs_list_directory(const char *path, bool folders, StringList *names)
 {
     DIR *directory = opendir(path);
     if (directory == NULL)
     {
-        return 0;
+        return false;
     }
     struct dirent *entry;
     while ((entry = readdir(directory)) != NULL)
@@ -788,18 +788,18 @@ int fs_list_directory(const char *path, int folders, StringList *names)
             continue;
         }
         char *full = fs_join(path, entry->d_name);
-        int is_folder = fs_directory_exists(full);
+        bool is_folder = fs_directory_exists(full);
         free(full);
-        if (is_folder == (folders != 0))
+        if (is_folder == folders)
         {
             strlist_add(names, entry->d_name);
         }
     }
     closedir(directory);
-    return 1;
+    return true;
 }
 
-int fs_is_rooted(const char *path)
+bool fs_is_rooted(const char *path)
 {
     return path[0] == '/';
 }
@@ -813,7 +813,7 @@ int fs_create_private_folder(const char *path)
         return 0;
     }
     char *parent = fs_directory_name(path);
-    int parent_ok = strcmp(parent, path) == 0 || parent[0] == '\0' || fs_create_private_folder(parent) == 0;
+    bool parent_ok = strcmp(parent, path) == 0 || parent[0] == '\0' || fs_create_private_folder(parent) == 0;
     free(parent);
     if (!parent_ok)
     {
@@ -821,7 +821,7 @@ int fs_create_private_folder(const char *path)
     }
 #ifdef _WIN32
     wchar_t *wide_path = wide(path);
-    BOOL ok = CreateDirectoryW(wide_path, NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
+    bool ok = CreateDirectoryW(wide_path, NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
     free(wide_path);
     if (!ok)
     {
@@ -899,7 +899,7 @@ char *fs_fixed_path(const char *path)
 #endif
 }
 
-int fs_same_stamp(const FileStamp *a, const FileStamp *b)
+bool fs_same_stamp(const FileStamp *a, const FileStamp *b)
 {
     return a->exists == b->exists && a->modified == b->modified && a->size == b->size;
 }
@@ -920,7 +920,7 @@ char *fs_read_all(const char *path, size_t *length)
     {
         sb_append_n(&data, buffer, count);
     }
-    int failed = ferror(file);
+    bool failed = ferror(file) != 0;
     fclose(file);
     if (failed)
     {
@@ -941,10 +941,10 @@ int fs_write_all(const char *path, const char *data, size_t length)
         return errno != 0 ? errno : -1;
     }
     size_t written = length > 0 ? fwrite(data, 1, length, file) : 0;
-    int failed = written != length;
+    bool failed = written != length;
     if (fclose(file) != 0)
     {
-        failed = 1;
+        failed = true;
     }
     if (failed)
     {
@@ -1026,11 +1026,11 @@ char *fs_link_target(const char *path)
 #endif
 }
 
-static int same_part(const char *a, size_t a_length, const char *b, size_t b_length)
+static bool same_part(const char *a, size_t a_length, const char *b, size_t b_length)
 {
     if (a_length != b_length)
     {
-        return 0;
+        return false;
     }
     for (size_t i = 0; i < a_length; i++)
     {
@@ -1049,10 +1049,10 @@ static int same_part(const char *a, size_t a_length, const char *b, size_t b_len
         }
         if (x != y)
         {
-            return 0;
+            return false;
         }
     }
-    return 1;
+    return true;
 }
 
 /* Splits a path into its parts (start offsets and lengths). */
@@ -1082,8 +1082,8 @@ static int split_parts(const char *path, int *starts, int *lengths, int capacity
     return count;
 }
 
-/* Finds the next part of a path at *cursor, skipping separators; returns 0 at the end of the path. */
-static int next_part(const char **cursor, const char **start, size_t *length)
+/* Finds the next part of a path at *cursor, skipping separators; returns false at the end of the path. */
+static bool next_part(const char **cursor, const char **start, size_t *length)
 {
     const char *p = *cursor;
     while (fs_is_separator(*p))
@@ -1093,7 +1093,7 @@ static int next_part(const char **cursor, const char **start, size_t *length)
     if (*p == '\0')
     {
         *cursor = p;
-        return 0;
+        return false;
     }
     *start = p;
     while (*p != '\0' && !fs_is_separator(*p))
@@ -1102,14 +1102,14 @@ static int next_part(const char **cursor, const char **start, size_t *length)
     }
     *length = (size_t)(p - *start);
     *cursor = p;
-    return 1;
+    return true;
 }
 
-int fs_is_inside(const char *folder, const char *path)
+bool fs_is_inside(const char *folder, const char *path)
 {
     if (!fs_is_rooted(folder) || !fs_is_rooted(path))
     {
-        return 0;
+        return false;
     }
     const char *folder_cursor = folder;
     const char *path_cursor = path;
@@ -1122,26 +1122,26 @@ int fs_is_inside(const char *folder, const char *path)
         if (!next_part(&path_cursor, &path_part, &path_length) ||
             !same_part(folder_part, folder_length, path_part, path_length))
         {
-            return 0;
+            return false;
         }
     }
     return next_part(&path_cursor, &path_part, &path_length);
 }
 
 /* True for a folder with nothing above it: "/" or "\\", and on Windows "C:" or a share "\\\\server\\share". */
-static int is_root_folder(const char *folder, size_t length)
+static bool is_root_folder(const char *folder, size_t length)
 {
     if (length == 0 || (length == 1 && fs_is_separator(folder[0])))
     {
-        return 1;
+        return true;
     }
     if (fs_separator() != '\\')
     {
-        return 0;
+        return false;
     }
     if (length == 2 && folder[1] == ':')
     {
-        return 1;
+        return true;
     }
     if (length > 2 && fs_is_separator(folder[0]) && fs_is_separator(folder[1]))
     {
@@ -1153,7 +1153,7 @@ static int is_root_folder(const char *folder, size_t length)
         free(copy);
         return parts <= SHARE_PARTS;
     }
-    return 0;
+    return false;
 }
 
 /* The length of `folder` without the separators at its end; a separator alone stays. */
@@ -1167,7 +1167,7 @@ static size_t length_without_last_separators(const char *folder)
     return length;
 }
 
-int fs_is_root(const char *folder)
+bool fs_is_root(const char *folder)
 {
     return folder[0] != '\0' && is_root_folder(folder, length_without_last_separators(folder));
 }

@@ -1,6 +1,8 @@
 #ifndef BLITE_UNDO_HISTORY_H
 #define BLITE_UNDO_HISTORY_H
 
+#include <stdbool.h>
+
 #include "undo_step.h"
 
 /*
@@ -12,7 +14,7 @@ typedef struct UndoHistory UndoHistory;
 
 UndoHistory *undo_history_new(void);
 void undo_history_free(UndoHistory *self);
-int undo_history_is_modified(const UndoHistory *self);
+bool undo_history_is_modified(const UndoHistory *self);
 void undo_history_mark_saved(UndoHistory *self);
 void undo_history_mark_unsaved(UndoHistory *self);
 /*

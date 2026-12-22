@@ -1,6 +1,8 @@
 #ifndef BLITE_COMPILED_PATTERN_H
 #define BLITE_COMPILED_PATTERN_H
 
+#include <stdbool.h>
+
 #include "foundation/int_list.h"
 #include "regex/regex.h"
 #include "search_settings.h"
@@ -11,7 +13,7 @@ typedef struct CompiledPattern
     Regex *regex;
     int cursor_group;
     IntList groups;
-    int can_match_newline;
+    bool can_match_newline;
 } CompiledPattern;
 
 /* Compiles a BRIEF pattern (or plain text); NULL with *error set (static text) if it is invalid. */

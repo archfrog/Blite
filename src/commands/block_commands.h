@@ -1,6 +1,8 @@
 #ifndef BLITE_BLOCK_COMMANDS_H
 #define BLITE_BLOCK_COMMANDS_H
 
+#include <stdbool.h>
+
 #include "core/editor.h"
 #include "editing/block_lines.h"
 #include "editing/line_sorter.h"
@@ -29,7 +31,7 @@ void blocks_delete_block(BlockCommands *self);
 void blocks_lines_of_block(BlockCommands *self, BlockLines *block);
 void blocks_indent_block(BlockCommands *self, int direction);
 /* True if a column block is marked in the current window. */
-int blocks_is_column_block(const BlockCommands *self);
+bool blocks_is_column_block(const BlockCommands *self);
 /*
  * Moves the text of the marked column block, and what follows it on those lines, one column to the right. The block moves along,
  * so that it can be moved again. Lines that end before the block are left alone.

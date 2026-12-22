@@ -26,12 +26,12 @@ void key_value_writer_section(KeyValueWriter *self, const char *name)
     sb_append_format(&self->text, "[%s]\n", name);
 }
 
-static int is_blank_byte(char c)
+static bool is_blank_byte(char c)
 {
     return c == ' ' || c == '\t' || c == '\n' || c == '\r';
 }
 
-int key_value_writer_block(KeyValueWriter *self, const char *text, size_t length)
+bool key_value_writer_block(KeyValueWriter *self, const char *text, size_t length)
 {
     while (length > 0 && is_blank_byte(text[length - 1]))
     {
@@ -39,7 +39,7 @@ int key_value_writer_block(KeyValueWriter *self, const char *text, size_t length
     }
     if (length == 0)
     {
-        return 0;
+        return false;
     }
     if (self->text.length > 0)
     {
@@ -61,7 +61,7 @@ int key_value_writer_block(KeyValueWriter *self, const char *text, size_t length
         }
     }
     sb_append_char(&self->text, '\n');
-    return 1;
+    return true;
 }
 
 void key_value_writer_string(KeyValueWriter *self, const char *key, const char *value)

@@ -1,5 +1,6 @@
 #include "editor_renderer.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 #include "color_attributes.h"
@@ -54,7 +55,7 @@ static void free_separator(void *separator)
 }
 
 /* True if the windows have borders on all sides: if turned on, and the terminal is not too small for them. */
-static int has_borders(const EditorRenderer *self, TerminalSize size)
+static bool has_borders(const EditorRenderer *self, TerminalSize size)
 {
     return self->editor->settings->show_borders && size.width >= MINIMUM_WINDOW_WIDTH + 2 &&
            size.height >= MINIMUM_WINDOW_HEIGHT + 2; /* the bottom border and the status line */

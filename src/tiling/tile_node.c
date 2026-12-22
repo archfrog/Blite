@@ -15,7 +15,7 @@ TileNode *tile_node_new(EditorWindow *window)
     return self;
 }
 
-TileNode *tile_node_new_split(int side_by_side, double ratio, TileNode *first, TileNode *second)
+TileNode *tile_node_new_split(bool side_by_side, double ratio, TileNode *first, TileNode *second)
 {
     TileNode *self = mem_zalloc(sizeof(TileNode));
     self->side_by_side = side_by_side;
@@ -38,7 +38,7 @@ void tile_node_free(TileNode *self)
     free(self);
 }
 
-int tile_node_is_leaf(const TileNode *self)
+bool tile_node_is_leaf(const TileNode *self)
 {
     return self->window != NULL;
 }

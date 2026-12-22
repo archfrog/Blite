@@ -1,6 +1,8 @@
 #ifndef BLITE_VIEW_STATE_H
 #define BLITE_VIEW_STATE_H
 
+#include <stdbool.h>
+
 #include "cursor_position.h"
 #include "mark.h"
 
@@ -8,13 +10,13 @@
 typedef struct ViewState
 {
     CursorPosition cursor;
-    int has_mark;
+    bool has_mark;
     Mark mark; /* only if has_mark */
 } ViewState;
 
 /* `mark` is NULL if nothing is marked. */
 ViewState view_state(CursorPosition cursor, const Mark *mark);
-int view_state_has_same_mark(const ViewState *self, const ViewState *other);
-int view_state_equals(const ViewState *self, const ViewState *other);
+bool view_state_has_same_mark(const ViewState *self, const ViewState *other);
+bool view_state_equals(const ViewState *self, const ViewState *other);
 
 #endif

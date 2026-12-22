@@ -1,6 +1,7 @@
 #ifndef BLITE_FILE_CODEC_H
 #define BLITE_FILE_CODEC_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "decoded_text.h"
@@ -13,7 +14,7 @@
  * files that are not valid UTF-8 are read and written as Latin-1, byte for byte.
  */
 DecodedText file_codec_decode(const char *data, size_t length);
-void file_codec_encode(const IntList *lines, int line_count, int final_line_ending, LineEnding line_ending, int latin1,
-                       int byte_order_mark, StringBuilder *output);
+void file_codec_encode(const IntList *lines, int line_count, bool final_line_ending, LineEnding line_ending, bool latin1,
+                       bool byte_order_mark, StringBuilder *output);
 
 #endif

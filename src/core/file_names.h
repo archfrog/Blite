@@ -1,6 +1,8 @@
 #ifndef BLITE_FILE_NAMES_H
 #define BLITE_FILE_NAMES_H
 
+#include <stdbool.h>
+
 /* "~/x" to the home folder's "x" (malloc'd copy otherwise). */
 char *file_names_expand_home(const char *name);
 /*
@@ -14,7 +16,7 @@ char *file_names_from_portable(const char *path);
  */
 char *file_names_to_portable(const char *full_path);
 /* True if two full paths name the same file (ignoring case on Windows). */
-int file_names_same_path(const char *first, const char *second);
+bool file_names_same_path(const char *first, const char *second);
 /* Ordinal comparison, ignoring ASCII case on Windows (the order file lists are sorted in). */
 int file_names_compare(const char *a, const char *b);
 /*

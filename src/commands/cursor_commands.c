@@ -1,5 +1,6 @@
 #include "cursor_commands.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -312,7 +313,7 @@ void cursor_go_to_line(void *context)
     {
         end++;
     }
-    int valid = end != answer && *end == '\0' && number >= 1;
+    bool valid = end != answer && *end == '\0' && number >= 1;
     free(answer);
     if (!valid)
     {

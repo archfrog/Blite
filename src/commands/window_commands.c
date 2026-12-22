@@ -59,7 +59,7 @@ void window_commands_register(WindowCommands *self, Keymap *keymap)
 
 static void unzoom(WindowCommands *self)
 {
-    self->editor->windows->is_zoomed = 0;
+    self->editor->windows->is_zoomed = false;
 }
 
 void windows_change_window(void *context)
@@ -187,7 +187,7 @@ void windows_toggle_zoom(void *context)
     WindowManager *windows = self->editor->windows;
     if (windows->is_zoomed)
     {
-        windows->is_zoomed = 0;
+        windows->is_zoomed = false;
         return;
     }
     if (window_manager_has_single_window(windows))
@@ -195,7 +195,7 @@ void windows_toggle_zoom(void *context)
         status_bar_show(&self->editor->status, "Only one window.");
         return;
     }
-    windows->is_zoomed = 1;
+    windows->is_zoomed = true;
 }
 
 void windows_toggle_borders(void *context)

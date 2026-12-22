@@ -14,7 +14,7 @@ DecodedText file_codec_decode(const char *data, size_t length)
     intlist_reserve(&code_points, (int)(length - start));
     if (utf8_is_valid(data + start, length - start))
     {
-        decoded.is_latin1 = 0;
+        decoded.is_latin1 = false;
         size_t position = start;
         while (position < length)
         {
@@ -25,7 +25,7 @@ DecodedText file_codec_decode(const char *data, size_t length)
     }
     else
     {
-        decoded.is_latin1 = 1;
+        decoded.is_latin1 = true;
         for (size_t i = start; i < length; i++)
         {
             intlist_add(&code_points, bytes[i]);
@@ -36,8 +36,8 @@ DecodedText file_codec_decode(const char *data, size_t length)
     return decoded;
 }
 
-void file_codec_encode(const IntList *lines, int line_count, int final_line_ending, LineEnding line_ending, int latin1,
-                       int byte_order_mark, StringBuilder *output)
+void file_codec_encode(const IntList *lines, int line_count, bool final_line_ending, LineEnding line_ending, bool latin1,
+                       bool byte_order_mark, StringBuilder *output)
 {
     if (byte_order_mark)
     {

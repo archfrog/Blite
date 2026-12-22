@@ -1,6 +1,8 @@
 #ifndef BLITE_INT_LIST_H
 #define BLITE_INT_LIST_H
 
+#include <stdbool.h>
+
 /* A growable array of ints; used for lines of code points. */
 typedef struct IntList
 {
@@ -19,7 +21,7 @@ void intlist_add_repeat(IntList *self, int value, int count);
 void intlist_insert_range(IntList *self, int index, const int *values, int count);
 void intlist_remove_range(IntList *self, int index, int count);
 void intlist_set_length(IntList *self, int length);
-int intlist_equals(const IntList *self, const IntList *other);
+bool intlist_equals(const IntList *self, const IntList *other);
 /* Hands over the array (malloc'd, never NULL) and empties the list. */
 int *intlist_take(IntList *self);
 

@@ -12,19 +12,19 @@
 /* The usual width; wider lists (long routine declarations) get up to the screen width. */
 #define MAX_WIDTH 76
 
-PopupResponse popup_response(int close, int selection)
+PopupResponse popup_response(bool close, int selection)
 {
     PopupResponse response;
     response.close = close;
     response.selection = selection;
-    response.shows_other_items = 0;
+    response.shows_other_items = false;
     return response;
 }
 
 PopupResponse popup_response_other_items(int selection)
 {
-    PopupResponse response = popup_response(0, selection);
-    response.shows_other_items = 1;
+    PopupResponse response = popup_response(false, selection);
+    response.shows_other_items = true;
     return response;
 }
 
@@ -183,7 +183,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
             input_event_dispose(&input);
             continue;
         }
-        int done = 0;
+        bool done = false;
         switch (input.key)
         {
             case KEY_UP:
@@ -205,7 +205,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
                 selection = list.length - 1;
                 break;
             case KEY_ESCAPE:
-                done = 1;
+                done = true;
                 break;
             default:
             {

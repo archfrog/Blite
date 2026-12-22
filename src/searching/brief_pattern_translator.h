@@ -1,6 +1,8 @@
 #ifndef BLITE_BRIEF_PATTERN_TRANSLATOR_H
 #define BLITE_BRIEF_PATTERN_TRANSLATOR_H
 
+#include <stdbool.h>
+
 #include "foundation/int_list.h"
 
 /*
@@ -17,7 +19,7 @@ typedef struct TranslatedPattern
     char *pattern;         /* NULL on error */
     int cursor_group;      /* the regex group marking \c, or -1 */
     IntList groups;        /* BRIEF group n -> regex group number */
-    int can_match_newline;
+    bool can_match_newline;
     const char *error;     /* static message when pattern is NULL */
 } TranslatedPattern;
 

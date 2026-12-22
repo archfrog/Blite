@@ -23,20 +23,20 @@ struct Document
     char *disk_path;            /* for reading and writing the file; see fs_fixed_path */
     LineEnding line_ending;
     DocumentAccess access;
-    int is_latin1;
-    int has_byte_order_mark;
-    int missing_final_newline;
-    int keeps_empty_line;       /* the file was one blank line with its line ending, not an empty file */
-    int is_new;
+    bool is_latin1;
+    bool has_byte_order_mark;
+    bool missing_final_newline;
+    bool keeps_empty_line;       /* the file was one blank line with its line ending, not an empty file */
+    bool is_new;
     int tab_width;
-    int use_tabs;
+    bool use_tabs;
     int version;
     int id;
-    int has_mark;
+    bool has_mark;
     Mark mark;
     CursorPosition saved_cursor;
     int saved_top_line;
-    int backup_done;
+    bool backup_done;
     FileStamp file_stamp;       /* of the file as last read or written */
     unsigned long long file_hash;
     FileStamp noticed_stamp;    /* see document_is_new_change */
@@ -50,10 +50,10 @@ typedef struct FileText
 {
     LineList lines; /* owned; at least one */
     LineEnding line_ending;
-    int is_latin1;
-    int has_byte_order_mark;
-    int missing_final_newline;
-    int keeps_empty_line;
+    bool is_latin1;
+    bool has_byte_order_mark;
+    bool missing_final_newline;
+    bool keeps_empty_line;
     FileStamp stamp;
     unsigned long long hash;
 } FileText;
@@ -91,7 +91,7 @@ static void remove_lines(Document *self, int index, int count)
     self->line_count -= count;
 }
 
-Document *document_new(DocumentHost *host, int tab_width, int use_tabs)
+Document *document_new(DocumentHost *host, int tab_width, bool use_tabs)
 {
     static int next_id;
     Document *self = mem_zalloc(sizeof(Document));
@@ -199,22 +199,22 @@ void document_set_access(Document *self, DocumentAccess access)
     self->access = access;
 }
 
-int document_is_read_only(const Document *self)
+bool document_is_read_only(const Document *self)
 {
     return self->access != DOCUMENT_READ_WRITE;
 }
 
-int document_is_latin1(const Document *self)
+bool document_is_latin1(const Document *self)
 {
     return self->is_latin1;
 }
 
-int document_has_byte_order_mark(const Document *self)
+bool document_has_byte_order_mark(const Document *self)
 {
     return self->has_byte_order_mark;
 }
 
-int document_is_new(const Document *self)
+bool document_is_new(const Document *self)
 {
     return self->is_new;
 }
@@ -229,17 +229,17 @@ void document_set_tab_width(Document *self, int tab_width)
     self->tab_width = tab_width;
 }
 
-int document_use_tabs(const Document *self)
+bool document_use_tabs(const Document *self)
 {
     return self->use_tabs;
 }
 
-void document_set_use_tabs(Document *self, int use_tabs)
+void document_set_use_tabs(Document *self, bool use_tabs)
 {
     self->use_tabs = use_tabs;
 }
 
-int document_is_modified(const Document *self)
+bool document_is_modified(const Document *self)
 {
     return undo_history_is_modified(self->history);
 }
@@ -266,17 +266,17 @@ Mark *document_mark(Document *self)
 
 void document_set_mark(Document *self, MarkKind kind, int line, int column)
 {
-    self->has_mark = 1;
+    self->has_mark = true;
     self->mark.kind = kind;
     self->mark.line = line;
     self->mark.column = column;
-    self->mark.is_locked = 0;
+    self->mark.is_locked = false;
 }
 
 void document_clear_mark(Document *self)
 {
-    self->has_mark = 0;
-    self->mark.is_locked = 0;
+    self->has_mark = false;
+    self->mark.is_locked = false;
 }
 
 /* The cursor when the current command started, and the mark now. */
@@ -324,12 +324,12 @@ void document_set_saved_top_line(Document *self, int line)
     self->saved_top_line = line;
 }
 
-int document_backup_done(const Document *self)
+bool document_backup_done(const Document *self)
 {
     return self->backup_done;
 }
 
-void document_set_backup_done(Document *self, int done)
+void document_set_backup_done(Document *self, bool done)
 {
     self->backup_done = done;
 }
@@ -478,7 +478,7 @@ void document_insert(Document *self, TextPosition at, const int *text, int lengt
     }
     ViewState before = view_before_change(self); /* the change may move the mark */
     insert_without_undo(self, at, text, length);
-    EditOperation *operation = edit_operation_new(1, at, text, length);
+    EditOperation *operation = edit_operation_new(true, at, text, length);
     undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
 
@@ -527,7 +527,7 @@ void document_delete(Document *self, TextPosition start, TextPosition end, IntLi
     {
         intlist_add_range(removed, text.data, text.length);
     }
-    EditOperation *operation = edit_operation_new(0, start, text.data, text.length);
+    EditOperation *operation = edit_operation_new(false, start, text.data, text.length);
     intlist_free(&text);
     undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
@@ -577,25 +577,25 @@ int document_strip_empty_last_lines(Document *self)
     return last - kept;
 }
 
-int document_undo_changes_text(const Document *self)
+bool document_undo_changes_text(const Document *self)
 {
     const UndoStep *step = undo_history_next_undo(self->history);
     return step != NULL && undo_step_changes_text(step);
 }
 
-int document_redo_changes_text(const Document *self)
+bool document_redo_changes_text(const Document *self)
 {
     const UndoStep *step = undo_history_next_redo(self->history);
     return step != NULL && undo_step_changes_text(step);
 }
 
-int document_undo(Document *self, CursorPosition *cursor_before)
+bool document_undo(Document *self, CursorPosition *cursor_before)
 {
     UndoStep *step = undo_history_take_undo(self->history);
     if (step == NULL)
     {
         *cursor_before = cursor_position(0, 0);
-        return 0;
+        return false;
     }
     for (int i = step->operations.length - 1; i >= 0; i--)
     {
@@ -611,16 +611,16 @@ int document_undo(Document *self, CursorPosition *cursor_before)
     }
     *cursor_before = step->before.cursor;
     show_mark_of(self, &step->before);
-    return 1;
+    return true;
 }
 
-int document_redo(Document *self, CursorPosition *cursor_after)
+bool document_redo(Document *self, CursorPosition *cursor_after)
 {
     UndoStep *step = undo_history_take_redo(self->history);
     *cursor_after = cursor_position(0, 0);
     if (step == NULL)
     {
-        return 0;
+        return false;
     }
     TextPosition last_change = text_position(0, 0);
     for (int i = 0; i < step->operations.length; i++)
@@ -647,7 +647,7 @@ int document_redo(Document *self, CursorPosition *cursor_after)
         *cursor_after = cursor_position(last_change.line, document_column_of(self, last_change.line, last_change.index));
         document_clear_mark(self); /* as the file reloader did */
     }
-    return 1;
+    return true;
 }
 
 /* ---- editing helpers ---- */
@@ -768,7 +768,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
     text->is_latin1 = decoded.is_latin1;
     text->has_byte_order_mark = decoded.has_byte_order_mark;
     text->line_ending = line_ending_detect(data, length);
-    text->missing_final_newline = 0;
+    text->missing_final_newline = false;
     linelist_init(&text->lines);
     split_lines(text, &decoded);
     LineList *lines = &text->lines;
@@ -778,7 +778,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
     }
     else if (decoded.length > 0)
     {
-        text->missing_final_newline = 1;
+        text->missing_final_newline = true;
     }
     text->keeps_empty_line = decoded.length > 0 && lines->length == 1 && !text->missing_final_newline &&
                              character_leading_blanks(lines->data[0].data, lines->data[0].length) == lines->data[0].length;
@@ -812,7 +812,7 @@ static void take_file_properties(Document *self, const FileText *text)
     self->keeps_empty_line = text->keeps_empty_line;
     self->file_stamp = text->stamp;
     self->file_hash = text->hash;
-    self->is_new = 0;
+    self->is_new = false;
     if (self->access != DOCUMENT_READ_ONLY)
     {
         self->access = fs_is_read_only(self->disk_path) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
@@ -829,7 +829,7 @@ int document_load(Document *self, const char *file_name, const char **error)
     }
     if (!fs_file_exists(self->disk_path))
     {
-        self->is_new = 1;
+        self->is_new = true;
         return 0;
     }
     FileText text;
@@ -869,7 +869,7 @@ DocumentFileState document_file_state(Document *self)
     }
     size_t length;
     char *data = fs_read_all(self->disk_path, &length);
-    int is_same = data != NULL && hash_of(data, length) == self->file_hash;
+    bool is_same = data != NULL && hash_of(data, length) == self->file_hash;
     free(data);
     if (is_same)
     {
@@ -879,15 +879,15 @@ DocumentFileState document_file_state(Document *self)
     return DOCUMENT_FILE_CHANGED;
 }
 
-int document_is_new_change(Document *self)
+bool document_is_new_change(Document *self)
 {
     FileStamp stamp = fs_file_stamp(self->disk_path);
     if (fs_same_stamp(&stamp, &self->noticed_stamp))
     {
-        return 0;
+        return false;
     }
     self->noticed_stamp = stamp;
-    return 1;
+    return true;
 }
 
 void document_accept_file(Document *self)
@@ -903,7 +903,7 @@ void document_accept_file(Document *self)
     free(data);
 }
 
-static int is_same_line(const IntList *a, const IntList *b)
+static bool is_same_line(const IntList *a, const IntList *b)
 {
     return a->length == b->length && (a->length == 0 || memcmp(a->data, b->data, sizeof(int) * (size_t)a->length) == 0);
 }
@@ -935,8 +935,8 @@ static DocumentReload find_changed_lines(const Document *self, const LineList *l
 static void replace_changed_lines(Document *self, const DocumentReload *reload, const LineList *lines)
 {
     int first = reload->first_line;
-    int has_old = reload->old_end_line > first;
-    int has_new = reload->new_end_line > first;
+    bool has_old = reload->old_end_line > first;
+    bool has_new = reload->new_end_line > first;
     if (!has_old && !has_new)
     {
         return;
@@ -1001,7 +1001,7 @@ int document_reload(Document *self, DocumentReload *reload, const char **error)
     return 0;
 }
 
-void document_encode(const Document *self, const IntList *lines, int line_count, int final_line_ending, StringBuilder *output)
+void document_encode(const Document *self, const IntList *lines, int line_count, bool final_line_ending, StringBuilder *output)
 {
     file_codec_encode(lines, line_count, final_line_ending, self->line_ending, self->is_latin1,
                       self->has_byte_order_mark, output);
@@ -1012,7 +1012,7 @@ void document_encode_for_saving(const Document *self, StringBuilder *output)
     if (self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line)
     {
         /* An empty buffer is an empty file. */
-        document_encode(self, self->lines, 0, 0, output);
+        document_encode(self, self->lines, 0, false, output);
     }
     else
     {
@@ -1040,7 +1040,7 @@ void document_restore_text(Document *self, const char *data, size_t length)
     linelist_free(&text.lines);
 }
 
-int document_save(Document *self, int create_backup, char **error)
+int document_save(Document *self, bool create_backup, char **error)
 {
     if (self->file_name[0] == '\0')
     {
@@ -1058,7 +1058,7 @@ int document_save(Document *self, int create_backup, char **error)
             sb_init(&backup);
             sb_append(&backup, self->disk_path);
             sb_append(&backup, ".bak");
-            int failed = fs_copy_file(self->disk_path, sb_text(&backup)) != 0;
+            bool failed = fs_copy_file(self->disk_path, sb_text(&backup)) != 0;
             sb_free(&backup);
             if (failed)
             {
@@ -1071,7 +1071,7 @@ int document_save(Document *self, int create_backup, char **error)
                 return -1;
             }
         }
-        self->backup_done = 1;
+        self->backup_done = true;
     }
     if (fs_save_file(self->disk_path, data.data != NULL ? data.data : "", data.length) != 0)
     {
@@ -1083,6 +1083,6 @@ int document_save(Document *self, int create_backup, char **error)
     self->file_hash = hash_of(data.data != NULL ? data.data : "", data.length);
     sb_free(&data);
     undo_history_mark_saved(self->history);
-    self->is_new = 0;
+    self->is_new = false;
     return 0;
 }

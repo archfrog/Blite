@@ -1,6 +1,7 @@
 #ifndef BLITE_TERMINAL_H
 #define BLITE_TERMINAL_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "cursor_shape.h"
@@ -25,8 +26,8 @@ typedef struct TerminalOperations
     void (*write)(Terminal *terminal, const char *text, size_t length);
     void (*set_cursor_color)(Terminal *terminal, const char *color);
     void (*set_cursor_shape)(Terminal *terminal, CursorShape shape);
-    /* Waits up to timeout_ms (-1: forever) for an event; returns 0 on timeout. */
-    int (*read_event)(Terminal *terminal, int timeout_ms, InputEvent *event);
+    /* Waits up to timeout_ms (-1: forever) for an event; returns false on timeout. */
+    bool (*read_event)(Terminal *terminal, int timeout_ms, InputEvent *event);
     void (*destroy)(Terminal *terminal);
 } TerminalOperations;
 
@@ -35,7 +36,7 @@ struct Terminal
 {
     const TerminalOperations *operations;
     /* The Linux console draws its cursor in the cell's color: the cell is redrawn brightly. */
-    int needs_bright_cursor_cell;
+    bool needs_bright_cursor_cell;
     /* The shell for Alt+Z. */
     const char *shell_path;
     /* Waited for together with the input; it gives INPUT_FILES_CHANGED events. NULL for none. Not owned. */
@@ -52,7 +53,7 @@ void terminal_write(Terminal *self, const char *text, size_t length);
 void terminal_write_text(Terminal *self, const char *text);
 void terminal_set_cursor_color(Terminal *self, const char *color);
 void terminal_set_cursor_shape(Terminal *self, CursorShape shape);
-int terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event);
+bool terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event);
 void terminal_destroy(Terminal *self);
 
 #endif

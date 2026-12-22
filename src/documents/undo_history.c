@@ -47,7 +47,7 @@ void undo_history_free(UndoHistory *self)
     free(self);
 }
 
-int undo_history_is_modified(const UndoHistory *self)
+bool undo_history_is_modified(const UndoHistory *self)
 {
     return self->current_state_id != self->saved_state_id;
 }
@@ -109,7 +109,7 @@ void undo_history_record(UndoHistory *self, EditOperation *operation, int comman
         step = undo_step_new(next_step_id, command_sequence, before);
         ptrlist_add(&self->undo_steps, step);
     }
-    step->has_after = 0; /* it was for the changes before this one */
+    step->has_after = false; /* it was for the changes before this one */
     ptrlist_add(&step->operations, operation);
     self->current_state_id = step->id;
     drop_steps_when_full(self);
@@ -132,7 +132,7 @@ static void join_older_moves(UndoHistory *self)
         }
     }
     UndoStep *joined = steps->data[first];
-    joined->is_joined = 1;
+    joined->is_joined = true;
     for (int i = 1; i < MOVES_JOINED; i++)
     {
         UndoStep *step = ptrlist_remove_at(steps, first + 1);
@@ -154,7 +154,7 @@ void undo_history_record_view(UndoHistory *self, int command_sequence, const Vie
         ptrlist_add(&self->undo_steps, step);
     }
     step->before = *before;
-    step->has_after = 1;
+    step->has_after = true;
     step->after = *after;
     join_older_moves(self);
     drop_steps_when_full(self);

@@ -19,21 +19,21 @@ static const char *const setting_keys[] = {
 void editor_settings_init(EditorSettings *self)
 {
     self->tab_width = 8;
-    self->use_tabs = 1;
-    self->auto_indent = 1;
-    self->create_backups = 0; /* off by default since 2.1.0 (Mikael's choice): .bak files clutter the folders */
-    self->auto_reload = 1;
-    self->use_clipboard = 1;
-    self->strip_trailing = 0;
-    self->strip_empty_lines = 1;
-    self->show_tabs = 0;
-    self->highlight_line = 1;
+    self->use_tabs = true;
+    self->auto_indent = true;
+    self->create_backups = false; /* off by default since 2.1.0 (Mikael's choice): .bak files clutter the folders */
+    self->auto_reload = true;
+    self->use_clipboard = true;
+    self->strip_trailing = false;
+    self->strip_empty_lines = true;
+    self->show_tabs = false;
+    self->highlight_line = true;
     strcpy(self->theme_name, THEMES_DEFAULT_NAME);
-    self->has_color_depth = 0;
+    self->has_color_depth = false;
     self->color_depth = COLOR_DEPTH_16;
-    self->syntax_coloring = 1;
-    self->use_session = 1;
-    self->show_borders = 1;
+    self->syntax_coloring = true;
+    self->use_session = true;
+    self->show_borders = true;
     self->ruler_column = 0;
     self->autosave_seconds = EDITOR_SETTINGS_DEFAULT_AUTOSAVE_SECONDS;
     self->syntax_folder = NULL;
@@ -45,7 +45,7 @@ void editor_settings_free(EditorSettings *self)
     self->syntax_folder = NULL;
 }
 
-int editor_settings_set_syntax_folder(EditorSettings *self, const char *path)
+bool editor_settings_set_syntax_folder(EditorSettings *self, const char *path)
 {
     char *folder = NULL;
     if (strcmp(path, "off") != 0)
@@ -54,12 +54,12 @@ int editor_settings_set_syntax_folder(EditorSettings *self, const char *path)
         if (folder[0] == '\0' || !fs_directory_exists(folder))
         {
             free(folder);
-            return 0;
+            return false;
         }
     }
     free(self->syntax_folder);
     self->syntax_folder = folder;
-    return 1;
+    return true;
 }
 
 static void report(StringList *problems, const char *key, const char *expected)
@@ -71,7 +71,7 @@ static void report(StringList *problems, const char *key, const char *expected)
 }
 
 /* Reads a yes/no (or on/off) setting; reports a bad value and leaves *value unchanged. */
-static void read_yes_no(const KeyValueSection *section, const char *key, int *value, StringList *problems)
+static void read_yes_no(const KeyValueSection *section, const char *key, bool *value, StringList *problems)
 {
     const char *text = key_value_section_get(section, key);
     if (text == NULL)
@@ -80,11 +80,11 @@ static void read_yes_no(const KeyValueSection *section, const char *key, int *va
     }
     if (strcmp(text, "yes") == 0 || strcmp(text, "on") == 0)
     {
-        *value = 1;
+        *value = true;
     }
     else if (strcmp(text, "no") == 0 || strcmp(text, "off") == 0)
     {
-        *value = 0;
+        *value = false;
     }
     else
     {
@@ -92,16 +92,16 @@ static void read_yes_no(const KeyValueSection *section, const char *key, int *va
     }
 }
 
-static int is_known_key(const char *key)
+static bool is_known_key(const char *key)
 {
     for (size_t i = 0; i < sizeof setting_keys / sizeof setting_keys[0]; i++)
     {
         if (strcmp(key, setting_keys[i]) == 0)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 static void read_ruler(EditorSettings *self, const KeyValueSection *section, StringList *problems)
@@ -183,11 +183,11 @@ static void read_colors(EditorSettings *self, const KeyValueSection *section, St
         report(problems, "colors", "16 or 256");
         return;
     }
-    self->has_color_depth = 1;
+    self->has_color_depth = true;
     self->color_depth = depth;
 }
 
-static void read_syntax_folder(EditorSettings *self, const KeyValueSection *section, int is_global, StringList *problems)
+static void read_syntax_folder(EditorSettings *self, const KeyValueSection *section, bool is_global, StringList *problems)
 {
     const char *text = key_value_section_get(section, "syntax_folder");
     if (text == NULL)
@@ -200,7 +200,7 @@ static void read_syntax_folder(EditorSettings *self, const KeyValueSection *sect
         return;
     }
     char *path = file_names_from_portable(text);
-    int is_unambiguous = text[0] == '~' || fs_is_rooted(path) || strcmp(text, "off") == 0;
+    bool is_unambiguous = text[0] == '~' || fs_is_rooted(path) || strcmp(text, "off") == 0;
     if (!is_unambiguous || !editor_settings_set_syntax_folder(self, path))
     {
         report(problems, "syntax_folder", "off or an existing folder that starts with ~ or is a full path");
@@ -224,7 +224,7 @@ static void copy_with_current_names(KeyValueSection *copy, const KeyValueSection
     }
 }
 
-void editor_settings_read_section(EditorSettings *self, const KeyValueSection *file_section, int is_global, StringList *problems)
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *file_section, bool is_global, StringList *problems)
 {
     KeyValueSection current;
     copy_with_current_names(&current, file_section);

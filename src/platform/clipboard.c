@@ -19,17 +19,17 @@
 #define OPEN_INTERVAL_MS 10
 
 /* Another program can have the clipboard open for a moment. */
-static int open_clipboard(void)
+static bool open_clipboard(void)
 {
     for (int i = 0; i < OPEN_ATTEMPTS; i++)
     {
         if (OpenClipboard(NULL))
         {
-            return 1;
+            return true;
         }
         Sleep(OPEN_INTERVAL_MS);
     }
-    return 0;
+    return false;
 }
 
 /* The text as UTF-16 with Windows line ends, in memory for the clipboard; NULL if there is not enough. */
@@ -63,14 +63,14 @@ static HGLOBAL to_clipboard_memory(const char *text, size_t length)
     return memory;
 }
 
-int clipboard_write(const char *text, size_t length)
+bool clipboard_write(const char *text, size_t length)
 {
     HGLOBAL memory = to_clipboard_memory(text, length);
     if (memory == NULL)
     {
-        return 0;
+        return false;
     }
-    int is_written = 0;
+    bool is_written = false;
     if (open_clipboard())
     {
         is_written = EmptyClipboard() && SetClipboardData(CF_UNICODETEXT, memory) != NULL;
@@ -126,22 +126,22 @@ static const ClipboardProgram programs[] =
       { "xclip", "-selection", "clipboard", "-o", "-t", "UTF8_STRING", NULL } },
 };
 
-static int is_usable(const ClipboardProgram *program)
+static bool is_usable(const ClipboardProgram *program)
 {
     const char *value = getenv(program->environment_variable);
     return value != NULL && value[0] != '\0';
 }
 
-int clipboard_write(const char *text, size_t length)
+bool clipboard_write(const char *text, size_t length)
 {
     for (size_t i = 0; i < sizeof programs / sizeof programs[0]; i++)
     {
         if (is_usable(&programs[i]) && helper_program_run(programs[i].copy, text, length, NULL, WRITE_TIMEOUT_MS))
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 char *clipboard_read(void)

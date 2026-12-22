@@ -104,7 +104,7 @@ int file_names_compare(const char *a, const char *b)
     return fold(*x) - fold(*y);
 }
 
-int file_names_same_path(const char *first, const char *second)
+bool file_names_same_path(const char *first, const char *second)
 {
     return file_names_compare(first, second) == 0;
 }

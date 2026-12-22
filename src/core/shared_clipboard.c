@@ -18,7 +18,7 @@ void shared_clipboard_init(SharedClipboard *self, Terminal *terminal)
     self->terminal = terminal;
     self->known_text = NULL;
     self->last_look = 0;
-    self->has_looked = 0;
+    self->has_looked = false;
 }
 
 void shared_clipboard_free(SharedClipboard *self)
@@ -54,7 +54,7 @@ static char *read_clipboard(SharedClipboard *self)
 {
     char *text = clipboard_read();
     self->last_look = clock_milliseconds();
-    self->has_looked = 1;
+    self->has_looked = true;
     if (text == NULL)
     {
         return NULL;
@@ -104,7 +104,7 @@ void shared_clipboard_put(SharedClipboard *self, const Scrap *scrap)
     {
         self->known_text = with_plain_line_endings(sb_text(&text));
         self->last_look = clock_milliseconds();
-        self->has_looked = 1;
+        self->has_looked = true;
     }
     else
     {

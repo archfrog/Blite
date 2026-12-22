@@ -5,7 +5,7 @@
 #include "memory.h"
 #include "string_builder.h"
 
-static int is_valid_scalar(int code_point)
+static bool is_valid_scalar(int code_point)
 {
     return code_point >= 0 && code_point <= 0x10FFFF && !(code_point >= 0xD800 && code_point <= 0xDFFF);
 }
@@ -108,7 +108,7 @@ int utf8_decode(const char *text, size_t length, int *code_point, int *complete)
     return needed + 1;
 }
 
-int utf8_is_valid(const char *text, size_t length)
+bool utf8_is_valid(const char *text, size_t length)
 {
     size_t position = 0;
     while (position < length)
@@ -119,15 +119,15 @@ int utf8_is_valid(const char *text, size_t length)
         if (code_point == UTF8_REPLACEMENT)
         {
             const unsigned char *bytes = (const unsigned char *)text + position;
-            int encoded_replacement = length - position >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBF && bytes[2] == 0xBD;
+            bool encoded_replacement = length - position >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBF && bytes[2] == 0xBD;
             if (!encoded_replacement)
             {
-                return 0;
+                return false;
             }
         }
         position += (size_t)used;
     }
-    return 1;
+    return true;
 }
 
 void utf8_to_code_points(const char *text, IntList *out)

@@ -1,6 +1,8 @@
 #ifndef BLITE_COLOR_DEPTH_H
 #define BLITE_COLOR_DEPTH_H
 
+#include <stdbool.h>
+
 /* How many colors the terminal can show. */
 typedef enum ColorDepth
 {
@@ -14,8 +16,8 @@ typedef enum ColorDepth
  * with COLORTERM=truecolor/24bit also meaning 256.
  */
 ColorDepth color_depth_detect(void);
-/* Reads "16" (or "8") or "256"; returns 0 if the text is neither. */
-int color_depth_parse(const char *text, ColorDepth *depth);
+/* Reads "16" (or "8") or "256"; returns false if the text is neither. */
+bool color_depth_parse(const char *text, ColorDepth *depth);
 const char *color_depth_name(ColorDepth depth);
 
 #endif

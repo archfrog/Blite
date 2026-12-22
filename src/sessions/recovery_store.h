@@ -1,6 +1,8 @@
 #ifndef BLITE_RECOVERY_STORE_H
 #define BLITE_RECOVERY_STORE_H
 
+#include <stdbool.h>
+
 #include "documents/document.h"
 #include "foundation/pointer_list.h"
 #include "recovered_text.h"
@@ -27,7 +29,7 @@ void recovery_store_free(RecoveryStore *self);
  */
 int recovery_store_update(RecoveryStore *self, const PointerList *documents);
 /* True if recovery_store_update would write or delete something. */
-int recovery_store_is_behind(const RecoveryStore *self, const PointerList *documents);
+bool recovery_store_is_behind(const RecoveryStore *self, const PointerList *documents);
 /* Deletes the recovery file of a document (it was saved, or is being deleted); nothing if it has none. */
 void recovery_store_forget(RecoveryStore *self, const Document *document);
 /* Deletes all of this process's recovery files (Blite exits as the user asked). */

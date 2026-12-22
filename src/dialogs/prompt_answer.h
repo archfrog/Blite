@@ -1,6 +1,8 @@
 #ifndef BLITE_PROMPT_ANSWER_H
 #define BLITE_PROMPT_ANSWER_H
 
+#include <stdbool.h>
+
 #include "foundation/int_list.h"
 #include "terminals/input_event.h"
 
@@ -12,7 +14,7 @@ typedef struct PromptAnswer
 {
     IntList text;
     int cursor;
-    int fresh;
+    bool fresh;
 } PromptAnswer;
 
 void prompt_answer_init(PromptAnswer *self, const char *default_answer);

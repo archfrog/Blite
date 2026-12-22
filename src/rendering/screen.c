@@ -21,14 +21,14 @@ struct Screen
     ScreenCell *shown;
     int width;
     int height;
-    int redraw_everything;
-    int cursor_shape_sent;
+    bool redraw_everything;
+    bool cursor_shape_sent;
     CursorShape shape_sent;
     int cursor_x;
     int cursor_y;
     int cursor_visible;
     CursorShape cursor_shape;
-    int bright_cursor_cell;
+    bool bright_cursor_cell;
     char cursor_cell_codes[16];
     StringList cursor_colors;
     const char *cursor_color_sent; /* one of cursor_colors, or NULL */
@@ -103,7 +103,7 @@ unsigned char screen_add_overlay_attribute(Screen *self, unsigned char attribute
     sb_init(&sequence);
     sb_append(&sequence, self->attributes.data[attribute]);
     sb_append(&sequence, overlay);
-    int is_full = !strmap_contains(self->attribute_index, sb_text(&sequence)) && self->attributes.length >= MAX_ATTRIBUTES;
+    bool is_full = !strmap_contains(self->attribute_index, sb_text(&sequence)) && self->attributes.length >= MAX_ATTRIBUTES;
     unsigned char result = is_full ? fallback : screen_add_attribute(self, sb_text(&sequence));
     sb_free(&sequence);
     return result;
@@ -136,13 +136,13 @@ void screen_resize(Screen *self, int width, int height)
         self->cells[i] = screen_cell(0, 0);
         self->shown[i] = screen_cell(0, 0);
     }
-    self->redraw_everything = 1;
+    self->redraw_everything = true;
 }
 
 void screen_invalidate(Screen *self)
 {
-    self->redraw_everything = 1;
-    self->cursor_shape_sent = 0;
+    self->redraw_everything = true;
+    self->cursor_shape_sent = false;
 }
 
 void screen_clear(Screen *self, unsigned char attribute)
@@ -201,12 +201,12 @@ static void send_cursor_color(Screen *self, Terminal *terminal)
     }
 }
 
-static int same_shape(CursorShape a, CursorShape b)
+static bool same_shape(CursorShape a, CursorShape b)
 {
     return a.overstrike == b.overstrike && a.in_virtual_space == b.in_virtual_space;
 }
 
-void screen_set_bright_cursor_cell(Screen *self, int enabled)
+void screen_set_bright_cursor_cell(Screen *self, bool enabled)
 {
     self->bright_cursor_cell = enabled;
 }
@@ -217,7 +217,7 @@ void screen_set_cursor_cell_codes(Screen *self, const char *codes)
     self->cursor_cell_codes[sizeof(self->cursor_cell_codes) - 1] = '\0';
 }
 
-static int is_inside(const Screen *self, int x, int y)
+static bool is_inside(const Screen *self, int x, int y)
 {
     return x >= 0 && y >= 0 && x < self->width && y < self->height;
 }
@@ -283,7 +283,7 @@ unsigned char screen_attribute_at(const Screen *self, int x, int y)
     return self->cells[y * self->width + x].attribute;
 }
 
-int screen_is_wide_right_half(const Screen *self, int x, int y)
+bool screen_is_wide_right_half(const Screen *self, int x, int y)
 {
     return is_inside(self, x, y) && x > 0 && self->cells[y * self->width + x].character == 0;
 }
@@ -428,7 +428,7 @@ void screen_flush(Screen *self, Terminal *terminal)
         {
             self->shown[i] = unknown_cell();
         }
-        self->redraw_everything = 0;
+        self->redraw_everything = false;
     }
     append_changed_cells(self, &output);
     append_bright_cursor_cell(self, &output);
@@ -437,7 +437,7 @@ void screen_flush(Screen *self, Terminal *terminal)
     {
         terminal_set_cursor_shape(terminal, self->cursor_shape);
         self->shape_sent = self->cursor_shape;
-        self->cursor_shape_sent = 1;
+        self->cursor_shape_sent = true;
     }
     if (self->cursor_visible)
     {

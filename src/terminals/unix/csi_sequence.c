@@ -4,7 +4,7 @@ int csi_sequence_number(const CsiSequence *self, int index, int fallback)
 {
     int field = 0;
     int value = 0;
-    int in_sub_parameter = 0;
+    bool in_sub_parameter = false;
     for (int i = 0; i <= self->parameter_count; i++)
     {
         if (i == self->parameter_count || self->parameters[i] == ';')
@@ -15,13 +15,13 @@ int csi_sequence_number(const CsiSequence *self, int index, int fallback)
             }
             field++;
             value = 0;
-            in_sub_parameter = 0;
+            in_sub_parameter = false;
             continue;
         }
         unsigned char c = self->parameters[i];
         if (c == ':')
         {
-            in_sub_parameter = 1;
+            in_sub_parameter = true;
         }
         else if (!in_sub_parameter && c >= '0' && c <= '9')
         {
@@ -30,7 +30,7 @@ int csi_sequence_number(const CsiSequence *self, int index, int fallback)
         else if (!in_sub_parameter)
         {
             value = 0; /* not a number (int.TryParse fails) */
-            in_sub_parameter = 1;
+            in_sub_parameter = true;
         }
     }
     return fallback;

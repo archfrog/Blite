@@ -6,7 +6,7 @@
 /* Text this far to the right after an empty line is code, in Markdown and in comments. */
 #define CODE_INDENTATION 4
 
-static int is_text_at(const IntList *line, int index, int first, int second)
+static bool is_text_at(const IntList *line, int index, int first, int second)
 {
     return index + 1 < line->length && line->data[index] == first && line->data[index + 1] == second;
 }
@@ -34,13 +34,13 @@ static int run_end(const IntList *line, int start)
     return end;
 }
 
-static int is_blank_or_end(const IntList *line, int index)
+static bool is_blank_or_end(const IntList *line, int index)
 {
     return index >= line->length || line_start_is_blank(line->data[index]);
 }
 
 /* The end of the quotation signs at `start`, such as "> >", or `start` if there are none. */
-static int quotation_end(const IntList *line, int start, int is_markdown)
+static int quotation_end(const IntList *line, int start, bool is_markdown)
 {
     int end = start;
     int i = start;
@@ -62,7 +62,7 @@ static int line_comment_end(const IntList *line, int start)
     }
     int sign = line->data[start];
     int end = run_end(line, start);
-    int is_sign = sign == '#' || sign == ';' || sign == '%' || (sign == '-' && end - start >= 2);
+    bool is_sign = sign == '#' || sign == ';' || sign == '%' || (sign == '-' && end - start >= 2);
     return is_sign && is_blank_or_end(line, end) ? end : start;
 }
 
@@ -133,7 +133,7 @@ static ParagraphLine take_apart(const ParagraphReader *self, const IntList *line
     }
     result.marker_length = line_start_list_marker(line->data, result.text_start, result.text_end);
     result.is_in_comment = self->is_in_comment || result.leader == LEADER_COMMENT_START;
-    int is_comment = result.is_in_comment || result.leader != LEADER_NONE;
+    bool is_comment = result.is_in_comment || result.leader != LEADER_NONE;
     result.is_tag = !self->is_markdown && line_start_is_tag(line->data, result.text_start, result.text_end, is_comment);
     int comment_end = result.is_in_comment ? find_pair(line, result.leader_end, '*', '/') : -1;
     result.ends_comment = comment_end >= 0;
@@ -143,16 +143,16 @@ static ParagraphLine take_apart(const ParagraphReader *self, const IntList *line
     return result;
 }
 
-static int is_empty(const ParagraphLine *line)
+static bool is_empty(const ParagraphLine *line)
 {
     return line->text_start >= line->text_end;
 }
 
 /* The line below the heading of a Markdown table, such as "--- | :--:". */
-static int is_table_rule(const IntList *line, const ParagraphLine *parts)
+static bool is_table_rule(const IntList *line, const ParagraphLine *parts)
 {
-    int has_bar = 0;
-    int has_dash = 0;
+    bool has_bar = false;
+    bool has_dash = false;
     for (int i = parts->text_start; i < parts->text_end; i++)
     {
         int character = line->data[i];
@@ -160,34 +160,34 @@ static int is_table_rule(const IntList *line, const ParagraphLine *parts)
         has_dash = has_dash || character == '-';
         if (character != '|' && character != '-' && character != ':' && !line_start_is_blank(character))
         {
-            return 0;
+            return false;
         }
     }
     return has_bar && has_dash;
 }
 
-static int is_table_heading(const ParagraphReader *self, int line)
+static bool is_table_heading(const ParagraphReader *self, int line)
 {
     if (line + 1 >= self->line_count)
     {
-        return 0;
+        return false;
     }
     ParagraphLine next = take_apart(self, &self->lines[line + 1]);
     return is_table_rule(&self->lines[line + 1], &next);
 }
 
-static int is_heading(const IntList *line, const ParagraphLine *parts)
+static bool is_heading(const IntList *line, const ParagraphLine *parts)
 {
     if (is_empty(parts) || line->data[parts->text_start] != '#')
     {
-        return 0;
+        return false;
     }
     int end = run_end(line, parts->text_start);
     return end - parts->text_start <= 6 && is_blank_or_end(line, end);
 }
 
-/* Follows blocks of code between fences; returns 1 if the line is in one, or is a fence. */
-static int read_fence(ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
+/* Follows blocks of code between fences; returns true if the line is in one, or is a fence. */
+static bool read_fence(ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
 {
     if (self->fence_character != 0 && self->fence_has_leader && parts->leader == LEADER_NONE)
     {
@@ -198,36 +198,36 @@ static int read_fence(ParagraphReader *self, const IntList *line, const Paragrap
     {
         if (length == 0)
         {
-            return 0;
+            return false;
         }
         self->fence_character = line->data[parts->text_start];
         self->fence_length = length;
         self->fence_has_leader = parts->leader != LEADER_NONE;
-        return 1;
+        return true;
     }
     if (length >= self->fence_length && line->data[parts->text_start] == self->fence_character &&
         parts->text_start + length == parts->text_end)
     {
         self->fence_character = 0;
     }
-    return 1;
+    return true;
 }
 
 /* Follows HTML in Markdown, which goes on to the next empty line, and a comment in it to its end. */
-static int read_html(ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
+static bool read_html(ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
 {
     if (!self->is_in_html_comment)
     {
         if (is_empty(parts))
         {
-            self->is_in_html = 0;
-            return 0;
+            self->is_in_html = false;
+            return false;
         }
         if (!self->is_in_html && !line_start_is_html_block(line->data, parts->text_start, parts->text_end, self->is_after_empty))
         {
-            return 0;
+            return false;
         }
-        self->is_in_html = 1;
+        self->is_in_html = true;
         self->is_in_html_comment = is_text_at(line, parts->text_start, '<', '!') &&
                                    is_text_at(line, parts->text_start + 2, '-', '-');
     }
@@ -235,16 +235,16 @@ static int read_html(ParagraphReader *self, const IntList *line, const Paragraph
     {
         if (i + 2 < line->length && line->data[i + 2] == '>')
         {
-            self->is_in_html_comment = 0;
+            self->is_in_html_comment = false;
         }
     }
-    return 1;
+    return true;
 }
 
 /* Settings at the start of a Markdown file, between two lines with "---". */
-static int read_front_matter(ParagraphReader *self, const IntList *line, int number)
+static bool read_front_matter(ParagraphReader *self, const IntList *line, int number)
 {
-    int is_rule = line->length == 3 && line->data[0] == '-' && line->data[1] == '-' && line->data[2] == '-';
+    bool is_rule = line->length == 3 && line->data[0] == '-' && line->data[1] == '-' && line->data[2] == '-';
     if (number == 0)
     {
         self->is_in_front_matter = is_rule && self->line_count > 1 && self->lines[1].length > 0;
@@ -252,20 +252,20 @@ static int read_front_matter(ParagraphReader *self, const IntList *line, int num
     }
     if (!self->is_in_front_matter)
     {
-        return 0;
+        return false;
     }
     self->is_in_front_matter = !is_rule;
-    return 1;
+    return true;
 }
 
-/* Follows lists and the indented code after an empty line; returns 1 if the line is code. */
-static int read_indentation(ParagraphReader *self, const ParagraphLine *parts)
+/* Follows lists and the indented code after an empty line; returns true if the line is code. */
+static bool read_indentation(ParagraphReader *self, const ParagraphLine *parts)
 {
     if (is_empty(parts))
     {
-        return 0;
+        return false;
     }
-    int is_code;
+    bool is_code;
     if (self->is_markdown)
     {
         is_code = parts->indentation >= self->list_column + CODE_INDENTATION;
@@ -278,10 +278,10 @@ static int read_indentation(ParagraphReader *self, const ParagraphLine *parts)
     }
     if (is_code && (self->is_after_empty || self->is_in_code))
     {
-        self->is_in_code = 1;
-        return 1;
+        self->is_in_code = true;
+        return true;
     }
-    self->is_in_code = 0;
+    self->is_in_code = false;
     if (parts->marker_length > 0)
     {
         self->list_column = parts->indentation + parts->marker_length + 1;
@@ -290,14 +290,14 @@ static int read_indentation(ParagraphReader *self, const ParagraphLine *parts)
     {
         self->list_column = parts->indentation;
     }
-    return 0;
+    return false;
 }
 
-static int read_table(ParagraphReader *self, const IntList *line, const ParagraphLine *parts, int number)
+static bool read_table(ParagraphReader *self, const IntList *line, const ParagraphLine *parts, int number)
 {
     if (is_empty(parts))
     {
-        self->is_in_table = 0;
+        self->is_in_table = false;
     }
     else if (!self->is_in_table)
     {
@@ -312,26 +312,26 @@ static void read_line(ParagraphReader *self)
     int number = self->next_line++;
     const IntList *line = &self->lines[number];
     ParagraphLine parts = take_apart(self, line);
-    int is_other = 0;
+    bool is_other = false;
     if (self->is_markdown && read_front_matter(self, line, number))
     {
-        is_other = 1;
+        is_other = true;
     }
     else if (self->is_in_html && read_html(self, line, &parts))
     {
-        is_other = 1; /* before the fences, as one in HTML means nothing */
+        is_other = true; /* before the fences, as one in HTML means nothing */
     }
     else if (read_fence(self, line, &parts))
     {
-        is_other = 1;
+        is_other = true;
     }
     else if (self->is_markdown && read_html(self, line, &parts))
     {
-        is_other = 1;
+        is_other = true;
     }
     else if (read_indentation(self, &parts))
     {
-        is_other = 1;
+        is_other = true;
     }
     else if (self->is_markdown)
     {
@@ -340,14 +340,14 @@ static void read_line(ParagraphReader *self)
     }
     if (is_other)
     {
-        parts.is_text = 0;
+        parts.is_text = false;
     }
     self->is_in_comment = parts.is_in_comment && !parts.ends_comment;
     self->is_after_empty = is_empty(&parts);
     self->current = parts;
 }
 
-void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line_count, int tab_width, int is_markdown,
+void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line_count, int tab_width, bool is_markdown,
                            int split_line)
 {
     static const ParagraphReader empty;
@@ -357,7 +357,7 @@ void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line
     self->tab_width = tab_width;
     self->is_markdown = is_markdown;
     self->split_line = split_line;
-    self->is_after_empty = 1;
+    self->is_after_empty = true;
     if (line_count > 0)
     {
         read_line(self);
@@ -365,7 +365,7 @@ void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line
 }
 
 /* The signs of two leaders without the blanks in them, so that "> >" and ">>" are the same. */
-static int has_same_sign(const IntList *a, const ParagraphLine *a_parts, const IntList *b, const ParagraphLine *b_parts)
+static bool has_same_sign(const IntList *a, const ParagraphLine *a_parts, const IntList *b, const ParagraphLine *b_parts)
 {
     int i = a_parts->leader_start;
     int j = b_parts->leader_start;
@@ -379,19 +379,19 @@ static int has_same_sign(const IntList *a, const ParagraphLine *a_parts, const I
         }
         if (a->data[i++] != b->data[j++])
         {
-            return 0;
+            return false;
         }
     }
 }
 
 /* Markdown: a line that ends with a "\" or with two spaces stays the end of a line. */
-static int has_hard_break(const ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
+static bool has_hard_break(const ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
 {
     return self->is_markdown && (line->length - parts->text_end >= 2 || line->data[parts->text_end - 1] == '\\');
 }
 
 /* Whether the current line belongs to the paragraph whose latest line is `previous`, with `line_count` lines so far. */
-static int continues(const ParagraphReader *self, int number, const ParagraphLine *previous, int line_count)
+static bool continues(const ParagraphReader *self, int number, const ParagraphLine *previous, int line_count)
 {
     const ParagraphLine *current = &self->current;
     const IntList *line = &self->lines[number];
@@ -399,7 +399,7 @@ static int continues(const ParagraphReader *self, int number, const ParagraphLin
     if (number == self->split_line || !current->is_text || current->marker_length > 0 || current->is_tag ||
         previous->ends_comment || has_hard_break(self, previous_line, previous))
     {
-        return 0;
+        return false;
     }
     if (previous->leader == LEADER_COMMENT_START)
     {
@@ -408,18 +408,18 @@ static int continues(const ParagraphReader *self, int number, const ParagraphLin
     if (current->leader != previous->leader || current->is_in_comment != previous->is_in_comment ||
         !has_same_sign(previous_line, previous, line, current))
     {
-        return 0;
+        return false;
     }
     /* The second line may be indented in another way than the first; after that, another indentation is a new paragraph. */
     return self->is_markdown || line_count < 2 || current->text_column == previous->text_column;
 }
 
 /* Whether the comment that `number` starts has lines without a "*" at their start. */
-static int is_comment_without_stars(const ParagraphReader *self, int number, const ParagraphLine *first)
+static bool is_comment_without_stars(const ParagraphReader *self, int number, const ParagraphLine *first)
 {
     if (first->ends_comment)
     {
-        return 0;
+        return false;
     }
     for (int i = number + 1; i < self->line_count; i++)
     {
@@ -430,7 +430,7 @@ static int is_comment_without_stars(const ParagraphReader *self, int number, con
             return line->data[start] != '*';
         }
     }
-    return 0;
+    return false;
 }
 
 /* The prefix for the other lines of a paragraph that has only one line so far. */
@@ -457,19 +457,19 @@ static void make_rest_prefix(const ParagraphReader *self, int number, const Para
     }
 }
 
-int paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
+bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
 {
     while (self->next_line <= self->line_count && !self->current.is_text)
     {
         if (self->next_line == self->line_count)
         {
-            return 0;
+            return false;
         }
         read_line(self);
     }
     if (self->next_line > self->line_count || self->line_count == 0)
     {
-        return 0;
+        return false;
     }
     int number = self->next_line - 1;
     ParagraphLine first = self->current;
@@ -484,14 +484,14 @@ int paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
     intlist_clear(&paragraph->rest_prefix);
     intlist_add(&paragraph->text_starts, start);
     intlist_add_range(&paragraph->first_prefix, line->data, start);
-    int has_more = 0;
+    bool has_more = false;
     while (self->next_line < self->line_count)
     {
         read_line(self);
         number++;
         if (!continues(self, number, &previous, number - paragraph->first_line))
         {
-            has_more = 1;
+            has_more = true;
             break;
         }
         if (number == paragraph->first_line + 1)
@@ -511,5 +511,5 @@ int paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
         make_rest_prefix(self, paragraph->first_line, &first, &paragraph->rest_prefix);
     }
     paragraph->has_hard_break = self->is_markdown && self->lines[paragraph->last_line].length - previous.text_end >= 2;
-    return 1;
+    return true;
 }

@@ -1,15 +1,16 @@
 #include "nanorc_line.h"
 
+#include <stdbool.h>
 #include <string.h>
 
 #include "foundation/string_builder.h"
 
-static int is_blank(char c)
+static bool is_blank(char c)
 {
     return c == ' ' || c == '\t';
 }
 
-static int is_closing_quote(const char *line, size_t length, size_t i)
+static bool is_closing_quote(const char *line, size_t length, size_t i)
 {
     return line[i] == '"' && (i + 1 == length || is_blank(line[i + 1]));
 }

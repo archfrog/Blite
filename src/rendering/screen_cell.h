@@ -1,6 +1,8 @@
 #ifndef BLITE_SCREEN_CELL_H
 #define BLITE_SCREEN_CELL_H
 
+#include <stdbool.h>
+
 #define SCREEN_CELL_MAX_COMBINING 4
 
 /*
@@ -16,6 +18,6 @@ typedef struct ScreenCell
 } ScreenCell;
 
 ScreenCell screen_cell(int character, unsigned char attribute);
-int screen_cell_equals(const ScreenCell *a, const ScreenCell *b);
+bool screen_cell_equals(const ScreenCell *a, const ScreenCell *b);
 
 #endif

@@ -1,5 +1,6 @@
 #include "syntax_color_mapper.h"
 
+#include <stdbool.h>
 #include <string.h>
 
 #include "nano_color_names.h"
@@ -29,7 +30,7 @@ SyntaxColorMapper syntax_color_mapper(const Theme *theme, ColorDepth depth)
     return mapper;
 }
 
-static int is_given(const char *name)
+static bool is_given(const char *name)
 {
     return name[0] != '\0' && strcmp(name, "normal") != 0;
 }
@@ -134,7 +135,7 @@ static void terminal_colors(const SyntaxColorMapper *self, const SyntaxColor *co
 /* ---- 256 colors on the theme's background ---- */
 
 /* The palette number of a nano color; basic names as foregrounds use the theme's own shades. */
-static int to_palette_index(const SyntaxColorMapper *self, const char *name, int is_background)
+static int to_palette_index(const SyntaxColorMapper *self, const char *name, bool is_background)
 {
     int basic = nano_color_basic_index(name);
     if (basic >= 0)
@@ -174,7 +175,7 @@ static void theme_colors(const SyntaxColorMapper *self, const SyntaxColor *color
     int foreground = self->theme->background.foreground256;
     if (is_given(color->background))
     {
-        int index = to_palette_index(self, color->background, 1);
+        int index = to_palette_index(self, color->background, true);
         if (index >= 0)
         {
             background = index;
@@ -182,7 +183,7 @@ static void theme_colors(const SyntaxColorMapper *self, const SyntaxColor *color
     }
     if (is_given(color->foreground))
     {
-        int index = to_palette_index(self, color->foreground, 0);
+        int index = to_palette_index(self, color->foreground, false);
         if (index >= 0)
         {
             foreground = index;

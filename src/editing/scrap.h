@@ -1,6 +1,8 @@
 #ifndef BLITE_SCRAP_H
 #define BLITE_SCRAP_H
 
+#include <stdbool.h>
+
 #include "documents/mark.h"
 #include "foundation/int_list.h"
 #include "foundation/line_list.h"
@@ -23,7 +25,7 @@ Scrap *scrap_of_characters(MarkKind kind, const int *text, int length);
 Scrap *scrap_of_lines(LineList *lines);
 Scrap *scrap_of_columns(LineList *lines, int width);
 void scrap_free(Scrap *self);
-int scrap_is_character_scrap(const Scrap *self);
+bool scrap_is_character_scrap(const Scrap *self);
 /* Adds the scrap as UTF-8 text: whole lines with a line ending each, columns with one between them. */
 void scrap_append_text(const Scrap *self, StringBuilder *output);
 /* The first line of the scrap. */

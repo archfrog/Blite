@@ -41,20 +41,20 @@ void keymap_bind(Keymap *self, const char *key_name, CommandFunction function, v
     strmap_set(self->bindings, key_name, command);
 }
 
-int keymap_find(const Keymap *self, const char *key_name, Command *command)
+bool keymap_find(const Keymap *self, const char *key_name, Command *command)
 {
     Command *found = strmap_get(self->bindings, key_name);
     if (found == NULL)
     {
         command->function = NULL;
         command->context = NULL;
-        return 0;
+        return false;
     }
     *command = *found;
-    return 1;
+    return true;
 }
 
-int command_equals(Command a, Command b)
+bool command_equals(Command a, Command b)
 {
     return a.function == b.function && a.context == b.context;
 }

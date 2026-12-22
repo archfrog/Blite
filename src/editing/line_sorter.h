@@ -1,12 +1,14 @@
 #ifndef BLITE_LINE_SORTER_H
 #define BLITE_LINE_SORTER_H
 
+#include <stdbool.h>
+
 #include "foundation/int_list.h"
 
 typedef struct SortOrder
 {
-    int ignore_case;
-    int is_reversed;
+    bool ignore_case;
+    bool is_reversed;
 } SortOrder;
 
 /* A line to sort, by the part of it from key_start up to key_end. */
@@ -26,7 +28,7 @@ typedef struct LineSorter
     SortLine *lines;
     int length;
     int capacity;
-    int has_non_ascii_keys; /* code point order is not the alphabetical order of every language for these */
+    bool has_non_ascii_keys; /* code point order is not the alphabetical order of every language for these */
 } LineSorter;
 
 void line_sorter_init(LineSorter *self, SortOrder order);

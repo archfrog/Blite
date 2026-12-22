@@ -1,5 +1,7 @@
 #include "paragraph.h"
 
+#include <stdbool.h>
+
 #include "characters/display_width.h"
 #include "line_start.h"
 
@@ -12,7 +14,7 @@ typedef struct Filling
     int tab_width;
     IntList line;
     int width;
-    int has_word;        /* the line has more than its prefix */
+    bool has_word;        /* the line has more than its prefix */
     int last_character;  /* of the word added last */
     int sentence_spaces; /* between sentences that are joined */
 } Filling;
@@ -24,8 +26,8 @@ void paragraph_init(Paragraph *self)
     intlist_init(&self->text_starts);
     intlist_init(&self->first_prefix);
     intlist_init(&self->rest_prefix);
-    self->is_markdown = 0;
-    self->has_hard_break = 0;
+    self->is_markdown = false;
+    self->has_hard_break = false;
 }
 
 void paragraph_free(Paragraph *self)
@@ -36,7 +38,7 @@ void paragraph_free(Paragraph *self)
 }
 
 /* True if text[..end) ends a sentence, also when quotes or parentheses are closed after it. */
-static int ends_sentence(const int *text, int end)
+static bool ends_sentence(const int *text, int end)
 {
     int i = end - 1;
     while (i > 0 && (text[i] == '"' || text[i] == '\'' || text[i] == ')' || text[i] == '*'))
@@ -70,14 +72,14 @@ static void start_line(Filling *self, const IntList *prefix)
     intlist_clear(&self->line);
     intlist_add_range(&self->line, prefix->data, prefix->length);
     self->width = display_width_of_line(prefix->data, prefix->length, self->tab_width);
-    self->has_word = 0;
+    self->has_word = false;
 }
 
 static void add_word(Filling *self, const int *word, int length, int spaces)
 {
     int width = display_width_of_line(word, length, self->tab_width);
     /* In Markdown, a "\" at the end of a line is a line break. */
-    int can_break = line_start_allows_word(word, length, self->paragraph->is_markdown) &&
+    bool can_break = line_start_allows_word(word, length, self->paragraph->is_markdown) &&
                     !(self->paragraph->is_markdown && self->last_character == '\\');
     if (self->has_word && can_break && self->width + spaces + width > self->margin)
     {
@@ -91,7 +93,7 @@ static void add_word(Filling *self, const int *word, int length, int spaces)
     }
     intlist_add_range(&self->line, word, length);
     self->width += width;
-    self->has_word = 1;
+    self->has_word = true;
     self->last_character = word[length - 1];
 }
 

@@ -3,6 +3,7 @@
 #include <errno.h>
 #include <limits.h>
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,17 +68,17 @@ const char *const command_line_usage =
     "\n"
     "Home page: " EDITOR_HOME_PAGE;
 
-static int parse_int(const char *text, int *value)
+static bool parse_int(const char *text, int *value)
 {
     char *end;
     errno = 0;
     long parsed = strtol(text, &end, 10);
     if (text[0] == '\0' || *end != '\0' || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
     {
-        return 0;
+        return false;
     }
     *value = (int)parsed;
-    return 1;
+    return true;
 }
 
 static void report_error(CommandLine *self, const char *format, ...)
@@ -89,47 +90,47 @@ static void report_error(CommandLine *self, const char *format, ...)
     va_end(arguments);
 }
 
-/* ---- options with a value; each returns 0 (with an error) for a bad one ---- */
+/* ---- options with a value; each returns false (with an error) for a bad one ---- */
 
-static int set_tab_width(CommandLine *self, const char *value)
+static bool set_tab_width(CommandLine *self, const char *value)
 {
     int width;
     if (!parse_int(value, &width) || width < 1 || width > EDITOR_SETTINGS_MAX_TAB_WIDTH)
     {
         report_error(self, "--tab-width must be 1 to %d", EDITOR_SETTINGS_MAX_TAB_WIDTH);
-        return 0;
+        return false;
     }
     self->settings.tab_width = width;
-    return 1;
+    return true;
 }
 
-static int set_ruler_column(CommandLine *self, const char *value)
+static bool set_ruler_column(CommandLine *self, const char *value)
 {
     int column = 0;
     if (strcmp(value, "off") != 0 &&
         (!parse_int(value, &column) || column < 0 || column > EDITOR_SETTINGS_MAX_RULER_COLUMN))
     {
         report_error(self, "--ruler must be a column from 1 to %d, or off", EDITOR_SETTINGS_MAX_RULER_COLUMN);
-        return 0;
+        return false;
     }
     self->settings.ruler_column = column;
-    return 1;
+    return true;
 }
 
-static int set_autosave(CommandLine *self, const char *value)
+static bool set_autosave(CommandLine *self, const char *value)
 {
     int seconds = 0;
     if (strcmp(value, "off") != 0 &&
         (!parse_int(value, &seconds) || seconds < 0 || seconds > EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS))
     {
         report_error(self, "--autosave must be 1 to %d seconds, or off", EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS);
-        return 0;
+        return false;
     }
     self->settings.autosave_seconds = seconds;
-    return 1;
+    return true;
 }
 
-static int set_theme(CommandLine *self, const char *value)
+static bool set_theme(CommandLine *self, const char *value)
 {
     const Theme *theme = themes_find(value);
     if (theme == NULL)
@@ -139,39 +140,39 @@ static int set_theme(CommandLine *self, const char *value)
         themes_names(&names);
         report_error(self, "unknown theme %s (known: %s)", value, sb_text(&names));
         sb_free(&names);
-        return 0;
+        return false;
     }
     snprintf(self->settings.theme_name, sizeof(self->settings.theme_name), "%s", theme->name);
-    return 1;
+    return true;
 }
 
-static int set_colors(CommandLine *self, const char *value)
+static bool set_colors(CommandLine *self, const char *value)
 {
     ColorDepth depth;
     if (!color_depth_parse(value, &depth))
     {
         report_error(self, "--colors must be 16 or 256");
-        return 0;
+        return false;
     }
-    self->settings.has_color_depth = 1;
+    self->settings.has_color_depth = true;
     self->settings.color_depth = depth;
-    return 1;
+    return true;
 }
 
-static int set_syntax_folder(CommandLine *self, const char *value)
+static bool set_syntax_folder(CommandLine *self, const char *value)
 {
     if (!editor_settings_set_syntax_folder(&self->settings, value))
     {
         report_error(self, "--syntax-folder must be an existing folder, or off: %s", value);
-        return 0;
+        return false;
     }
-    return 1;
+    return true;
 }
 
 typedef struct ValueOption
 {
     const char *name;
-    int (*set)(CommandLine *command_line, const char *value);
+    bool (*set)(CommandLine *command_line, const char *value);
 } ValueOption;
 
 static const ValueOption value_options[] = {
@@ -199,13 +200,13 @@ static const ValueOption *find_value_option(const char *argument)
 
 /* ---- options without a value ---- */
 
-/* Handles "--backups", "--no-backups" and the other on/off options; returns 0 if `argument` is none of them. */
-static int parse_switch(EditorSettings *settings, const char *argument)
+/* Handles "--backups", "--no-backups" and the other on/off options; returns false if `argument` is none of them. */
+static bool parse_switch(EditorSettings *settings, const char *argument)
 {
     const struct
     {
         const char *name;
-        int *value;
+        bool *value;
     } switches[] = {
         { "use-tabs", &settings->use_tabs },
         { "auto-indent", &settings->auto_indent },
@@ -222,80 +223,80 @@ static int parse_switch(EditorSettings *settings, const char *argument)
     };
     if (strncmp(argument, "--", 2) != 0)
     {
-        return 0;
+        return false;
     }
     const char *name = argument + 2;
-    int value = 1;
+    bool value = true;
     if (strncmp(name, "no-", 3) == 0)
     {
         name += 3;
-        value = 0;
+        value = false;
     }
     for (size_t i = 0; i < sizeof switches / sizeof switches[0]; i++)
     {
         if (strcmp(name, switches[i].name) == 0)
         {
             *switches[i].value = value;
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
-static int is_option(const char *argument, const char *short_form, const char *long_form)
+static bool is_option(const char *argument, const char *short_form, const char *long_form)
 {
     return strcmp(argument, short_form) == 0 || strcmp(argument, long_form) == 0;
 }
 
-/* Handles an argument that takes no value; returns 0 when parsing stops (an action other than editing, or an error). */
-static int parse_argument(CommandLine *self, const char *argument)
+/* Handles an argument that takes no value; returns false when parsing stops (an action other than editing, or an error). */
+static bool parse_argument(CommandLine *self, const char *argument)
 {
     int line;
     if (argument[0] == '+' && argument[1] != '\0' && parse_int(argument + 1, &line))
     {
         self->start_line = line;
-        return 1;
+        return true;
     }
     if (argument[0] != '-' || argument[1] == '\0')
     {
         strlist_add(&self->files, argument);
-        return 1;
+        return true;
     }
     if (is_option(argument, "-h", "--help"))
     {
         self->action = START_SHOW_HELP;
-        return 0;
+        return false;
     }
     if (is_option(argument, "-v", "--version"))
     {
         self->action = START_SHOW_VERSION;
-        return 0;
+        return false;
     }
     if (strcmp(argument, "--check-syntax") == 0)
     {
         self->action = START_CHECK_SYNTAX;
-        return 1; /* --syntax-folder may follow */
+        return true; /* --syntax-folder may follow */
     }
     if (is_option(argument, "-r", "--readonly"))
     {
-        self->read_only = 1;
-        return 1;
+        self->read_only = true;
+        return true;
     }
     if (is_option(argument, "-s", "--new-session"))
     {
-        self->new_session = 1;
-        return 1;
+        self->new_session = true;
+        return true;
     }
     if (parse_switch(&self->settings, strcmp(argument, "-n") == 0 ? "--no-restore" : argument))
     {
-        return 1;
+        return true;
     }
     report_error(self, "unknown option %s (see blite --help)", argument);
-    return 0;
+    return false;
 }
 
-/* Parses a list of arguments; returns 0 if parsing stopped (an action other than editing, or an error). */
-static int parse_arguments(CommandLine *self, const StringList *arguments)
+/* Parses a list of arguments; returns false if parsing stopped (an action other than editing, or an error). */
+static bool parse_arguments(CommandLine *self, const StringList *arguments)
 {
     for (int i = 0; i < arguments->length; i++)
     {
@@ -306,14 +307,14 @@ static int parse_arguments(CommandLine *self, const StringList *arguments)
             {
                 strlist_add(&self->files, arguments->data[j]);
             }
-            return 1;
+            return true;
         }
         const ValueOption *option = find_value_option(argument);
         if (option == NULL)
         {
             if (!parse_argument(self, argument))
             {
-                return 0;
+                return false;
             }
             continue;
         }
@@ -321,7 +322,7 @@ static int parse_arguments(CommandLine *self, const StringList *arguments)
         if (equals == NULL && i + 1 >= arguments->length)
         {
             report_error(self, "%s needs a value", option->name);
-            return 0;
+            return false;
         }
         if (equals == NULL)
         {
@@ -329,10 +330,10 @@ static int parse_arguments(CommandLine *self, const StringList *arguments)
         }
         if (!option->set(self, equals != NULL ? equals + 1 : arguments->data[i]))
         {
-            return 0;
+            return false;
         }
     }
-    return 1;
+    return true;
 }
 
 /* Splits BLITE_FLAGS at spaces. */
@@ -364,27 +365,27 @@ static void read_flags(StringList *flags)
 }
 
 /*
- * Parses the options in BLITE_FLAGS; returns 0 if parsing stopped. --new-session is refused there: it would make every folder
+ * Parses the options in BLITE_FLAGS; returns false if parsing stopped. --new-session is refused there: it would make every folder
  * Blite starts in a project.
  */
-static int parse_flags(CommandLine *self)
+static bool parse_flags(CommandLine *self)
 {
     StringList flags;
     strlist_init(&flags);
     read_flags(&flags);
-    int go_on = parse_arguments(self, &flags);
+    bool go_on = parse_arguments(self, &flags);
     strlist_free(&flags);
     if (self->action == START_REPORT_ERROR)
     {
         char message[sizeof(self->error_message)];
         snprintf(message, sizeof(message), "%s", self->error_message);
         report_error(self, COMMAND_LINE_FLAGS_VARIABLE ": %s", message);
-        return 0;
+        return false;
     }
     if (self->new_session)
     {
         report_error(self, "--new-session cannot be used in " COMMAND_LINE_FLAGS_VARIABLE);
-        return 0;
+        return false;
     }
     return go_on;
 }
@@ -429,7 +430,7 @@ static void read_startup(CommandLine *self, const KeyValueSection *section, Stri
  * is wrong with the file in one message, such as ".blite.cfg: 1 line could not be read; unknown setting tab-size." (`name` is
  * how the message names the file).
  */
-static void apply_config_file(CommandLine *self, const ConfigFile *file, const char *name, int is_global)
+static void apply_config_file(CommandLine *self, const ConfigFile *file, const char *name, bool is_global)
 {
     if (config_file_problem(file) != NULL)
     {
@@ -491,8 +492,8 @@ void command_line_parse(CommandLine *self, const StringList *arguments, const Co
     strlist_init(&self->messages);
     strlist_init(&self->startup);
     self->start_line = 0;
-    self->read_only = 0;
-    self->new_session = 0;
+    self->read_only = false;
+    self->new_session = false;
     self->error_message[0] = '\0';
     if (!parse_flags(self))
     {
@@ -500,11 +501,11 @@ void command_line_parse(CommandLine *self, const StringList *arguments, const Co
     }
     if (global != NULL)
     {
-        apply_config_file(self, global, config_file_path(global), 1);
+        apply_config_file(self, global, config_file_path(global), true);
     }
     if (project != NULL)
     {
-        apply_config_file(self, project, CONFIG_FILE_PROJECT_NAME, 0);
+        apply_config_file(self, project, CONFIG_FILE_PROJECT_NAME, false);
     }
     parse_arguments(self, arguments);
 }

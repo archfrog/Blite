@@ -26,7 +26,7 @@ double rgb_luminance(RgbColor color)
     return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue);
 }
 
-int rgb_is_dark(RgbColor color)
+bool rgb_is_dark(RgbColor color)
 {
     return rgb_luminance(color) < 0.18;
 }

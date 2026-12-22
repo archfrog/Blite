@@ -6,13 +6,13 @@
 
 void search_settings_init(SearchSettings *self)
 {
-    self->regular_expressions = 1;
-    self->case_sensitive = 1;
+    self->regular_expressions = true;
+    self->case_sensitive = true;
     self->search_pattern = mem_strdup("");
-    self->search_backward = 0;
+    self->search_backward = false;
     self->translate_pattern = mem_strdup("");
     self->replacement = mem_strdup("");
-    self->translate_backward = 0;
+    self->translate_backward = false;
 }
 
 void search_settings_free(SearchSettings *self)

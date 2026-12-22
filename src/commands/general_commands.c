@@ -1,5 +1,6 @@
 #include "general_commands.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -114,7 +115,7 @@ void general_shell(void *context)
     terminal_write_text(terminal, "Type 'exit' to return to the editor.\n");
     char error[256];
     char *folder = shell_folder(editor);
-    int failed = process_run_shell(terminal->shell_path, folder, error, sizeof(error)) != 0;
+    bool failed = process_run_shell(terminal->shell_path, folder, error, sizeof(error)) != 0;
     free(folder);
     terminal_resume(terminal);
     screen_invalidate(editor->screen);
@@ -130,7 +131,7 @@ void general_shell(void *context)
     }
 }
 
-void general_set_backups(Editor *editor, int on)
+void general_set_backups(Editor *editor, bool on)
 {
     editor->settings->create_backups = on;
     status_bar_show(&editor->status, on ? "Backups will be created." : "Backups will not be created.");

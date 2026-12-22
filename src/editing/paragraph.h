@@ -1,6 +1,8 @@
 #ifndef BLITE_PARAGRAPH_H
 #define BLITE_PARAGRAPH_H
 
+#include <stdbool.h>
+
 #include "foundation/int_list.h"
 #include "foundation/line_list.h"
 
@@ -15,8 +17,8 @@ typedef struct Paragraph
     IntList text_starts;  /* for each line, the index where its text starts, after the prefix */
     IntList first_prefix; /* the prefix of the first line */
     IntList rest_prefix;  /* the prefix of all other lines */
-    int is_markdown;
-    int has_hard_break;   /* Markdown: ends with two spaces, which mean a line break */
+    bool is_markdown;
+    bool has_hard_break;   /* Markdown: ends with two spaces, which mean a line break */
 } Paragraph;
 
 void paragraph_init(Paragraph *self);

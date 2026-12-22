@@ -1,6 +1,7 @@
 #ifndef BLITE_UTF8_H
 #define BLITE_UTF8_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "int_list.h"
@@ -18,7 +19,7 @@ int utf8_encode(int code_point, char *buffer);
 int utf8_decode(const char *text, size_t length, int *code_point, int *complete);
 
 /* True if the bytes are valid UTF-8. */
-int utf8_is_valid(const char *text, size_t length);
+bool utf8_is_valid(const char *text, size_t length);
 
 /* Appends the code points of a UTF-8 string to a list. */
 void utf8_to_code_points(const char *text, IntList *out);

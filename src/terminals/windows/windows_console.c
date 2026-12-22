@@ -2,6 +2,7 @@
 
 #ifdef _WIN32
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
@@ -40,8 +41,8 @@ typedef struct WindowsConsole
     DWORD original_output_mode;
     UINT original_code_page;
     CONSOLE_CURSOR_INFO original_cursor;
-    int in_windows_terminal; /* which draws the cursor its profile says, whatever size the console API sets */
-    int has_cursor_shape;
+    bool in_windows_terminal; /* which draws the cursor its profile says, whatever size the console API sets */
+    bool has_cursor_shape;
     CursorShape cursor_shape; /* the last one set, for when the alternate screen is entered again (after Alt+Z) */
     char cursor_color[16];
     char *shell;
@@ -111,14 +112,14 @@ static void write_cursor_color(WindowsConsole *self)
     sb_free(&sequence);
 }
 
-static int apply_editor_modes(WindowsConsole *self)
+static bool apply_editor_modes(WindowsConsole *self)
 {
     DWORD input_mode = ENABLE_WINDOW_INPUT | ENABLE_EXTENDED_FLAGS | (self->original_input_mode & ENABLE_QUICK_EDIT_MODE);
     SetConsoleMode(self->input, input_mode);
     DWORD output_mode = ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     if (SetConsoleMode(self->output, output_mode | DISABLE_NEWLINE_AUTO_RETURN))
     {
-        return 1;
+        return true;
     }
     return SetConsoleMode(self->output, output_mode) != 0;
 }
@@ -232,7 +233,7 @@ static void console_set_cursor_shape(Terminal *base, CursorShape shape)
 {
     WindowsConsole *self = (WindowsConsole *)base;
     self->cursor_shape = shape;
-    self->has_cursor_shape = 1;
+    self->has_cursor_shape = true;
     const char *sequence;
     if (shape.overstrike)
     {
@@ -264,7 +265,7 @@ static void queue_event(WindowsConsole *self, InputEvent event)
 /* Queues a batch of decoded keys, or one paste event if they look like pasted text. */
 static void emit_batch(WindowsConsole *self, InputEvent *batch, int count)
 {
-    int looks_like_paste = count >= 3 && batch[0].key == KEY_CHARACTER;
+    bool looks_like_paste = count >= 3 && batch[0].key == KEY_CHARACTER;
     StringBuilder text;
     sb_init(&text);
     for (int i = 0; i < count && looks_like_paste; i++)
@@ -272,7 +273,7 @@ static void emit_batch(WindowsConsole *self, InputEvent *batch, int count)
         InputEvent *event = &batch[i];
         if (event->modifiers != MODIFIER_NONE)
         {
-            looks_like_paste = 0;
+            looks_like_paste = false;
         }
         else if (event->key == KEY_CHARACTER)
         {
@@ -288,7 +289,7 @@ static void emit_batch(WindowsConsole *self, InputEvent *batch, int count)
         }
         else
         {
-            looks_like_paste = 0;
+            looks_like_paste = false;
         }
     }
     if (looks_like_paste)
@@ -370,19 +371,19 @@ static void read_records(WindowsConsole *self)
     free(batch);
 }
 
-static int take_event(WindowsConsole *self, InputEvent *event)
+static bool take_event(WindowsConsole *self, InputEvent *event)
 {
     if (self->event_count == 0)
     {
-        return 0;
+        return false;
     }
     *event = self->events[0];
     memmove(self->events, self->events + 1, sizeof(InputEvent) * (size_t)(self->event_count - 1));
     self->event_count--;
-    return 1;
+    return true;
 }
 
-static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
+static bool console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
 {
     WindowsConsole *self = (WindowsConsole *)base;
     long long deadline = clock_milliseconds() + timeout_ms;
@@ -390,7 +391,7 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
     {
         if (take_event(self, event))
         {
-            return 1;
+            return true;
         }
         DWORD wait = INFINITE;
         if (timeout_ms >= 0)
@@ -398,7 +399,7 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             long long left = deadline - clock_milliseconds();
             if (left <= 0)
             {
-                return 0;
+                return false;
             }
             wait = (DWORD)left;
         }
@@ -413,7 +414,7 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
             handle_count += file_watcher_handles(base->watcher, handles + first_watched);
             due = file_watcher_due_in(base->watcher);
         }
-        int waits_for_files = due >= 0 && (wait == INFINITE || (DWORD)due <= wait);
+        bool waits_for_files = due >= 0 && (wait == INFINITE || (DWORD)due <= wait);
         DWORD result = WaitForMultipleObjects((DWORD)handle_count, handles, FALSE, waits_for_files ? (DWORD)due : wait);
         if (result == WAIT_OBJECT_0)
         {
@@ -422,7 +423,7 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
         else if (stop_event != NULL && result == WAIT_OBJECT_0 + 1)
         {
             *event = input_event_stop();
-            return 1;
+            return true;
         }
         else if (result >= WAIT_OBJECT_0 + (DWORD)first_watched && result < WAIT_OBJECT_0 + (DWORD)handle_count)
         {
@@ -432,11 +433,11 @@ static int console_read_event(Terminal *base, int timeout_ms, InputEvent *event)
         {
             file_watcher_clear(base->watcher);
             *event = input_event_files_changed();
-            return 1;
+            return true;
         }
         else if (timeout_ms >= 0)
         {
-            return 0;
+            return false;
         }
         else if (result == WAIT_FAILED)
         {
@@ -485,7 +486,7 @@ Terminal *windows_console_open(const char **error)
     }
     self->shell = process_user_shell();
     self->base.shell_path = self->shell;
-    self->base.needs_bright_cursor_cell = 0;
+    self->base.needs_bright_cursor_cell = false;
     strcpy(self->cursor_color, "#ffffff");
     self->original_code_page = GetConsoleOutputCP();
     SetConsoleOutputCP(65001);

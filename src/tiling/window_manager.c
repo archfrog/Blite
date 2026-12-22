@@ -14,7 +14,7 @@ WindowManager *window_manager_new(EditorWindow *first_window)
     return self;
 }
 
-WindowManager *window_manager_new_from_tree(TileNode *root, EditorWindow *current, int is_zoomed)
+WindowManager *window_manager_new_from_tree(TileNode *root, EditorWindow *current, bool is_zoomed)
 {
     WindowManager *self = mem_zalloc(sizeof(WindowManager));
     root->parent = NULL;
@@ -43,7 +43,7 @@ void window_manager_free(WindowManager *self)
     free(self);
 }
 
-int window_manager_has_single_window(const WindowManager *self)
+bool window_manager_has_single_window(const WindowManager *self)
 {
     return tile_node_is_leaf(self->root);
 }
@@ -115,7 +115,7 @@ TileNode *window_manager_split_at_edge(const WindowManager *self, const EditorWi
     TileNode *parent = child->parent;
     while (parent != NULL)
     {
-        int child_is_first = parent->first == child;
+        bool child_is_first = parent->first == child;
         switch (edge)
         {
             case DIRECTION_UP:
@@ -149,7 +149,7 @@ TileNode *window_manager_split_at_edge(const WindowManager *self, const EditorWi
     return NULL;
 }
 
-int window_manager_can_split(const WindowManager *self, Direction side)
+bool window_manager_can_split(const WindowManager *self, Direction side)
 {
     if (side == DIRECTION_LEFT || side == DIRECTION_RIGHT)
     {

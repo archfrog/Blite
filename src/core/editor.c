@@ -1,5 +1,6 @@
 #include "editor.h"
 
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -185,7 +186,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     self->keymap = keymap_new();
     bookmark_table_init(&self->bookmarks);
     self->searcher = document_searcher_new();
-    self->insert_mode = 1;
+    self->insert_mode = true;
     shared_clipboard_init(&self->clipboard, terminal);
 
     self->cursor = cursor_commands_new(self);
@@ -269,7 +270,7 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
             continue;
         }
         char *relative = fs_relative_path(folder, entry->full_path);
-        int new_file;
+        bool new_file;
         char *error = NULL;
         Document *document = document_list_open(self->documents, relative, &new_file, &error);
         if (error != NULL)
@@ -570,13 +571,13 @@ void editor_run(Editor *self)
         }
         if (self->input.focus_gained)
         {
-            self->input.focus_gained = 0;
-            self->input.files_changed = 0;
+            self->input.focus_gained = false;
+            self->input.files_changed = false;
             file_reloader_check_all(self->reloader);
         }
         else if (self->input.files_changed)
         {
-            self->input.files_changed = 0;
+            self->input.files_changed = false;
             file_reloader_check_watched(self->reloader);
         }
     }
@@ -584,10 +585,10 @@ void editor_run(Editor *self)
 
 void editor_request_quit(Editor *self)
 {
-    self->quit_requested = 1;
+    self->quit_requested = true;
 }
 
-static int continues_typing(const Editor *self, const InputEvent *input)
+static bool continues_typing(const Editor *self, const InputEvent *input)
 {
     return input_event_is_plain_character(input) && strcmp(self->last_command, SELF_INSERT_COMMAND) == 0 &&
            !character_is_white_space(input->character);
@@ -618,7 +619,7 @@ static void record_view(Editor *self)
         ViewState after = current_view(self);
         document_record_view(window->document, &self->view_before, &after);
     }
-    self->is_view_recorded = 1;
+    self->is_view_recorded = true;
 }
 
 void editor_dispatch(Editor *self, InputEvent *input)
@@ -635,7 +636,7 @@ void editor_dispatch(Editor *self, InputEvent *input)
         self->command_start_cursor = editor_window_cursor(editor_current_window(self));
         remember_view(self);
     }
-    self->is_view_recorded = 0;
+    self->is_view_recorded = false;
     if (input->kind == INPUT_PASTE)
     {
         snprintf(self->current_command, COMMAND_NAME_SIZE, "%s", PASTE_COMMAND);
@@ -705,7 +706,7 @@ void editor_refresh_scrap(Editor *self)
 
 void editor_set_highlight(Editor *self, Document *document, TextPosition start, TextPosition end)
 {
-    self->has_highlight = 1;
+    self->has_highlight = true;
     self->highlight.document = document;
     self->highlight.start = start;
     self->highlight.end = end;
@@ -713,5 +714,5 @@ void editor_set_highlight(Editor *self, Document *document, TextPosition start, 
 
 void editor_clear_highlight(Editor *self)
 {
-    self->has_highlight = 0;
+    self->has_highlight = false;
 }

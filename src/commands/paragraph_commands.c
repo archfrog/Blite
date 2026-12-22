@@ -1,5 +1,6 @@
 #include "paragraph_commands.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 #include "command_group.h"
@@ -31,7 +32,7 @@ typedef struct TextPlace
 {
     int paragraph; /* an index into the ReformedList, or -1 */
     int count;     /* the characters before the place */
-    int is_after;  /* it belongs to the character before it, not to the one after it */
+    bool is_after;  /* it belongs to the character before it, not to the one after it */
     TextPosition position; /* where it was */
 } TextPlace;
 
@@ -68,8 +69,8 @@ static void read_paragraphs(Document *document, int first_line, int last_line, i
     {
         Paragraph paragraph;
         paragraph_init(&paragraph);
-        int is_found = paragraph_reader_next(&reader, &paragraph);
-        int is_past = is_found && only_line >= 0 && paragraph.first_line > only_line;
+        bool is_found = paragraph_reader_next(&reader, &paragraph);
+        bool is_past = is_found && only_line >= 0 && paragraph.first_line > only_line;
         if (!is_found || is_past)
         {
             paragraph_free(&paragraph);
@@ -100,7 +101,7 @@ static int count_characters(const IntList *line, int start, int end)
 
 static TextPlace place_of(const Document *document, const ReformedList *list, TextPosition position)
 {
-    TextPlace place = { -1, 0, 0, position };
+    TextPlace place = { -1, 0, false, position };
     for (int i = 0; i < list->length; i++)
     {
         const Paragraph *paragraph = &list->data[i].paragraph;
@@ -175,12 +176,12 @@ static TextPosition position_of(const ReformedList *list, const TextPlace *place
 }
 
 /* Replaces the paragraph's lines, only where they differ, so that bookmarks and the cursors of other windows stay near. */
-static int replace_lines(Document *document, const Reformed *reformed)
+static bool replace_lines(Document *document, const Reformed *reformed)
 {
     int first = reformed->paragraph.first_line;
     int old_count = reformed->paragraph.last_line - first + 1;
     const LineList *lines = &reformed->lines;
-    int changed = 0;
+    bool changed = false;
     for (int i = 0; i < lines->length; i++)
     {
         const IntList *new_line = &lines->data[i];
@@ -192,13 +193,13 @@ static int replace_lines(Document *document, const Reformed *reformed)
             intlist_add_range(&text, new_line->data, new_line->length);
             document_insert_at(document, first + i - 1, document_line(document, first + i - 1)->length, text.data, text.length);
             intlist_free(&text);
-            changed = 1;
+            changed = true;
         }
         else if (!intlist_equals(document_line(document, first + i), new_line))
         {
             document_delete_range(document, first + i, 0, first + i, document_line(document, first + i)->length, NULL);
             document_insert_at(document, first + i, 0, new_line->data, new_line->length);
-            changed = 1;
+            changed = true;
         }
     }
     if (lines->length < old_count)
@@ -206,7 +207,7 @@ static int replace_lines(Document *document, const Reformed *reformed)
         int last = first + lines->length - 1;
         document_delete_range(document, last, document_line(document, last)->length, first + old_count - 1,
                               document_line(document, first + old_count - 1)->length, NULL);
-        changed = 1;
+        changed = true;
     }
     return changed;
 }
@@ -215,21 +216,21 @@ static int replace_lines(Document *document, const Reformed *reformed)
 static int last_line_of(const MarkedBlock *block)
 {
     int last = marked_block_last_line(block);
-    int is_at_start = marked_block_is_character_block(block) && block->end.index == 0;
+    bool is_at_start = marked_block_is_character_block(block) && block->end.index == 0;
     return is_at_start && last > marked_block_first_line(block) ? last - 1 : last;
 }
 
 /* The mark and the cursor before the paragraphs are replaced, to put them back at the same text. */
 typedef struct KeptView
 {
-    int has_mark;
+    bool has_mark;
     Mark mark;
     TextPlace anchor;
     TextPlace locked_start;
     TextPlace locked_end;
     CursorPosition cursor_position;
     TextPlace cursor;
-    int is_cursor_below_end;
+    bool is_cursor_below_end;
 } KeptView;
 
 static KeptView keep_view(const EditorWindow *window, const ReformedList *list)
@@ -257,8 +258,8 @@ static void restore_view(EditorWindow *window, const ReformedList *list, const K
 {
     Document *document = window->document;
     TextPosition cursor = position_of(list, &view->cursor);
-    int has_whole_lines = view->has_mark && (view->mark.kind == MARK_LINE || view->mark.kind == MARK_COLUMN);
-    int is_moved = view->cursor.paragraph >= 0 && !(has_whole_lines && !view->mark.is_locked);
+    bool has_whole_lines = view->has_mark && (view->mark.kind == MARK_LINE || view->mark.kind == MARK_COLUMN);
+    bool is_moved = view->cursor.paragraph >= 0 && !(has_whole_lines && !view->mark.is_locked);
     if (view->has_mark)
     {
         document_set_mark(document, view->mark.kind, view->mark.line, view->mark.column);

@@ -1,6 +1,8 @@
 #ifndef BLITE_SHARED_CLIPBOARD_H
 #define BLITE_SHARED_CLIPBOARD_H
 
+#include <stdbool.h>
+
 #include "editing/scrap.h"
 #include "terminals/terminal.h"
 
@@ -14,7 +16,7 @@ typedef struct SharedClipboard
     Terminal *terminal;       /* not owned */
     char *known_text;         /* the clipboard's text when the scrap was last the newest; owned, NULL if it had none */
     long long last_look;      /* when the clipboard was last written or read */
-    int has_looked;
+    bool has_looked;
 } SharedClipboard;
 
 void shared_clipboard_init(SharedClipboard *self, Terminal *terminal);

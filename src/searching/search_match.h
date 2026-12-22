@@ -1,6 +1,8 @@
 #ifndef BLITE_SEARCH_MATCH_H
 #define BLITE_SEARCH_MATCH_H
 
+#include <stdbool.h>
+
 #include "documents/text_position.h"
 #include "foundation/line_list.h"
 
@@ -15,6 +17,6 @@ typedef struct SearchMatch
 } SearchMatch;
 
 void search_match_free(SearchMatch *self);
-int search_match_is_empty(const SearchMatch *self);
+bool search_match_is_empty(const SearchMatch *self);
 
 #endif

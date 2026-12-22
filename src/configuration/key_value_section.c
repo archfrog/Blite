@@ -67,7 +67,7 @@ KeyValueResult key_value_section_get_int(const KeyValueSection *self, const char
     return KEY_VALUE_VALID;
 }
 
-KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const char *key, int *value)
+KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const char *key, bool *value)
 {
     const char *text = key_value_section_get(self, key);
     if (text == NULL)
@@ -76,12 +76,12 @@ KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const c
     }
     if (strcmp(text, "yes") == 0)
     {
-        *value = 1;
+        *value = true;
         return KEY_VALUE_VALID;
     }
     if (strcmp(text, "no") == 0)
     {
-        *value = 0;
+        *value = false;
         return KEY_VALUE_VALID;
     }
     return KEY_VALUE_INVALID;

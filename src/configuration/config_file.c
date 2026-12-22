@@ -1,5 +1,6 @@
 #include "config_file.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 #include "foundation/memory.h"
@@ -65,7 +66,7 @@ ConfigFile *config_file_find_project(const char *folder)
 int config_file_create_project(const char *folder)
 {
     char *path = fs_join(folder, CONFIG_FILE_PROJECT_NAME);
-    int failed = !fs_file_exists(path) && fs_write_all(path, "", 0) != 0;
+    bool failed = !fs_file_exists(path) && fs_write_all(path, "", 0) != 0;
     free(path);
     return failed ? -1 : 0;
 }

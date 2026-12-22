@@ -4,7 +4,7 @@
 
 #include "unicode_tables.h"
 
-static int in_ranges(int code_point, const UnicodeRange *ranges, int count)
+static bool in_ranges(int code_point, const UnicodeRange *ranges, int count)
 {
     int low = 0;
     int high = count - 1;
@@ -21,10 +21,10 @@ static int in_ranges(int code_point, const UnicodeRange *ranges, int count)
         }
         else
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 static int mapped(int code_point, const UnicodeMapping *mappings, int count)
@@ -50,12 +50,12 @@ static int mapped(int code_point, const UnicodeMapping *mappings, int count)
     return code_point;
 }
 
-int unicode_is_valid(int code_point)
+bool unicode_is_valid(int code_point)
 {
     return code_point >= 0 && code_point <= 0x10FFFF && !(code_point >= 0xD800 && code_point <= 0xDFFF);
 }
 
-int unicode_is_letter(int code_point)
+bool unicode_is_letter(int code_point)
 {
     if (code_point < 0x80)
     {
@@ -64,7 +64,7 @@ int unicode_is_letter(int code_point)
     return in_ranges(code_point, unicode_letters, unicode_letters_count);
 }
 
-int unicode_is_digit(int code_point)
+bool unicode_is_digit(int code_point)
 {
     if (code_point < 0x80)
     {
@@ -73,17 +73,17 @@ int unicode_is_digit(int code_point)
     return in_ranges(code_point, unicode_digits, unicode_digits_count);
 }
 
-int unicode_is_mark(int code_point)
+bool unicode_is_mark(int code_point)
 {
     return code_point >= 0x300 && in_ranges(code_point, unicode_marks, unicode_marks_count);
 }
 
-int unicode_is_nonspacing_mark(int code_point)
+bool unicode_is_nonspacing_mark(int code_point)
 {
     return code_point >= 0x300 && in_ranges(code_point, unicode_nonspacing, unicode_nonspacing_count);
 }
 
-int unicode_is_connector(int code_point)
+bool unicode_is_connector(int code_point)
 {
     if (code_point < 0x80)
     {
@@ -92,7 +92,7 @@ int unicode_is_connector(int code_point)
     return in_ranges(code_point, unicode_connectors, unicode_connectors_count);
 }
 
-int unicode_is_white_space(int code_point)
+bool unicode_is_white_space(int code_point)
 {
     if (code_point < 0x80)
     {

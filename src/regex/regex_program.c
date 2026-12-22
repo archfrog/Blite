@@ -25,16 +25,16 @@ static int emit(RegexProgram *self, Opcode op, int a, int b)
     return self->length++;
 }
 
-static int compile_node(RegexProgram *self, const RegexNode *node);
+static bool compile_node(RegexProgram *self, const RegexNode *node);
 
-static int compile_repeat(RegexProgram *self, const RegexNode *node)
+static bool compile_repeat(RegexProgram *self, const RegexNode *node)
 {
     const RegexNode *body = node->children[0];
     for (int i = 0; i < node->min; i++)
     {
         if (!compile_node(self, body))
         {
-            return 0;
+            return false;
         }
     }
     if (node->max == REPEAT_UNLIMITED)
@@ -44,14 +44,14 @@ static int compile_repeat(RegexProgram *self, const RegexNode *node)
         int body_start = emit(self, OP_MARK, reg, 0);
         if (!compile_node(self, body))
         {
-            return 0;
+            return false;
         }
         emit(self, OP_CHECK, reg, 0);
         emit(self, OP_JUMP, loop, 0);
         int after = self->length;
         self->code[loop].a = node->lazy ? after : body_start;
         self->code[loop].b = node->lazy ? body_start : after;
-        return 1;
+        return true;
     }
     int optional = node->max - node->min;
     int *splits = mem_alloc(sizeof(int) * (size_t)(optional > 0 ? optional : 1));
@@ -61,7 +61,7 @@ static int compile_repeat(RegexProgram *self, const RegexNode *node)
         if (!compile_node(self, body))
         {
             free(splits);
-            return 0;
+            return false;
         }
     }
     int after = self->length;
@@ -72,10 +72,10 @@ static int compile_repeat(RegexProgram *self, const RegexNode *node)
         self->code[splits[i]].b = node->lazy ? body_start : after;
     }
     free(splits);
-    return 1;
+    return true;
 }
 
-static int compile_alternation(RegexProgram *self, const RegexNode *node)
+static bool compile_alternation(RegexProgram *self, const RegexNode *node)
 {
     int *jumps = mem_alloc(sizeof(int) * (size_t)node->child_count);
     for (int i = 0; i < node->child_count; i++)
@@ -89,7 +89,7 @@ static int compile_alternation(RegexProgram *self, const RegexNode *node)
         if (!compile_node(self, node->children[i]))
         {
             free(jumps);
-            return 0;
+            return false;
         }
         jumps[i] = -1;
         if (split >= 0)
@@ -106,45 +106,45 @@ static int compile_alternation(RegexProgram *self, const RegexNode *node)
         }
     }
     free(jumps);
-    return 1;
+    return true;
 }
 
-static int compile_node(RegexProgram *self, const RegexNode *node)
+static bool compile_node(RegexProgram *self, const RegexNode *node)
 {
     if (self->length > MAX_INSTRUCTIONS)
     {
         snprintf(self->error, sizeof(self->error), "pattern too large");
-        return 0;
+        return false;
     }
     switch (node->kind)
     {
         case NODE_EMPTY:
-            return 1;
+            return true;
         case NODE_CHAR:
         {
             int at = emit(self, OP_CHAR, node->value, 0);
             self->code[at].flag = node->ignore_case;
-            return 1;
+            return true;
         }
         case NODE_ANY:
             emit(self, OP_ANY, 0, 0);
-            return 1;
+            return true;
         case NODE_SET:
         {
             int at = emit(self, OP_SET, 0, 0);
             self->code[at].set = node->set;
             self->code[at].flag = node->ignore_case;
-            return 1;
+            return true;
         }
         case NODE_CONCAT:
             for (int i = 0; i < node->child_count; i++)
             {
                 if (!compile_node(self, node->children[i]))
                 {
-                    return 0;
+                    return false;
                 }
             }
-            return 1;
+            return true;
         case NODE_ALTERNATION:
             return compile_alternation(self, node);
         case NODE_GROUP:
@@ -154,18 +154,18 @@ static int compile_node(RegexProgram *self, const RegexNode *node)
             }
             if (!compile_node(self, node->children[0]))
             {
-                return 0;
+                return false;
             }
             if (node->value >= 0)
             {
                 emit(self, OP_SAVE, 2 * node->value + 1, 0);
             }
-            return 1;
+            return true;
         case NODE_REPEAT:
             return compile_repeat(self, node);
         case NODE_ASSERT:
             emit(self, OP_ASSERT, node->value, 0);
-            return 1;
+            return true;
         case NODE_LOOK:
         {
             int at = emit(self, OP_LOOK, 0, 0);
@@ -173,34 +173,34 @@ static int compile_node(RegexProgram *self, const RegexNode *node)
             self->code[at].flag = (node->behind ? 1 : 0) | (node->negate ? 2 : 0);
             if (!compile_node(self, node->children[0]))
             {
-                return 0;
+                return false;
             }
             emit(self, OP_MATCH, 0, 0);
             self->code[at].b = self->length;
-            return 1;
+            return true;
         }
         case NODE_BACKREF:
         {
             int at = emit(self, OP_BACKREF, node->value, 0);
             self->code[at].flag = node->ignore_case;
-            return 1;
+            return true;
         }
     }
-    return 1;
+    return true;
 }
 
-int regex_program_compile(RegexProgram *self, const RegexNode *root, int group_count)
+bool regex_program_compile(RegexProgram *self, const RegexNode *root, int group_count)
 {
     memset(self, 0, sizeof(*self));
     self->slot_count = 2 * (group_count + 1);
     emit(self, OP_SAVE, 0, 0);
     if (!compile_node(self, root))
     {
-        return 0;
+        return false;
     }
     emit(self, OP_SAVE, 1, 0);
     emit(self, OP_MATCH, 0, 0);
-    return 1;
+    return true;
 }
 
 void regex_program_free(RegexProgram *self)

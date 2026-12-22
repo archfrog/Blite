@@ -1,6 +1,7 @@
 #ifndef BLITE_COMPLETION_LIST_H
 #define BLITE_COMPLETION_LIST_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "foundation/string_list.h"
@@ -9,7 +10,7 @@
 typedef struct CompletionList
 {
     size_t start;     /* where in the answer the name begins, in bytes: a name replaces the text from here on */
-    int ignores_case; /* names match what is typed in any case */
+    bool ignores_case; /* names match what is typed in any case */
     StringList names; /* a name ends with a space if more can follow it */
     StringList notes; /* what each name means, "" for nothing to say */
 } CompletionList;
@@ -24,9 +25,9 @@ typedef struct Completer
      * Choosing a name from the list that is complete (not a folder, and nothing more can follow it) answers the question at once,
      * as Enter would; otherwise the name only goes into the answer. For questions where that can do no harm (opening a file).
      */
-    int chooses_answer;
+    bool chooses_answer;
     /* The names are files and folders: the list can go up to the folder above (".." at the top, and Backspace). */
-    int lists_folders;
+    bool lists_folders;
 } Completer;
 
 void completion_list_init(CompletionList *self);
@@ -34,7 +35,7 @@ void completion_list_free(CompletionList *self);
 /* Replaces the contents with the completions of `answer`. */
 void completion_list_fill(CompletionList *self, const Completer *completer, const char *answer);
 /* True if `name` begins with `prefix`, with or without regard to case (ASCII only). */
-int completion_list_matches(const char *name, const char *prefix, int ignores_case);
+bool completion_list_matches(const char *name, const char *prefix, bool ignores_case);
 /* Adds the name if it matches `typed`, the part of the answer from `start`. */
 void completion_list_add(CompletionList *self, const char *typed, const char *name, const char *note);
 /* The answer with its name completed as far as all names agree (malloc'd); the answer itself if there are none. */

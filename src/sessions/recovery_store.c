@@ -90,7 +90,7 @@ static char *new_recovery_path(RecoveryStore *self, const Document *document)
     int length = 0;
     for (const char *c = name; *c != '\0' && length < NAME_PART_LIMIT; c++)
     {
-        int plain = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') || *c == '.' || *c == '_' ||
+        bool plain = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') || *c == '.' || *c == '_' ||
                     *c == '-';
         part[length++] = plain ? *c : '_';
     }
@@ -127,7 +127,7 @@ static void remove_entry_at(RecoveryStore *self, int index)
 }
 
 /* True if the entry must be made again: the document has another file now. */
-static int has_moved(const RecoveryEntry *entry, const Document *document)
+static bool has_moved(const RecoveryEntry *entry, const Document *document)
 {
     return strcmp(entry->file_path, recorded_path(document)) != 0;
 }
@@ -191,11 +191,11 @@ int recovery_store_update(RecoveryStore *self, const PointerList *documents)
     return failures;
 }
 
-int recovery_store_is_behind(const RecoveryStore *self, const PointerList *documents)
+bool recovery_store_is_behind(const RecoveryStore *self, const PointerList *documents)
 {
     if (self->folder == NULL)
     {
-        return 0;
+        return false;
     }
     for (int i = 0; i < documents->length; i++)
     {
@@ -206,17 +206,17 @@ int recovery_store_is_behind(const RecoveryStore *self, const PointerList *docum
                 entry == NULL || entry->version != document_version(document) || has_moved(entry, document) :
                 entry != NULL)
         {
-            return 1;
+            return true;
         }
     }
     for (int i = 0; i < self->entries.length; i++)
     {
         if (ptrlist_index_of(documents, ((RecoveryEntry *)self->entries.data[i])->document) < 0)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 void recovery_store_forget(RecoveryStore *self, const Document *document)
@@ -308,14 +308,14 @@ static RecoveredText *read_recovery_file(const char *path)
     return result;
 }
 
-static int is_recovery_file_name(const char *name)
+static bool is_recovery_file_name(const char *name)
 {
     size_t length = strlen(name);
     size_t suffix = strlen(RECOVERY_SUFFIX);
     return length > suffix && strcmp(name + length - suffix, RECOVERY_SUFFIX) == 0;
 }
 
-static int same_file(const char *recorded, const char *file_path)
+static bool same_file(const char *recorded, const char *file_path)
 {
     if (recorded[0] == '\0' || file_path[0] == '\0')
     {
@@ -332,7 +332,7 @@ void recovery_store_find(const RecoveryStore *self, const char *file_path, Point
     }
     StringList names;
     strlist_init(&names);
-    fs_list_directory(self->folder, 0, &names);
+    fs_list_directory(self->folder, false, &names);
     for (int i = 0; i < names.length; i++)
     {
         if (!is_recovery_file_name(names.data[i]))

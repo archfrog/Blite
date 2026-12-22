@@ -1,5 +1,6 @@
 #include "syntax_library.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -33,7 +34,7 @@ static void add_patterns(PointerList *patterns, const StringList *words, int fir
 {
     for (int i = first; i < words->length; i++)
     {
-        Regex *pattern = posix_regex_compile(words->data[i], 0);
+        Regex *pattern = posix_regex_compile(words->data[i], false);
         if (pattern != NULL)
         {
             ptrlist_add(patterns, pattern);
@@ -53,9 +54,9 @@ static void add_rule(SyntaxDefinition *definition, const StringList *words, int 
         return;
     }
     SyntaxColor color = syntax_color_parse(words->data[first + 1]);
-    int ignore_case = strcmp(keyword, "icolor") == 0;
+    bool ignore_case = strcmp(keyword, "icolor") == 0;
     int pattern_start = first + 2;
-    int is_multi_line = words->length - pattern_start >= 2 &&
+    bool is_multi_line = words->length - pattern_start >= 2 &&
                         strncmp(words->data[pattern_start], "start=", 6) == 0 &&
                         strncmp(words->data[pattern_start + 1], "end=", 4) == 0;
     if (is_multi_line)
@@ -70,16 +71,16 @@ static void add_rule(SyntaxDefinition *definition, const StringList *words, int 
     }
 }
 
-static int is_from_folder(const SyntaxLibrary *self, const char *name)
+static bool is_from_folder(const SyntaxLibrary *self, const char *name)
 {
     for (int i = self->folder_start; i < self->folder_end; i++)
     {
         if (strcmp(((const SyntaxDefinition *)self->definitions.data[i])->name, name) == 0)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 static SyntaxDefinition *start_definition(SyntaxLibrary *self, const StringList *words, const char *source)
@@ -186,7 +187,7 @@ static void read_text(SyntaxLibrary *self, const char *text, size_t length, cons
     }
 }
 
-static int ends_with(const char *text, const char *suffix)
+static bool ends_with(const char *text, const char *suffix)
 {
     size_t text_length = strlen(text);
     size_t suffix_length = strlen(suffix);
@@ -201,7 +202,7 @@ typedef enum ReadingOrder
 } ReadingOrder;
 
 /* The names in a folder: its files, or the folders in it. */
-static void list_names(const char *folder, int folders, ReadingOrder order, StringList *names)
+static void list_names(const char *folder, bool folders, ReadingOrder order, StringList *names)
 {
     StringList sorted;
     strlist_init(&sorted);
@@ -220,7 +221,7 @@ static int read_folder(SyntaxLibrary *self, const char *folder, ReadingOrder ord
     int count = 0;
     StringList names;
     strlist_init(&names);
-    list_names(folder, 0, order, &names);
+    list_names(folder, false, order, &names);
     for (int i = 0; i < names.length; i++)
     {
         if (!ends_with(names.data[i], ".nanorc"))
@@ -255,7 +256,7 @@ static int read_tree(SyntaxLibrary *self, const char *folder, int depth)
     }
     StringList names;
     strlist_init(&names);
-    list_names(folder, 1, BY_NAME_REVERSED, &names);
+    list_names(folder, true, BY_NAME_REVERSED, &names);
     for (int i = 0; i < names.length; i++)
     {
         if (names.data[i][0] != '.')
@@ -419,13 +420,13 @@ void syntax_library_names(const SyntaxLibrary *self, StringList *names)
     }
 }
 
-static int matches(const Regex *pattern, const char *text)
+static bool matches(const Regex *pattern, const char *text)
 {
     int length;
     int *code_points = utf8_code_points(text, &length);
     RegexMatch match;
     regex_match_init(&match, pattern);
-    int found = regex_match(pattern, code_points, length, 0, &match);
+    bool found = regex_match(pattern, code_points, length, 0, &match);
     regex_match_free(&match);
     free(code_points);
     return found;
@@ -490,16 +491,16 @@ SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *f
     return syntax_library_find(self, "default");
 }
 
-static int check_pattern(const SyntaxDefinition *definition, const char *pattern, int ignore_case, FILE *output)
+static bool check_pattern(const SyntaxDefinition *definition, const char *pattern, bool ignore_case, FILE *output)
 {
     Regex *regex = posix_regex_compile(pattern, ignore_case);
     if (regex == NULL)
     {
         fprintf(output, "%s: syntax %s: cannot use \"%s\"\n", definition->source, definition->name, pattern);
-        return 1;
+        return true;
     }
     regex_free(regex);
-    return 0;
+    return false;
 }
 
 /* One line about the folder, as its syntaxes often replace embedded ones, which leaves the number of syntaxes as it was. */

@@ -66,7 +66,7 @@ static DWORD parent_of(HANDLE snapshot, DWORD process)
     return 0;
 }
 
-static int start_time_of(HANDLE process, ULARGE_INTEGER *time)
+static bool start_time_of(HANDLE process, ULARGE_INTEGER *time)
 {
     FILETIME created;
     FILETIME exited;
@@ -74,14 +74,14 @@ static int start_time_of(HANDLE process, ULARGE_INTEGER *time)
     FILETIME user;
     if (!GetProcessTimes(process, &created, &exited, &kernel, &user))
     {
-        return 0;
+        return false;
     }
     time->LowPart = created.dwLowDateTime;
     time->HighPart = created.dwHighDateTime;
-    return 1;
+    return true;
 }
 
-static int is_shell(const wchar_t *path)
+static bool is_shell(const wchar_t *path)
 {
     static const wchar_t *const shells[] = { L"cmd.exe", L"powershell.exe", L"pwsh.exe", L"bash.exe", L"nu.exe" };
     const wchar_t *separator = wcsrchr(path, L'\\');
@@ -90,19 +90,19 @@ static int is_shell(const wchar_t *path)
     {
         if (_wcsicmp(name, shells[i]) == 0)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 /*
  * The path of `process` if it is a shell (malloc'd), or NULL. *started is when the process below it started, and becomes when
  * this one did; if that is later, it is another program that got the id of a parent that has ended, and *is_parent becomes 0.
  */
-static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, int *is_parent)
+static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, bool *is_parent)
 {
-    *is_parent = 0;
+    *is_parent = false;
     HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process);
     if (handle == NULL)
     {
@@ -112,7 +112,7 @@ static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, int *is_paren
     ULARGE_INTEGER time;
     if (start_time_of(handle, &time) && time.QuadPart <= started->QuadPart)
     {
-        *is_parent = 1;
+        *is_parent = true;
         *started = time;
         wchar_t path[MAX_PATH * 4];
         DWORD length = sizeof path / sizeof path[0];
@@ -134,7 +134,7 @@ char *process_user_shell(void)
     if (snapshot != INVALID_HANDLE_VALUE)
     {
         DWORD process = GetCurrentProcessId();
-        int is_parent = start_time_of(GetCurrentProcess(), &started);
+        bool is_parent = start_time_of(GetCurrentProcess(), &started);
         for (int i = 0; i < MAX_PARENTS && is_parent && result == NULL; i++)
         {
             process = parent_of(snapshot, process);
@@ -234,7 +234,7 @@ unsigned long process_id(void)
 #endif
 }
 
-int process_is_running(unsigned long id)
+bool process_is_running(unsigned long id)
 {
 #ifdef _WIN32
     HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)id);
@@ -242,13 +242,13 @@ int process_is_running(unsigned long id)
     {
         return GetLastError() == ERROR_ACCESS_DENIED; /* it exists, but belongs to somebody else */
     }
-    int running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
+    bool running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
     CloseHandle(process);
     return running;
 #else
     if (id == 0 || id > (unsigned long)0x7fffffff)
     {
-        return 0; /* 0 would ask about the process group, and a pid_t can't be larger */
+        return false; /* 0 would ask about the process group, and a pid_t can't be larger */
     }
     return kill((pid_t)id, 0) == 0 || errno == EPERM;
 #endif

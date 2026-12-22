@@ -1,5 +1,6 @@
 #include "brief_pattern_translator.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -13,7 +14,7 @@
 typedef struct PatternItem
 {
     char *regex;
-    int is_repeatable;
+    bool is_repeatable;
 } PatternItem;
 
 typedef struct BriefPatternTranslator
@@ -27,21 +28,21 @@ typedef struct BriefPatternTranslator
 
 static char *parse_sequence(BriefPatternTranslator *self, int inside_group);
 
-static int at_end(const BriefPatternTranslator *self)
+static bool at_end(const BriefPatternTranslator *self)
 {
     return self->position >= self->length;
 }
 
-static int fail(BriefPatternTranslator *self, const char *message)
+static bool fail(BriefPatternTranslator *self, const char *message)
 {
     if (self->result->error == NULL)
     {
         self->result->error = message;
     }
-    return 0;
+    return false;
 }
 
-static PatternItem item(char *regex, int is_repeatable)
+static PatternItem item(char *regex, bool is_repeatable)
 {
     PatternItem result;
     result.regex = regex;
@@ -67,13 +68,13 @@ static PatternItem parse_group(BriefPatternTranslator *self)
     char *inner = parse_sequence(self, 1);
     if (inner == NULL)
     {
-        return item(NULL, 0);
+        return item(NULL, false);
     }
     if (at_end(self) || self->pattern[self->position] != '}')
     {
         free(inner);
         fail(self, "missing }");
-        return item(NULL, 0);
+        return item(NULL, false);
     }
     self->position++;
     StringBuilder output;
@@ -82,7 +83,7 @@ static PatternItem parse_group(BriefPatternTranslator *self)
     sb_append(&output, inner);
     sb_append_char(&output, ')');
     free(inner);
-    return item(sb_take(&output), 1);
+    return item(sb_take(&output), true);
 }
 
 static PatternItem parse_set(BriefPatternTranslator *self)
@@ -95,21 +96,21 @@ static PatternItem parse_set(BriefPatternTranslator *self)
         sb_append_char(&set, '^');
         self->position++;
     }
-    int first = 1;
+    bool first = true;
     for (;;)
     {
         if (at_end(self))
         {
             sb_free(&set);
             fail(self, "missing ]");
-            return item(NULL, 0);
+            return item(NULL, false);
         }
         int c = self->pattern[self->position++];
         if (c == ']' && !first)
         {
             break;
         }
-        first = 0;
+        first = false;
         if (c == '\\' && !at_end(self))
         {
             int escaped = self->pattern[self->position++];
@@ -120,7 +121,7 @@ static PatternItem parse_set(BriefPatternTranslator *self)
             else if (escaped == 'n')
             {
                 sb_append(&set, "\\n");
-                self->result->can_match_newline = 1;
+                self->result->can_match_newline = true;
             }
             else
             {
@@ -143,10 +144,10 @@ static PatternItem parse_set(BriefPatternTranslator *self)
         }
     }
     sb_append_char(&set, ']');
-    return item(sb_take(&set), 1);
+    return item(sb_take(&set), true);
 }
 
-static int is_hex(int c)
+static bool is_hex(int c)
 {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 }
@@ -164,16 +165,16 @@ static PatternItem parse_hex_character(BriefPatternTranslator *self)
     if (digits == 0)
     {
         fail(self, "bad \\x escape");
-        return item(NULL, 0);
+        return item(NULL, false);
     }
-    return item(escaped_character(value), 1);
+    return item(escaped_character(value), true);
 }
 
 static PatternItem parse_escape(BriefPatternTranslator *self)
 {
     if (at_end(self))
     {
-        return item(mem_strdup("\\\\"), 1);
+        return item(mem_strdup("\\\\"), true);
     }
     int c = self->pattern[self->position++];
     switch (c)
@@ -181,16 +182,16 @@ static PatternItem parse_escape(BriefPatternTranslator *self)
         case 'c':
             self->group_count++;
             self->result->cursor_group = self->group_count;
-            return item(mem_strdup("()"), 0);
+            return item(mem_strdup("()"), false);
         case 't':
-            return item(mem_strdup("\\t"), 1);
+            return item(mem_strdup("\\t"), true);
         case 'n':
-            self->result->can_match_newline = 1;
-            return item(mem_strdup("\\n"), 1);
+            self->result->can_match_newline = true;
+            return item(mem_strdup("\\n"), true);
         case 'x':
             return parse_hex_character(self);
         default:
-            return item(escaped_character(c), 1);
+            return item(escaped_character(c), true);
     }
 }
 
@@ -200,15 +201,15 @@ static PatternItem parse_item(BriefPatternTranslator *self)
     switch (c)
     {
         case '?':
-            return item(mem_strdup("."), 1);
+            return item(mem_strdup("."), true);
         case '*':
-            return item(mem_strdup(".*?"), 1);
+            return item(mem_strdup(".*?"), true);
         case '<':
         case '%':
-            return item(mem_strdup("^"), 1);
+            return item(mem_strdup("^"), true);
         case '>':
         case '$':
-            return item(mem_strdup("$"), 1);
+            return item(mem_strdup("$"), true);
         case '{':
             return parse_group(self);
         case '[':
@@ -216,7 +217,7 @@ static PatternItem parse_item(BriefPatternTranslator *self)
         case '\\':
             return parse_escape(self);
         default:
-            return item(escaped_character(c), 1);
+            return item(escaped_character(c), true);
     }
 }
 
@@ -236,7 +237,7 @@ static char *parse_sequence(BriefPatternTranslator *self, int inside_group)
     IntList repeatable;
     strlist_init(&items);
     intlist_init(&repeatable);
-    int ok = 1;
+    bool ok = true;
     while (ok && !at_end(self))
     {
         int c = self->pattern[self->position];
@@ -268,7 +269,7 @@ static char *parse_sequence(BriefPatternTranslator *self, int inside_group)
             PatternItem alternative = parse_item(self);
             if (alternative.regex == NULL)
             {
-                ok = 0;
+                ok = false;
                 break;
             }
             StringBuilder combined;
@@ -286,7 +287,7 @@ static char *parse_sequence(BriefPatternTranslator *self, int inside_group)
         PatternItem next = parse_item(self);
         if (next.regex == NULL)
         {
-            ok = 0;
+            ok = false;
             break;
         }
         strlist_add_owned(&items, next.regex);
@@ -313,7 +314,7 @@ void brief_pattern_translate(const char *pattern, TranslatedPattern *result)
     result->pattern = NULL;
     result->cursor_group = -1;
     intlist_init(&result->groups);
-    result->can_match_newline = 0;
+    result->can_match_newline = false;
     result->error = NULL;
     BriefPatternTranslator translator;
     translator.pattern = utf8_code_points(pattern, &translator.length);

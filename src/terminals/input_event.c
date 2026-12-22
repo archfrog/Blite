@@ -69,32 +69,32 @@ void input_event_dispose(InputEvent *self)
     self->pasted_text = NULL;
 }
 
-int input_event_is_key(const InputEvent *self)
+bool input_event_is_key(const InputEvent *self)
 {
     return self->kind == INPUT_KEY;
 }
 
-int input_event_has_ctrl(const InputEvent *self)
+bool input_event_has_ctrl(const InputEvent *self)
 {
     return (self->modifiers & MODIFIER_CTRL) != 0;
 }
 
-int input_event_has_alt(const InputEvent *self)
+bool input_event_has_alt(const InputEvent *self)
 {
     return (self->modifiers & MODIFIER_ALT) != 0;
 }
 
-int input_event_has_shift(const InputEvent *self)
+bool input_event_has_shift(const InputEvent *self)
 {
     return (self->modifiers & MODIFIER_SHIFT) != 0;
 }
 
-int input_event_is_arrow(const InputEvent *self)
+bool input_event_is_arrow(const InputEvent *self)
 {
     return self->key == KEY_UP || self->key == KEY_DOWN || self->key == KEY_LEFT || self->key == KEY_RIGHT;
 }
 
-int input_event_is_plain_character(const InputEvent *self)
+bool input_event_is_plain_character(const InputEvent *self)
 {
     return input_event_is_key(self) && self->key == KEY_CHARACTER && !input_event_has_ctrl(self) && !input_event_has_alt(self);
 }

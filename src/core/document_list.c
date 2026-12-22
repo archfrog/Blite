@@ -84,9 +84,9 @@ Document *document_list_find(const DocumentList *self, const char *file_name)
     return found;
 }
 
-Document *document_list_open(DocumentList *self, const char *file_name, int *new_file, char **error)
+Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, char **error)
 {
-    *new_file = 0;
+    *new_file = false;
     Document *open = document_list_find(self, file_name);
     if (open != NULL)
     {
@@ -111,17 +111,17 @@ Document *document_list_open(DocumentList *self, const char *file_name, int *new
     return document;
 }
 
-int document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error)
+bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error)
 {
     char *name = file_names_expand_home(specification);
-    int new_file;
+    bool new_file;
     if (!wildcards_has_wildcards(name) || fs_file_exists(name))
     {
         Document *document = document_list_open(self, name, &new_file, error);
         if (document == NULL)
         {
             free(name);
-            return 0;
+            return false;
         }
         ptrlist_add(opened, document);
         if (new_file)
@@ -129,7 +129,7 @@ int document_list_open_matching(DocumentList *self, const char *specification, P
             strlist_add_owned(messages, document_list_new_file_message(name));
         }
         free(name);
-        return 1;
+        return true;
     }
     StringList matches;
     strlist_init(&matches);
@@ -144,7 +144,7 @@ int document_list_open_matching(DocumentList *self, const char *specification, P
         sb_append(&message, ".");
         strlist_add_owned(messages, sb_take(&message));
         strlist_free(&matches);
-        return 1;
+        return true;
     }
     for (int i = 0; i < matches.length; i++)
     {
@@ -152,12 +152,12 @@ int document_list_open_matching(DocumentList *self, const char *specification, P
         if (document == NULL)
         {
             strlist_free(&matches);
-            return 0;
+            return false;
         }
         ptrlist_add(opened, document);
     }
     strlist_free(&matches);
-    return 1;
+    return true;
 }
 
 void document_list_remove(DocumentList *self, Document *document)

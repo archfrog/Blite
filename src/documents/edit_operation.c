@@ -4,7 +4,7 @@
 
 #include "foundation/memory.h"
 
-EditOperation *edit_operation_new(int is_insertion, TextPosition position, const int *text, int length)
+EditOperation *edit_operation_new(bool is_insertion, TextPosition position, const int *text, int length)
 {
     EditOperation *self = mem_alloc(sizeof(EditOperation));
     self->is_insertion = is_insertion;

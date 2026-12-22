@@ -28,17 +28,17 @@ const char *theme_basic_foreground_code(const Theme *self, const char *name)
     return NULL;
 }
 
-int theme_uses_terminal_colors(const Theme *self)
+bool theme_uses_terminal_colors(const Theme *self)
 {
     return self->background.background256 < 0;
 }
 
-static int has_dark_text(const Theme *self, ColorDepth depth, int attribute)
+static bool has_dark_text(const Theme *self, ColorDepth depth, int attribute)
 {
     const UiColor *color = &self->ui_colors[attribute];
     if (theme_uses_terminal_colors(self))
     {
-        return 1; /* these parts are in reverse, and cursor_color is for a dark terminal */
+        return true; /* these parts are in reverse, and cursor_color is for a dark terminal */
     }
     if (depth == COLOR_DEPTH_16)
     {

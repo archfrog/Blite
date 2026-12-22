@@ -1,6 +1,8 @@
 #ifndef BLITE_DOCUMENT_LIST_H
 #define BLITE_DOCUMENT_LIST_H
 
+#include <stdbool.h>
+
 #include "application/editor_settings.h"
 #include "documents/document.h"
 #include "foundation/pointer_list.h"
@@ -30,12 +32,12 @@ Document *document_list_find(const DocumentList *self, const char *file_name);
  * Opens a file (or returns its open document). Returns NULL with a message in
  * *error (malloc'd) if it cannot be read.
  */
-Document *document_list_open(DocumentList *self, const char *file_name, int *new_file, char **error);
+Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, char **error);
 /*
  * Opens a file or every file matching a wildcard pattern; adds the documents
- * to `opened` and notes to `messages`. Returns 0 with *error on a read error.
+ * to `opened` and notes to `messages`. Returns false with *error on a read error.
  */
-int document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error);
+bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error);
 /* Removes a document (not freed). */
 void document_list_remove(DocumentList *self, Document *document);
 Document *document_list_neighbor(const DocumentList *self, const Document *document, int step);

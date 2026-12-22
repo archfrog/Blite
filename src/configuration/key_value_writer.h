@@ -1,6 +1,7 @@
 #ifndef BLITE_KEY_VALUE_WRITER_H
 #define BLITE_KEY_VALUE_WRITER_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "foundation/string_builder.h"
@@ -28,9 +29,9 @@ void key_value_writer_yes_no(KeyValueWriter *self, const char *key, int value);
 /*
  * Copies `length` bytes of lines taken from another key = value file (a section that is kept as it was), after a blank line
  * if text precedes it. Line ends become LF and blank lines at the end are dropped, so copying a file's blocks again and again
- * does not make it grow. Returns 1, or 0 if the block was blank and nothing was written.
+ * does not make it grow. Returns true, or false if the block was blank and nothing was written.
  */
-int key_value_writer_block(KeyValueWriter *self, const char *text, size_t length);
+bool key_value_writer_block(KeyValueWriter *self, const char *text, size_t length);
 /* The text so far; valid until the writer changes. */
 const char *key_value_writer_text(const KeyValueWriter *self);
 size_t key_value_writer_length(const KeyValueWriter *self);

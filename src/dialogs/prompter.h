@@ -1,6 +1,8 @@
 #ifndef BLITE_PROMPTER_H
 #define BLITE_PROMPTER_H
 
+#include <stdbool.h>
+
 #include "completion_list.h"
 #include "core/editor.h"
 #include "prompt_history.h"
@@ -28,7 +30,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                    const Completer *completer);
 /* One of the letters in `allowed` (lowercased), 'n' for Enter if allowed, or 0 for Esc. */
 int prompter_ask_letter(Prompter *self, const char *question, const char *allowed);
-/* An arrow key; returns 0 for any other key. */
-int prompter_ask_direction(Prompter *self, const char *question, Direction *direction);
+/* An arrow key; returns false for any other key. */
+bool prompter_ask_direction(Prompter *self, const char *question, Direction *direction);
 
 #endif

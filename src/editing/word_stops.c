@@ -1,5 +1,7 @@
 #include "word_stops.h"
 
+#include <stdbool.h>
+
 #include "characters/character_class.h"
 #include "characters/display_width.h"
 
@@ -15,11 +17,11 @@ static int character_start(const IntList *line, int end)
 }
 
 /* True if two characters next to each other have no stop between them: both are word characters, or both are punctuation. */
-static int belong_together(int left, int right)
+static bool belong_together(int left, int right)
 {
     if (character_is_white_space(left) || character_is_white_space(right))
     {
-        return 0;
+        return false;
     }
     return character_is_word(left) == character_is_word(right);
 }

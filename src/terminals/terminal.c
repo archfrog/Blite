@@ -57,7 +57,7 @@ void terminal_set_cursor_shape(Terminal *self, CursorShape shape)
     self->operations->set_cursor_shape(self, shape);
 }
 
-int terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event)
+bool terminal_read_event(Terminal *self, int timeout_ms, InputEvent *event)
 {
     return self->operations->read_event(self, timeout_ms, event);
 }

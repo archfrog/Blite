@@ -1,6 +1,8 @@
 #ifndef BLITE_EDITOR_SETTINGS_H
 #define BLITE_EDITOR_SETTINGS_H
 
+#include <stdbool.h>
+
 #include "configuration/key_value_section.h"
 #include "foundation/string_list.h"
 #include "rendering/color_depth.h"
@@ -16,21 +18,21 @@
 typedef struct EditorSettings
 {
     int tab_width;
-    int use_tabs;
-    int auto_indent;
-    int create_backups;
-    int auto_reload;         /* read files changed by other programs again (see FileReloader) */
-    int use_clipboard;       /* --clipboard: the scrap is also the system's clipboard (see SharedClipboard) */
-    int strip_trailing;      /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
-    int strip_empty_lines;   /* remove empty lines at the end of the file when saving (not diff or patch files) */
-    int show_tabs;           /* --show-tabs: draw tab characters as an arrow and dots */
-    int highlight_line;      /* --highlight-line: a background for the line with the cursor, in 256 colors */
+    bool use_tabs;
+    bool auto_indent;
+    bool create_backups;
+    bool auto_reload;         /* read files changed by other programs again (see FileReloader) */
+    bool use_clipboard;       /* --clipboard: the scrap is also the system's clipboard (see SharedClipboard) */
+    bool strip_trailing;      /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
+    bool strip_empty_lines;   /* remove empty lines at the end of the file when saving (not diff or patch files) */
+    bool show_tabs;           /* --show-tabs: draw tab characters as an arrow and dots */
+    bool highlight_line;      /* --highlight-line: a background for the line with the cursor, in 256 colors */
     char theme_name[16];     /* --theme: brief, dark, light or mono */
-    int has_color_depth;     /* --colors given */
+    bool has_color_depth;     /* --colors given */
     ColorDepth color_depth;
-    int syntax_coloring;
-    int use_session;         /* --restore: restore and save the project's session */
-    int show_borders;        /* --borders: borders on all sides of the windows, not only titles */
+    bool syntax_coloring;
+    bool use_session;         /* --restore: restore and save the project's session */
+    bool show_borders;        /* --borders: borders on all sides of the windows, not only titles */
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
     int autosave_seconds;    /* --autosave: write recovery files after this many seconds without input; 0 for never */
     char *syntax_folder;     /* --syntax-folder: a tree of syntax files that replace the embedded ones; owned, NULL for none */
@@ -39,10 +41,10 @@ typedef struct EditorSettings
 void editor_settings_init(EditorSettings *self);
 void editor_settings_free(EditorSettings *self);
 /*
- * Sets the syntax folder to a native path, or to none for "off"; returns 0, with no change, if there is no such folder. "~" is the
- * home folder.
+ * Sets the syntax folder to a native path, or to none for "off"; returns false, with no change, if there is no such folder. "~" is
+ * the home folder.
  */
-int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
+bool editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
 /*
  * Applies a configuration file's [settings] section (`file_name` names the file in messages):
  *
@@ -71,6 +73,6 @@ int editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
  * skipped and described in `problems` (short phrases such as "unknown setting tab-size", for the caller to put together); the
  * other settings still apply.
  */
-void editor_settings_read_section(EditorSettings *self, const KeyValueSection *file_section, int is_global, StringList *problems);
+void editor_settings_read_section(EditorSettings *self, const KeyValueSection *file_section, bool is_global, StringList *problems);
 
 #endif

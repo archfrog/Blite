@@ -34,16 +34,16 @@ static void close_end(int *end)
     }
 }
 
-static int open_pipe(Pipe *self)
+static bool open_pipe(Pipe *self)
 {
     int ends[2];
     if (pipe(ends) != 0)
     {
-        return 0;
+        return false;
     }
     self->read_end = ends[0];
     self->write_end = ends[1];
-    return 1;
+    return true;
 }
 
 static void close_pipe(Pipe *self)
@@ -77,8 +77,8 @@ static int remaining(long long deadline)
     return left > 0 ? (int)left : 0;
 }
 
-/* Writes the input and reads the output at the same time, until both are done. Returns 0 if that took too long or failed. */
-static int transfer(Pipe *input, const char *text, size_t length, Pipe *output, StringBuilder *received, long long deadline)
+/* Writes the input and reads the output at the same time, until both are done. Returns false if that took too long or failed. */
+static bool transfer(Pipe *input, const char *text, size_t length, Pipe *output, StringBuilder *received, long long deadline)
 {
     size_t sent = 0;
     for (;;)
@@ -89,7 +89,7 @@ static int transfer(Pipe *input, const char *text, size_t length, Pipe *output, 
         }
         if (input->write_end < 0 && output->read_end < 0)
         {
-            return 1;
+            return true;
         }
         struct pollfd files[2] = { { input->write_end, POLLOUT, 0 }, { output->read_end, POLLIN, 0 } };
         int ready = poll(files, 2, remaining(deadline));
@@ -99,7 +99,7 @@ static int transfer(Pipe *input, const char *text, size_t length, Pipe *output, 
         }
         if (ready <= 0)
         {
-            return 0;
+            return false;
         }
         if (files[0].revents != 0)
         {
@@ -110,7 +110,7 @@ static int transfer(Pipe *input, const char *text, size_t length, Pipe *output, 
             }
             else if (count < 0 && errno != EINTR && errno != EAGAIN)
             {
-                return 0;
+                return false;
             }
         }
         if (files[1].revents != 0)
@@ -127,14 +127,14 @@ static int transfer(Pipe *input, const char *text, size_t length, Pipe *output, 
             }
             else if (errno != EINTR && errno != EAGAIN)
             {
-                return 0;
+                return false;
             }
         }
     }
 }
 
 /* True if the child ended by itself before the deadline, with exit code 0. Stops it otherwise. */
-static int wait_for(pid_t child, int is_failed, long long deadline)
+static bool wait_for(pid_t child, bool is_failed, long long deadline)
 {
     int status = 0;
     for (;;)
@@ -146,7 +146,7 @@ static int wait_for(pid_t child, int is_failed, long long deadline)
         }
         if (ended < 0 && errno != EINTR)
         {
-            return 0;
+            return false;
         }
         if (is_failed || remaining(deadline) == 0)
         {
@@ -158,17 +158,17 @@ static int wait_for(pid_t child, int is_failed, long long deadline)
     while (waitpid(child, &status, 0) < 0 && errno == EINTR)
     {
     }
-    return 0;
+    return false;
 }
 
-int helper_program_run(const char *const arguments[], const char *input, size_t length, StringBuilder *output, int timeout_ms)
+bool helper_program_run(const char *const arguments[], const char *input, size_t length, StringBuilder *output, int timeout_ms)
 {
     Pipe to_child = { -1, -1 };
     Pipe from_child = { -1, -1 };
     if (!open_pipe(&to_child) || (output != NULL && !open_pipe(&from_child)))
     {
         close_pipe(&to_child);
-        return 0;
+        return false;
     }
     pid_t child = fork();
     if (child == 0)
@@ -177,7 +177,7 @@ int helper_program_run(const char *const arguments[], const char *input, size_t 
     }
     close_end(&to_child.read_end);
     close_end(&from_child.write_end);
-    int is_successful = 0;
+    bool is_successful = false;
     if (child > 0)
     {
         long long deadline = clock_milliseconds() + timeout_ms;
@@ -187,7 +187,7 @@ int helper_program_run(const char *const arguments[], const char *input, size_t 
         ignored.sa_handler = SIG_IGN;
         sigemptyset(&ignored.sa_mask);
         sigaction(SIGPIPE, &ignored, &previous); /* the program can end before it has read everything */
-        int is_transferred = transfer(&to_child, input, length, &from_child, output, deadline);
+        bool is_transferred = transfer(&to_child, input, length, &from_child, output, deadline);
         sigaction(SIGPIPE, &previous, NULL);
         is_successful = wait_for(child, !is_transferred, deadline);
     }

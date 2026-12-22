@@ -32,7 +32,7 @@ CursorPosition editor_window_cursor(const EditorWindow *self)
     return cursor_position(self->cursor_line, self->cursor_column);
 }
 
-int editor_window_is_below_end(const EditorWindow *self)
+bool editor_window_is_below_end(const EditorWindow *self)
 {
     return self->cursor_line >= document_line_count(self->document);
 }
@@ -47,11 +47,11 @@ TextPosition editor_window_cursor_in_text(const EditorWindow *self)
     return text_position(self->cursor_line, editor_window_cursor_index(self));
 }
 
-int editor_window_cursor_in_virtual_space(const EditorWindow *self)
+bool editor_window_cursor_in_virtual_space(const EditorWindow *self)
 {
     if (editor_window_is_below_end(self))
     {
-        return 1;
+        return true;
     }
     ColumnLocation location = document_locate(self->document, self->cursor_line, self->cursor_column);
     const IntList *line = document_line(self->document, self->cursor_line);
@@ -67,7 +67,7 @@ int editor_window_last_cursor_line(const EditorWindow *self)
     return document_line_count(self->document) - 1 + EDITOR_WINDOW_LINES_BELOW_END;
 }
 
-int editor_window_contains(const EditorWindow *self, int x, int y)
+bool editor_window_contains(const EditorWindow *self, int x, int y)
 {
     return x >= self->x && x < self->x + self->width && y >= self->y && y < self->y + self->height;
 }

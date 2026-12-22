@@ -48,7 +48,7 @@ void scrap_free(Scrap *self)
     free(self);
 }
 
-int scrap_is_character_scrap(const Scrap *self)
+bool scrap_is_character_scrap(const Scrap *self)
 {
     return self->kind == MARK_INCLUSIVE || self->kind == MARK_NON_INCLUSIVE;
 }

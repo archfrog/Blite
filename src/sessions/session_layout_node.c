@@ -4,11 +4,11 @@
 
 #include "foundation/memory.h"
 
-SessionLayoutNode *session_layout_node_new_split(int side_by_side, double ratio, SessionLayoutNode *first,
+SessionLayoutNode *session_layout_node_new_split(bool side_by_side, double ratio, SessionLayoutNode *first,
                                                  SessionLayoutNode *second)
 {
     SessionLayoutNode *self = mem_zalloc(sizeof(SessionLayoutNode));
-    self->is_split = 1;
+    self->is_split = true;
     self->side_by_side = side_by_side;
     self->ratio = ratio;
     self->first = first;
@@ -18,7 +18,7 @@ SessionLayoutNode *session_layout_node_new_split(int side_by_side, double ratio,
 }
 
 SessionLayoutNode *session_layout_node_new_window(const char *full_path, int line, int column, int top_line, int left_column,
-                                                  int is_current)
+                                                  bool is_current)
 {
     SessionLayoutNode *self = mem_zalloc(sizeof(SessionLayoutNode));
     self->full_path = mem_strdup(full_path);

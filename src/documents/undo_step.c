@@ -30,12 +30,12 @@ void undo_step_free(UndoStep *self)
     free(self);
 }
 
-int undo_step_changes_text(const UndoStep *self)
+bool undo_step_changes_text(const UndoStep *self)
 {
     return self->operations.length > 0;
 }
 
-int undo_step_is_move(const UndoStep *self)
+bool undo_step_is_move(const UndoStep *self)
 {
     return !undo_step_changes_text(self) && self->has_after && view_state_has_same_mark(&self->before, &self->after);
 }

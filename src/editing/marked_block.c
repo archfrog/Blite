@@ -70,18 +70,18 @@ static CursorPosition in_text(Document *document, CursorPosition position, MarkK
     return cursor_position(last, kind == MARK_COLUMN ? position.column : document_line_width(document, last));
 }
 
-int marked_block_of(const EditorWindow *window, MarkedBlock *block)
+bool marked_block_of(const EditorWindow *window, MarkedBlock *block)
 {
     Document *document = window->document;
     Mark *mark = document_mark(document);
     if (mark == NULL)
     {
-        return 0;
+        return false;
     }
     if (mark->is_locked)
     {
         locked_block(document, mark, block);
-        return 1;
+        return true;
     }
     CursorPosition anchor = in_text(document, cursor_position(maximum(mark->line, 0), mark->column), mark->kind);
     CursorPosition cursor = in_text(document, editor_window_cursor(window), mark->kind);
@@ -100,17 +100,17 @@ int marked_block_of(const EditorWindow *window, MarkedBlock *block)
             block->end = text_position(last.line, document_line(document, last.line)->length);
             block->first_column = 0;
             block->last_column = 0;
-            return 1;
+            return true;
         case MARK_COLUMN:
             block->kind = mark->kind;
             block->start = text_position(first.line, 0);
             block->end = text_position(last.line, 0);
             block->first_column = minimum(mark->column, cursor.column);
             block->last_column = maximum(mark->column, cursor.column);
-            return 1;
+            return true;
         default:
             character_block(document, mark->kind, first, last, block);
-            return 1;
+            return true;
     }
 }
 
@@ -122,14 +122,14 @@ void marked_block_lock(EditorWindow *window)
         return;
     }
     Mark *mark = document_mark(window->document);
-    mark->is_locked = 1;
+    mark->is_locked = true;
     mark->locked_start = block.start;
     mark->locked_end = block.end;
     mark->locked_first_column = block.first_column;
     mark->locked_last_column = block.last_column;
 }
 
-int marked_block_is_character_block(const MarkedBlock *self)
+bool marked_block_is_character_block(const MarkedBlock *self)
 {
     return self->kind == MARK_INCLUSIVE || self->kind == MARK_NON_INCLUSIVE;
 }
@@ -144,7 +144,7 @@ int marked_block_last_line(const MarkedBlock *self)
     return self->end.line;
 }
 
-int marked_block_contains_position(const MarkedBlock *self, TextPosition position)
+bool marked_block_contains_position(const MarkedBlock *self, TextPosition position)
 {
     if (!marked_block_is_character_block(self))
     {
@@ -153,7 +153,7 @@ int marked_block_contains_position(const MarkedBlock *self, TextPosition positio
     return text_position_compare(position, self->start) >= 0 && text_position_compare(position, self->end) <= 0;
 }
 
-int marked_block_contains_character(const MarkedBlock *self, int line, int index)
+bool marked_block_contains_character(const MarkedBlock *self, int line, int index)
 {
     return marked_block_is_character_block(self) && text_range_contains(self->start, self->end, line, index);
 }

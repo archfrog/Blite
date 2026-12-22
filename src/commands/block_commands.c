@@ -382,7 +382,7 @@ void blocks_lines_of_block(BlockCommands *self, BlockLines *block)
     if (!scrap_is_character_scrap(scrap))
     {
         linelist_copy(&block->lines, &scrap->lines);
-        block->ends_with_line_ending = 1;
+        block->ends_with_line_ending = true;
         scrap_free(scrap);
         return;
     }
@@ -392,10 +392,10 @@ void blocks_lines_of_block(BlockCommands *self, BlockLines *block)
     {
         intlist_free(&block->lines.data[block->lines.length - 1]);
         block->lines.length--;
-        block->ends_with_line_ending = 1;
+        block->ends_with_line_ending = true;
         return;
     }
-    block->ends_with_line_ending = 0;
+    block->ends_with_line_ending = false;
 }
 
 /* The last line for commands that work on whole lines. */
@@ -451,7 +451,7 @@ void blocks_indent_block(BlockCommands *self, int direction)
     }
 }
 
-int blocks_is_column_block(const BlockCommands *self)
+bool blocks_is_column_block(const BlockCommands *self)
 {
     const Mark *mark = document_mark(command_document(self->editor));
     return mark != NULL && mark->kind == MARK_COLUMN;
@@ -468,7 +468,7 @@ void blocks_insert_space_in_columns(BlockCommands *self)
     MarkedBlock block = current_block(self);
     int first = marked_block_first_line(&block);
     int last = marked_block_last_line(&block);
-    int changed = 0;
+    bool changed = false;
     for (int line = first; line <= last; line++)
     {
         if (block.first_column < document_line_width(document, line))
@@ -476,7 +476,7 @@ void blocks_insert_space_in_columns(BlockCommands *self)
             int space = ' ';
             int index = document_prepare_insert(document, line, block.first_column);
             document_insert_at(document, line, index, &space, 1);
-            changed = 1;
+            changed = true;
         }
     }
     if (!changed)
@@ -495,7 +495,7 @@ typedef struct SortRange
 {
     int first_line;
     int last_line;
-    int has_columns;
+    bool has_columns;
     int first_column;
     int last_column;
 } SortRange;
@@ -503,7 +503,7 @@ typedef struct SortRange
 static SortRange sort_range_of(BlockCommands *self)
 {
     Document *document = command_document(self->editor);
-    SortRange range = { 0, document_line_count(document) - 1, 0, 0, 0 };
+    SortRange range = { 0, document_line_count(document) - 1, false, 0, 0 };
     if (document_mark(document) == NULL)
     {
         while (range.last_line > 0 && document_line(document, range.last_line)->length == 0)
@@ -559,7 +559,7 @@ void blocks_sort(BlockCommands *self, SortOrder order)
         add_line_to_sort(&sorter, document, line, &range);
     }
     line_sorter_sort(&sorter);
-    int changed = 0;
+    bool changed = false;
     for (int i = 0; i < sorter.length; i++)
     {
         int line = range.first_line + i;
@@ -570,7 +570,7 @@ void blocks_sort(BlockCommands *self, SortOrder order)
             /* Line by line, so that bookmarks, the mark and the cursors of other windows are not moved. */
             document_delete_range(document, line, 0, line, old->length, NULL);
             document_insert_at(document, line, 0, new->data, new->length);
-            changed = 1;
+            changed = true;
         }
     }
     StringBuilder message;
@@ -602,14 +602,14 @@ static void change_case_of_range(Document *document, int line, int start, int en
     }
     IntList converted;
     intlist_init(&converted);
-    int changed = 0;
+    bool changed = false;
     for (int i = start; i < end; i++)
     {
         int c = text->data[i];
         int mapped = to_upper ? unicode_to_upper(c) : unicode_to_lower(c);
         if (mapped != c)
         {
-            changed = 1;
+            changed = true;
         }
         intlist_add(&converted, mapped);
     }

@@ -1,6 +1,8 @@
 #ifndef BLITE_INPUT_EVENT_H
 #define BLITE_INPUT_EVENT_H
 
+#include <stdbool.h>
+
 #include "key_code.h"
 
 typedef enum InputEventKind
@@ -37,12 +39,12 @@ InputEvent input_event_stop(void);
 InputEvent input_event_clone(const InputEvent *self);
 void input_event_dispose(InputEvent *self);
 
-int input_event_is_key(const InputEvent *self);
-int input_event_has_ctrl(const InputEvent *self);
-int input_event_has_alt(const InputEvent *self);
-int input_event_has_shift(const InputEvent *self);
-int input_event_is_arrow(const InputEvent *self);
-int input_event_is_plain_character(const InputEvent *self);
+bool input_event_is_key(const InputEvent *self);
+bool input_event_has_ctrl(const InputEvent *self);
+bool input_event_has_alt(const InputEvent *self);
+bool input_event_has_shift(const InputEvent *self);
+bool input_event_is_arrow(const InputEvent *self);
+bool input_event_is_plain_character(const InputEvent *self);
 /* The key name used by the keymap ("C-x", "M-S-Left", "F5"...); writes into `buffer`. */
 const char *input_event_name(const InputEvent *self, char *buffer, int size);
 

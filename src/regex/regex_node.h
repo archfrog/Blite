@@ -1,6 +1,8 @@
 #ifndef BLITE_REGEX_NODE_H
 #define BLITE_REGEX_NODE_H
 
+#include <stdbool.h>
+
 #include "char_set.h"
 
 /* The parsed form of a regular expression: a tree of nodes. */
@@ -38,12 +40,12 @@ typedef struct RegexNode
 {
     RegexNodeKind kind;
     int value;       /* character, assertion, group number (-1: not capturing), back-reference */
-    int ignore_case;
+    bool ignore_case;
     int min;         /* repeat */
     int max;
-    int lazy;
-    int behind;      /* look-around */
-    int negate;
+    bool lazy;
+    bool behind;      /* look-around */
+    bool negate;
     CharSet *set;
     struct RegexNode **children;
     int child_count;

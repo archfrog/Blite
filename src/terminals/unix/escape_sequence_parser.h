@@ -1,10 +1,12 @@
 #ifndef BLITE_ESCAPE_SEQUENCE_PARSER_H
 #define BLITE_ESCAPE_SEQUENCE_PARSER_H
 
+#include <stdbool.h>
+
 #include "terminals/input_event.h"
 
-/* Supplies the next input byte, waiting up to timeout_ms; returns 0 on timeout. */
-typedef int (*ByteReader)(void *context, int timeout_ms, unsigned char *byte);
+/* Supplies the next input byte, waiting up to timeout_ms; returns false on timeout. */
+typedef bool (*ByteReader)(void *context, int timeout_ms, unsigned char *byte);
 /* Receives a decoded event (ownership of pasted text passes on). */
 typedef void (*EventSink)(void *context, InputEvent event);
 

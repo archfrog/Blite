@@ -11,7 +11,7 @@ void line_sorter_init(LineSorter *self, SortOrder order)
     self->lines = NULL;
     self->length = 0;
     self->capacity = 0;
-    self->has_non_ascii_keys = 0;
+    self->has_non_ascii_keys = false;
 }
 
 void line_sorter_free(LineSorter *self)
@@ -45,7 +45,7 @@ void line_sorter_add(LineSorter *self, const IntList *text, int key_start, int k
     {
         if (text->data[i] > 127)
         {
-            self->has_non_ascii_keys = 1;
+            self->has_non_ascii_keys = true;
         }
     }
 }

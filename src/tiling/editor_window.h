@@ -1,6 +1,8 @@
 #ifndef BLITE_EDITOR_WINDOW_H
 #define BLITE_EDITOR_WINDOW_H
 
+#include <stdbool.h>
+
 #include "documents/cursor_position.h"
 #include "documents/document.h"
 #include "documents/text_position.h"
@@ -42,14 +44,14 @@ const IntList *editor_window_current_line(const EditorWindow *self);
 int editor_window_cursor_index(const EditorWindow *self);
 CursorPosition editor_window_cursor(const EditorWindow *self);
 /* Whether the cursor is on a line below the end of the document. */
-int editor_window_is_below_end(const EditorWindow *self);
+bool editor_window_is_below_end(const EditorWindow *self);
 /* The cursor's place in the text: the end of the last line when the cursor is below the end. */
 TextPosition editor_window_cursor_in_text(const EditorWindow *self);
 /* True if the cursor is in virtual space: past the end of its line, inside a tab, or below the end of the document. */
-int editor_window_cursor_in_virtual_space(const EditorWindow *self);
+bool editor_window_cursor_in_virtual_space(const EditorWindow *self);
 /* The last line the cursor can go to. */
 int editor_window_last_cursor_line(const EditorWindow *self);
-int editor_window_contains(const EditorWindow *self, int x, int y);
+bool editor_window_contains(const EditorWindow *self, int x, int y);
 /* Moves the cursor to a place in the text, or below the end: a line below it is empty, so the index there is 0. */
 void editor_window_move_to(EditorWindow *self, TextPosition position);
 void editor_window_move_to_index(EditorWindow *self, int line, int index);

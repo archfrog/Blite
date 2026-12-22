@@ -32,7 +32,7 @@ struct Session
     SessionEntryList buffers;
     char *current_path;
     SessionLayoutNode *layout;     /* NULL: a single window */
-    int is_zoomed;
+    bool is_zoomed;
     SessionBookmark bookmarks[BOOKMARK_COUNT];
 };
 
@@ -74,17 +74,17 @@ static char *stored_path_of(const Session *self, const char *full_path)
  * True for the sections the session rewrites; every other section of the file is kept as it was. [file] held the positions of
  * closed files before the release of Blite 2.0; it is no longer read or written, and is listed so that saving removes it.
  */
-static int is_session_section(const char *name)
+static bool is_session_section(const char *name)
 {
     static const char *const names[] = { "session", "buffer", "file", "bookmark", "split", "window" };
     for (size_t i = 0; i < sizeof names / sizeof names[0]; i++)
     {
         if (strcmp(name, names[i]) == 0)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 /* ---- bookmarks ---- */
@@ -104,21 +104,21 @@ static void clear_bookmarks(Session *self)
 
 /*
  * Reads a position key (written counting from 1, at most `maximum`) as a 0-based value; a missing key means the start.
- * Returns 0 if the value is invalid.
+ * Returns false if the value is invalid.
  */
-static int read_position(const KeyValueSection *section, const char *key, int maximum, int *value)
+static bool read_position(const KeyValueSection *section, const char *key, int maximum, int *value)
 {
     int number = 1;
     if (key_value_section_get_int(section, key, 1, maximum, &number) == KEY_VALUE_INVALID)
     {
-        return 0;
+        return false;
     }
     *value = number - 1;
-    return 1;
+    return true;
 }
 
 /* True for a file the session may name: one inside its folder or a subfolder of it. */
-static int is_in_folder_tree(const Session *self, const char *full_path)
+static bool is_in_folder_tree(const Session *self, const char *full_path)
 {
     return fs_is_inside(self->folder, full_path);
 }
@@ -143,33 +143,36 @@ static char *read_path(const Session *self, const KeyValueSection *section, cons
     return full_path;
 }
 
-/* Reads the optional "read-only" key: "true", or "disk" if the file itself was read-only. Returns 0 if the value is invalid. */
-static int read_access(const KeyValueSection *section, DocumentAccess *access)
+/*
+ * Reads the optional "read-only" key: "true", or "disk" if the file itself was read-only. Returns false if the value is
+ * invalid.
+ */
+static bool read_access(const KeyValueSection *section, DocumentAccess *access)
 {
     const char *value = key_value_section_get(section, "read-only");
     if (value == NULL)
     {
         *access = DOCUMENT_READ_WRITE;
-        return 1;
+        return true;
     }
     if (strcmp(value, "true") == 0)
     {
         *access = DOCUMENT_READ_ONLY;
-        return 1;
+        return true;
     }
     if (strcmp(value, "disk") == 0)
     {
         *access = DOCUMENT_READ_ONLY_DISK;
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 /*
- * A [buffer] section: the file, its cursor and scroll position, and whether it is read-only. Returns 0 (and adds nothing) if it
- * is damaged.
+ * A [buffer] section: the file, its cursor and scroll position, and whether it is read-only. Returns false (and adds nothing) if
+ * it is damaged.
  */
-static int read_buffer(Session *self, const KeyValueSection *section)
+static bool read_buffer(Session *self, const KeyValueSection *section)
 {
     int line;
     int column;
@@ -178,19 +181,19 @@ static int read_buffer(Session *self, const KeyValueSection *section)
     if (!read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column) ||
         !read_position(section, "top", MAX_LINE, &top_line) || !read_access(section, &access))
     {
-        return 0;
+        return false;
     }
     char *path = read_path(self, section, "path");
     if (path == NULL)
     {
-        return 0;
+        return false;
     }
     session_entry_list_add(&self->buffers, path, line, column, top_line, access);
     free(path);
-    return 1;
+    return true;
 }
 
-static int read_bookmark(Session *self, const KeyValueSection *section)
+static bool read_bookmark(Session *self, const KeyValueSection *section)
 {
     int number;
     int line;
@@ -198,27 +201,27 @@ static int read_bookmark(Session *self, const KeyValueSection *section)
     if (key_value_section_get_int(section, "number", 1, BOOKMARK_COUNT, &number) != KEY_VALUE_VALID ||
         !read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column))
     {
-        return 0;
+        return false;
     }
     char *path = read_path(self, section, "path");
     if (path == NULL)
     {
-        return 0;
+        return false;
     }
     SessionBookmark *bookmark = &self->bookmarks[number - 1];
     free(bookmark->full_path);
     bookmark->full_path = path;
     bookmark->line = line;
     bookmark->column = column;
-    return 1;
+    return true;
 }
 
-/* Parses a ratio written as "0." and 1 to 9 digits (independent of the C locale); returns 0 unless it is between 0 and 1. */
-static int parse_ratio(const char *text, double *ratio)
+/* Parses a ratio written as "0." and 1 to 9 digits (independent of the C locale); returns false unless it is between 0 and 1. */
+static bool parse_ratio(const char *text, double *ratio)
 {
     if (text == NULL || text[0] != '0' || text[1] != '.')
     {
-        return 0;
+        return false;
     }
     long numerator = 0;
     long denominator = 1;
@@ -227,7 +230,7 @@ static int parse_ratio(const char *text, double *ratio)
     {
         if (*p < '0' || *p > '9' || digits == 9)
         {
-            return 0;
+            return false;
         }
         numerator = numerator * 10 + (*p - '0');
         denominator *= 10;
@@ -235,10 +238,10 @@ static int parse_ratio(const char *text, double *ratio)
     }
     if (digits == 0 || numerator == 0)
     {
-        return 0;
+        return false;
     }
     *ratio = (double)numerator / (double)denominator;
-    return 1;
+    return true;
 }
 
 static SessionLayoutNode *read_layout_node(const Session *self, const KeyValueSection *const *sections, int count, int *index,
@@ -277,7 +280,7 @@ static SessionLayoutNode *read_window(const Session *self, const KeyValueSection
     int column;
     int top_line;
     int left_column;
-    int is_current = 0;
+    bool is_current = false;
     if (!read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column) ||
         !read_position(section, "top", MAX_LINE, &top_line) || !read_position(section, "left", MAX_COLUMN, &left_column) ||
         key_value_section_get_yes_no(section, "current", &is_current) == KEY_VALUE_INVALID)
@@ -335,7 +338,7 @@ static const KeyValueSection *current_format_section(const KeyValueFile *file)
         if (strcmp(section->name, "session") == 0)
         {
             int version;
-            int is_current = key_value_section_get_int(section, "version", 1, INT_MAX, &version) == KEY_VALUE_VALID &&
+            bool is_current = key_value_section_get_int(section, "version", 1, INT_MAX, &version) == KEY_VALUE_VALID &&
                              version == SESSION_FORMAT_VERSION;
             return is_current ? section : NULL;
         }
@@ -356,7 +359,7 @@ static void read_file(Session *self, const KeyValueFile *file)
         free(self->current_path);
         self->current_path = current;
     }
-    int is_zoomed;
+    bool is_zoomed;
     if (key_value_section_get_yes_no(first, "zoomed", &is_zoomed) == KEY_VALUE_VALID)
     {
         self->is_zoomed = is_zoomed;
@@ -430,7 +433,7 @@ const SessionLayoutNode *session_layout(const Session *self)
     return self->layout;
 }
 
-int session_is_zoomed(const Session *self)
+bool session_is_zoomed(const Session *self)
 {
     return self->is_zoomed;
 }
@@ -450,7 +453,7 @@ const SessionBookmark *session_bookmark(const Session *self, int number)
  * True if the session remembers the document: a file that exists on disk (not an unnamed buffer or a file never saved), inside
  * the session's folder tree.
  */
-static int is_remembered(const Session *self, const Document *document)
+static bool is_remembered(const Session *self, const Document *document)
 {
     const char *path = document_full_path(document);
     return path[0] != '\0' && is_in_folder_tree(self, path) && fs_file_exists(path);

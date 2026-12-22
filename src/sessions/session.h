@@ -1,6 +1,8 @@
 #ifndef BLITE_SESSION_H
 #define BLITE_SESSION_H
 
+#include <stdbool.h>
+
 #include "configuration/config_file.h"
 #include "documents/document.h"
 #include "editing/bookmark_table.h"
@@ -37,7 +39,7 @@ const SessionEntryList *session_buffers(const Session *self);
 const char *session_current_path(const Session *self);
 /* The remembered window layout, or NULL for a single window. */
 const SessionLayoutNode *session_layout(const Session *self);
-int session_is_zoomed(const Session *self);
+bool session_is_zoomed(const Session *self);
 /* Bookmark `number` (1..BOOKMARK_COUNT), or NULL if it is not set. */
 const SessionBookmark *session_bookmark(const Session *self, int number);
 /*

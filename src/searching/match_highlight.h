@@ -1,6 +1,8 @@
 #ifndef BLITE_MATCH_HIGHLIGHT_H
 #define BLITE_MATCH_HIGHLIGHT_H
 
+#include <stdbool.h>
+
 #include "documents/document.h"
 #include "documents/text_position.h"
 
@@ -12,6 +14,6 @@ typedef struct MatchHighlight
     TextPosition end;
 } MatchHighlight;
 
-int match_highlight_covers(const MatchHighlight *self, const Document *document, int line, int index);
+bool match_highlight_covers(const MatchHighlight *self, const Document *document, int line, int index);
 
 #endif

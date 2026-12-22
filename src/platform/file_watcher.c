@@ -1,5 +1,6 @@
 #include "file_watcher.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -37,8 +38,8 @@ struct FileWatcher
     WatchedFolder *folders; /* owned */
     int folder_count;
     int folder_capacity;
-    int must_watch_again; /* a folder has been deleted, and perhaps created again */
-    int has_changes;
+    bool must_watch_again; /* a folder has been deleted, and perhaps created again */
+    bool has_changes;
     long long first_change;
     long long last_change;
     long long rest_until;
@@ -54,18 +55,18 @@ static void note_change(FileWatcher *self)
     self->last_change = clock_milliseconds();
     if (!self->has_changes)
     {
-        self->has_changes = 1;
+        self->has_changes = true;
         self->first_change = self->last_change;
     }
 }
 
 #ifdef _WIN32
 
-static int start_watching(FileWatcher *self, WatchedFolder *folder)
+static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 {
     if (self->folder_count >= FILE_WATCHER_MAX_HANDLES)
     {
-        return 0;
+        return false;
     }
     int length = MultiByteToWideChar(CP_UTF8, 0, folder->path, -1, NULL, 0);
     wchar_t *path = mem_zalloc(sizeof(wchar_t) * (size_t)(length > 0 ? length : 1));
@@ -97,7 +98,7 @@ void file_watcher_signaled(FileWatcher *self, int index)
     if (!FindNextChangeNotification(self->folders[index].handle))
     {
         /* The folder is gone: its handle would be signaled forever. */
-        self->must_watch_again = 1;
+        self->must_watch_again = true;
         stop_watching(self, &self->folders[index]);
         free(self->folders[index].path);
         strlist_free(&self->folders[index].names);
@@ -107,12 +108,12 @@ void file_watcher_signaled(FileWatcher *self, int index)
 
 #else
 
-static int start_watching(FileWatcher *self, WatchedFolder *folder)
+static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 {
 #ifdef __linux__
     if (self->inotify < 0)
     {
-        return 0;
+        return false;
     }
     folder->descriptor = inotify_add_watch(self->inotify, folder->path, IN_MODIFY | IN_CLOSE_WRITE | IN_CREATE | IN_DELETE |
                                                                         IN_MOVED_FROM | IN_MOVED_TO | IN_ONLYDIR);
@@ -141,7 +142,7 @@ int file_watcher_descriptor(const FileWatcher *self)
 
 #ifdef __linux__
 
-static int is_watched(const FileWatcher *self, int descriptor, const char *name)
+static bool is_watched(const FileWatcher *self, int descriptor, const char *name)
 {
     for (int i = 0; i < self->folder_count; i++)
     {
@@ -150,23 +151,23 @@ static int is_watched(const FileWatcher *self, int descriptor, const char *name)
         {
             if (strcmp(folder->names.data[k], name) == 0)
             {
-                return 1;
+                return true;
             }
         }
     }
-    return 0;
+    return false;
 }
 
-static int has_descriptor(const FileWatcher *self, int descriptor)
+static bool has_descriptor(const FileWatcher *self, int descriptor)
 {
     for (int i = 0; i < self->folder_count; i++)
     {
         if (self->folders[i].descriptor == descriptor)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 #endif
@@ -189,7 +190,7 @@ void file_watcher_read(FileWatcher *self)
             /* Also sent for folders that stop_watching has removed; those don't matter. */
             if (has_descriptor(self, event->wd))
             {
-                self->must_watch_again = 1;
+                self->must_watch_again = true;
                 note_change(self);
             }
         }
@@ -279,20 +280,20 @@ static void watch_file(FileWatcher *self, const char *path)
     self->folders[self->folder_count++] = folder;
 }
 
-static int is_same_list(const StringList *a, const StringList *b)
+static bool is_same_list(const StringList *a, const StringList *b)
 {
     if (a->length != b->length)
     {
-        return 0;
+        return false;
     }
     for (int i = 0; i < a->length; i++)
     {
         if (strcmp(a->data[i], b->data[i]) != 0)
         {
-            return 0;
+            return false;
         }
     }
-    return 1;
+    return true;
 }
 
 void file_watcher_watch(FileWatcher *self, const StringList *paths)
@@ -301,7 +302,7 @@ void file_watcher_watch(FileWatcher *self, const StringList *paths)
     {
         return;
     }
-    self->must_watch_again = 0;
+    self->must_watch_again = false;
     forget_folders(self);
     StringList copy;
     strlist_init(&copy);
@@ -324,7 +325,7 @@ void file_watcher_watch(FileWatcher *self, const StringList *paths)
 
 void file_watcher_start_over(FileWatcher *self)
 {
-    self->must_watch_again = 1;
+    self->must_watch_again = true;
 }
 
 int file_watcher_due_in(const FileWatcher *self)
@@ -348,7 +349,7 @@ int file_watcher_due_in(const FileWatcher *self)
 
 void file_watcher_clear(FileWatcher *self)
 {
-    self->has_changes = 0;
+    self->has_changes = false;
 }
 
 void file_watcher_rest(FileWatcher *self, int milliseconds)

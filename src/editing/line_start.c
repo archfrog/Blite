@@ -9,22 +9,22 @@
 #define FIRST_BOX_DRAWING 0x2500
 #define LAST_BOX_DRAWING 0x257F
 
-static int is_ascii_digit(int character)
+static bool is_ascii_digit(int character)
 {
     return character >= '0' && character <= '9';
 }
 
-static int is_ascii_letter(int character)
+static bool is_ascii_letter(int character)
 {
     return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
 }
 
-static int is_end_of_word(const int *text, int index, int end)
+static bool is_end_of_word(const int *text, int index, int end)
 {
     return index >= end || line_start_is_blank(text[index]);
 }
 
-int line_start_is_blank(int character)
+bool line_start_is_blank(int character)
 {
     return character == ' ' || character == '\t';
 }
@@ -38,21 +38,21 @@ int line_start_skip_blanks(const int *text, int start, int end)
     return start;
 }
 
-int line_start_has_words(const int *text, int start, int end)
+bool line_start_has_words(const int *text, int start, int end)
 {
     for (int i = start; i < end; i++)
     {
         int character = text[i];
         if (is_ascii_letter(character) || is_ascii_digit(character))
         {
-            return 1;
+            return true;
         }
         if (character >= 128 && character != BULLET && (character < FIRST_BOX_DRAWING || character > LAST_BOX_DRAWING))
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 int line_start_list_marker(const int *text, int start, int end)
@@ -71,7 +71,7 @@ int line_start_list_marker(const int *text, int start, int end)
     {
         i++;
     }
-    int is_number = i > start;
+    bool is_number = i > start;
     if (!is_number && is_ascii_letter(first))
     {
         i++;
@@ -109,11 +109,11 @@ int line_start_fence(const int *text, int start, int end)
     return length;
 }
 
-int line_start_is_tag(const int *text, int start, int end, int is_comment)
+bool line_start_is_tag(const int *text, int start, int end, bool is_comment)
 {
     if (start + 1 >= end || !is_ascii_letter(text[start + 1]))
     {
-        return 0;
+        return false;
     }
     if (text[start] == '@' || text[start] == '\\')
     {
@@ -129,14 +129,14 @@ int line_start_is_tag(const int *text, int start, int end, int is_comment)
             }
         }
     }
-    return 0;
+    return false;
 }
 
-int line_start_is_link_definition(const int *text, int start, int end)
+bool line_start_is_link_definition(const int *text, int start, int end)
 {
     if (start >= end || text[start] != '[')
     {
-        return 0;
+        return false;
     }
     for (int i = start + 1; i < end; i++)
     {
@@ -145,10 +145,10 @@ int line_start_is_link_definition(const int *text, int start, int end)
             return i + 1 < end && text[i + 1] == ':';
         }
     }
-    return 0;
+    return false;
 }
 
-static int is_inline_tag(const char *name)
+static bool is_inline_tag(const char *name)
 {
     static const char *const names[] =
     {
@@ -159,22 +159,22 @@ static int is_inline_tag(const char *name)
     {
         if (strcmp(name, names[i]) == 0)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
-int line_start_is_html_block(const int *text, int start, int end, int is_after_empty)
+bool line_start_is_html_block(const int *text, int start, int end, bool is_after_empty)
 {
     if (start + 1 >= end || text[start] != '<')
     {
-        return 0;
+        return false;
     }
     int i = start + 1;
     if (text[i] == '!' || text[i] == '?')
     {
-        return 1;
+        return true;
     }
     if (text[i] == '/')
     {
@@ -190,11 +190,11 @@ int line_start_is_html_block(const int *text, int start, int end, int is_after_e
     name[length] = '\0';
     if (length == 0 || (i < end && !line_start_is_blank(text[i]) && text[i] != '>' && text[i] != '/'))
     {
-        return 0; /* such as <https://...> or <me@example.org> */
+        return false; /* such as <https://...> or <me@example.org> */
     }
     if (!is_inline_tag(name))
     {
-        return 1;
+        return true;
     }
     while (i < end && text[i] != '>')
     {
@@ -203,24 +203,25 @@ int line_start_is_html_block(const int *text, int start, int end, int is_after_e
     return is_after_empty && i == end - 1;
 }
 
-int line_start_allows_word(const int *word, int length, int is_markdown)
+bool line_start_allows_word(const int *word, int length, bool is_markdown)
 {
     if (!line_start_has_words(word, 0, length) || line_start_list_marker(word, 0, length) > 0 || word[0] == '|')
     {
-        return 0;
+        return false;
     }
     if (length >= 3 && (word[0] == '`' || word[0] == '~') && word[1] == word[0] && word[2] == word[0])
     {
-        return 0;
+        return false;
     }
     if (is_markdown)
     {
-        return word[0] != '>' && !line_start_is_link_definition(word, 0, length) && !line_start_is_html_block(word, 0, length, 0);
+        return word[0] != '>' && !line_start_is_link_definition(word, 0, length) &&
+               !line_start_is_html_block(word, 0, length, false);
     }
     if (length >= 2 && word[0] == '/' && (word[1] == '/' || word[1] == '*'))
     {
-        return 0;
+        return false;
     }
     /* ":param" is not one word with its second colon, so any word that starts with a colon is kept back. */
-    return word[0] != ':' && !line_start_is_tag(word, 0, length, 1);
+    return word[0] != ':' && !line_start_is_tag(word, 0, length, true);
 }

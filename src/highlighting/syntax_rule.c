@@ -40,7 +40,7 @@ void syntax_rule_free(SyntaxRule *self)
     free(self);
 }
 
-int syntax_rule_is_multi_line(const SyntaxRule *self)
+bool syntax_rule_is_multi_line(const SyntaxRule *self)
 {
     return self->state_bit >= 0;
 }

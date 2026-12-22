@@ -30,7 +30,7 @@ ColorDepth color_depth_detect(void)
 #endif
 }
 
-int color_depth_parse(const char *text, ColorDepth *depth)
+bool color_depth_parse(const char *text, ColorDepth *depth)
 {
     while (*text == ' ')
     {
@@ -44,14 +44,14 @@ int color_depth_parse(const char *text, ColorDepth *depth)
     if ((length == 2 && strncmp(text, "16", 2) == 0) || (length == 1 && text[0] == '8'))
     {
         *depth = COLOR_DEPTH_16;
-        return 1;
+        return true;
     }
     if (length == 3 && strncmp(text, "256", 3) == 0)
     {
         *depth = COLOR_DEPTH_256;
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 const char *color_depth_name(ColorDepth depth)

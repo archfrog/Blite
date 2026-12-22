@@ -1,6 +1,7 @@
 #ifndef BLITE_KEY_VALUE_SECTION_H
 #define BLITE_KEY_VALUE_SECTION_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #include "foundation/string_list.h"
@@ -36,6 +37,6 @@ typedef enum KeyValueResult
 /* Reads a whole decimal number from `minimum` to `maximum`; *value is set only if it is valid. */
 KeyValueResult key_value_section_get_int(const KeyValueSection *self, const char *key, int minimum, int maximum, int *value);
 /* Reads "yes" or "no"; *value is set only if it is valid. */
-KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const char *key, int *value);
+KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const char *key, bool *value);
 
 #endif

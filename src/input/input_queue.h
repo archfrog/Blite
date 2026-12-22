@@ -1,6 +1,8 @@
 #ifndef BLITE_INPUT_QUEUE_H
 #define BLITE_INPUT_QUEUE_H
 
+#include <stdbool.h>
+
 #include "keystroke_recorder.h"
 #include "terminals/terminal.h"
 
@@ -31,8 +33,8 @@ typedef struct InputQueue
     int playback_position;
     KeystrokeRecorder recorder;
     /* News that only concern the main loop, which clears them when it has looked for changed files. */
-    int focus_gained;  /* the user came back to the window */
-    int files_changed; /* another program may have changed an open file */
+    bool focus_gained;  /* the user came back to the window */
+    bool files_changed; /* another program may have changed an open file */
     InputQueueHost host; /* all NULL until input_queue_set_host */
 } InputQueue;
 

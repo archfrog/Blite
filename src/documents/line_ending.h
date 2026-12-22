@@ -1,6 +1,7 @@
 #ifndef BLITE_LINE_ENDING_H
 #define BLITE_LINE_ENDING_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 /* What separates the lines of a file. */
@@ -22,7 +23,7 @@ LineEnding line_ending_detect(const char *data, size_t length);
 const char *line_ending_text(LineEnding line_ending);
 /* "LF", "CRLF" or "CR". */
 const char *line_ending_name(LineEnding line_ending);
-/* Finds a line ending by its name, ignoring case; returns 0 and leaves *line_ending unchanged if there is none. */
-int line_ending_parse(const char *name, LineEnding *line_ending);
+/* Finds a line ending by its name, ignoring case; returns false and leaves *line_ending unchanged if there is none. */
+bool line_ending_parse(const char *name, LineEnding *line_ending);
 
 #endif

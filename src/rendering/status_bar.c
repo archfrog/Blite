@@ -13,7 +13,7 @@
 void status_bar_init(StatusBar *self)
 {
     self->message = mem_strdup("");
-    self->is_error = 0;
+    self->is_error = false;
 }
 
 void status_bar_free(StatusBar *self)
@@ -22,7 +22,7 @@ void status_bar_free(StatusBar *self)
     self->message = NULL;
 }
 
-static void set_message(StatusBar *self, const char *message, int is_error)
+static void set_message(StatusBar *self, const char *message, bool is_error)
 {
     char *copy = mem_strdup(message);
     free(self->message);
@@ -32,20 +32,20 @@ static void set_message(StatusBar *self, const char *message, int is_error)
 
 void status_bar_show(StatusBar *self, const char *message)
 {
-    set_message(self, message, 0);
+    set_message(self, message, false);
 }
 
 void status_bar_show_error(StatusBar *self, const char *message)
 {
-    set_message(self, message, 1);
+    set_message(self, message, true);
 }
 
 void status_bar_clear(StatusBar *self)
 {
-    set_message(self, "", 0);
+    set_message(self, "", false);
 }
 
-int status_bar_has_message(const StatusBar *self)
+bool status_bar_has_message(const StatusBar *self)
 {
     return self->message[0] != '\0';
 }
@@ -99,7 +99,7 @@ static void append_block_size(const EditorWindow *window, StringBuilder *output)
 }
 
 /* The fields on the right, in order; see status_bar.h. */
-static void append_fields(const EditorWindow *window, const char *syntax_name, int insert_mode, const KeystrokeRecorder *recorder,
+static void append_fields(const EditorWindow *window, const char *syntax_name, bool insert_mode, const KeystrokeRecorder *recorder,
                           StringBuilder *output)
 {
     const Document *document = window->document;
@@ -121,7 +121,7 @@ static void append_fields(const EditorWindow *window, const char *syntax_name, i
 }
 
 void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, const char *syntax_name,
-                     int insert_mode, const KeystrokeRecorder *recorder)
+                     bool insert_mode, const KeystrokeRecorder *recorder)
 {
     int y = screen_height(screen) - 1;
     int width = screen_width(screen);

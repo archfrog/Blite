@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -62,8 +63,8 @@ static void split_words(const char *line, StringList *words)
     }
 }
 
-/* Copies `argument` in lowercase into `lowered`; returns 0 if it does not fit (no on/off word is that long). */
-static int lowercase_word(const char *argument, char *lowered, size_t size)
+/* Copies `argument` in lowercase into `lowered`; returns false if it does not fit (no on/off word is that long). */
+static bool lowercase_word(const char *argument, char *lowered, size_t size)
 {
     size_t i = 0;
     while (argument[i] != '\0' && i + 1 < size)
@@ -76,52 +77,52 @@ static int lowercase_word(const char *argument, char *lowered, size_t size)
 }
 
 /* True for "on", "yes", "y" and "1", in any case. */
-static int is_on_word(const char *argument)
+static bool is_on_word(const char *argument)
 {
     char lowered[8];
     if (!lowercase_word(argument, lowered, sizeof(lowered)))
     {
-        return 0;
+        return false;
     }
     return strcmp(lowered, "on") == 0 || strcmp(lowered, "y") == 0 || strcmp(lowered, "yes") == 0 || strcmp(lowered, "1") == 0;
 }
 
 /* True for "off", "no", "n" and "0", in any case. */
-static int is_off_word(const char *argument)
+static bool is_off_word(const char *argument)
 {
     char lowered[8];
     if (!lowercase_word(argument, lowered, sizeof(lowered)))
     {
-        return 0;
+        return false;
     }
     return strcmp(lowered, "off") == 0 || strcmp(lowered, "n") == 0 || strcmp(lowered, "no") == 0 || strcmp(lowered, "0") == 0;
 }
 
 /* The new state of an on/off setting: on or off as `argument` says, toggled for anything else (such as nothing). */
-static int on_off(const char *argument, int current)
+static bool on_off(const char *argument, bool current)
 {
     if (is_on_word(argument))
     {
-        return 1;
+        return true;
     }
     if (is_off_word(argument))
     {
-        return 0;
+        return false;
     }
     return !current;
 }
 
-static int parse_int(const char *text, int *value)
+static bool parse_int(const char *text, int *value)
 {
     char *end;
     errno = 0;
     long parsed = strtol(text, &end, 10);
     if (text[0] == '\0' || *end != '\0' || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
     {
-        return 0;
+        return false;
     }
     *value = (int)parsed;
-    return 1;
+    return true;
 }
 
 static void set_tabs(Editor *editor, const char *argument)
@@ -179,7 +180,7 @@ static void go_to_other_end(EditorWindow *window)
     }
     if (block.kind == MARK_COLUMN)
     {
-        int is_at_start = window->cursor_line == block.start.line && window->cursor_column == block.first_column;
+        bool is_at_start = window->cursor_line == block.start.line && window->cursor_column == block.first_column;
         window->cursor_line = is_at_start ? block.end.line : block.start.line;
         window->cursor_column = is_at_start ? block.last_column : block.first_column;
         return;
@@ -216,7 +217,7 @@ static void change_directory(Editor *editor, const char *argument)
     if (argument[0] != '\0')
     {
         char *path = file_names_expand_home(argument);
-        int failed = fs_change_directory(path) != 0;
+        bool failed = fs_change_directory(path) != 0;
         free(path);
         if (failed)
         {
@@ -236,7 +237,7 @@ static void delete_file(Editor *editor, const char *argument)
         return;
     }
     char *path = file_names_expand_home(argument);
-    int failed = fs_delete_file(path) != 0;
+    bool failed = fs_delete_file(path) != 0;
     free(path);
     if (failed)
     {
@@ -253,7 +254,7 @@ static void delete_file(Editor *editor, const char *argument)
 static void set_read_only(Editor *editor, const char *argument)
 {
     Document *document = editor_current_document(editor);
-    int read_only = on_off(argument, document_is_read_only(document));
+    bool read_only = on_off(argument, document_is_read_only(document));
     if (read_only && document_is_modified(document))
     {
         status_bar_show_error(&editor->status, "Save the buffer before making it read-only.");
@@ -321,7 +322,7 @@ static void set_syntax(Editor *editor, const char *argument)
             return;
         }
         highlight_state_attach(document_highlight(document), syntax);
-        syntax_highlighter_set_enabled(highlighter, 1);
+        syntax_highlighter_set_enabled(highlighter, true);
     }
     StringBuilder message;
     sb_init(&message);
@@ -426,8 +427,8 @@ static void set_ruler(Editor *editor, const char *argument)
 
 static void sort_lines(Editor *editor, const char *argument)
 {
-    SortOrder order = { 0, 0 };
-    int is_valid = 1;
+    SortOrder order = { false, false };
+    bool is_valid = true;
     StringList words;
     strlist_init(&words);
     split_words(argument, &words);
@@ -435,15 +436,15 @@ static void sort_lines(Editor *editor, const char *argument)
     {
         if (strcmp(words.data[i], "nocase") == 0)
         {
-            order.ignore_case = 1;
+            order.ignore_case = true;
         }
         else if (strcmp(words.data[i], "reverse") == 0)
         {
-            order.is_reversed = 1;
+            order.is_reversed = true;
         }
         else
         {
-            is_valid = 0;
+            is_valid = false;
         }
     }
     strlist_free(&words);
@@ -575,7 +576,7 @@ static void change_to_lower_case(Editor *editor, const char *argument)
 
 static void set_crlf(Editor *editor, const char *argument)
 {
-    int crlf = on_off(argument, document_line_ending(command_document(editor)) == LINE_ENDING_CRLF);
+    bool crlf = on_off(argument, document_line_ending(command_document(editor)) == LINE_ENDING_CRLF);
     set_line_ending(editor, line_ending_name(crlf ? LINE_ENDING_CRLF : LINE_ENDING_LF));
 }
 
@@ -735,7 +736,7 @@ static void complete_command(void *context, const char *answer, CompletionList *
     size_t start = strspn(answer, " ");
     size_t length = strcspn(answer + start, " ");
     size_t argument = start + length + strspn(answer + start + length, " ");
-    list->ignores_case = 1;
+    list->ignores_case = true;
     if (argument == start + length)
     {
         complete_command_name(answer + start, list);
@@ -775,7 +776,7 @@ static void run(Editor *editor, const char *name, const char *argument)
 void extended_execute(void *context)
 {
     Editor *editor = ((ExtendedCommands *)context)->editor;
-    Completer completer = { editor, complete_command, 0, 0 }; /* a command runs only on Enter */
+    Completer completer = { editor, complete_command, false, false }; /* a command runs only on Enter */
     char *line = prompter_ask(editor->prompter, "Command: ", "", "command", &completer);
     if (line == NULL)
     {

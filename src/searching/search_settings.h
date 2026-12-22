@@ -1,16 +1,18 @@
 #ifndef BLITE_SEARCH_SETTINGS_H
 #define BLITE_SEARCH_SETTINGS_H
 
+#include <stdbool.h>
+
 /* The search options (Ctrl+F5, Ctrl+F6) and the last search and translate patterns. */
 typedef struct SearchSettings
 {
-    int regular_expressions;
-    int case_sensitive;
+    bool regular_expressions;
+    bool case_sensitive;
     char *search_pattern;
-    int search_backward;
+    bool search_backward;
     char *translate_pattern;
     char *replacement;
-    int translate_backward;
+    bool translate_backward;
 } SearchSettings;
 
 void search_settings_init(SearchSettings *self);

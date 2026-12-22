@@ -1,5 +1,6 @@
 #include "routine_finder.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -36,7 +37,7 @@ struct RoutineFinder
 
 static void add_general_pattern(RoutineFinder *self, const char *pattern)
 {
-    Regex *regex = posix_regex_compile(pattern, 0);
+    Regex *regex = posix_regex_compile(pattern, false);
     if (regex != NULL)
     {
         ptrlist_add(&self->general_patterns, regex);
@@ -70,7 +71,7 @@ void routine_finder_free(RoutineFinder *self)
     free(self);
 }
 
-static int starts_with_comment(const IntList *text)
+static bool starts_with_comment(const IntList *text)
 {
     int start = 0;
     while (start < text->length && unicode_is_white_space(text->data[start]))
@@ -85,23 +86,23 @@ static int starts_with_comment(const IntList *text)
         {
             continue;
         }
-        int same = 1;
+        bool same = true;
         for (int k = 0; k < length; k++)
         {
             if (text->data[start + k] != prefix[k])
             {
-                same = 0;
+                same = false;
             }
         }
         if (same)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
-static int is_blank(int character)
+static bool is_blank(int character)
 {
     return character == ' ' || character == '\t' || character == 0xA0 || character == 0x3000;
 }
@@ -176,7 +177,7 @@ static Routine *match_line(RoutineFinder *self, Document *document, int line, co
         int name_group = regex_group_number(pattern, "name");
         RegexMatch match;
         regex_match_init(&match, pattern);
-        int found = regex_match(pattern, text->data, text->length, 0, &match);
+        bool found = regex_match(pattern, text->data, text->length, 0, &match);
         if (!found || name_group < 0 || !regex_match_found(&match, name_group) ||
             regex_match_end(&match, name_group) == regex_match_start(&match, name_group))
         {

@@ -1,5 +1,6 @@
 #include "display_width.h"
 
+#include <stdbool.h>
 #include <string.h>
 
 #include "foundation/utf8.h"
@@ -31,20 +32,20 @@ static const int wide_ends[] =
     0x1F93A, 0x1F945, 0x1F9FF, 0x1FAFF, 0x2FFFD, 0x3FFFD,
 };
 
-static int is_zero_width(int code_point)
+static bool is_zero_width(int code_point)
 {
     if (code_point == 0x200B || code_point == 0x200C || code_point == 0x200D || code_point == 0x2060 || code_point == 0xFEFF)
     {
-        return 1;
+        return true;
     }
     if ((code_point >= 0xFE00 && code_point <= 0xFE0F) || (code_point >= 0x1160 && code_point <= 0x11FF))
     {
-        return 1;
+        return true;
     }
     return unicode_is_mark(code_point);
 }
 
-static int is_wide(int code_point)
+static bool is_wide(int code_point)
 {
     int low = 0;
     int high = (int)(sizeof(wide_starts) / sizeof(wide_starts[0])) - 1;
@@ -61,10 +62,10 @@ static int is_wide(int code_point)
         }
         else
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
 int display_width_of(int code_point)

@@ -16,18 +16,18 @@ static void copy_lower(char *target, size_t size, const char *source, size_t len
 SyntaxColor syntax_color_parse(const char *text)
 {
     SyntaxColor color;
-    color.bold = 0;
-    color.italic = 0;
+    color.bold = false;
+    color.italic = false;
     for (;;)
     {
         if (strncmp(text, "bold,", 5) == 0)
         {
-            color.bold = 1;
+            color.bold = true;
             text += 5;
         }
         else if (strncmp(text, "italic,", 7) == 0)
         {
-            color.italic = 1;
+            color.italic = true;
             text += 7;
         }
         else
@@ -49,7 +49,7 @@ SyntaxColor syntax_color_parse(const char *text)
     return color;
 }
 
-int syntax_color_has_background(const SyntaxColor *self)
+bool syntax_color_has_background(const SyntaxColor *self)
 {
     return self->background[0] != '\0' && strcmp(self->background, "normal") != 0;
 }

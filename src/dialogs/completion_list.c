@@ -7,7 +7,7 @@
 void completion_list_init(CompletionList *self)
 {
     self->start = 0;
-    self->ignores_case = 0;
+    self->ignores_case = false;
     strlist_init(&self->names);
     strlist_init(&self->notes);
 }
@@ -21,7 +21,7 @@ void completion_list_free(CompletionList *self)
 void completion_list_fill(CompletionList *self, const Completer *completer, const char *answer)
 {
     self->start = 0;
-    self->ignores_case = 0;
+    self->ignores_case = false;
     strlist_clear(&self->names);
     strlist_clear(&self->notes);
     completer->complete(completer->context, answer, self);
@@ -32,21 +32,21 @@ static int fold(char c)
     return c >= 'A' && c <= 'Z' ? c + ('a' - 'A') : c;
 }
 
-static int is_same(char a, char b, int ignores_case)
+static bool is_same(char a, char b, bool ignores_case)
 {
     return a == b || (ignores_case && fold(a) == fold(b));
 }
 
-int completion_list_matches(const char *name, const char *prefix, int ignores_case)
+bool completion_list_matches(const char *name, const char *prefix, bool ignores_case)
 {
     for (size_t i = 0; prefix[i] != '\0'; i++)
     {
         if (name[i] == '\0' || !is_same(name[i], prefix[i], ignores_case))
         {
-            return 0;
+            return false;
         }
     }
-    return 1;
+    return true;
 }
 
 void completion_list_add(CompletionList *self, const char *typed, const char *name, const char *note)

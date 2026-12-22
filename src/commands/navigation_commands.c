@@ -1,5 +1,6 @@
 #include "navigation_commands.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -74,7 +75,7 @@ static int routine_at_cursor(NavigationCommands *self)
     return selection;
 }
 
-static int starts_with_ignoring_case(const char *name, int character)
+static bool starts_with_ignoring_case(const char *name, int character)
 {
     int first;
     utf8_decode(name, strlen(name), &first, NULL);
@@ -106,13 +107,13 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
         const Routine *routine = self->routines.data[selection];
         editor_window_move_to_index(command_window(self->editor), routine->line, routine->index);
         cursor_center_line(self->editor->cursor);
-        return popup_response(1, selection);
+        return popup_response(true, selection);
     }
     if (input_event_is_plain_character(input))
     {
-        return popup_response(0, next_starting_with(self, input->character, selection));
+        return popup_response(false, next_starting_with(self, input->character, selection));
     }
-    return popup_response(0, selection);
+    return popup_response(false, selection);
 }
 
 void navigation_go_to_routine(void *context)

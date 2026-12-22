@@ -64,7 +64,7 @@ void prompter_draw_prompt_line(Prompter *self, const char *label, const int *ans
     free(visible);
     screen_set_cursor(screen, label_width + width_before_cursor, y);
     screen_set_cursor_visible(screen, 1);
-    CursorShape insert = { 0, 0 };
+    CursorShape insert = { false, false };
     screen_set_cursor_shape(screen, insert);
 }
 
@@ -88,14 +88,14 @@ static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
 typedef struct CompletionOutcome
 {
     const char *note;     /* to show under the question, "" for nothing */
-    int answers_question; /* a name chosen from the list answers the question, as Enter would */
+    bool answers_question; /* a name chosen from the list answers the question, as Enter would */
 } CompletionOutcome;
 
 /* Completes the answer as far as possible, or lets the user choose if that adds nothing. */
 static CompletionOutcome complete_answer(Prompter *self, const char *label, const Completer *completer, PromptAnswer *answer)
 {
     CompletionOutcome outcome;
-    outcome.answers_question = 0;
+    outcome.answers_question = false;
     char *typed = prompt_answer_text(answer);
     CompletionList list;
     completion_list_init(&list);
@@ -165,7 +165,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
             input_event_dispose(&input);
             continue;
         }
-        int handled = 1;
+        bool handled = true;
         switch (input.key)
         {
             case KEY_ESCAPE:
@@ -220,7 +220,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                 prompt_answer_keep_editing(&answer);
                 break;
             default:
-                handled = 0;
+                handled = false;
                 break;
         }
         if (handled)
@@ -274,7 +274,7 @@ int prompter_ask_letter(Prompter *self, const char *question, const char *allowe
     }
 }
 
-int prompter_ask_direction(Prompter *self, const char *question, Direction *direction)
+bool prompter_ask_direction(Prompter *self, const char *question, Direction *direction)
 {
     Editor *editor = self->editor;
     for (;;)
@@ -293,18 +293,18 @@ int prompter_ask_direction(Prompter *self, const char *question, Direction *dire
         {
             case KEY_UP:
                 *direction = DIRECTION_UP;
-                return 1;
+                return true;
             case KEY_DOWN:
                 *direction = DIRECTION_DOWN;
-                return 1;
+                return true;
             case KEY_LEFT:
                 *direction = DIRECTION_LEFT;
-                return 1;
+                return true;
             case KEY_RIGHT:
                 *direction = DIRECTION_RIGHT;
-                return 1;
+                return true;
             default:
-                return 0;
+                return false;
         }
     }
 }

@@ -26,7 +26,7 @@ struct Regex
 
 typedef struct BacktrackEntry
 {
-    int is_restore;
+    bool is_restore;
     int a; /* branch: pc; restore: slot */
     int b; /* branch: position; restore: old value */
 } BacktrackEntry;
@@ -43,7 +43,7 @@ typedef struct Machine
     int stack_length;
     int stack_capacity;
     long steps;
-    int timed_out;
+    bool timed_out;
 } Machine;
 
 static int analyze_first(const Regex *self, int *anchored)
@@ -136,8 +136,8 @@ int regex_group_number(const Regex *self, const char *name)
 
 void regex_match_init(RegexMatch *self, const Regex *regex)
 {
-    self->success = 0;
-    self->timed_out = 0;
+    self->success = false;
+    self->timed_out = false;
     self->group_count = regex->group_count + 1;
     self->spans = mem_alloc(sizeof(int) * 2 * (size_t)self->group_count);
     for (int i = 0; i < 2 * self->group_count; i++)
@@ -170,14 +170,14 @@ int regex_match_end(const RegexMatch *self, int group)
     return self->spans[2 * group + 1];
 }
 
-int regex_match_found(const RegexMatch *self, int group)
+bool regex_match_found(const RegexMatch *self, int group)
 {
     return self->success && regex_match_start(self, group) >= 0 && regex_match_end(self, group) >= 0;
 }
 
 /* ---- matching ---- */
 
-static void push(Machine *machine, int is_restore, int a, int b)
+static void push(Machine *machine, bool is_restore, int a, int b)
 {
     if (machine->stack_length >= machine->stack_capacity)
     {
@@ -190,23 +190,23 @@ static void push(Machine *machine, int is_restore, int a, int b)
     entry->b = b;
 }
 
-static int same_character(int a, int b, int ignore_case)
+static bool same_character(int a, int b, bool ignore_case)
 {
     if (a == b)
     {
-        return 1;
+        return true;
     }
     return ignore_case && unicode_to_lower(a) == unicode_to_lower(b);
 }
 
-static int is_word_at(const Machine *machine, int position)
+static bool is_word_at(const Machine *machine, int position)
 {
     return position >= machine->begin && position < machine->end && char_set_is_word(machine->text[position]);
 }
 
-static int check_assertion(const Machine *machine, int assertion, int position)
+static bool check_assertion(const Machine *machine, int assertion, int position)
 {
-    int multiline = (machine->regex->options & REGEX_MULTILINE) != 0;
+    bool multiline = (machine->regex->options & REGEX_MULTILINE) != 0;
     switch (assertion)
     {
         case ASSERT_LINE_START:
@@ -214,7 +214,7 @@ static int check_assertion(const Machine *machine, int assertion, int position)
         case ASSERT_LINE_END:
             if (position == machine->end)
             {
-                return 1;
+                return true;
             }
             if (multiline)
             {
@@ -234,20 +234,20 @@ static int check_assertion(const Machine *machine, int assertion, int position)
         case ASSERT_NOT_WORD_BOUNDARY:
             return is_word_at(machine, position - 1) == is_word_at(machine, position);
         default:
-            return 0;
+            return false;
     }
 }
 
-static int execute(Machine *machine, int pc, int position, int required_end);
+static bool execute(Machine *machine, int pc, int position, int required_end);
 
 /* Runs a look-around sub-program; keeps the captures of a successful positive one. */
-static int look_around(Machine *machine, const Instruction *instruction, int position)
+static bool look_around(Machine *machine, const Instruction *instruction, int position)
 {
-    int behind = (instruction->flag & 1) != 0;
-    int negate = (instruction->flag & 2) != 0;
+    bool behind = (instruction->flag & 1) != 0;
+    bool negate = (instruction->flag & 2) != 0;
     int slot_count = machine->regex->program.slot_count;
     int *saved = mem_intdup(machine->slots, slot_count);
-    int found = 0;
+    bool found = false;
     if (behind)
     {
         for (int start = position; start >= machine->begin && !found && !machine->timed_out; start--)
@@ -265,7 +265,7 @@ static int look_around(Machine *machine, const Instruction *instruction, int pos
         {
             if (machine->slots[i] != saved[i])
             {
-                push(machine, 1, i, saved[i]);
+                push(machine, true, i, saved[i]);
             }
         }
     }
@@ -276,33 +276,33 @@ static int look_around(Machine *machine, const Instruction *instruction, int pos
     free(saved);
     if (machine->timed_out)
     {
-        return 0;
+        return false;
     }
     return negate ? !found : found;
 }
 
-static int backreference(Machine *machine, const Instruction *instruction, int *position)
+static bool backreference(Machine *machine, const Instruction *instruction, int *position)
 {
     int start = machine->slots[2 * instruction->a];
     int end = machine->slots[2 * instruction->a + 1];
     if (instruction->a >= machine->regex->group_count + 1 || start < 0 || end < 0)
     {
-        return 0;
+        return false;
     }
     int length = end - start;
     if (*position + length > machine->end)
     {
-        return 0;
+        return false;
     }
     for (int i = 0; i < length; i++)
     {
         if (!same_character(machine->text[start + i], machine->text[*position + i], instruction->flag))
         {
-            return 0;
+            return false;
         }
     }
     *position += length;
-    return 1;
+    return true;
 }
 
 /*
@@ -310,19 +310,19 @@ static int backreference(Machine *machine, const Instruction *instruction, int *
  * `required_end` unless that is -1). Backtracking state above the current
  * stack length belongs to this call and is removed when it returns.
  */
-static int execute(Machine *machine, int pc, int position, int required_end)
+static bool execute(Machine *machine, int pc, int position, int required_end)
 {
     const Instruction *code = machine->regex->program.code;
     int base = machine->stack_length;
     for (;;)
     {
         const Instruction *instruction = &code[pc];
-        int ok = 1;
+        bool ok = true;
         if (++machine->steps > STEP_LIMIT)
         {
-            machine->timed_out = 1;
+            machine->timed_out = true;
             machine->stack_length = base;
-            return 0;
+            return false;
         }
         switch (instruction->op)
         {
@@ -355,7 +355,7 @@ static int execute(Machine *machine, int pc, int position, int required_end)
                 pc++;
                 break;
             case OP_SPLIT:
-                push(machine, 0, instruction->b, position);
+                push(machine, false, instruction->b, position);
                 pc = instruction->a;
                 break;
             case OP_JUMP:
@@ -363,7 +363,7 @@ static int execute(Machine *machine, int pc, int position, int required_end)
                 break;
             case OP_SAVE:
             case OP_MARK:
-                push(machine, 1, instruction->a, machine->slots[instruction->a]);
+                push(machine, true, instruction->a, machine->slots[instruction->a]);
                 machine->slots[instruction->a] = position;
                 pc++;
                 break;
@@ -383,9 +383,9 @@ static int execute(Machine *machine, int pc, int position, int required_end)
                 if (required_end < 0 || position == required_end)
                 {
                     machine->stack_length = base;
-                    return 1;
+                    return true;
                 }
-                ok = 0;
+                ok = false;
                 break;
         }
         if (ok)
@@ -395,13 +395,13 @@ static int execute(Machine *machine, int pc, int position, int required_end)
         if (machine->timed_out)
         {
             machine->stack_length = base;
-            return 0;
+            return false;
         }
         for (;;)
         {
             if (machine->stack_length <= base)
             {
-                return 0;
+                return false;
             }
             BacktrackEntry entry = machine->stack[--machine->stack_length];
             if (entry.is_restore)
@@ -418,7 +418,7 @@ static int execute(Machine *machine, int pc, int position, int required_end)
     }
 }
 
-int regex_search(const Regex *self, const int *text, int begin, int end, int start, RegexMatch *match)
+bool regex_search(const Regex *self, const int *text, int begin, int end, int start, RegexMatch *match)
 {
     Machine machine;
     memset(&machine, 0, sizeof(machine));
@@ -429,8 +429,8 @@ int regex_search(const Regex *self, const int *text, int begin, int end, int sta
     machine.search_start = start;
     int slot_count = self->program.slot_count;
     machine.slots = mem_alloc(sizeof(int) * (size_t)slot_count);
-    match->success = 0;
-    match->timed_out = 0;
+    match->success = false;
+    match->timed_out = false;
     int last = self->anchored_at_start ? start : end;
     for (int position = start; position <= last && position >= begin; position++)
     {
@@ -444,13 +444,13 @@ int regex_search(const Regex *self, const int *text, int begin, int end, int sta
         }
         if (execute(&machine, 0, position, -1))
         {
-            match->success = 1;
+            match->success = true;
             memcpy(match->spans, machine.slots, sizeof(int) * 2 * (size_t)match->group_count);
             break;
         }
         if (machine.timed_out)
         {
-            match->timed_out = 1;
+            match->timed_out = true;
             break;
         }
     }
@@ -459,7 +459,7 @@ int regex_search(const Regex *self, const int *text, int begin, int end, int sta
     return match->success;
 }
 
-int regex_match(const Regex *self, const int *text, int length, int start, RegexMatch *match)
+bool regex_match(const Regex *self, const int *text, int length, int start, RegexMatch *match)
 {
     return regex_search(self, text, 0, length, start, match);
 }

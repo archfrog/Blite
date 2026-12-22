@@ -9,7 +9,7 @@
 /* Escape letters that mean something to the regex engine; other escaped letters are taken literally. */
 static const char *engine_escapes = "abBtrvfnedDwWsSpPxucAzZG";
 
-Regex *posix_regex_compile(const char *pattern, int ignore_case)
+Regex *posix_regex_compile(const char *pattern, bool ignore_case)
 {
     char *converted = posix_regex_convert(pattern);
     Regex *regex = regex_compile(converted, ignore_case ? REGEX_IGNORE_CASE : 0, NULL);

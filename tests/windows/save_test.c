@@ -4,6 +4,7 @@
  * drives and shares. CI runs it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder
  * in %TEMP%. Exits with 0 if every check passed.
  */
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -13,7 +14,7 @@
 
 static int failures = 0;
 
-static void check(int ok, const char *what)
+static void check(bool ok, const char *what)
 {
     printf("%s  %s\n", ok ? "ok  " : "FAIL", what);
     if (!ok)
@@ -22,11 +23,11 @@ static void check(int ok, const char *what)
     }
 }
 
-static int has_text(const char *path, const char *text)
+static bool has_text(const char *path, const char *text)
 {
     size_t length = 0;
     char *data = fs_read_all(path, &length);
-    int same = data != NULL && length == strlen(text) && memcmp(data, text, length) == 0;
+    bool same = data != NULL && length == strlen(text) && memcmp(data, text, length) == 0;
     free(data);
     return same;
 }
@@ -51,7 +52,7 @@ static int leftovers(void)
 }
 
 /* Wine has no icacls that denies anything. */
-static int runs_under_wine(void)
+static bool runs_under_wine(void)
 {
     HMODULE ntdll = GetModuleHandleA("ntdll.dll");
     return ntdll != NULL && GetProcAddress(ntdll, "wine_get_version") != NULL;
@@ -94,7 +95,7 @@ static void check_shared_file(void)
     char *first = fs_read_all("first.txt", &length);
     char *before = fs_read_all("before.txt", &length);
     check(first != NULL && before != NULL && strcmp(first, before) != 0, "  its permissions had been changed");
-    int is_same = before != NULL && has_text("after.txt", before);
+    bool is_same = before != NULL && has_text("after.txt", before);
     check(is_same, "  and are the same after saving");
     if (!is_same)
     {

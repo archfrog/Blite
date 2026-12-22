@@ -16,10 +16,10 @@ struct SyntaxHighlighter
     SyntaxLibrary *library;
     Screen *screen;
     SyntaxColorMapper mapper;
-    int enabled;
-    int has_trailing_whitespace_attribute;
+    bool enabled;
+    bool has_trailing_whitespace_attribute;
     unsigned char trailing_whitespace_attribute; /* valid if has_trailing_whitespace_attribute */
-    unsigned char has_background[UCHAR_MAX + 1]; /* for each screen color: true if a syntax color with its own background */
+    bool has_background[UCHAR_MAX + 1]; /* for each screen color: true if a syntax color with its own background */
 };
 
 /* Where a match (or its "paint" group) is; start < 0 if the paint group did not take part. */
@@ -29,7 +29,7 @@ typedef struct PaintSpan
     int end;
 } PaintSpan;
 
-SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, int enabled)
+SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, bool enabled)
 {
     SyntaxHighlighter *self = mem_zalloc(sizeof(SyntaxHighlighter));
     self->library = library;
@@ -49,12 +49,12 @@ SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *self)
     return self->library;
 }
 
-int syntax_highlighter_enabled(const SyntaxHighlighter *self)
+bool syntax_highlighter_enabled(const SyntaxHighlighter *self)
 {
     return self->enabled;
 }
 
-void syntax_highlighter_set_enabled(SyntaxHighlighter *self, int enabled)
+void syntax_highlighter_set_enabled(SyntaxHighlighter *self, bool enabled)
 {
     self->enabled = enabled;
 }
@@ -62,7 +62,7 @@ void syntax_highlighter_set_enabled(SyntaxHighlighter *self, int enabled)
 void syntax_highlighter_recolor(SyntaxHighlighter *self, SyntaxColorMapper mapper)
 {
     self->mapper = mapper;
-    self->has_trailing_whitespace_attribute = 0;
+    self->has_trailing_whitespace_attribute = false;
     memset(self->has_background, 0, sizeof self->has_background);
     syntax_library_forget_compiled_rules(self->library);
 }
@@ -85,7 +85,7 @@ const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document 
     return syntax->name;
 }
 
-int syntax_highlighter_has_background(const SyntaxHighlighter *self, unsigned char attribute)
+bool syntax_highlighter_has_background(const SyntaxHighlighter *self, unsigned char attribute)
 {
     return self->has_background[attribute];
 }
@@ -98,7 +98,7 @@ static unsigned char add_color(SyntaxHighlighter *self, const SyntaxColor *color
     free(sequence);
     if (attribute != COLOR_TEXT && syntax_color_has_background(color))
     {
-        self->has_background[attribute] = 1;
+        self->has_background[attribute] = true;
     }
     return attribute;
 }
@@ -197,8 +197,8 @@ static int find_end(const SyntaxRule *rule, const int *text, int length, int fro
  * returns whether the construct is still open at the end of the line.
  * *timed_out is set if a pattern gave up.
  */
-static int apply_multi_line_rule(const SyntaxRule *rule, const int *text, int length, int inside,
-                                 unsigned char *colors, int *timed_out)
+static bool apply_multi_line_rule(const SyntaxRule *rule, const int *text, int length, int inside,
+                                 unsigned char *colors, bool *timed_out)
 {
     int position = 0;
     if (inside)
@@ -206,20 +206,20 @@ static int apply_multi_line_rule(const SyntaxRule *rule, const int *text, int le
         int end = find_end(rule, text, length, 0);
         if (end == -2)
         {
-            *timed_out = 1;
-            return 0;
+            *timed_out = true;
+            return false;
         }
         if (end < 0)
         {
             paint(colors, length, 0, length, rule->attribute);
-            return 1;
+            return true;
         }
         paint(colors, length, 0, end, rule->attribute);
         position = end;
     }
     RegexMatch match;
     regex_match_init(&match, rule->start);
-    int result = 0;
+    bool result = false;
     while (position <= length)
     {
         if (!regex_match(rule->start, text, length, position, &match))
@@ -235,13 +235,13 @@ static int apply_multi_line_rule(const SyntaxRule *rule, const int *text, int le
         int end = find_end(rule, text, length, start.end);
         if (end == -2)
         {
-            *timed_out = 1;
+            *timed_out = true;
             break;
         }
         if (end < 0)
         {
             paint(colors, length, start.start, length, rule->attribute);
-            result = 1;
+            result = true;
             break;
         }
         paint(colors, length, start.start, end, rule->attribute);
@@ -279,8 +279,8 @@ static uint64_t state_after_line(const PointerList *rules, const int *text, int 
         {
             continue;
         }
-        int timed_out = 0;
-        int inside = apply_multi_line_rule(rule, text, length, (state & syntax_rule_state_mask(rule)) != 0, NULL, &timed_out);
+        bool timed_out = false;
+        bool inside = apply_multi_line_rule(rule, text, length, (state & syntax_rule_state_mask(rule)) != 0, NULL, &timed_out);
         if (inside && !timed_out)
         {
             state |= syntax_rule_state_mask(rule);
@@ -317,7 +317,7 @@ static unsigned char trailing_whitespace_attribute(SyntaxHighlighter *self)
     {
         SyntaxColor color = syntax_color_parse(",green");
         self->trailing_whitespace_attribute = add_color(self, &color);
-        self->has_trailing_whitespace_attribute = 1;
+        self->has_trailing_whitespace_attribute = true;
     }
     return self->trailing_whitespace_attribute;
 }
@@ -371,7 +371,7 @@ unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Docume
         const SyntaxRule *rule = rules->data[i];
         if (syntax_rule_is_multi_line(rule))
         {
-            int timed_out = 0;
+            bool timed_out = false;
             apply_multi_line_rule(rule, text->data, text->length, (state & syntax_rule_state_mask(rule)) != 0, colors, &timed_out);
         }
         else
@@ -383,12 +383,12 @@ unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Docume
     return colors;
 }
 
-int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line)
+bool syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line)
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
     if (syntax == NULL || !self->enabled)
     {
-        return 0;
+        return false;
     }
     PointerList *rules = rules_of(self, syntax);
     return state_at_line(document, rules, line) != 0;

@@ -117,6 +117,10 @@ These are Mikael's rules; follow them exactly.
 - **Memory:** `mem_alloc`, `mem_zalloc`, `mem_realloc` and `mem_strdup` (`foundation/memory.h`) never return NULL; use them, not
   raw `malloc`. Document ownership in comments: "malloc'd" for returned strings the caller frees, "owned" on struct fields. Every
   `x_new` has an `x_free`.
+- **`bool`** (`<stdbool.h>`, with `true` and `false`) for every symbol that means yes or no: functions, fields, parameters and
+  locals. Never for a value that only happens to be 0 or 1 (a count, a width, an exit status) or for a function that returns 0 or
+  -1. A header that uses `bool` includes `<stdbool.h>`; a `.c` file does only if its own header doesn't. Windows' `BOOL` is only
+  for the Windows API's own values.
 - **Text:** strings are UTF-8 `char *`. Lines are `IntList`s of Unicode code points. Screen widths come from
   `characters/display_width.h` (double-width CJK and emoji, zero-width combining marks); never use byte or code-point counts for
   alignment on screen.

@@ -1,6 +1,8 @@
 #ifndef BLITE_TILE_NODE_H
 #define BLITE_TILE_NODE_H
 
+#include <stdbool.h>
+
 #include "direction.h"
 #include "editor_window.h"
 #include "foundation/pointer_list.h"
@@ -16,7 +18,7 @@
 typedef struct TileNode
 {
     EditorWindow *window; /* leaf only */
-    int side_by_side;
+    bool side_by_side;
     double ratio;
     struct TileNode *first;
     struct TileNode *second;
@@ -32,10 +34,10 @@ TileNode *tile_node_new(EditorWindow *window);
  * A split with two children (taking ownership of them): side by side or one above the other, `ratio` (between 0 and 1) being
  * the first child's share.
  */
-TileNode *tile_node_new_split(int side_by_side, double ratio, TileNode *first, TileNode *second);
+TileNode *tile_node_new_split(bool side_by_side, double ratio, TileNode *first, TileNode *second);
 /* Frees the node and its children (not the windows). */
 void tile_node_free(TileNode *self);
-int tile_node_is_leaf(const TileNode *self);
+bool tile_node_is_leaf(const TileNode *self);
 int tile_node_minimum_width(const TileNode *self);
 int tile_node_minimum_height(const TileNode *self);
 void tile_node_layout(TileNode *self, int x, int y, int width, int height);

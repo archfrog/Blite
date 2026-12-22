@@ -1,6 +1,7 @@
 #include "file_name_completer.h"
 
 #include <ctype.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -12,12 +13,12 @@
 
 static const char *excluded_extensions[] = { ".exe", ".com", ".obj", ".o", ".a", ".so", ".dll" };
 
-static int is_excluded(const char *name)
+static bool is_excluded(const char *name)
 {
     const char *dot = strrchr(name, '.');
     if (dot == NULL)
     {
-        return 0;
+        return false;
     }
     for (size_t i = 0; i < sizeof(excluded_extensions) / sizeof(excluded_extensions[0]); i++)
     {
@@ -25,29 +26,29 @@ static int is_excluded(const char *name)
         size_t length = strlen(extension);
         if (strlen(dot) == length)
         {
-            int same = 1;
+            bool same = true;
             for (size_t k = 0; k < length; k++)
             {
                 if (tolower((unsigned char)dot[k]) != extension[k])
                 {
-                    same = 0;
+                    same = false;
                 }
             }
             if (same)
             {
-                return 1;
+                return true;
             }
         }
     }
-    return 0;
+    return false;
 }
 
 /* Adds the entries of `folder` that start with `partial`; hidden ones only if `partial` starts with a dot too. */
-static void add_entries(const char *folder, const char *partial, int are_folders, StringList *names)
+static void add_entries(const char *folder, const char *partial, bool are_folders, StringList *names)
 {
     StringList entries;
     strlist_init(&entries);
-    int ok = fs_list_directory(folder, are_folders, &entries);
+    bool ok = fs_list_directory(folder, are_folders, &entries);
     for (int i = 0; ok && i < entries.length; i++)
     {
         const char *name = entries.data[i];
@@ -96,10 +97,10 @@ static void complete(const char *answer, int only_folders, CompletionList *list)
     char *folder = file_names_expand_home(list->start == 0 ? "." : typed_folder);
     StringList names;
     strlist_init(&names);
-    add_entries(folder, partial, 1, &names);
+    add_entries(folder, partial, true, &names);
     if (!only_folders)
     {
-        add_entries(folder, partial, 0, &names);
+        add_entries(folder, partial, false, &names);
     }
     strlist_sort(&names, strlist_compare_ordinal);
     for (int i = 0; i < names.length; i++)

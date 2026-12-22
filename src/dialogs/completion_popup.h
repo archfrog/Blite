@@ -1,6 +1,8 @@
 #ifndef BLITE_COMPLETION_POPUP_H
 #define BLITE_COMPLETION_POPUP_H
 
+#include <stdbool.h>
+
 #include "completion_list.h"
 #include "core/editor.h"
 
@@ -8,7 +10,7 @@
 typedef struct CompletionChoice
 {
     char *answer;         /* the completed answer (malloc'd), or NULL if Esc was pressed */
-    int answers_question; /* a complete name was chosen, and the completer's chooses_answer is set */
+    bool answers_question; /* a complete name was chosen, and the completer's chooses_answer is set */
 } CompletionChoice;
 
 /*

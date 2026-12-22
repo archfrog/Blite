@@ -1,6 +1,6 @@
 #include "mark.h"
 
-static int has_whole_lines(const Mark *self)
+static bool has_whole_lines(const Mark *self)
 {
     return self->kind == MARK_LINE || self->kind == MARK_COLUMN;
 }
@@ -32,12 +32,12 @@ static TextPosition after_deletion(TextPosition position, TextPosition start, Te
     return text_position(position.line - (end.line - start.line), position.index);
 }
 
-int mark_equals(const Mark *self, const Mark *other)
+bool mark_equals(const Mark *self, const Mark *other)
 {
     if (self->kind != other->kind || self->line != other->line || self->column != other->column ||
         self->is_locked != other->is_locked)
     {
-        return 0;
+        return false;
     }
     return !self->is_locked || (text_position_compare(self->locked_start, other->locked_start) == 0 &&
                                 text_position_compare(self->locked_end, other->locked_end) == 0 &&
@@ -76,20 +76,20 @@ void mark_adjust_for_insertion(Mark *self, TextPosition start, TextPosition end)
     }
 }
 
-int mark_adjust_for_deletion(Mark *self, TextPosition start, TextPosition end)
+bool mark_adjust_for_deletion(Mark *self, TextPosition start, TextPosition end)
 {
     if (!self->is_locked)
     {
-        return 1;
+        return true;
     }
     if (!has_whole_lines(self))
     {
         self->locked_start = after_deletion(self->locked_start, start, end);
         self->locked_end = after_deletion(self->locked_end, start, end);
-        return 1;
+        return true;
     }
     int removed = end.line - start.line;
-    int only_whole_lines = start.index == 0 && end.index == 0;
+    bool only_whole_lines = start.index == 0 && end.index == 0;
     if (self->locked_start.line >= end.line)
     {
         self->locked_start.line -= removed;

@@ -9,7 +9,7 @@ void prompt_answer_init(PromptAnswer *self, const char *default_answer)
     intlist_init(&self->text);
     utf8_to_code_points(default_answer, &self->text);
     self->cursor = self->text.length;
-    self->fresh = 1;
+    self->fresh = true;
 }
 
 void prompt_answer_free(PromptAnswer *self)
@@ -24,7 +24,7 @@ char *prompt_answer_text(const PromptAnswer *self)
 
 void prompt_answer_keep_editing(PromptAnswer *self)
 {
-    self->fresh = 0;
+    self->fresh = false;
 }
 
 void prompt_answer_replace(PromptAnswer *self, const char *text)
@@ -48,7 +48,7 @@ void prompt_answer_type(PromptAnswer *self, const int *characters, int count)
         self->cursor = 0;
     }
     prompt_answer_insert(self, characters, count);
-    self->fresh = 0;
+    self->fresh = false;
 }
 
 void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
@@ -113,5 +113,5 @@ void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
         default:
             return;
     }
-    self->fresh = 0;
+    self->fresh = false;
 }

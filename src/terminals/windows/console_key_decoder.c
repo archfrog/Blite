@@ -9,7 +9,7 @@
 #define VK_OEM_MINUS_KEY 0xBD
 #define VK_SPACE_KEY 0x20
 
-static int special_key(WORD virtual_key, KeyCode *key)
+static bool special_key(WORD virtual_key, KeyCode *key)
 {
     static const WORD codes[] = { 0x0D, 0x09, 0x08, 0x1B, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x6B, 0x6D, 0x6A };
     static const KeyCode keys[] =
@@ -22,66 +22,66 @@ static int special_key(WORD virtual_key, KeyCode *key)
         if (codes[i] == virtual_key)
         {
             *key = keys[i];
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
-static int is_modifier_key(WORD virtual_key)
+static bool is_modifier_key(WORD virtual_key)
 {
     static const WORD codes[] = { 0x10, 0x11, 0x12, 0x14, 0x90, 0x91, 0x5B, 0x5C, 0x5D };
     for (size_t i = 0; i < sizeof(codes) / sizeof(codes[0]); i++)
     {
         if (codes[i] == virtual_key)
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
-static int decode_modified_key(const KEY_EVENT_RECORD *record, int modifiers, InputEvent *event)
+static bool decode_modified_key(const KEY_EVENT_RECORD *record, int modifiers, InputEvent *event)
 {
     WORD virtual_key = record->wVirtualKeyCode;
     if (virtual_key >= 'A' && virtual_key <= 'Z')
     {
         *event = input_event_character(virtual_key - 'A' + 'a', modifiers);
-        return 1;
+        return true;
     }
     if (virtual_key >= '0' && virtual_key <= '9')
     {
         *event = input_event_character(virtual_key, modifiers);
-        return 1;
+        return true;
     }
     if (virtual_key == VK_OEM_MINUS_KEY)
     {
         *event = input_event_character('-', modifiers);
-        return 1;
+        return true;
     }
     if (virtual_key == VK_SPACE_KEY)
     {
         *event = input_event_character(' ', modifiers);
-        return 1;
+        return true;
     }
     if (record->uChar.UnicodeChar >= 32)
     {
         *event = input_event_character(unicode_to_lower(record->uChar.UnicodeChar), modifiers);
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
-static int decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *event)
+static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *event)
 {
     if (unit == 0)
     {
-        return 0;
+        return false;
     }
     if (unit >= 0xD800 && unit <= 0xDBFF)
     {
         self->pending_high_surrogate = unit;
-        return 0;
+        return false;
     }
     int character = unit;
     if (unit >= 0xDC00 && unit <= 0xDFFF && self->pending_high_surrogate != 0)
@@ -91,22 +91,22 @@ static int decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *eve
     }
     if (character < 32)
     {
-        return 0;
+        return false;
     }
     *event = input_event_character(character, MODIFIER_NONE);
-    return 1;
+    return true;
 }
 
-int console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event)
+bool console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event)
 {
     DWORD state = record->dwControlKeyState;
-    int alt = (state & (RIGHT_ALT_PRESSED | LEFT_ALT_PRESSED)) != 0;
-    int ctrl = (state & (RIGHT_CTRL_PRESSED | LEFT_CTRL_PRESSED)) != 0;
-    int alt_gr = (state & RIGHT_ALT_PRESSED) != 0 && (state & LEFT_CTRL_PRESSED) != 0 && record->uChar.UnicodeChar >= 32;
+    bool alt = (state & (RIGHT_ALT_PRESSED | LEFT_ALT_PRESSED)) != 0;
+    bool ctrl = (state & (RIGHT_CTRL_PRESSED | LEFT_CTRL_PRESSED)) != 0;
+    bool alt_gr = (state & RIGHT_ALT_PRESSED) != 0 && (state & LEFT_CTRL_PRESSED) != 0 && record->uChar.UnicodeChar >= 32;
     if (alt_gr)
     {
-        alt = 0;
-        ctrl = 0;
+        alt = false;
+        ctrl = false;
     }
     int modifiers = MODIFIER_NONE;
     if ((state & SHIFT_PRESSED) != 0)
@@ -124,18 +124,18 @@ int console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *
     WORD virtual_key = record->wVirtualKeyCode;
     if (is_modifier_key(virtual_key))
     {
-        return 0;
+        return false;
     }
     KeyCode special;
     if (special_key(virtual_key, &special))
     {
         *event = input_event_key(special, modifiers);
-        return 1;
+        return true;
     }
     if (virtual_key >= VK_F1_KEY && virtual_key <= VK_F12_KEY)
     {
         *event = input_event_key((KeyCode)(KEY_F1 + (virtual_key - VK_F1_KEY)), modifiers);
-        return 1;
+        return true;
     }
     if (alt || ctrl)
     {

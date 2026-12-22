@@ -1,6 +1,8 @@
 #ifndef BLITE_REGEX_PROGRAM_H
 #define BLITE_REGEX_PROGRAM_H
 
+#include <stdbool.h>
+
 #include "char_set.h"
 #include "regex_node.h"
 
@@ -40,8 +42,8 @@ typedef struct RegexProgram
     char error[64];
 } RegexProgram;
 
-/* Compiles a parsed regex with `group_count` capturing groups. Returns 0 on error. */
-int regex_program_compile(RegexProgram *self, const RegexNode *root, int group_count);
+/* Compiles a parsed regex with `group_count` capturing groups. Returns false on error. */
+bool regex_program_compile(RegexProgram *self, const RegexNode *root, int group_count);
 void regex_program_free(RegexProgram *self);
 
 #endif

@@ -1,6 +1,8 @@
 #ifndef BLITE_SCREEN_H
 #define BLITE_SCREEN_H
 
+#include <stdbool.h>
+
 #include "foundation/string_list.h"
 #include "terminals/terminal.h"
 
@@ -40,7 +42,7 @@ void screen_set_cursor_colors(Screen *self, const StringList *colors);
  * For the Linux console: the cell under the cursor is redrawn with `codes` (e.g. "1;37"; "" to leave it), except where the
  * cursor has another color than on the text.
  */
-void screen_set_bright_cursor_cell(Screen *self, int enabled);
+void screen_set_bright_cursor_cell(Screen *self, bool enabled);
 void screen_set_cursor_cell_codes(Screen *self, const char *codes);
 
 void screen_set(Screen *self, int x, int y, int character, unsigned char attribute);
@@ -49,7 +51,7 @@ void screen_set_attribute(Screen *self, int x, int y, unsigned char attribute);
 /* The color of a cell (COLOR_TEXT outside the screen). */
 unsigned char screen_attribute_at(const Screen *self, int x, int y);
 /* True if the cell holds the right half of a wide character. */
-int screen_is_wide_right_half(const Screen *self, int x, int y);
+bool screen_is_wide_right_half(const Screen *self, int x, int y);
 /* Draws UTF-8 text, at most max_width cells; returns the cells used. */
 int screen_text(Screen *self, int x, int y, const char *text, unsigned char attribute, int max_width);
 /* Like screen_text, each character with its own color (0 or missing: `attribute`). */

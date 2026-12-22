@@ -1,5 +1,6 @@
 #include "file_reloader.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 #include "core/document_list.h"
@@ -29,7 +30,7 @@ void file_reloader_free(FileReloader *self)
     free(self);
 }
 
-static void show_message(Editor *editor, const Document *document, const char *text, int is_error)
+static void show_message(Editor *editor, const Document *document, const char *text, bool is_error)
 {
     StringBuilder message;
     sb_init(&message);
@@ -92,8 +93,8 @@ static CursorPosition cursor_of(const Editor *editor, const Document *document, 
     return document_saved_cursor(document);
 }
 
-/* Reads the file again; returns 0 if that fails, with a message. */
-static int reload(FileReloader *self, Document *document)
+/* Reads the file again; returns false if that fails, with a message. */
+static bool reload(FileReloader *self, Document *document)
 {
     Editor *editor = self->editor;
     PointerList windows;
@@ -112,13 +113,13 @@ static int reload(FileReloader *self, Document *document)
     editor_begin_undo_step(editor, cursor_of(editor, document, &windows));
     DocumentReload change;
     const char *error = NULL;
-    int failed = document_reload(document, &change, &error) != 0;
+    bool failed = document_reload(document, &change, &error) != 0;
     if (failed)
     {
         StringBuilder text;
         sb_init(&text);
         sb_append_format(&text, " has changed on disk, but cannot be read: %s", error);
-        show_message(editor, document, sb_text(&text), 1);
+        show_message(editor, document, sb_text(&text), true);
         sb_free(&text);
     }
     else if (change.old_end_line > change.first_line || change.new_end_line > change.first_line)
@@ -176,7 +177,7 @@ typedef enum AskMode
     ONLY_TELL_USER,
 } AskMode;
 
-static int handle_changed(FileReloader *self, Document *document, AskMode mode)
+static bool handle_changed(FileReloader *self, Document *document, AskMode mode)
 {
     if (!document_is_modified(document))
     {
@@ -188,9 +189,9 @@ static int handle_changed(FileReloader *self, Document *document, AskMode mode)
     }
     if (document_is_new_change(document))
     {
-        show_message(self->editor, document, " changed on disk and in Blite.", 1);
+        show_message(self->editor, document, " changed on disk and in Blite.", true);
     }
-    return 0;
+    return false;
 }
 
 static void check_all(FileReloader *self, AskMode mode)
@@ -203,7 +204,7 @@ static void check_all(FileReloader *self, AskMode mode)
     long long start = clock_milliseconds();
     int reloaded = 0;
     const Document *last = NULL;
-    int last_was_modified = 0;
+    bool last_was_modified = false;
     for (int i = 0; i < document_list_count(editor->documents); i++)
     {
         Document *document = document_list_get(editor->documents, i);
@@ -211,14 +212,14 @@ static void check_all(FileReloader *self, AskMode mode)
         if (state == DOCUMENT_FILE_MISSING)
         {
             document_accept_file(document);
-            show_message(editor, document, " no longer exists on disk.", 1);
+            show_message(editor, document, " no longer exists on disk.", true);
             continue;
         }
         if (state == DOCUMENT_FILE_SAME)
         {
             continue;
         }
-        int was_modified = document_is_modified(document);
+        bool was_modified = document_is_modified(document);
         if (handle_changed(self, document, mode))
         {
             reloaded++;
@@ -229,7 +230,7 @@ static void check_all(FileReloader *self, AskMode mode)
     if (reloaded == 1)
     {
         show_message(editor, last, last_was_modified ? " reloaded.  Undo brings your own text back." :
-                     " has changed on disk and was reloaded.", 0);
+                     " has changed on disk and was reloaded.", false);
     }
     else if (reloaded > 1)
     {
@@ -286,7 +287,7 @@ ReloadResult file_reloader_check_before_saving(FileReloader *self, Document *doc
         ReloadResult result = ask(self, document);
         if (result == RELOAD_DONE)
         {
-            show_message(editor, document, " reloaded, not written.  Undo brings your own text back.", 0);
+            show_message(editor, document, " reloaded, not written.  Undo brings your own text back.", false);
         }
         return result;
     }
@@ -294,6 +295,6 @@ ReloadResult file_reloader_check_before_saving(FileReloader *self, Document *doc
     {
         return RELOAD_CANCELED;
     }
-    show_message(editor, document, " has changed on disk and was reloaded, not written.", 0);
+    show_message(editor, document, " has changed on disk and was reloaded, not written.", false);
     return RELOAD_DONE;
 }

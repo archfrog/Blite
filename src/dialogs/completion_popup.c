@@ -1,5 +1,6 @@
 #include "completion_popup.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -21,7 +22,7 @@ typedef struct CompletionPopup
     PopupList *popup;
     const char *label;
     char *chosen;          /* NULL until Enter is pressed */
-    int chose_complete;    /* the chosen name was a complete one: not a folder, and nothing more can follow it */
+    bool chose_complete;    /* the chosen name was a complete one: not a folder, and nothing more can follow it */
 } CompletionPopup;
 
 /* The folder above another one, as an answer to show the list of, and the name to select there. */
@@ -32,13 +33,13 @@ typedef struct ParentFolder
 } ParentFolder;
 
 /* A name that something can follow: a folder (it ends with a separator) or a command that takes more (a space). */
-static int is_open_name(const char *name)
+static bool is_open_name(const char *name)
 {
     size_t length = strlen(name);
     return length > 0 && (fs_is_separator(name[length - 1]) || name[length - 1] == ' ');
 }
 
-static int is_folder_name(const char *name)
+static bool is_folder_name(const char *name)
 {
     size_t length = strlen(name);
     return length > 0 && fs_is_separator(name[length - 1]);
@@ -58,9 +59,9 @@ static char *folder_with_dot_dot(const char *folder, size_t length)
 /*
  * The folder above `folder` (as typed: "" for the current one, else ending with a separator), as Midnight Commander's "..":
  * "source/deep/" gives "source/" with "deep/" to select, "" the full path of the folder above the current one, "~/" the folder
- * above the home folder. Returns 0, with nothing to free, for a root folder, which has none above it.
+ * above the home folder. Returns false, with nothing to free, for a root folder, which has none above it.
  */
-static int parent_of(const char *folder, ParentFolder *parent)
+static bool parent_of(const char *folder, ParentFolder *parent)
 {
     parent->folder = NULL;
     parent->child = NULL;
@@ -72,7 +73,7 @@ static int parent_of(const char *folder, ParentFolder *parent)
         if (current == NULL)
         {
             parent->folder = folder_with_dot_dot("", 0);
-            return 1;
+            return true;
         }
         StringBuilder full;
         sb_init(&full);
@@ -82,18 +83,18 @@ static int parent_of(const char *folder, ParentFolder *parent)
             sb_append_char(&full, fs_separator());
         }
         free(current);
-        int found = parent_of(sb_text(&full), parent);
+        bool found = parent_of(sb_text(&full), parent);
         sb_free(&full);
         return found;
     }
     if (fs_is_root(folder))
     {
-        return 0;
+        return false;
     }
     if (folder[0] == '~' && (length == 1 || fs_is_separator(folder[1])))
     {
         char *expanded = file_names_expand_home(folder);
-        int found = expanded[0] != '~' && parent_of(expanded, parent);
+        bool found = expanded[0] != '~' && parent_of(expanded, parent);
         free(expanded);
         return found;
     }
@@ -117,7 +118,7 @@ static int parent_of(const char *folder, ParentFolder *parent)
         parent->folder = mem_strndup(folder, begin);
         parent->child = mem_strndup(folder + begin, length - begin);
     }
-    return 1;
+    return true;
 }
 
 static void parent_folder_free(ParentFolder *parent)
@@ -133,15 +134,15 @@ static char *current_folder(const CompletionPopup *self)
 }
 
 /* The list starts with "../" while it shows a whole folder (no letters typed after it) that has one above it. */
-static int shows_parent(const CompletionPopup *self)
+static bool shows_parent(const CompletionPopup *self)
 {
     if (!self->completer->lists_folders || self->typed.length != self->list.start)
     {
-        return 0;
+        return false;
     }
     char *folder = current_folder(self);
     ParentFolder parent;
-    int found = parent_of(folder, &parent);
+    bool found = parent_of(folder, &parent);
     if (found)
     {
         parent_folder_free(&parent);
@@ -179,7 +180,7 @@ static void add_items(void *context, StringList *items)
         strlist_add(items, EMPTY_FOLDER_ITEM);
         return;
     }
-    int has_notes = 0;
+    bool has_notes = false;
     int widest = 0;
     for (int i = 0; i < list->names.length; i++)
     {
@@ -202,7 +203,7 @@ static void add_items(void *context, StringList *items)
 }
 
 /* Takes a longer or shorter answer, unless nothing matches it. */
-static int try_answer(CompletionPopup *self, const char *answer)
+static bool try_answer(CompletionPopup *self, const char *answer)
 {
     CompletionList list;
     completion_list_init(&list);
@@ -210,13 +211,13 @@ static int try_answer(CompletionPopup *self, const char *answer)
     if (list.names.length == 0)
     {
         completion_list_free(&list);
-        return 0;
+        return false;
     }
     completion_list_free(&self->list);
     self->list = list;
     sb_clear(&self->typed);
     sb_append(&self->typed, answer);
-    return 1;
+    return true;
 }
 
 /* Shows what is in a folder chosen from the list, also when it has nothing to list. */
@@ -234,7 +235,7 @@ static int go_up(CompletionPopup *self)
 {
     char *folder = current_folder(self);
     ParentFolder parent;
-    int found = parent_of(folder, &parent);
+    bool found = parent_of(folder, &parent);
     free(folder);
     if (!found)
     {
@@ -253,25 +254,28 @@ static int go_up(CompletionPopup *self)
     return selection;
 }
 
-static int type_character(CompletionPopup *self, int character)
+static bool type_character(CompletionPopup *self, int character)
 {
     StringBuilder answer;
     sb_init(&answer);
     sb_append(&answer, sb_text(&self->typed));
     sb_append_code_point(&answer, character);
-    int is_taken = try_answer(self, sb_text(&answer));
+    bool is_taken = try_answer(self, sb_text(&answer));
     sb_free(&answer);
     return is_taken;
 }
 
-/* Deletes the last letter typed after the folder (or, without folders, after where the list began); returns 0 if there is none. */
-static int delete_character(CompletionPopup *self)
+/*
+ * Deletes the last letter typed after the folder (or, without folders, after where the list began); returns false if there is
+ * none.
+ */
+static bool delete_character(CompletionPopup *self)
 {
     size_t length = self->typed.length;
     size_t limit = self->completer->lists_folders ? self->list.start : self->minimum_length;
     if (length <= limit)
     {
-        return 0;
+        return false;
     }
     do
     {
@@ -279,7 +283,7 @@ static int delete_character(CompletionPopup *self)
     }
     while (length > limit && (self->typed.data[length] & 0xC0) == 0x80);
     char *answer = mem_strndup(sb_text(&self->typed), length);
-    int is_taken = try_answer(self, answer);
+    bool is_taken = try_answer(self, answer);
     free(answer);
     return is_taken;
 }
@@ -321,8 +325,8 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
         if (self->list.names.length == 0)
         {
             self->chosen = mem_strdup(sb_text(&self->typed)); /* an empty folder: the folder is the answer */
-            self->chose_complete = 0;
-            return popup_response(1, 0);
+            self->chose_complete = false;
+            return popup_response(true, 0);
         }
         const char *name = self->list.names.data[selection - first_name];
         char *answer = completion_list_answer_with(&self->list, sb_text(&self->typed), selection - first_name);
@@ -336,14 +340,14 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
         }
         self->chosen = answer; /* a file or a command */
         self->chose_complete = !is_open_name(name);
-        return popup_response(1, selection);
+        return popup_response(true, selection);
     }
     if (key == KEY_TAB)
     {
-        int is_back = input_event_has_shift(input);
-        return popup_response(0, is_back ? selection - 1 : selection + 1);
+        bool is_back = input_event_has_shift(input);
+        return popup_response(false, is_back ? selection - 1 : selection + 1);
     }
-    int is_changed = 0;
+    bool is_changed = false;
     if (key == KEY_BACKSPACE)
     {
         is_changed = delete_character(self);
@@ -363,7 +367,7 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
     }
     if (!is_changed)
     {
-        return popup_response(0, selection);
+        return popup_response(false, selection);
     }
     update_title(self);
     return popup_response_other_items(0);
@@ -376,7 +380,7 @@ CompletionChoice completion_popup_choose(Editor *editor, const char *label, cons
     self.popup = editor->popup;
     self.label = label;
     self.chosen = NULL;
-    self.chose_complete = 0;
+    self.chose_complete = false;
     self.minimum_length = 0;
     completion_list_init(&self.list);
     sb_init(&self.typed);

@@ -10,7 +10,7 @@ typedef struct ClassItem
 {
     CharClassKind kind;
     char category[4];
-    int negated;
+    bool negated;
 } ClassItem;
 
 struct CharSet
@@ -19,7 +19,7 @@ struct CharSet
     int range_count;
     ClassItem *classes;
     int class_count;
-    int negated;
+    bool negated;
 };
 
 CharSet *char_set_new(void)
@@ -46,7 +46,7 @@ void char_set_add_range(CharSet *self, int first, int last)
     self->range_count++;
 }
 
-void char_set_add_class(CharSet *self, CharClassKind kind, const char *category, int negated)
+void char_set_add_class(CharSet *self, CharClassKind kind, const char *category, bool negated)
 {
     self->classes = mem_realloc(self->classes, sizeof(ClassItem) * (size_t)(self->class_count + 1));
     ClassItem *item = &self->classes[self->class_count++];
@@ -65,21 +65,21 @@ void char_set_negate(CharSet *self)
     self->negated = !self->negated;
 }
 
-int char_set_is_word(int code_point)
+bool char_set_is_word(int code_point)
 {
     return unicode_is_letter(code_point) || unicode_is_digit(code_point) ||
            unicode_is_nonspacing_mark(code_point) || unicode_is_connector(code_point);
 }
 
-static int is_space(int code_point)
+static bool is_space(int code_point)
 {
     return code_point == ' ' || (code_point >= '\t' && code_point <= '\r') || code_point == 0x85 ||
            unicode_in_category(code_point, "Z") == 1;
 }
 
-static int class_contains(const ClassItem *item, int code_point)
+static bool class_contains(const ClassItem *item, int code_point)
 {
-    int result;
+    bool result;
     switch (item->kind)
     {
         case CHAR_CLASS_DIGIT:
@@ -98,28 +98,28 @@ static int class_contains(const ClassItem *item, int code_point)
     return item->negated ? !result : result;
 }
 
-static int contains_exactly(const CharSet *self, int code_point)
+static bool contains_exactly(const CharSet *self, int code_point)
 {
     for (int i = 0; i < self->range_count; i++)
     {
         if (code_point >= self->ranges[2 * i] && code_point <= self->ranges[2 * i + 1])
         {
-            return 1;
+            return true;
         }
     }
     for (int i = 0; i < self->class_count; i++)
     {
         if (class_contains(&self->classes[i], code_point))
         {
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }
 
-int char_set_contains(const CharSet *self, int code_point, int ignore_case)
+bool char_set_contains(const CharSet *self, int code_point, bool ignore_case)
 {
-    int found = contains_exactly(self, code_point);
+    bool found = contains_exactly(self, code_point);
     if (!found && ignore_case)
     {
         int lower = unicode_to_lower(code_point);

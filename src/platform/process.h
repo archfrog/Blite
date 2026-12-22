@@ -1,6 +1,7 @@
 #ifndef BLITE_PROCESS_H
 #define BLITE_PROCESS_H
 
+#include <stdbool.h>
 #include <stddef.h>
 
 /*
@@ -21,6 +22,6 @@ unsigned long process_id(void);
  * True if a process with this id is running (on Linux also one that Blite may not signal). An id can be used again by another
  * program after its process ended, so this can be true for a process that is not a Blite.
  */
-int process_is_running(unsigned long id);
+bool process_is_running(unsigned long id);
 
 #endif

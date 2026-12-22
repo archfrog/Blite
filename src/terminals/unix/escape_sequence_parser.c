@@ -41,7 +41,7 @@ void escape_parser_init(EscapeSequenceParser *self, ByteReader read, void *read_
     self->lone_escape_time = NEVER;
 }
 
-static int try_next(EscapeSequenceParser *self, int timeout_ms, unsigned char *byte)
+static bool try_next(EscapeSequenceParser *self, int timeout_ms, unsigned char *byte)
 {
     return self->read(self->read_context, timeout_ms, byte);
 }
@@ -106,7 +106,7 @@ void escape_parser_handle(EscapeSequenceParser *self, unsigned char b, int modif
         handle_escape(self, modifiers);
         return;
     }
-    int soon_after_lone_escape = clock_milliseconds() - self->lone_escape_time < LATE_TAIL_WINDOW_MS;
+    bool soon_after_lone_escape = clock_milliseconds() - self->lone_escape_time < LATE_TAIL_WINDOW_MS;
     if ((b == '[' || b == 'O') && modifiers == MODIFIER_NONE && soon_after_lone_escape)
     {
         /* Possibly the delayed tail of an escape sequence whose ESC arrived alone. */
@@ -231,7 +231,7 @@ static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
 {
     sequence->parameter_count = 0;
     sequence->final_byte = 0;
-    sequence->is_complete = 0;
+    sequence->is_complete = false;
     for (;;)
     {
         unsigned char b;
@@ -242,7 +242,7 @@ static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
         if (b >= 0x40 && b <= 0x7E)
         {
             sequence->final_byte = b;
-            sequence->is_complete = 1;
+            sequence->is_complete = true;
             return;
         }
         sequence->parameters[sequence->parameter_count++] = b;
@@ -394,7 +394,7 @@ static void emit_from_key_code(EscapeSequenceParser *self, int code, int modifie
     emit_character(self, code, modifiers);
 }
 
-static int ends_with(const StringBuilder *buffer, const char *suffix)
+static bool ends_with(const StringBuilder *buffer, const char *suffix)
 {
     size_t length = strlen(suffix);
     return buffer->length >= length && memcmp(buffer->data + buffer->length - length, suffix, length) == 0;
@@ -418,7 +418,7 @@ static void read_paste(EscapeSequenceParser *self)
     StringBuilder text;
     sb_init(&text);
     const char *data = sb_text(&buffer);
-    int valid = utf8_is_valid(data, buffer.length);
+    bool valid = utf8_is_valid(data, buffer.length);
     for (size_t i = 0; i < buffer.length; i++)
     {
         unsigned char c = (unsigned char)data[i];
@@ -589,7 +589,7 @@ static void handle_late_csi(EscapeSequenceParser *self)
 {
     CsiSequence sequence;
     read_csi(self, &sequence);
-    int is_key = sequence.is_complete && sequence.final_byte != 0 && strchr("ABCDHFIOPQRSZ~u^$@", sequence.final_byte) != NULL;
+    bool is_key = sequence.is_complete && sequence.final_byte != 0 && strchr("ABCDHFIOPQRSZ~u^$@", sequence.final_byte) != NULL;
     if (!is_key)
     {
         emit_character(self, '[', MODIFIER_NONE);

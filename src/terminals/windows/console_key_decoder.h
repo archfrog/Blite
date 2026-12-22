@@ -3,6 +3,7 @@
 
 #ifdef _WIN32
 
+#include <stdbool.h>
 #include <windows.h>
 
 #include "terminals/input_event.h"
@@ -17,8 +18,8 @@ typedef struct ConsoleKeyDecoder
     WCHAR pending_high_surrogate;
 } ConsoleKeyDecoder;
 
-/* Decodes a key-down record; returns 0 if it produces no event (modifier keys...). */
-int console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event);
+/* Decodes a key-down record; returns false if it produces no event (modifier keys...). */
+bool console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event);
 
 #endif
 

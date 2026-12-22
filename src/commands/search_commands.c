@@ -1,5 +1,6 @@
 #include "search_commands.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -43,7 +44,7 @@ void search_commands_register(SearchCommands *self, Keymap *keymap)
     keymap_bind(keymap, "C-F6", search_toggle_regular_expressions, self);
 }
 
-static char *label_of(const SearchCommands *self, int backward, const char *what)
+static char *label_of(const SearchCommands *self, bool backward, const char *what)
 {
     StringBuilder label;
     sb_init(&label);
@@ -88,7 +89,7 @@ static void report_not_found(SearchCommands *self, const MarkedBlock *block)
 
 /* Finds the next match in the lines of a column block, from `from` on. */
 static SearchMatch *find_in_columns(DocumentSearcher *searcher, Document *document, const CompiledPattern *pattern,
-                                    TextPosition from, int backward, const MarkedBlock *block)
+                                    TextPosition from, bool backward, const MarkedBlock *block)
 {
     const JoinedText *joined = document_searcher_text_of(searcher, document);
     int step = backward ? -1 : 1;
@@ -111,7 +112,7 @@ static SearchMatch *find_in_columns(DocumentSearcher *searcher, Document *docume
 
 /* Finds the next match in `block`, or in the whole document if it is NULL. */
 static SearchMatch *find(DocumentSearcher *searcher, Document *document, const CompiledPattern *pattern, TextPosition from,
-                         int backward, const MarkedBlock *block)
+                         bool backward, const MarkedBlock *block)
 {
     if (block == NULL)
     {
@@ -125,24 +126,24 @@ static SearchMatch *find(DocumentSearcher *searcher, Document *document, const C
     return document_searcher_find(searcher, document, pattern, from, backward, &bounds);
 }
 
-/* Steps past the match that the cursor is on; returns 0 at the end of the document. */
-static int step_forward(const Document *document, TextPosition *position)
+/* Steps past the match that the cursor is on; returns false at the end of the document. */
+static bool step_forward(const Document *document, TextPosition *position)
 {
     if (position->index < document_line(document, position->line)->length)
     {
         position->index++;
-        return 1;
+        return true;
     }
     if (position->line + 1 < document_line_count(document))
     {
         *position = text_position(position->line + 1, 0);
-        return 1;
+        return true;
     }
-    return 0;
+    return false;
 }
 
 /* Where a search in a block starts: at its beginning, or at its end when searching backward. */
-static TextPosition start_of_search(DocumentSearcher *searcher, Document *document, const MarkedBlock *block, int backward)
+static TextPosition start_of_search(DocumentSearcher *searcher, Document *document, const MarkedBlock *block, bool backward)
 {
     const JoinedText *joined = document_searcher_text_of(searcher, document);
     int line = backward ? marked_block_last_line(block) : marked_block_first_line(block);
@@ -150,7 +151,7 @@ static TextPosition start_of_search(DocumentSearcher *searcher, Document *docume
     return joined_text_position_at(joined, backward ? bounds.end : bounds.start);
 }
 
-static void search(SearchCommands *self, int backward, int again)
+static void search(SearchCommands *self, bool backward, bool again)
 {
     Editor *editor = self->editor;
     CompiledPattern *pattern = compile_or_report(self, self->options.search_pattern);
@@ -163,7 +164,7 @@ static void search(SearchCommands *self, int backward, int again)
     TextPosition from = editor_window_cursor_in_text(window);
     const Mark *mark = document_mark(document);
     /* Only a locked block has been searched before; in another one, the cursor is at its end. */
-    int goes_on = again && (mark == NULL || mark->is_locked);
+    bool goes_on = again && (mark == NULL || mark->is_locked);
     MarkedBlock marked;
     const MarkedBlock *block = marked_block_of(window, &marked) ? &marked : NULL;
     if (block != NULL)
@@ -171,11 +172,11 @@ static void search(SearchCommands *self, int backward, int again)
         marked_block_lock(window);
         if (!goes_on || !marked_block_contains_position(block, from))
         {
-            goes_on = 0;
+            goes_on = false;
             from = start_of_search(editor->searcher, document, block, backward);
         }
     }
-    int can_search = !goes_on || backward || step_forward(document, &from);
+    bool can_search = !goes_on || backward || step_forward(document, &from);
     SearchMatch *match = can_search ? find(editor->searcher, document, pattern, from, backward, block) : NULL;
     compiled_pattern_free(pattern);
     if (match == NULL)
@@ -189,7 +190,7 @@ static void search(SearchCommands *self, int backward, int again)
     status_bar_show(&editor->status, "Search completed.");
 }
 
-static void ask_and_search(SearchCommands *self, int backward)
+static void ask_and_search(SearchCommands *self, bool backward)
 {
     char *label = label_of(self, backward, " Search for");
     char *pattern = prompter_ask(self->editor->prompter, label, self->options.search_pattern, "search", NULL);
@@ -208,17 +209,17 @@ static void ask_and_search(SearchCommands *self, int backward)
         return;
     }
     self->options.search_backward = backward;
-    search(self, backward, 0);
+    search(self, backward, false);
 }
 
 void search_forward(void *context)
 {
-    ask_and_search(context, 0);
+    ask_and_search(context, false);
 }
 
 void search_backward(void *context)
 {
-    ask_and_search(context, 1);
+    ask_and_search(context, true);
 }
 
 void search_again(void *context)
@@ -229,10 +230,10 @@ void search_again(void *context)
         search_forward(context);
         return;
     }
-    search(self, self->options.search_backward, 1);
+    search(self, self->options.search_backward, true);
 }
 
-static void translate(SearchCommands *self, int backward)
+static void translate(SearchCommands *self, bool backward)
 {
     if (!command_can_change(self->editor))
     {
@@ -247,7 +248,7 @@ static void translate(SearchCommands *self, int backward)
     compiled_pattern_free(pattern);
 }
 
-static void ask_and_translate(SearchCommands *self, int backward)
+static void ask_and_translate(SearchCommands *self, bool backward)
 {
     if (!command_can_change(self->editor))
     {
@@ -282,12 +283,12 @@ static void ask_and_translate(SearchCommands *self, int backward)
 
 void search_translate_forward(void *context)
 {
-    ask_and_translate(context, 0);
+    ask_and_translate(context, false);
 }
 
 void search_translate_backward(void *context)
 {
-    ask_and_translate(context, 1);
+    ask_and_translate(context, true);
 }
 
 void search_translate_again(void *context)

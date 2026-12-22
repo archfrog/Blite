@@ -1,6 +1,8 @@
 #ifndef BLITE_DOCUMENT_H
 #define BLITE_DOCUMENT_H
 
+#include <stdbool.h>
+
 #include "characters/display_width.h"
 #include "cursor_position.h"
 #include "document_host.h"
@@ -27,7 +29,7 @@ typedef enum DocumentAccess
     DOCUMENT_READ_ONLY_DISK, /* because the file could not be written when it was opened */
 } DocumentAccess;
 
-Document *document_new(DocumentHost *host, int tab_width, int use_tabs);
+Document *document_new(DocumentHost *host, int tab_width, bool use_tabs);
 void document_free(Document *self);
 
 int document_line_count(const Document *self);
@@ -51,15 +53,15 @@ LineEnding document_line_ending(const Document *self);
 void document_set_line_ending(Document *self, LineEnding line_ending);
 DocumentAccess document_access(const Document *self);
 void document_set_access(Document *self, DocumentAccess access);
-int document_is_read_only(const Document *self);
-int document_is_latin1(const Document *self);
-int document_has_byte_order_mark(const Document *self);
-int document_is_new(const Document *self);
+bool document_is_read_only(const Document *self);
+bool document_is_latin1(const Document *self);
+bool document_has_byte_order_mark(const Document *self);
+bool document_is_new(const Document *self);
 int document_tab_width(const Document *self);
 void document_set_tab_width(Document *self, int tab_width);
-int document_use_tabs(const Document *self);
-void document_set_use_tabs(Document *self, int use_tabs);
-int document_is_modified(const Document *self);
+bool document_use_tabs(const Document *self);
+void document_set_use_tabs(Document *self, bool use_tabs);
+bool document_is_modified(const Document *self);
 void document_mark_modified(Document *self);
 /* Increases with every change. */
 int document_version(const Document *self);
@@ -82,8 +84,8 @@ CursorPosition document_saved_cursor(const Document *self);
 void document_set_saved_cursor(Document *self, CursorPosition cursor);
 int document_saved_top_line(const Document *self);
 void document_set_saved_top_line(Document *self, int line);
-int document_backup_done(const Document *self);
-void document_set_backup_done(Document *self, int done);
+bool document_backup_done(const Document *self);
+void document_set_backup_done(Document *self, bool done);
 HighlightState *document_highlight(Document *self);
 
 /* ---- columns ---- */
@@ -111,11 +113,11 @@ int document_strip_empty_last_lines(Document *self);
 /* The text between two positions, lines joined with '\n'. */
 void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text);
 /* Whether the next undo or redo changes the text, not only the cursor or the mark. */
-int document_undo_changes_text(const Document *self);
-int document_redo_changes_text(const Document *self);
-/* Undo and redo one step, and the mark with it; the caller moves the cursor. They return 0 if there is no step left. */
-int document_undo(Document *self, CursorPosition *cursor_before);
-int document_redo(Document *self, CursorPosition *cursor_after);
+bool document_undo_changes_text(const Document *self);
+bool document_redo_changes_text(const Document *self);
+/* Undo and redo one step, and the mark with it; the caller moves the cursor. They return false if there is no step left. */
+bool document_undo(Document *self, CursorPosition *cursor_before);
+bool document_redo(Document *self, CursorPosition *cursor_after);
 
 /* ---- editing helpers ---- */
 /* Tabs (if the document uses them) and spaces that fill fromColumn..toColumn. */
@@ -148,7 +150,7 @@ int document_load(Document *self, const char *file_name, const char **error);
 /* Looks at the file on disk (reading it only if its time or size differs); a document without a file is always the same. */
 DocumentFileState document_file_state(Document *self);
 /* True the first time it is called for a change of the file, so that the user is told only once. */
-int document_is_new_change(Document *self);
+bool document_is_new_change(Document *self);
 /* Takes the file on disk as known, without reading it into the document: its state is "same" until it changes again. */
 void document_accept_file(Document *self);
 /*
@@ -157,7 +159,7 @@ void document_accept_file(Document *self);
  */
 int document_reload(Document *self, DocumentReload *reload, const char **error);
 /* Encodes the given lines as the file would be written. */
-void document_encode(const Document *self, const IntList *lines, int line_count, int final_line_ending, StringBuilder *output);
+void document_encode(const Document *self, const IntList *lines, int line_count, bool final_line_ending, StringBuilder *output);
 /* Encodes the whole document as saving writes it. */
 void document_encode_for_saving(const Document *self, StringBuilder *output);
 /*
@@ -167,6 +169,6 @@ void document_encode_for_saving(const Document *self, StringBuilder *output);
  */
 void document_restore_text(Document *self, const char *data, size_t length);
 /* Saves; returns 0 or -1 with a message in *error (malloc'd, caller frees). */
-int document_save(Document *self, int create_backup, char **error);
+int document_save(Document *self, bool create_backup, char **error);
 
 #endif

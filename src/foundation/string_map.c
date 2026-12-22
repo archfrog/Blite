@@ -101,7 +101,7 @@ void *strmap_get(const StringMap *self, const char *key)
     return entry->value;
 }
 
-int strmap_contains(const StringMap *self, const char *key)
+bool strmap_contains(const StringMap *self, const char *key)
 {
     return find_slot(self->entries, self->capacity, key)->key != NULL;
 }

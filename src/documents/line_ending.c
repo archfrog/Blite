@@ -65,7 +65,7 @@ const char *line_ending_name(LineEnding line_ending)
 }
 
 /* True if `text` is `name` (upper case), ignoring ASCII case. */
-static int is_name(const char *text, const char *name)
+static bool is_name(const char *text, const char *name)
 {
     while (*text != '\0' && *name != '\0')
     {
@@ -76,7 +76,7 @@ static int is_name(const char *text, const char *name)
         }
         if (c != *name)
         {
-            return 0;
+            return false;
         }
         text++;
         name++;
@@ -84,15 +84,15 @@ static int is_name(const char *text, const char *name)
     return *text == *name;
 }
 
-int line_ending_parse(const char *name, LineEnding *line_ending)
+bool line_ending_parse(const char *name, LineEnding *line_ending)
 {
     for (size_t i = 0; i < sizeof all_line_endings / sizeof all_line_endings[0]; i++)
     {
         if (is_name(name, line_ending_name(all_line_endings[i])))
         {
             *line_ending = all_line_endings[i];
-            return 1;
+            return true;
         }
     }
-    return 0;
+    return false;
 }

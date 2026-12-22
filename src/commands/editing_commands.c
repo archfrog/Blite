@@ -1,5 +1,6 @@
 #include "editing_commands.h"
 
+#include <stdbool.h>
 #include <stdlib.h>
 
 #include "block_commands.h"
@@ -107,18 +108,18 @@ void editing_insert_text(EditingCommands *self, const int *text, int length)
  * Below the end of the document, Enter and the other keys that would add a line only move the cursor to the start of the next
  * line, as in BRIEF, so that the document doesn't change. Returns whether the cursor was below the end.
  */
-static int move_down_below_end(EditorWindow *window)
+static bool move_down_below_end(EditorWindow *window)
 {
     if (!editor_window_is_below_end(window))
     {
-        return 0;
+        return false;
     }
     if (window->cursor_line < editor_window_last_cursor_line(window))
     {
         window->cursor_line++;
     }
     window->cursor_column = 0;
-    return 1;
+    return true;
 }
 
 void editing_enter(void *context)
@@ -193,7 +194,7 @@ void editing_split_line(void *context)
     }
     Indentation indentation = indentation_of(editor, document, text->data, index);
     int new_column = indentation.column;
-    int at_end = index == text->length;
+    bool at_end = index == text->length;
     if (new_column < 0)
     {
         /* The text before the cursor is blank: keep the cursor column at the end of the line. */
@@ -548,7 +549,7 @@ void editing_undo(void *context)
     }
     editor_window_move_cursor(window, before);
     editor_window_clamp_to_document(window);
-    editor->is_view_recorded = 1;
+    editor->is_view_recorded = true;
     status_bar_show(&editor->status, "Undone.");
 }
 
@@ -568,7 +569,7 @@ void editing_redo(void *context)
     }
     editor_window_move_cursor(window, after);
     editor_window_clamp_to_document(window);
-    editor->is_view_recorded = 1;
+    editor->is_view_recorded = true;
     status_bar_show(&editor->status, "Redone.");
 }
 

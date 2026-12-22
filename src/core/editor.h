@@ -1,6 +1,8 @@
 #ifndef BLITE_EDITOR_H
 #define BLITE_EDITOR_H
 
+#include <stdbool.h>
+
 #include "application/command_line.h"
 #include "application/editor_settings.h"
 #include "configuration/config_file.h"
@@ -87,21 +89,21 @@ typedef struct Editor
     struct ExtendedCommands *extended;
     struct NavigationCommands *navigation;
 
-    int insert_mode;
+    bool insert_mode;
     Scrap *scrap;               /* NULL when empty */
     SharedClipboard clipboard;  /* not used with --no-clipboard */
-    int has_highlight;
+    bool has_highlight;
     MatchHighlight highlight;
     char current_command[COMMAND_NAME_SIZE];
     char last_command[COMMAND_NAME_SIZE];
-    int quit_requested;
+    bool quit_requested;
     int command_sequence;
     CursorPosition command_start_cursor;
     /* Where the command sequence started, for undo; only valid while that window shows that document. */
     const EditorWindow *view_window;
     int view_document_id;
     ViewState view_before;
-    int is_view_recorded; /* nothing is left to record: undo and redo set it, as they are no undo steps themselves */
+    bool is_view_recorded; /* nothing is left to record: undo and redo set it, as they are no undo steps themselves */
 } Editor;
 
 Editor *editor_new(Terminal *terminal, EditorSettings *settings);

@@ -1,6 +1,8 @@
 #ifndef BLITE_UI_COLOR_H
 #define BLITE_UI_COLOR_H
 
+#include <stdbool.h>
+
 #include "color_depth.h"
 #include "foundation/string_builder.h"
 
@@ -13,15 +15,15 @@ typedef struct UiColor
 {
     int foreground;
     int background;
-    int bold;
+    bool bold;
     const char *basic_codes;
 } UiColor;
 
 void ui_color_append_sequence(const UiColor *self, ColorDepth depth, StringBuilder *output);
 /*
- * Appends an escape sequence that sets only the background, to draw over another color. Returns 0 (and appends nothing) when
+ * Appends an escape sequence that sets only the background, to draw over another color. Returns false (and appends nothing) when
  * the color has no background of its own: in 16 colors, or with the terminal's colors.
  */
-int ui_color_append_background(const UiColor *self, ColorDepth depth, StringBuilder *output);
+bool ui_color_append_background(const UiColor *self, ColorDepth depth, StringBuilder *output);
 
 #endif

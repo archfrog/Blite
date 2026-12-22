@@ -1,6 +1,8 @@
 #ifndef BLITE_THEME_H
 #define BLITE_THEME_H
 
+#include <stdbool.h>
+
 #include "color_depth.h"
 #include "foundation/string_list.h"
 #include "ui_color.h"
@@ -51,6 +53,6 @@ void theme_cursor_colors(const Theme *self, ColorDepth depth, StringList *colors
 /* The 16-color code for a nano color name used as a foreground; NULL if unknown. */
 const char *theme_basic_foreground_code(const Theme *self, const char *name);
 /* True if the theme leaves text and background to the terminal (mono). */
-int theme_uses_terminal_colors(const Theme *self);
+bool theme_uses_terminal_colors(const Theme *self);
 
 #endif

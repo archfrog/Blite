@@ -10,12 +10,12 @@
 #include "foundation/utf8.h"
 #include "regex/regex.h"
 
-int wildcards_has_wildcards(const char *pattern)
+bool wildcards_has_wildcards(const char *pattern)
 {
     return strpbrk(pattern, "*?[") != NULL;
 }
 
-static int is_separator(char c)
+static bool is_separator(char c)
 {
     return fs_is_separator(c);
 }
@@ -87,7 +87,7 @@ static void sort_names(StringList *names)
     }
 }
 
-static void names_in(const char *folder, int folders_wanted, StringList *names)
+static void names_in(const char *folder, bool folders_wanted, StringList *names)
 {
     fs_list_directory(listing_path(folder), folders_wanted, names); /* unreadable folders contribute nothing */
     sort_names(names);
@@ -164,23 +164,23 @@ static Regex *segment_regex(const char *segment)
     return compiled;
 }
 
-static int name_matches(const Regex *matcher, const char *name)
+static bool name_matches(const Regex *matcher, const char *name)
 {
     if (matcher == NULL)
     {
-        return 0;
+        return false;
     }
     int length;
     int *code_points = utf8_code_points(name, &length);
     RegexMatch match;
     regex_match_init(&match, matcher);
-    int found = regex_match(matcher, code_points, length, 0, &match);
+    bool found = regex_match(matcher, code_points, length, 0, &match);
     regex_match_free(&match);
     free(code_points);
     return found;
 }
 
-static void entries_in(const StringList *folders, const char *segment, int want_folders, StringList *result)
+static void entries_in(const StringList *folders, const char *segment, bool want_folders, StringList *result)
 {
     for (int f = 0; f < folders->length; f++)
     {
@@ -188,7 +188,7 @@ static void entries_in(const StringList *folders, const char *segment, int want_
         if (!wildcards_has_wildcards(segment))
         {
             char *candidate = join(folder, segment);
-            int exists = want_folders ? fs_directory_exists(listing_path(candidate)) : fs_file_exists(candidate);
+            bool exists = want_folders ? fs_directory_exists(listing_path(candidate)) : fs_file_exists(candidate);
             if (exists)
             {
                 strlist_add_owned(result, candidate);
@@ -230,7 +230,7 @@ static void with_all_subfolders(const StringList *folders, StringList *result)
         strlist_add(result, folder);
         StringList names;
         strlist_init(&names);
-        names_in(folder, 1, &names);
+        names_in(folder, true, &names);
         for (int i = 0; i < names.length; i++)
         {
             if (names.data[i][0] != '.')
@@ -273,7 +273,7 @@ void wildcards_expand(const char *pattern, StringList *files)
     strlist_init(&found);
     for (int i = 0; i < segments.length; i++)
     {
-        int is_last = i == segments.length - 1;
+        bool is_last = i == segments.length - 1;
         const char *segment = segments.data[i];
         StringList next;
         strlist_init(&next);
@@ -286,19 +286,19 @@ void wildcards_expand(const char *pattern, StringList *files)
             {
                 /* "**" as the last segment means every file below the folder. */
                 strlist_clear(&found);
-                entries_in(&folders, "*", 0, &found);
+                entries_in(&folders, "*", false, &found);
             }
             continue;
         }
         if (is_last)
         {
             strlist_clear(&found);
-            entries_in(&folders, segment, 0, &found);
+            entries_in(&folders, segment, false, &found);
             strlist_free(&next);
         }
         else
         {
-            entries_in(&folders, segment, 1, &next);
+            entries_in(&folders, segment, true, &next);
             strlist_free(&folders);
             folders = next;
         }

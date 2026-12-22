@@ -13,7 +13,7 @@ void search_match_free(SearchMatch *self)
     free(self);
 }
 
-int search_match_is_empty(const SearchMatch *self)
+bool search_match_is_empty(const SearchMatch *self)
 {
     return self->start.line == self->end.line && self->start.index == self->end.index;
 }

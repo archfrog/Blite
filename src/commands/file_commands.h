@@ -1,6 +1,8 @@
 #ifndef BLITE_FILE_COMMANDS_H
 #define BLITE_FILE_COMMANDS_H
 
+#include <stdbool.h>
+
 #include "core/editor.h"
 
 /* Buffers and files: edit (with wildcards), next/previous buffer, write, read, rename, buffer list, exit. */
@@ -19,14 +21,14 @@ void files_edit(FileCommands *self, const char *file_name);
 void files_next_buffer(void *context);
 void files_previous_buffer(void *context);
 void files_display_file_name(void *context);
-/* Saves a document (asking for a name if it has none); returns 0 on failure. */
-int files_save(FileCommands *self, Document *document);
+/* Saves a document (asking for a name if it has none); returns false on failure. */
+bool files_save(FileCommands *self, Document *document);
 void files_write(void *context);
 void files_change_output_file(void *context);
 void files_read_file(void *context);
 void files_delete_current_buffer(void *context);
 void files_buffer_list(void *context);
-int files_save_all(FileCommands *self);
+bool files_save_all(FileCommands *self);
 void files_exit(void *context);
 /*
  * Offers to restore what Blites that were stopped left in recovery files for the document's file, the newest first: y restores

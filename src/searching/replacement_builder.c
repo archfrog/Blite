@@ -23,7 +23,7 @@ static void append_group(IntList *output, int brief_group, const CompiledPattern
 }
 
 void replacement_build(const char *replacement, const CompiledPattern *pattern, const SearchMatch *match,
-                       int regular_expressions, IntList *text, int *cursor_index)
+                       bool regular_expressions, IntList *text, int *cursor_index)
 {
     int length;
     int *source = utf8_code_points(replacement, &length);

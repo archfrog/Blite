@@ -1,6 +1,8 @@
 #ifndef BLITE_SYNTAX_HIGHLIGHTER_H
 #define BLITE_SYNTAX_HIGHLIGHTER_H
 
+#include <stdbool.h>
+
 #include "documents/document.h"
 #include "rendering/screen.h"
 #include "syntax_color_mapper.h"
@@ -15,11 +17,11 @@
  */
 typedef struct SyntaxHighlighter SyntaxHighlighter;
 
-SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, int enabled);
+SyntaxHighlighter *syntax_highlighter_new(SyntaxLibrary *library, Screen *screen, SyntaxColorMapper mapper, bool enabled);
 void syntax_highlighter_free(SyntaxHighlighter *self);
 SyntaxLibrary *syntax_highlighter_library(SyntaxHighlighter *self);
-int syntax_highlighter_enabled(const SyntaxHighlighter *self);
-void syntax_highlighter_set_enabled(SyntaxHighlighter *self, int enabled);
+bool syntax_highlighter_enabled(const SyntaxHighlighter *self);
+void syntax_highlighter_set_enabled(SyntaxHighlighter *self, bool enabled);
 /* Uses other colors from now on (after the screen's colors were replaced). */
 void syntax_highlighter_recolor(SyntaxHighlighter *self, SyntaxColorMapper mapper);
 /* Chooses the document's language from its file name or first line. */
@@ -32,8 +34,8 @@ const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document 
  */
 unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Document *document, int line);
 /* True if a color from syntax_highlighter_colors_of_line has a background of its own, not the theme's. */
-int syntax_highlighter_has_background(const SyntaxHighlighter *self, unsigned char attribute);
+bool syntax_highlighter_has_background(const SyntaxHighlighter *self, unsigned char attribute);
 /* True if the line starts inside a block comment, multi-line string or the like. */
-int syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line);
+bool syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Document *document, int line);
 
 #endif

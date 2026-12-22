@@ -1,6 +1,8 @@
 #ifndef BLITE_REGEX_PARSER_H
 #define BLITE_REGEX_PARSER_H
 
+#include <stdbool.h>
+
 #include "foundation/string_list.h"
 #include "regex_node.h"
 
@@ -20,6 +22,6 @@ typedef struct RegexParseResult
 } RegexParseResult;
 
 /* Parses a pattern given as code points. */
-void regex_parse(const int *pattern, int length, int ignore_case, RegexParseResult *result);
+void regex_parse(const int *pattern, int length, bool ignore_case, RegexParseResult *result);
 
 #endif

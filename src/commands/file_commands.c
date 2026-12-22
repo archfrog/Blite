@@ -57,8 +57,8 @@ typedef enum FileQuestion
 /* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
 static char *ask_file_name(FileCommands *self, const char *label, const char *default_name, FileQuestion question)
 {
-    static const Completer files_to_read = { NULL, file_name_complete, 1, 1 };
-    static const Completer files_to_write = { NULL, file_name_complete, 0, 1 };
+    static const Completer files_to_read = { NULL, file_name_complete, true, true };
+    static const Completer files_to_write = { NULL, file_name_complete, false, true };
     const Completer *completer = question == FILE_TO_READ ? &files_to_read : &files_to_write;
     char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", completer);
     if (answer == NULL)
@@ -301,7 +301,7 @@ void files_offer_recovery(FileCommands *self, Document *document)
     PointerList found;
     ptrlist_init(&found);
     recovery_store_find(editor->recovery, document_disk_path(document), &found);
-    int asking = 1;
+    bool asking = true;
     for (int i = 0; i < found.length; i++)
     {
         RecoveredText *recovered = found.data[i];
@@ -313,7 +313,7 @@ void files_offer_recovery(FileCommands *self, Document *document)
             {
                 restore_into(self, document, recovered);
                 show_restored(editor, recovered);
-                asking = 0; /* older ones are kept: they can be restored after this one is deleted */
+                asking = false; /* older ones are kept: they can be restored after this one is deleted */
             }
             else if (answer == 'd')
             {
@@ -321,7 +321,7 @@ void files_offer_recovery(FileCommands *self, Document *document)
             }
             else
             {
-                asking = 0;
+                asking = false;
             }
         }
         recovered_text_free(recovered);
@@ -330,7 +330,7 @@ void files_offer_recovery(FileCommands *self, Document *document)
 }
 
 /* An unchanged buffer without a file, which restored text can go into instead of a new buffer. */
-static int is_unused(const Document *document)
+static bool is_unused(const Document *document)
 {
     return document_file_name(document)[0] == '\0' && !document_is_modified(document) && document_line_count(document) == 1 &&
            document_line(document, 0)->length == 0;
@@ -343,7 +343,7 @@ static void offer_unnamed_recovery(FileCommands *self)
     PointerList found;
     ptrlist_init(&found);
     recovery_store_find(editor->recovery, "", &found);
-    int asking = 1;
+    bool asking = true;
     for (int i = 0; i < found.length; i++)
     {
         RecoveredText *recovered = found.data[i];
@@ -364,7 +364,7 @@ static void offer_unnamed_recovery(FileCommands *self)
             }
             else
             {
-                asking = 0;
+                asking = false;
             }
         }
         recovered_text_free(recovered);
@@ -415,20 +415,20 @@ static void strip_before_saving(Editor *editor, Document *document)
     }
 }
 
-int files_save(FileCommands *self, Document *document)
+bool files_save(FileCommands *self, Document *document)
 {
     Editor *editor = self->editor;
     if (document_is_read_only(document))
     {
         status_bar_show_error(&editor->status, "Buffer is read-only.");
-        return 0;
+        return false;
     }
     if (document_file_name(document)[0] == '\0')
     {
         char *name = ask_file_name(self, "Write as: ", "", FILE_TO_WRITE);
         if (name == NULL)
         {
-            return 0;
+            return false;
         }
         char *expanded = file_names_expand_home(name);
         document_rename(document, expanded);
@@ -441,7 +441,7 @@ int files_save(FileCommands *self, Document *document)
         ReloadResult reloaded = file_reloader_check_before_saving(editor->reloader, document);
         if (reloaded == RELOAD_DONE || reloaded == RELOAD_CANCELED)
         {
-            return 0;
+            return false;
         }
     }
     strip_before_saving(editor, document);
@@ -450,10 +450,10 @@ int files_save(FileCommands *self, Document *document)
     {
         show_write_failed(editor, error);
         free(error);
-        return 0;
+        return false;
     }
     recovery_store_forget(editor->recovery, document);
-    return 1;
+    return true;
 }
 
 static void write_marked_block(FileCommands *self)
@@ -479,7 +479,7 @@ static void write_marked_block(FileCommands *self)
     linelist_free(&block.lines);
     char *expanded = file_names_expand_home(name);
     free(name);
-    int failed = fs_write_all(expanded, data.data != NULL ? data.data : "", data.length) != 0;
+    bool failed = fs_write_all(expanded, data.data != NULL ? data.data : "", data.length) != 0;
     free(expanded);
     sb_free(&data);
     if (failed)
@@ -538,13 +538,13 @@ void files_change_output_file(void *context)
     document_rename(document, name);
     free(name);
     document_mark_modified(document);
-    document_set_backup_done(document, 1);
+    document_set_backup_done(document, true);
     syntax_highlighter_attach(editor->highlighter, document);
     status_bar_show(&editor->status, "Output file changed.");
 }
 
-/* The text of a file (or open buffer) with '\n' line ends; returns 0 if it cannot be read. */
-static int read_text(FileCommands *self, const char *name, IntList *text)
+/* The text of a file (or open buffer) with '\n' line ends; returns false if it cannot be read. */
+static bool read_text(FileCommands *self, const char *name, IntList *text)
 {
     Editor *editor = self->editor;
     Document *source = document_list_find(editor->documents, name);
@@ -553,7 +553,7 @@ static int read_text(FileCommands *self, const char *name, IntList *text)
         if (source == command_document(editor))
         {
             status_bar_show_error(&editor->status, "Can't read a file into itself.");
-            return 0;
+            return false;
         }
         for (int i = 0; i < document_line_count(source); i++)
         {
@@ -561,7 +561,7 @@ static int read_text(FileCommands *self, const char *name, IntList *text)
             intlist_add_range(text, line->data, line->length);
             intlist_add(text, '\n');
         }
-        return 1;
+        return true;
     }
     size_t length;
     char *data = fs_directory_exists(name) ? NULL : fs_read_all(name, &length);
@@ -572,7 +572,7 @@ static int read_text(FileCommands *self, const char *name, IntList *text)
         sb_append_format(&message, "Unable to read %s.", name);
         status_bar_show_error(&editor->status, sb_text(&message));
         sb_free(&message);
-        return 0;
+        return false;
     }
     DecodedText decoded = file_codec_decode(data, length);
     LineEnding line_ending = line_ending_detect(data, length);
@@ -583,11 +583,11 @@ static int read_text(FileCommands *self, const char *name, IntList *text)
         {
             continue;
         }
-        int is_cr_ending = line_ending == LINE_ENDING_CR && decoded.code_points[i] == '\r';
+        bool is_cr_ending = line_ending == LINE_ENDING_CR && decoded.code_points[i] == '\r';
         intlist_add(text, is_cr_ending ? '\n' : decoded.code_points[i]);
     }
     free(decoded.code_points);
-    return 1;
+    return true;
 }
 
 void files_read_file(void *context)
@@ -618,30 +618,30 @@ void files_read_file(void *context)
     free(name);
 }
 
-static int confirm_delete(FileCommands *self, Document *document)
+static bool confirm_delete(FileCommands *self, Document *document)
 {
     if (!document_is_modified(document))
     {
-        return 1;
+        return true;
     }
     int answer = prompter_ask_letter(self->editor->prompter, "This buffer has not been saved.  Delete [ynw]? ", "ynw");
     if (answer == 'y')
     {
-        return 1;
+        return true;
     }
     if (answer == 'w')
     {
         return files_save(self, document);
     }
-    return 0;
+    return false;
 }
 
 /* True if the only buffer is an unchanged one without a file: what deleting the last buffer leaves. */
-static int has_only_an_empty_buffer(const Editor *editor)
+static bool has_only_an_empty_buffer(const Editor *editor)
 {
     if (document_list_count(editor->documents) > 1)
     {
-        return 0;
+        return false;
     }
     const Document *only = document_list_get(editor->documents, 0);
     return document_file_name(only)[0] == '\0' && !document_is_modified(only);
@@ -755,7 +755,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     if (input->key == KEY_ENTER || strcmp(name, "e") == 0 || strcmp(name, "E") == 0 || strcmp(name, "M-e") == 0)
     {
         editor_window_show(command_window(editor), document);
-        return popup_response(1, selection);
+        return popup_response(true, selection);
     }
     if (strcmp(name, "d") == 0 || strcmp(name, "D") == 0 || strcmp(name, "C--") == 0 || input->key == KEY_DELETE)
     {
@@ -764,7 +764,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
         {
             remove_document(self, document, next);
         }
-        return popup_response(0, selection);
+        return popup_response(false, selection);
     }
     if (strcmp(name, "w") == 0 || strcmp(name, "W") == 0 || strcmp(name, "M-w") == 0)
     {
@@ -773,7 +773,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
             status_bar_show(&editor->status, "Write successful.");
         }
     }
-    return popup_response(0, selection);
+    return popup_response(false, selection);
 }
 
 void files_buffer_list(void *context)
@@ -784,12 +784,12 @@ void files_buffer_list(void *context)
                     handle_buffer_list_key, self, NULL);
 }
 
-int files_save_all(FileCommands *self)
+bool files_save_all(FileCommands *self)
 {
     PointerList modified;
     ptrlist_init(&modified);
     document_list_modified(self->editor->documents, &modified);
-    int ok = 1;
+    bool ok = true;
     for (int i = 0; i < modified.length && ok; i++)
     {
         ok = files_save(self, modified.data[i]);

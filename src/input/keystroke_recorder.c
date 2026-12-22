@@ -35,8 +35,8 @@ void keystroke_recorder_init(KeystrokeRecorder *self)
 {
     event_list_init(&self->recording);
     event_list_init(&self->macro);
-    self->is_recording = 0;
-    self->is_paused = 0;
+    self->is_recording = false;
+    self->is_paused = false;
 }
 
 void keystroke_recorder_free(KeystrokeRecorder *self)
@@ -47,15 +47,15 @@ void keystroke_recorder_free(KeystrokeRecorder *self)
 
 void keystroke_recorder_start(KeystrokeRecorder *self)
 {
-    self->is_recording = 1;
-    self->is_paused = 0;
+    self->is_recording = true;
+    self->is_paused = false;
     event_list_free(&self->recording);
 }
 
 void keystroke_recorder_stop(KeystrokeRecorder *self)
 {
-    self->is_recording = 0;
-    self->is_paused = 0;
+    self->is_recording = false;
+    self->is_paused = false;
     event_list_free(&self->macro);
     self->macro = self->recording;
     event_list_init(&self->recording);
@@ -83,7 +83,7 @@ void keystroke_recorder_drop_last(KeystrokeRecorder *self)
     }
 }
 
-int keystroke_recorder_has_macro(const KeystrokeRecorder *self)
+bool keystroke_recorder_has_macro(const KeystrokeRecorder *self)
 {
     return self->macro.length > 0;
 }

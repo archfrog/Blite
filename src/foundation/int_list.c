@@ -90,7 +90,7 @@ void intlist_set_length(IntList *self, int length)
     self->length = length;
 }
 
-int intlist_equals(const IntList *self, const IntList *other)
+bool intlist_equals(const IntList *self, const IntList *other)
 {
     return self->length == other->length &&
            (self->length == 0 || memcmp(self->data, other->data, sizeof(int) * (size_t)self->length) == 0);
