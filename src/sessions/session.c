@@ -169,27 +169,51 @@ static bool read_access(const KeyValueSection *section, DocumentAccess *access)
 }
 
 /*
- * A [buffer] section: the file, its cursor and scroll position, and whether it is read-only. Returns false (and adds nothing) if
- * it is damaged.
+ * Reads the optional "wrap" key: "ruler" (the margin follows the ruler) or the last column, from 1 to MAX_COLUMN; without it,
+ * typing doesn't wrap. Returns false if the value is invalid.
+ */
+static bool read_wrap(const KeyValueSection *section, SessionEntry *entry)
+{
+    entry->wraps = false;
+    entry->wrap_margin = 0;
+    const char *value = key_value_section_get(section, "wrap");
+    if (value == NULL)
+    {
+        return true;
+    }
+    if (strcmp(value, "ruler") == 0)
+    {
+        entry->wraps = true;
+        return true;
+    }
+    if (key_value_section_get_int(section, "wrap", 1, MAX_COLUMN, &entry->wrap_margin) != KEY_VALUE_VALID)
+    {
+        return false;
+    }
+    entry->wraps = true;
+    return true;
+}
+
+/*
+ * A [buffer] section: the file, its cursor and scroll position, whether it is read-only and whether typing wraps its lines.
+ * Returns false (and adds nothing) if it is damaged.
  */
 static bool read_buffer(Session *self, const KeyValueSection *section)
 {
-    int line;
-    int column;
-    int top_line;
-    DocumentAccess access;
-    if (!read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column) ||
-        !read_position(section, "top", MAX_LINE, &top_line) || !read_access(section, &access))
+    SessionEntry entry;
+    if (!read_position(section, "line", MAX_LINE, &entry.line) || !read_position(section, "column", MAX_COLUMN, &entry.column) ||
+        !read_position(section, "top", MAX_LINE, &entry.top_line) || !read_access(section, &entry.access) ||
+        !read_wrap(section, &entry))
     {
         return false;
     }
-    char *path = read_path(self, section, "path");
-    if (path == NULL)
+    entry.full_path = read_path(self, section, "path");
+    if (entry.full_path == NULL)
     {
         return false;
     }
-    session_entry_list_add(&self->buffers, path, line, column, top_line, access);
-    free(path);
+    session_entry_list_add(&self->buffers, &entry);
+    free(entry.full_path);
     return true;
 }
 
@@ -487,8 +511,9 @@ void session_update(Session *self, const PointerList *documents, const Document 
         }
         const char *path = document_full_path(document);
         CursorPosition cursor = document_saved_cursor(document);
-        int top = document_saved_top_line(document);
-        session_entry_list_add(&self->buffers, path, cursor.line, cursor.column, top, document_access(document));
+        SessionEntry entry = { (char *)path, cursor.line, cursor.column, document_saved_top_line(document),
+                               document_access(document), document_wraps(document), document_wrap_margin(document) };
+        session_entry_list_add(&self->buffers, &entry);
         if (document == current || (current_path[0] == '\0' && file_names_same_path(path, self->current_path)))
         {
             current_path = path;
@@ -540,6 +565,14 @@ static void write_buffer(const Session *self, KeyValueWriter *writer, const Sess
     if (entry->access != DOCUMENT_READ_WRITE)
     {
         key_value_writer_word(writer, "read-only", entry->access == DOCUMENT_READ_ONLY_DISK ? "disk" : "true");
+    }
+    if (entry->wraps && entry->wrap_margin > 0)
+    {
+        key_value_writer_int(writer, "wrap", entry->wrap_margin);
+    }
+    else if (entry->wraps)
+    {
+        key_value_writer_word(writer, "wrap", "ruler");
     }
 }
 

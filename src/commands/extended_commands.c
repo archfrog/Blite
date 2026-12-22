@@ -474,11 +474,53 @@ static void reform_paragraphs(Editor *editor, const char *argument)
             return;
         }
     }
-    else if (editor->settings->ruler_column > 1)
+    else
     {
-        margin = editor->settings->ruler_column - 1;
+        margin = paragraphs_margin(editor);
     }
     paragraphs_reform(editor, margin);
+}
+
+/* F10 wrap [on|off|N]: nothing toggles it, N turns it on at column N, on and nothing follow the ruler. */
+static void set_wrap(Editor *editor, const char *argument)
+{
+    Document *document = command_document(editor);
+    int margin = 0;
+    if (argument[0] != '\0' && !is_on_word(argument) && !is_off_word(argument))
+    {
+        if (!parse_int(argument, &margin) || margin < 1 || margin > EDITOR_SETTINGS_MAX_RULER_COLUMN)
+        {
+            StringBuilder message;
+            sb_init(&message);
+            sb_append_format(&message, "Use wrap on, wrap off, or wrap N (the last column, from 1 to %d).",
+                             EDITOR_SETTINGS_MAX_RULER_COLUMN);
+            status_bar_show_error(&editor->status, sb_text(&message));
+            sb_free(&message);
+            return;
+        }
+    }
+    bool wraps = margin > 0 || on_off(argument, document_wraps(document));
+    document_set_wrap(document, wraps, margin);
+    StringBuilder message;
+    sb_init(&message);
+    if (!wraps)
+    {
+        sb_append(&message, "Typing doesn't wrap the lines.");
+    }
+    else if (margin > 0)
+    {
+        sb_append_format(&message, "Typing wraps the lines at column %d.", margin);
+    }
+    else if (editor->settings->ruler_column > 1)
+    {
+        sb_append(&message, "Typing wraps the lines before the ruler.");
+    }
+    else
+    {
+        sb_append_format(&message, "Typing wraps the lines at column %d (there is no ruler).", paragraphs_margin(editor));
+    }
+    status_bar_show(&editor->status, sb_text(&message));
+    sb_free(&message);
 }
 
 static void set_use_tabs(Editor *editor, const char *argument)
@@ -598,6 +640,10 @@ typedef struct CommandValue
 
 static const CommandValue on_off_values[] = { { "on", "" }, { "off", "" }, { NULL, NULL } };
 static const CommandValue ruler_values[] = { { "off", "no ruler; or type a column number" }, { NULL, NULL } };
+static const CommandValue wrap_values[] =
+{
+    { "on", "before the ruler, or at column 70" }, { "off", "no wrapping; or type a column number" }, { NULL, NULL },
+};
 static const CommandValue color_values[] = { { "16", "" }, { "256", "" }, { NULL, NULL } };
 static const CommandValue sort_values[] = { { "nocase", "ignore case" }, { "reverse", "sort backwards" }, { NULL, NULL } };
 static const CommandValue line_ending_values[] =
@@ -677,6 +723,7 @@ static const ExtendedCommand commands[] =
     { "tolower", "Change the marked block or the line to lowercase", change_to_lower_case, NULL, NULL },
     { "toupper", "Change the marked block or the line to uppercase", change_to_upper_case, NULL, NULL },
     { "use_tab_char", "Insert tab characters, not spaces", set_use_tabs, on_off_values, NULL },
+    { "wrap", "Wrap the lines while typing, as reform", set_wrap, wrap_values, NULL },
     { "write_buffer", "Save the buffer, or write the marked block", write_buffer, NULL, NULL },
     { "block_search", NULL, explain_block_search, NULL, NULL },
     { "indent", NULL, set_auto_indent, on_off_values, NULL },

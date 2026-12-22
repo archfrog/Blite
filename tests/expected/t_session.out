@@ -171,3 +171,6 @@ leftover files: []
 16 [] '' file unchanged: True
 16 ['--restore'] '/tmp/t_session/inner/in.txt' file unchanged: False
 16 -n ''
+17 [('ruler.txt', 'ruler'), ('column.txt', '30'), ('off.txt', '')]
+17 widths: [40, 30, 105]
+17 bad values: ['column.txt']

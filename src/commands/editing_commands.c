@@ -7,10 +7,12 @@
 #include "characters/character_class.h"
 #include "characters/display_width.h"
 #include "command_group.h"
+#include "editing/line_start.h"
 #include "editing/word_stops.h"
 #include "foundation/memory.h"
 #include "foundation/rune.h"
 #include "indentation.h"
+#include "paragraph_commands.h"
 #include "rendering/editor_renderer.h"
 
 #define NO_ASCII_EQUIVALENT (-1)
@@ -90,6 +92,10 @@ void editing_self_insert(EditingCommands *self, rune character)
     }
     document_insert_at(document, line, index, &character, 1);
     window->cursor_column = document_column_of(document, line, index + 1);
+    if (!line_start_is_blank(character))
+    {
+        paragraphs_wrap(editor); /* Only for a word: a blank past the margin waits for the next one. */
+    }
 }
 
 void editing_insert_text(EditingCommands *self, const rune *text, int length)

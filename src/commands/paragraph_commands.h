@@ -12,4 +12,13 @@
  */
 void paragraphs_reform(Editor *editor, int margin);
 
+/* The margin when none is given: the column before the ruler, or PARAGRAPHS_DEFAULT_MARGIN without a ruler. */
+int paragraphs_margin(const Editor *editor);
+
+/*
+ * F10 wrap: after a character is typed, reformats the paragraph with the cursor as paragraphs_reform does, if wrapping is on in
+ * the buffer and the cursor's line is wider than the margin. The cursor stays after the typed character; nothing is shown.
+ */
+void paragraphs_wrap(Editor *editor);
+
 #endif

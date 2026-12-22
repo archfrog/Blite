@@ -317,6 +317,30 @@ static void show_result(StatusBar *status, int paragraphs, int margin)
     sb_free(&message);
 }
 
+/* Replaces the paragraphs of the list with their new lines, keeping the mark and the cursor; returns how many changed. */
+static int replace_paragraphs(EditorWindow *window, const ReformedList *list)
+{
+    Document *document = window->document;
+    KeptView view = keep_view(window, list);
+    int old_line_count = document_line_count(document);
+    int changed = 0;
+    for (int i = list->length - 1; i >= 0; i--)
+    {
+        changed += replace_lines(document, &list->data[i]); /* From the last one, so that the line numbers stay right. */
+    }
+    if (changed > 0)
+    {
+        restore_view(window, list, &view, document_line_count(document) - old_line_count);
+    }
+    return changed;
+}
+
+int paragraphs_margin(const Editor *editor)
+{
+    int ruler = editor->settings->ruler_column;
+    return ruler > 1 ? ruler - 1 : PARAGRAPHS_DEFAULT_MARGIN;
+}
+
 void paragraphs_reform(Editor *editor, int margin)
 {
     if (!command_can_change(editor))
@@ -340,17 +364,32 @@ void paragraphs_reform(Editor *editor, int margin)
         status_bar_show(&editor->status, "There is no paragraph here to reformat.");
         return;
     }
-    KeptView view = keep_view(window, &list);
-    int old_line_count = document_line_count(document);
-    int changed = 0;
-    for (int i = list.length - 1; i >= 0; i--)
+    show_result(&editor->status, replace_paragraphs(window, &list), margin);
+    reformed_list_free(&list);
+}
+
+void paragraphs_wrap(Editor *editor)
+{
+    EditorWindow *window = command_window(editor);
+    Document *document = window->document;
+    if (!document_wraps(document) || document_is_read_only(document) || editor_window_is_below_end(window))
     {
-        changed += replace_lines(document, &list.data[i]); /* from the last one, so that the line numbers stay right */
+        return;
     }
-    if (changed > 0)
+    int margin = document_wrap_margin(document) > 0 ? document_wrap_margin(document) : paragraphs_margin(editor);
+    int line = window->cursor_line;
+    const RuneList *text = document_line(document, line);
+    int end = text->length;
+    while (end > 0 && line_start_is_blank(text->data[end - 1]))
     {
-        restore_view(window, &list, &view, document_line_count(document) - old_line_count);
+        end--;
     }
-    show_result(&editor->status, changed, margin);
+    if (document_column_of(document, line, end) <= margin)
+    {
+        return;
+    }
+    ReformedList list = { NULL, 0, 0 };
+    read_paragraphs(document, 0, 0, line, margin, &list);
+    replace_paragraphs(window, &list);
     reformed_list_free(&list);
 }

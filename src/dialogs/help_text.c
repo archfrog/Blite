@@ -99,6 +99,8 @@ const char *const help_text[] =
     "                       by the marked columns of a column block)\n"
     "                       reform [N]  (breaks the lines of the marked paragraphs, or\n"
     "                       the current one, at the ruler, column N, or column 70)\n"
+    "                       wrap [on|off|N]  (typing reformats as reform does, in\n"
+    "                       this buffer, at the ruler or column 70, or column N)\n"
     "  Up / Down            At a question: earlier answers to that kind of question\n"
     "  Alt+H                This help      Alt+V  Version\n"
     "\n",

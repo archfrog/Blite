@@ -291,9 +291,11 @@ The session is one section per item:
     column = 5
     top = 101
     read-only = true
+    wrap = ruler
 
 `read-only` is there only for a read-only buffer: `true` when you made it so (`--readonly` or F10 `read_only on`), `disk` when the
-file itself could not be written. A `disk` buffer can be changed again once its file can.
+file itself could not be written. A `disk` buffer can be changed again once its file can. `wrap` is there only when typing wraps
+the buffer's lines (F10 `wrap`): `ruler` when they end before the ruler, or the column they end at.
 
 Paths are always quoted (`\"`, `\\`, `\t`, `\n`, `\r` and `\xHH` escape what needs it), so any file name works, and lines and
 columns count from 1 as on the status line.  A damaged section is skipped on its own, and a damaged window layout gives one window.
@@ -499,7 +501,7 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   translating share them), replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list. It lasts
   while Blite runs.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `auto_reload`,
-  `backups`, `toupper`, `tolower`, `sort`, `reform`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`,
+  `backups`, `toupper`, `tolower`, `sort`, `reform`, `wrap`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`,
   `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and
   `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
@@ -514,6 +516,11 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone. Blite does not know what is code
   in a program: if you mark it, its lines are joined too (Alt+U takes it back). Text without spaces between the words, such as
   Chinese, is not broken.
+* **Wrapping while typing.** **F10** `wrap` toggles it for the current buffer: when a word you type makes the line too wide, the
+  paragraph is reformatted as `reform` does it, and you go on typing on the next line. The lines end before the ruler, also when
+  you move the ruler later, or at column 70 without one; `wrap 60` makes them end at column 60, and `wrap on` and `wrap off` say
+  what you want. Each buffer has its own, kept in the session. As with `reform`, Blite does not know what is code: in a program,
+  a line of code that you make too wide is broken too, so wrapping is meant for text, comments and Markdown.
 
 ## Syntax coloring
 

@@ -61,6 +61,12 @@ int document_tab_width(const Document *self);
 void document_set_tab_width(Document *self, int tab_width);
 bool document_use_tabs(const Document *self);
 void document_set_use_tabs(Document *self, bool use_tabs);
+/* F10 wrap: whether typing breaks the lines of the paragraph at the margin, off for a new document. */
+bool document_wraps(const Document *self);
+/* The last column of wrapped lines, or 0 to follow the ruler (see paragraphs_margin). */
+int document_wrap_margin(const Document *self);
+/* Turns wrapping on or off; `margin` is a column, or 0 to follow the ruler. */
+void document_set_wrap(Document *self, bool wraps, int margin);
 bool document_is_modified(const Document *self);
 void document_mark_modified(Document *self);
 /* Increases with every change. */

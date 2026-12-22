@@ -120,4 +120,29 @@ for name in 'r.txt', 'r.md', 'r.c':
     text = '\n'.join(parts) + '\n'; start(text, alt('l'), 'cpgdn', name=name); f10('reform 24'); again = f10('reform 24'); result = saved()
     signs = str.maketrans('', '', ' \n>/#'); assert text.translate(signs) == result.translate(signs), name
     print('random', name, again)
+# F10 wrap: a word typed past the margin reformats the paragraph as reform does, and typing goes on after it.
+def wrapped(text, command, typed, *keys, name='r.txt', args=[]):
+    start(text, name=name, args=args); message = f10(command); e.send(*keys); e.type(typed)
+    print('wrap', repr(command), message, place(), [e.line(i).rstrip() for i in range(1, 7) if e.line(i).strip()]); return e
+wrapped('', 'wrap 20', 'The quick brown fox jumps over the lazy dog and runs away into the woods.')
+e.send(alt('u')); print('undo', [e.line(i).rstrip() for i in range(1, 6)]); e.close()
+wrapped('one two three four five six\nseven eight\n', 'wrap 20', 'INSERTED ', 'home', *['right'] * 4).close()
+wrapped('// a comment\nint x;\n', 'wrap', ' that goes on and on past the ruler here', 'end', name='r.c',
+        args=['--ruler', '31']).close()
+wrapped('* item\n', 'wrap 20', ' with many words that will wrap twice at least', 'end', name='r.md').close()
+wrapped('', 'wrap 10', 'Spaces      past the margin wait for a word').close()
+wrapped('', 'wrap 10', 'unbreakable_words_stay_whole then more').close()
+e = wrapped('', 'wrap 20', 'aaa bbb ccc ddd eee', args=['--ruler', '11']); f10('ruler 16'); e.type(' fff')
+print('fixed margin', e.line(1), '|', e.line(2)); e.close()
+e = wrapped('', 'wrap', 'aaa bbb ccc ddd eee', args=['--ruler', '11']); f10('ruler 16'); e.type(' fff')
+print('follows the ruler', e.line(1), '|', e.line(2)); e.close()
+start('a\n'); print([f10(c) for c in ('wrap', 'wrap', 'wrap on', 'wrap off', 'wrap 0', 'wrap 10000', 'wrap x')]); e.close()
+# Only the buffer it was given for; a read-only buffer, pasting and Ctrl+R repeat.
+start('b\n', name='other.txt'); e.close()
+start('a\n'); f10('wrap 10'); e.send(alt('e')); e.type('other.txt'); e.send('enter', 'end'); e.type(' one two three four')
+print('other buffer', e.line(1).rstrip()); e.close()
+start('a\n', args=['--readonly']); print(f10('wrap 10'), end=' | '); e.send('end'); e.type(' one two')
+print(e.status().split('   ')[0].strip()); e.close()
+start('a\n'); f10('wrap 10'); e.send('end', ctrl('r')); e.type('30'); e.type('x')
+print('repeat', [e.line(i).rstrip() for i in range(1, 4)]); e.close()
 print('ok reform')

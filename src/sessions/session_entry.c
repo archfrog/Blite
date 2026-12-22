@@ -27,19 +27,15 @@ void session_entry_list_free(SessionEntryList *self)
     session_entry_list_init(self);
 }
 
-void session_entry_list_add(SessionEntryList *self, const char *full_path, int line, int column, int top_line,
-                            DocumentAccess access)
+void session_entry_list_add(SessionEntryList *self, const SessionEntry *entry)
 {
     if (self->length >= self->capacity)
     {
         self->capacity = mem_grow(self->capacity, self->length + 1);
         self->data = mem_realloc(self->data, sizeof(SessionEntry) * (size_t)self->capacity);
     }
-    SessionEntry *entry = &self->data[self->length];
+    SessionEntry *added = &self->data[self->length];
     self->length++;
-    entry->full_path = mem_strdup(full_path);
-    entry->line = line;
-    entry->column = column;
-    entry->top_line = top_line;
-    entry->access = access;
+    *added = *entry;
+    added->full_path = mem_strdup(entry->full_path);
 }

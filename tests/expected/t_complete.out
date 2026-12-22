@@ -43,6 +43,7 @@ theme  Show or change the color theme
 tolower  Change the marked block or the line to lowercase
 toupper  Change the marked block or the line to uppercase
 use_tab_char  Insert tab characters, not spaces
+wrap  Wrap the lines while typing, as reform
 write_buffer  Save the buffer, or write the marked block
 'so' Command: sort
 'SO' Command: sort

@@ -270,3 +270,23 @@ for args in ([], ['--restore']):
     e.send(alt('x')); e.wait_exit(); print('file unchanged:', open(inner_cfg).read() == text)
 open(inner_cfg, 'w').write(text.replace('= no', '= yes'))
 e = Ed(['-n'], cwd=inner, cols=100, rows=12); print('16 -n', repr(e.line(0).strip('═ '))); e.close()
+
+# 17. F10 wrap is kept for each buffer: "ruler", the column, or no field when it is off; a bad value skips the buffer.
+def wrap_fields():
+    return re.findall(r'\[buffer\]\npath = "([^"]*)"(?:\n(?!\[|wrap)[^\n]*)*(?:\nwrap = (\S+))?', open(session).read())
+def typed_width(name):
+    e.send(alt('e')); e.type(name); e.send('enter', 'cpgdn', 'end')
+    e.type(' ' + ' '.join(['word'] * 20)); return max(len(e.line(i).rstrip()) for i in range(1, 8))
+for name in ('ruler.txt', 'column.txt', 'off.txt'):
+    open(d + '/' + name, 'w').write('start\n')
+open(session, 'w').write('[session]\nversion = 2\n')
+e = Ed(['--ruler', '41', 'ruler.txt', 'column.txt', 'off.txt'], cwd=d, cols=130, rows=20)
+for name, command in ('ruler.txt', 'wrap on'), ('column.txt', 'wrap 30'), ('off.txt', 'wrap 30'), ('off.txt', 'wrap'):
+    e.send(alt('e')); e.type(name); e.send('enter', 'f10'); e.type(command); e.send('enter')
+e.send(alt('x')); e.wait_exit(); print('17', wrap_fields())
+e = Ed(['--ruler', '41'], cwd=d, cols=130, rows=20)
+print('17 widths:', [typed_width(name) for name in ('ruler.txt', 'column.txt', 'off.txt')])
+e.send(alt('x')); e.send('n'); e.wait_exit()
+open(session, 'w').write('[session]\nversion = 2\n[buffer]\npath = "ruler.txt"\nwrap = x\n[buffer]\npath = "off.txt"\nwrap = 0\n'
+                         '[buffer]\npath = "column.txt"\nwrap = 25\n')
+e = Ed([], cwd=d, cols=130, rows=20); print('17 bad values:', buffer_list()); e.close()

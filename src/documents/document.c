@@ -30,6 +30,8 @@ struct Document
     bool is_new;
     int tab_width;
     bool use_tabs;
+    bool wraps;       /* F10 wrap: typing breaks the lines of the paragraph at the margin */
+    int wrap_margin;  /* the last column of wrapped lines; 0: the column before the ruler, or 70 without one */
     int version;
     int id;
     bool has_mark;
@@ -237,6 +239,22 @@ bool document_use_tabs(const Document *self)
 void document_set_use_tabs(Document *self, bool use_tabs)
 {
     self->use_tabs = use_tabs;
+}
+
+bool document_wraps(const Document *self)
+{
+    return self->wraps;
+}
+
+int document_wrap_margin(const Document *self)
+{
+    return self->wrap_margin;
+}
+
+void document_set_wrap(Document *self, bool wraps, int margin)
+{
+    self->wraps = wraps;
+    self->wrap_margin = wraps && margin > 0 ? margin : 0;
 }
 
 bool document_is_modified(const Document *self)

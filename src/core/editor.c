@@ -288,6 +288,7 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
             {
                 document_set_access(document, DOCUMENT_READ_ONLY);
             }
+            document_set_wrap(document, entry->wraps, entry->wrap_margin);
         }
         if (document != NULL && (current == NULL || file_names_same_path(entry->full_path, session_current_path(session))))
         {

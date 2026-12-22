@@ -163,4 +163,19 @@ Buffer is read-only.
 random r.txt Nothing to reformat at 24 columns.
 random r.md Nothing to reformat at 24 columns.
 random r.c Nothing to reformat at 24 columns.
+wrap 'wrap 20' Typing wraps the lines at column 20. (4, 16) ['The quick brown fox', 'jumps over the lazy', 'dog and runs away', 'into the woods.']
+undo ['The quick brown fox', 'jumps over the lazy', 'dog and runs away', 'into the', '']
+wrap 'wrap 20' Typing wraps the lines at column 20. (1, 14) ['one INSERTED two', 'three four five six', 'seven eight']
+wrap 'wrap' Typing wraps the lines before the ruler. (2, 26) ['// a comment that goes on and', '// on past the ruler here', 'int x;']
+wrap 'wrap 20' Typing wraps the lines at column 20. (4, 8) ['* item with many', '  words that will', '  wrap twice at', '  least']
+wrap 'wrap 10' Typing wraps the lines at column 10. (5, 5) ['Spaces', 'past the', 'margin', 'wait for a', 'word']
+wrap 'wrap 10' Typing wraps the lines at column 10. (2, 10) ['unbreakable_words_stay_whole', 'then more']
+wrap 'wrap 20' Typing wraps the lines at column 20. (1, 20) ['aaa bbb ccc ddd eee']
+fixed margin aaa bbb ccc ddd eee | fff
+wrap 'wrap' Typing wraps the lines before the ruler. (3, 4) ['aaa bbb', 'ccc ddd', 'eee']
+follows the ruler aaa bbb | ccc ddd
+['Typing wraps the lines at column 70 (there is no ruler).', "Typing doesn't wrap the lines.", 'Typing wraps the lines at column 70 (there is no ruler).', "Typing doesn't wrap the lines.", "Typing doesn't wrap the lines.", 'Use wrap on, wrap off, or wrap N (the last column, from 1 to 9999).', 'Use wrap on, wrap off, or wrap N (the last column, from 1 to 9999).']
+other buffer b one two three four
+Typing wraps the lines at column 10. | Buffer is read-only.
+repeat ['axxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', '', '']
 ok reform
