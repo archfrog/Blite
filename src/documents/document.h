@@ -45,8 +45,11 @@ const char *document_file_name(const Document *self);
 const char *document_full_path(const Document *self);
 /* The path its file is read and written by; also right for "link/..", where the full path is not. */
 const char *document_disk_path(const Document *self);
-/* The file name, or "[No file]". */
+/* The file name; for a buffer without a file its label, or "[No file]" without one. */
 const char *document_display_name(const Document *self);
+/* What a buffer without a file is called ("Output of: make"), shown instead of a path; "" for none. */
+const char *document_label(const Document *self);
+void document_set_label(Document *self, const char *label);
 void document_rename(Document *self, const char *file_name);
 
 LineEnding document_line_ending(const Document *self);
@@ -153,6 +156,11 @@ typedef struct DocumentReload
 
 /* Loads a file (a missing file makes a new document). Returns 0, or -1 with *error set (static text). */
 int document_load(Document *self, const char *file_name, const char **error);
+/*
+ * Fills a new document, one without a file and without changes, with text as a file holds it (UTF-8, else Latin-1, with its own
+ * line endings), as loading does: not undoable, and not modified.
+ */
+void document_set_text(Document *self, const char *data, size_t length);
 /* Looks at the file on disk (reading it only if its time or size differs); a document without a file is always the same. */
 DocumentFileState document_file_state(Document *self);
 /* True the first time it is called for a change of the file, so that the user is told only once. */

@@ -4,6 +4,9 @@
 - F10 `reform`, as in BRIEF, reformats the marked paragraphs or the current one, so that the lines end before the ruler, at the
   column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in
   Markdown alone.
+- F10 `run` runs a command, such as `run make`, with the system's shell in Blite's current folder, and puts what it writes into a
+  new, read-only buffer called "Output of: make". The terminal shows the output meanwhile, as for Alt+Z, and Ctrl+C stops the
+  command.
 - F10 `wrap` (BRIEF's `wp`) wraps the lines while typing, in the current buffer: a word typed past the margin reformats the
   paragraph as `reform` does. The margin follows the ruler, or is 70 without one; `wrap 60` sets it. The session keeps it.
 - A very long answer at a prompt, such as a line of 100,000 characters put into the search prompt with Ins, no longer makes Blite

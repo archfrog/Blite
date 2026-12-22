@@ -5,7 +5,7 @@
 
 #include "core/editor.h"
 
-/* Help (Alt+H), version (Alt+V), shell (Alt+Z), backups (Ctrl+W) and BRIEF keys that are not supported. */
+/* Help (Alt+H), version (Alt+V), shell (Alt+Z), F10 run, backups (Ctrl+W) and BRIEF keys that are not supported. */
 typedef struct GeneralCommands
 {
     Editor *editor;
@@ -18,6 +18,12 @@ void general_commands_register(GeneralCommands *self, Keymap *keymap);
 void general_help(void *context);
 void general_show_version(void *context);
 void general_shell(void *context);
+/*
+ * F10 run: runs `command` with the system's shell in Blite's current folder, with the terminal given to it as for Alt+Z, and
+ * puts what it wrote into a new, read-only buffer without a file, called "Output of: COMMAND". The status line tells how it
+ * ended.
+ */
+void general_run(Editor *editor, const char *command);
 void general_toggle_backups(void *context);
 /* Turns the .bak files of saving on or off, and says so on the status line (Ctrl+W and F10 backups). */
 void general_set_backups(Editor *editor, bool on);

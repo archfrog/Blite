@@ -699,13 +699,20 @@ static int digit_count(int number)
     return digits;
 }
 
+/* The name in the buffer list: the file's name without its folders, or a buffer's label as it is (it can hold a "/"). */
+static const char *list_name_of(const Document *document)
+{
+    const char *name = document_display_name(document);
+    return document_full_path(document)[0] != '\0' ? fs_file_name(name) : name;
+}
+
 /* The widest file name in the list (in screen columns), up to BUFFER_LIST_MAX_NAME_WIDTH. */
 static int buffer_list_name_width(const PointerList *documents)
 {
     int widest = 0;
     for (int i = 0; i < documents->length; i++)
     {
-        int width = display_width_of_text(fs_file_name(document_display_name(documents->data[i])));
+        int width = display_width_of_text(list_name_of(documents->data[i]));
         if (width > widest)
         {
             widest = width;
@@ -728,7 +735,7 @@ static void buffer_list_items(void *context, StringList *items)
     {
         Document *document = ordered.data[i];
         const char *path = document_full_path(document)[0] != '\0' ? document_full_path(document) : "(no file)";
-        const char *name = fs_file_name(document_display_name(document));
+        const char *name = list_name_of(document);
         StringBuilder item;
         sb_init(&item);
         sb_append_format(&item, "%*d) %s %s", number_width, i + 1, document_is_modified(document) ? "*" : " ", name);

@@ -157,7 +157,7 @@ Alt+H help text and README.md with it.
   input instead of waking every minute. Don't bring either back.
 - **Window title:** the file's full path, then `*` if modified: `/home/me/TEST.md*`. Not the syntax: it was there briefly, but can
   confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No
-  path for a buffer without a file.
+  path for a buffer without a file; one can have a label instead (`document_set_label`: F10 `run`'s "Output of: make").
 - **Window borders** on all sides by default, as in BRIEF: neighbors share the border between them, and the current window has a
   double line all around (`window_borders.c`). Alt+F1, `--no-borders` and `borders = no` leave only the title rows and a line
   between side-by-side windows, so the titles are always there. The test harness starts Blite with `--no-borders`, except in

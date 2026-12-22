@@ -11,6 +11,7 @@
 #include "editor_renderer.h"
 #include "foundation/rune.h"
 #include "foundation/string_builder.h"
+#include "foundation/utf8.h"
 #include "highlighting/syntax_highlighter.h"
 
 void window_painter_paint_title_line(Editor *editor, const EditorWindow *window, bool is_current)
@@ -19,9 +20,43 @@ void window_painter_paint_title_line(Editor *editor, const EditorWindow *window,
     screen_fill(editor->screen, window->x, window->y, window->width, line, is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE);
 }
 
+/* The label as wide as `room` at most, with "…" at the end if it had to be cut; malloc'd. */
+static char *shortened_label(const char *label, int room)
+{
+    StringBuilder result;
+    sb_init(&result);
+    if (room < 1)
+    {
+        return sb_take(&result);
+    }
+    bool is_cut = display_width_of_text(label) > room;
+    int width = 0;
+    size_t length = strlen(label);
+    size_t position = 0;
+    while (position < length)
+    {
+        rune character;
+        int used = utf8_decode(label + position, length - position, &character, NULL);
+        int character_width = display_width_of(character);
+        if (is_cut && width + character_width > room - 1)
+        {
+            break;
+        }
+        sb_append_n(&result, label + position, (size_t)used);
+        width += character_width;
+        position += (size_t)used;
+    }
+    if (is_cut)
+    {
+        sb_append(&result, "…");
+    }
+    return sb_take(&result);
+}
+
 /*
  * The full path of the window's file in the middle of the title row, and "*" after it if the buffer is modified. If the window is
- * too narrow, the path is shortened (see file_names_shorten). A buffer without a file shows only the asterisk.
+ * too narrow, the path is shortened (see file_names_shorten). A buffer without a file shows its label, if it has one, and the
+ * asterisk.
  */
 void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_current)
 {
@@ -29,13 +64,13 @@ void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_cu
     Document *document = window->document;
     const char *path = document_full_path(document);
     bool modified = document_is_modified(document);
-    if (path[0] == '\0' && !modified)
+    if (path[0] == '\0' && document_label(document)[0] == '\0' && !modified)
     {
         return;
     }
     /* Room for the path: the window's width less a space on each side, the asterisk and a border character on each side. */
     int room = window->width - 4 - (modified ? 1 : 0);
-    char *shortened = file_names_shorten(path, room);
+    char *shortened = path[0] != '\0' ? file_names_shorten(path, room) : shortened_label(document_label(document), room);
     StringBuilder label;
     sb_init(&label);
     sb_append_format(&label, " %s%s ", shortened, modified ? "*" : "");

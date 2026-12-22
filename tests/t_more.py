@@ -225,3 +225,26 @@ print('shell, no file:', shell_folders([], Z))
 print('shell, folder gone:', shell_folders(['../gone/three.c'], lambda: shutil.rmtree(s + '/gone'), Z))
 os.chmod(s + '/a b/c', 0o600)
 print('shell, no access:', shell_folders(['../a b/c/two.c'], Z)); os.chmod(s + '/a b/c', 0o755)
+
+# F10 run: the command runs with /bin/sh in Blite's current folder, and what it writes (standard error too) goes into a new,
+# read-only buffer without a file, called "Output of: COMMAND"; the status line tells how it ended. No output, no buffer. Ctrl+C
+# stops the command and not Blite; output that is not UTF-8 is Latin-1, as in a file; an open file the command changes is read
+# again.
+r = d + '/run'; shutil.rmtree(r, ignore_errors=True); os.makedirs(r + '/sub')
+open(r + '/sub/a.txt', 'w').write('text\n')
+e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16)
+def message(): return re.split(r'\s{2,}(?:UTF-8|Latin-1)\b', e.status())[0].strip()
+def run(command):
+    e.send('f10'); e.type('run' + (' ' + command if command else '')); e.send('enter')
+    return message(), [e.line(i).rstrip() for i in range(1, 4)]
+print('run:', run('printf "one\\ntwo æøå\\n"; echo err >&2; exit 3'))
+e.type('x'); print('run, read-only:', repr(e.line(0).strip('═ ')), message(), ' RO ' in e.status())
+print('run:', run('true'))
+print('run:', run(''))
+print('run:', run('pwd'))
+e.send('f10'); e.type('run echo start; sleep 30; echo never'); e.send('enter'); e.pump(0.5); e.send('\x03')
+e.wait_status('stopped'); print('run, Ctrl+C:', message(), e.line(1).rstrip())
+print('run, Latin-1:', run('printf "\\xe6\\xf8\\n"'), 'Latin-1' in e.status())
+e.send(alt('e')); e.type('sub/a.txt'); e.send('enter')
+print('run, reloaded:', run('echo changed > sub/a.txt')[0], e.line(1).rstrip())
+e.send(alt('x')); e.wait_exit(); print('run: exit without questions')

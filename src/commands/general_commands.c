@@ -4,11 +4,14 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "command_group.h"
+#include "core/document_list.h"
 #include "dialogs/help_text.h"
 #include "dialogs/popup_list.h"
 #include "file_reloader.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/command_output.h"
 #include "platform/file_system.h"
 #include "platform/process.h"
 
@@ -129,6 +132,86 @@ void general_shell(void *context)
         status_bar_show_error(&editor->status, sb_text(&message));
         sb_free(&message);
     }
+}
+
+/* How the command ended, and where its output went. */
+static void show_run_result(Editor *editor, const CommandOutput *output)
+{
+    StringBuilder message;
+    sb_init(&message);
+    if (output->end == COMMAND_NOT_STARTED)
+    {
+        sb_append_format(&message, "Run: %s.", output->error);
+    }
+    else if (output->end == COMMAND_STOPPED)
+    {
+        sb_append(&message, "The command was stopped");
+    }
+    else
+    {
+        sb_append_format(&message, "Exit status %d", output->exit_status);
+    }
+    if (output->end != COMMAND_NOT_STARTED)
+    {
+        if (output->text.length == 0)
+        {
+            sb_append(&message, ", and there is no output.");
+        }
+        else if (output->is_cut)
+        {
+            sb_append_format(&message, ": the first %d MB of the output are in a new buffer.",
+                             COMMAND_OUTPUT_MAX_BYTES / (1024 * 1024));
+        }
+        else
+        {
+            sb_append(&message, ": the output is in a new buffer.");
+        }
+    }
+    if (output->end == COMMAND_EXITED && output->exit_status == 0)
+    {
+        status_bar_show(&editor->status, sb_text(&message));
+    }
+    else
+    {
+        status_bar_show_error(&editor->status, sb_text(&message));
+    }
+    sb_free(&message);
+}
+
+void general_run(Editor *editor, const char *command)
+{
+    if (command[0] == '\0')
+    {
+        status_bar_show_error(&editor->status, "Use run COMMAND, such as run make.");
+        return;
+    }
+    Terminal *terminal = editor->terminal;
+    terminal_suspend(terminal);
+    StringBuilder heading;
+    sb_init(&heading);
+    sb_append_format(&heading, "Running %s (Ctrl+C stops it)\n", command);
+    terminal_write_text(terminal, sb_text(&heading));
+    sb_free(&heading);
+    CommandOutput output;
+    command_output_init(&output);
+    command_output_run(&output, command);
+    terminal_resume(terminal);
+    screen_invalidate(editor->screen);
+    file_reloader_check_all(editor->reloader); /* The command may have changed open files. */
+    if (output.end != COMMAND_NOT_STARTED && output.text.length > 0)
+    {
+        Document *document = document_list_create_empty(editor->documents);
+        document_set_text(document, output.text.data, output.text.length);
+        StringBuilder label;
+        sb_init(&label);
+        sb_append_format(&label, "Output of: %s", command);
+        document_set_label(document, sb_text(&label));
+        sb_free(&label);
+        document_set_access(document, DOCUMENT_READ_ONLY); /* F10 read_only off makes it writable. */
+        editor_window_show(command_window(editor), document);
+    }
+    show_run_result(editor, &output);
+    command_output_free(&output);
 }
 
 void general_set_backups(Editor *editor, bool on)

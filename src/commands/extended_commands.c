@@ -593,6 +593,11 @@ static void edit_file(Editor *editor, const char *argument)
     }
 }
 
+static void run_command(Editor *editor, const char *argument)
+{
+    general_run(editor, argument);
+}
+
 static void write_buffer(Editor *editor, const char *argument)
 {
     (void)argument;
@@ -712,6 +717,7 @@ static const ExtendedCommand commands[] =
     { "read_only", "Protect the buffer against changes", set_read_only, on_off_values, NULL },
     { "reform", "Reformat the marked paragraphs or the current one", reform_paragraphs, NULL, NULL },
     { "ruler", "A vertical ruler at a column", set_ruler, ruler_values, NULL },
+    { "run", "Run a command and put its output in a new buffer", run_command, NULL, NULL },
     { "show_tabs", "Show tabs as an arrow and dots", set_show_tabs, on_off_values, NULL },
     { "sort", "Sort the marked lines or the whole buffer", sort_lines, sort_values, NULL },
     { "strip_empty_lines", "Remove empty lines at the end when saving", set_strip_empty_lines, on_off_values, NULL },

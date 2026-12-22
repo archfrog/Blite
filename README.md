@@ -23,7 +23,7 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
 * Insert and overstrike mode, automatic indentation, and tabs or spaces
 * Read-only buffers and backup files
-* A shell in the folder of the current file (Alt+Z)
+* A shell in the folder of the current file (Alt+Z), and running a command into a new buffer (F10 `run`)
 * A small set of commands by name (F10)
 
 These features of BRIEF v3.1 are not supported:
@@ -501,9 +501,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   translating share them), replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list. It lasts
   while Blite runs.
 * **F10** runs a small set of commands: `tabs`, `use_tab_char`, `show_tabs`, `highlight_line`, `autoindent`, `auto_reload`,
-  `backups`, `toupper`, `tolower`, `sort`, `reform`, `wrap`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`, `goto_line`,
-  `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`, `colors` and
-  `ruler`.
+  `backups`, `toupper`, `tolower`, `sort`, `reform`, `wrap`, `run`, `strip_trailing`, `strip_empty_lines`, `swap_anchor`,
+  `goto_line`, `edit_file`, `cd`, `del`, `crlf`, `line_ending`, `read_only`, `write_buffer`, `exit`, plus `syntax`, `theme`,
+  `colors` and `ruler`.
 * **Sorting.** **F10** `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the
   whole lines by the text in the marked columns, so a table can be sorted by any of its columns. `sort nocase` ignores case and
   `sort reverse` sorts backwards; they can be combined. The order is that of the Unicode characters: capital letters come before
@@ -516,6 +516,13 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone. Blite does not know what is code
   in a program: if you mark it, its lines are joined too (Alt+U takes it back). Text without spaces between the words, such as
   Chinese, is not broken.
+* **Running a command.** **F10** `run` followed by a command, such as `run make` or `run diff -r old new`, runs it with the
+  system's shell (`/bin/sh`, or `cmd.exe` on Windows) in Blite's current folder (F10 `cd` shows it). Blite steps aside as for
+  Alt+Z, so you see the output as it comes, and Ctrl+C stops the command, not Blite. Then Blite comes back with what the command
+  wrote, standard error too, in a new buffer without a file, called "Output of: make" in its title and in the buffer list, and the
+  status line gives its exit status. The buffer is read-only, so that a stray key doesn't change the output; F10 `read_only off`
+  makes it writable. A command that writes nothing gives no buffer. Open files that the command changes are read again. On Windows,
+  `cmd.exe` cannot run in a network folder (`\\server\share`): use a drive letter for the share.
 * **Wrapping while typing.** **F10** `wrap` toggles it for the current buffer: when a word you type makes the line too wide, the
   paragraph is reformatted as `reform` does it, and you go on typing on the next line. The lines end before the ruler, also when
   you move the ruler later, or at column 70 without one; `wrap 60` makes them end at column 60, and `wrap on` and `wrap off` say

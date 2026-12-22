@@ -21,6 +21,7 @@ struct Document
     char *file_name;
     char *full_path;
     char *disk_path;            /* for reading and writing the file; see fs_fixed_path */
+    char *label;                /* owned; what a buffer without a file is called, "" for none */
     LineEnding line_ending;
     DocumentAccess access;
     bool is_latin1;
@@ -105,6 +106,7 @@ Document *document_new(DocumentHost *host, int tab_width, bool use_tabs)
     self->line_ending = line_ending_default();
     self->access = DOCUMENT_READ_WRITE;
     self->file_name = mem_strdup("");
+    self->label = mem_strdup("");
     self->full_path = mem_strdup("");
     self->disk_path = mem_strdup("");
     highlight_state_init(&self->highlight);
@@ -125,6 +127,7 @@ void document_free(Document *self)
     free(self->file_name);
     free(self->full_path);
     free(self->disk_path);
+    free(self->label);
     highlight_state_free(&self->highlight);
     free(self);
 }
@@ -165,7 +168,23 @@ const char *document_disk_path(const Document *self)
 
 const char *document_display_name(const Document *self)
 {
-    return self->file_name[0] == '\0' ? "[No file]" : self->file_name;
+    if (self->file_name[0] != '\0')
+    {
+        return self->file_name;
+    }
+    return self->label[0] != '\0' ? self->label : "[No file]";
+}
+
+const char *document_label(const Document *self)
+{
+    return self->label;
+}
+
+void document_set_label(Document *self, const char *label)
+{
+    char *copy = mem_strdup(label);
+    free(self->label);
+    self->label = copy;
 }
 
 void document_rename(Document *self, const char *file_name)
@@ -864,6 +883,25 @@ int document_load(Document *self, const char *file_name, const char **error)
     }
     linelist_free(&text.lines);
     return 0;
+}
+
+void document_set_text(Document *self, const char *data, size_t length)
+{
+    FileText text;
+    decode_file_text(data, length, &text);
+    /* Not take_file_properties: there is no file whose stamp, hash or permissions would count. */
+    self->line_ending = text.line_ending;
+    self->is_latin1 = text.is_latin1;
+    self->has_byte_order_mark = text.has_byte_order_mark;
+    self->missing_final_newline = text.missing_final_newline;
+    self->keeps_empty_line = text.keeps_empty_line;
+    remove_lines(self, 0, self->line_count);
+    insert_empty_lines(self, 0, text.lines.length);
+    for (int i = 0; i < text.lines.length; i++)
+    {
+        runelist_add_range(&self->lines[i], text.lines.data[i].data, text.lines.data[i].length);
+    }
+    linelist_free(&text.lines);
 }
 
 DocumentFileState document_file_state(Document *self)
