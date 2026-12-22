@@ -97,7 +97,7 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3508];
+    char part0[3713];
 } text2 =
 {
     "# Buffers and files\n"
@@ -130,9 +130,18 @@ static const struct
     "## The buffer list\n"
     "<!-- keys: M-b -->\n"
     "\n"
-    "Alt+B lists the buffers, with the current one selected. Enter shows the selected buffer in the window. D deletes the selected\n"
-    "buffer, also one that is shown: the next buffer in the list takes its place, so holding D down deletes one after the other,\n"
-    "stopping to ask about modified ones.\n"
+    "Alt+B lists the buffers, with the current one selected.\n"
+    "\n"
+    "| Key | What it does |\n"
+    "| :-- | :-- |\n"
+    "| Enter, E | Shows the selected buffer in the window |\n"
+    "| D, Del, Ctrl+Minus | Deletes the selected buffer |\n"
+    "| W | Writes the selected buffer to its file |\n"
+    "\n"
+    "Each letter also works with Alt held down, so Alt+D deletes too.\n"
+    "\n"
+    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding D down deletes one after\n"
+    "the other, stopping to ask about modified ones.\n"
     "\n"
     "## Changing buffers\n"
     "<!-- keys: M-n M-- -->\n"

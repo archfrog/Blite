@@ -15,7 +15,7 @@ def title_of(row=0): return e.screen.display[row].strip('═─ ')
 e = Ed(['--no-backups','b1','b2','b3','b4'], cwd=d)
 e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
 e.send('d'); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
-e.send('end', 'd'); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown
+e.send('end', alt('d')); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown; Alt+D as D
 e.send('home'); e.type('dddd'); assert buffers() == ['[No file]'], buffers()  # a held key
 e.send('esc'); assert title_of() == '' and e.line(1) == '', (title_of(), e.line(1))
 e.send('cminus'); assert 'No buffer to delete' in e.status(), e.status()

@@ -765,7 +765,8 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
         editor_window_show(command_window(editor), document);
         return popup_response(true, selection);
     }
-    if (strcmp(name, "d") == 0 || strcmp(name, "D") == 0 || strcmp(name, "C--") == 0 || input->key == KEY_DELETE)
+    if (strcmp(name, "d") == 0 || strcmp(name, "D") == 0 || strcmp(name, "M-d") == 0 || strcmp(name, "C--") == 0 ||
+        input->key == KEY_DELETE)
     {
         /* The selection stays on its row, where the next buffer moves up, so holding the key deletes one after the other. */
         if (!has_only_an_empty_buffer(editor) && confirm_delete(self, document))
