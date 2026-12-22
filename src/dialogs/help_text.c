@@ -14,7 +14,7 @@ const char *const help_text[] =
     "  Ctrl+PgUp / Ctrl+PgDn Top / end of buffer\n"
     "  PgUp / PgDn          Page up / down\n"
     "  Ctrl+Left / Right    Previous / next word\n"
-    "  Alt+Shift+Left / Right  To the matching bracket, or the one around: ( [ {\n"
+    "  Alt+Left / Right     Matching bracket, or the one around: ( [ {\n"
     "  Shift+Home / End     Left / right side of window\n"
     "  Alt+G                Go to line\n"
     "  Ctrl+G               Go to routine: list functions/methods, Enter jumps\n"
@@ -72,7 +72,7 @@ const char *const help_text[] =
     "  Alt+Z                Suspend to a shell, in the folder of the current file\n"
     "\n",
     "WINDOWS\n"
-    "  F1 + arrow           Change window (also Shift+arrow, Alt+arrow)\n"
+    "  F1 + arrow           Change window (also Shift+arrow)\n"
     "  F2 + arrow           Resize window: pick edge, move with arrows, Enter\n"
     "  F3 + arrow           Create window: split current window toward arrow\n"
     "  F4 + arrow           Delete the window on the other side of an edge\n"

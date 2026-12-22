@@ -19,7 +19,7 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Undo and redo, of cursor moves and marks too
 * Reformatting paragraphs to a right margin, also in comments and Markdown
 * Ten bookmarks
-* Go to line, go to routine (Ctrl+G), and go to the matching bracket (Alt+Shift+Left and Alt+Shift+Right)
+* Go to line, go to routine (Ctrl+G), and go to the matching bracket (Alt+Left and Alt+Right)
 * Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
 * Insert and overstrike mode, automatic indentation, and tabs or spaces
 * Read-only buffers and backup files
@@ -461,9 +461,9 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
   list takes its place, so holding D down deletes one after the other, stopping to ask about modified ones. Deleting the last
   buffer leaves an empty one without a file.
 * **Windows.** F3+arrow splits the current window toward the arrow. Any window can be split again, either way, as often as you
-  like. F1+arrow (or Shift+arrow) changes window. F2+arrow picks an edge, the arrows move it and Enter finishes. F4+arrow deletes
-  the window across that edge. Alt+F2 or Ctrl+Z zooms, and Alt+F1 turns the borders around
-  the windows off and on; the titles stay.
+  like. F1+arrow changes window, as in BRIEF; Shift+arrow does it too, which is Blite's own. F2+arrow picks an edge, the arrows
+  move it and Enter finishes. F4+arrow deletes the window across that edge. Alt+F2 or Ctrl+Z zooms, and Alt+F1 turns
+  the borders around the windows off and on; the titles stay.
 * **Blocks.** Alt+M (inclusive), Alt+A (non-inclusive), Alt+L (line) and Alt+C (column) marks; Esc, or the same key again, removes
   the mark. Keypad +, Keypad − and Ins copy, cut and paste, and without a mark they act on the current line. Del deletes the
   block, Alt+W writes it to a file, Tab and Shift+Tab indent and outdent it. In a column block, Space moves its text one column to
@@ -484,8 +484,8 @@ on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files int
 * **Words.** Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`,
   `]++;` or `----`, as BRIEF does in C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace
   delete to the same stops.
-* **Brackets.** On an opening bracket, `(`, `[` or `{`, Alt+Shift+Right goes to the one that closes it, and on a closing bracket
-  Alt+Shift+Left goes back to the one that opens it. Elsewhere they go to the brackets of the pair the cursor is in, such as the
+* **Brackets.** On an opening bracket, `(`, `[` or `{`, Alt+Right goes to the one that closes it, and on a closing bracket
+  Alt+Left goes back to the one that opens it. Elsewhere they go to the brackets of the pair the cursor is in, such as the
   `{` and `}` of a block. Brackets in strings (`"..."`) and character literals (`'('`) don't count, those in comments do, and one
   without a partner is passed over.
 * **The clipboard.** What you copy (Keypad +) or cut (Keypad -) also goes to the system's clipboard, and Ins pastes what was

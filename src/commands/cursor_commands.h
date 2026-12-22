@@ -37,11 +37,11 @@ void cursor_center_line(void *context);
 void cursor_next_word(void *context);
 void cursor_previous_word(void *context);
 /*
- * Alt+Shift+Right: on an opening bracket, to the bracket that closes it; elsewhere to the closing bracket of the pair the cursor
+ * Alt+Right: on an opening bracket, to the bracket that closes it; elsewhere to the closing bracket of the pair the cursor
  * is in (see bracket_matcher.h).
  */
 void cursor_next_bracket(void *context);
-/* Alt+Shift+Left: as cursor_next_bracket, backward to the opening bracket. */
+/* Alt+Left: as cursor_next_bracket, backward to the opening bracket. */
 void cursor_previous_bracket(void *context);
 void cursor_go_to_line(void *context);
 

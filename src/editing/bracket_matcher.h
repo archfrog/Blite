@@ -7,7 +7,7 @@
 #include "foundation/rune_list.h"
 
 /*
- * Finds brackets for Alt+Shift+Left and Alt+Shift+Right: (), [] and {}. A bracket of one kind only pairs with one of the same
+ * Finds brackets for Alt+Left and Alt+Right: (), [] and {}. A bracket of one kind only pairs with one of the same
  * kind, and one without a partner on the way is passed over. Brackets in strings ("...", on one line, with \" inside) and
  * character literals ('(') don't count; those in comments do, as the syntax files don't say which colors comments are.
  */

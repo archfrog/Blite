@@ -43,8 +43,8 @@ void cursor_commands_register(CursorCommands *self, Keymap *keymap)
     keymap_bind(keymap, "M-End", cursor_right_side_of_window, self);
     keymap_bind(keymap, "C-Left", cursor_previous_word, self);
     keymap_bind(keymap, "C-Right", cursor_next_word, self);
-    keymap_bind(keymap, "M-S-Left", cursor_previous_bracket, self);
-    keymap_bind(keymap, "M-S-Right", cursor_next_bracket, self);
+    keymap_bind(keymap, "M-Left", cursor_previous_bracket, self);
+    keymap_bind(keymap, "M-Right", cursor_next_bracket, self);
     keymap_bind(keymap, "C-d", cursor_scroll_buffer_down, self);
     keymap_bind(keymap, "C-e", cursor_scroll_buffer_up, self);
     keymap_bind(keymap, "C-t", cursor_line_to_top, self);

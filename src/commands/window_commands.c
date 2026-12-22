@@ -48,13 +48,9 @@ void window_commands_register(WindowCommands *self, Keymap *keymap)
     keymap_bind(keymap, "M-F2", windows_toggle_zoom, self);
     keymap_bind(keymap, "C-z", windows_toggle_zoom, self);
     keymap_bind(keymap, "S-Up", switch_up, self);
-    keymap_bind(keymap, "M-Up", switch_up, self);
     keymap_bind(keymap, "S-Down", switch_down, self);
-    keymap_bind(keymap, "M-Down", switch_down, self);
     keymap_bind(keymap, "S-Left", switch_left, self);
-    keymap_bind(keymap, "M-Left", switch_left, self);
     keymap_bind(keymap, "S-Right", switch_right, self);
-    keymap_bind(keymap, "M-Right", switch_right, self);
 }
 
 static void unzoom(WindowCommands *self)

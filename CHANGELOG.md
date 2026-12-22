@@ -4,8 +4,9 @@
 - F10 `reform`, as in BRIEF, reformats the marked paragraphs or the current one, so that the lines end before the ruler, at the
   column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in
   Markdown alone.
-- Alt+Shift+Right and Alt+Shift+Left go to the matching bracket, `(`, `[` or `{`, or to the brackets of the pair the cursor is
-  in. Brackets in strings and character literals don't count.
+- Alt+Right and Alt+Left go to the matching bracket, `(`, `[` or `{`, or to the brackets of the pair the cursor is in, as in
+  brief.el. Brackets in strings and character literals don't count. Alt+arrows no longer change windows (F1+arrow and Shift+arrow
+  still do), and Alt+Up and Alt+Down do nothing for now.
 - F10 `run` runs a command, such as `run make`, with the system's shell in Blite's current folder, and puts what it writes into a
   read-only buffer called "(run: make)", the same one each time. The terminal shows the output meanwhile, as for Alt+Z, and
   Ctrl+C stops the command.

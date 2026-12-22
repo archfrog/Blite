@@ -3,7 +3,7 @@
 
 #include "core/editor.h"
 
-/* Windows: change (F1, Shift/Alt+arrow), resize (F2), create (F3), delete (F4), zoom and borders. */
+/* Windows: change (F1, Shift+arrow), resize (F2), create (F3), delete (F4), zoom and borders. */
 typedef struct WindowCommands
 {
     Editor *editor;
