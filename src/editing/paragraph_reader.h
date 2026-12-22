@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-#include "foundation/int_list.h"
+#include "foundation/rune_list.h"
 #include "paragraph.h"
 
 /* The sign that every line of a comment or a quotation starts with. */
@@ -26,10 +26,10 @@ typedef struct ParagraphLine
     int text_column;
     int indentation;     /* the columns between the leader, with one space after it, and the text */
     int marker_length;   /* of a list marker at text_start, or 0 */
-    bool is_tag;          /* starts with a documentation tag */
-    bool is_in_comment;   /* between the signs that start and end a comment of several lines */
+    bool is_tag;         /* starts with a documentation tag */
+    bool is_in_comment;  /* between the signs that start and end a comment of several lines */
     bool ends_comment;
-    bool is_text;         /* can be part of a paragraph; else it is left as it is */
+    bool is_text;        /* can be part of a paragraph; else it is left as it is */
 } ParagraphLine;
 
 /*
@@ -39,7 +39,7 @@ typedef struct ParagraphLine
  */
 typedef struct ParagraphReader
 {
-    const IntList *lines; /* borrowed; must not change while reading */
+    const RuneList *lines; /* borrowed; must not change while reading */
     int line_count;
     int tab_width;
     bool is_markdown;
@@ -49,19 +49,19 @@ typedef struct ParagraphReader
     /* What the lines read so far mean for the next one. */
     bool is_after_empty;
     bool is_in_comment;
-    int fence_character;  /* 0: not in a fenced block of code */
+    rune fence_character; /* 0: not in a fenced block of code */
     int fence_length;
     bool fence_has_leader;
     bool is_in_table;
     bool is_in_html;
     bool is_in_html_comment;
-    bool is_in_code;       /* indented code */
+    bool is_in_code;      /* indented code */
     bool is_in_front_matter;
     int list_column;      /* the indentation of the text of the latest list item, 0 outside lists */
 } ParagraphReader;
 
 /* Reads lines[0..line_count). To reformat only some lines, end with the last of them and give the first as `split_line`. */
-void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line_count, int tab_width, bool is_markdown,
+void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int line_count, int tab_width, bool is_markdown,
                            int split_line);
 /* Fills `paragraph` (initialized by the caller, who frees it) with the next one; returns false if there are no more. */
 bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph);

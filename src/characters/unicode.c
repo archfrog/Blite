@@ -4,7 +4,7 @@
 
 #include "unicode_tables.h"
 
-static bool in_ranges(int code_point, const UnicodeRange *ranges, int count)
+static bool in_ranges(rune code_point, const UnicodeRange *ranges, int count)
 {
     int low = 0;
     int high = count - 1;
@@ -27,7 +27,7 @@ static bool in_ranges(int code_point, const UnicodeRange *ranges, int count)
     return false;
 }
 
-static int mapped(int code_point, const UnicodeMapping *mappings, int count)
+static rune mapped(rune code_point, const UnicodeMapping *mappings, int count)
 {
     int low = 0;
     int high = count - 1;
@@ -50,12 +50,12 @@ static int mapped(int code_point, const UnicodeMapping *mappings, int count)
     return code_point;
 }
 
-bool unicode_is_valid(int code_point)
+bool unicode_is_valid(rune code_point)
 {
     return code_point >= 0 && code_point <= 0x10FFFF && !(code_point >= 0xD800 && code_point <= 0xDFFF);
 }
 
-bool unicode_is_letter(int code_point)
+bool unicode_is_letter(rune code_point)
 {
     if (code_point < 0x80)
     {
@@ -64,7 +64,7 @@ bool unicode_is_letter(int code_point)
     return in_ranges(code_point, unicode_letters, unicode_letters_count);
 }
 
-bool unicode_is_digit(int code_point)
+bool unicode_is_digit(rune code_point)
 {
     if (code_point < 0x80)
     {
@@ -73,17 +73,17 @@ bool unicode_is_digit(int code_point)
     return in_ranges(code_point, unicode_digits, unicode_digits_count);
 }
 
-bool unicode_is_mark(int code_point)
+bool unicode_is_mark(rune code_point)
 {
     return code_point >= 0x300 && in_ranges(code_point, unicode_marks, unicode_marks_count);
 }
 
-bool unicode_is_nonspacing_mark(int code_point)
+bool unicode_is_nonspacing_mark(rune code_point)
 {
     return code_point >= 0x300 && in_ranges(code_point, unicode_nonspacing, unicode_nonspacing_count);
 }
 
-bool unicode_is_connector(int code_point)
+bool unicode_is_connector(rune code_point)
 {
     if (code_point < 0x80)
     {
@@ -92,7 +92,7 @@ bool unicode_is_connector(int code_point)
     return in_ranges(code_point, unicode_connectors, unicode_connectors_count);
 }
 
-bool unicode_is_white_space(int code_point)
+bool unicode_is_white_space(rune code_point)
 {
     if (code_point < 0x80)
     {
@@ -101,7 +101,7 @@ bool unicode_is_white_space(int code_point)
     return in_ranges(code_point, unicode_spaces, unicode_spaces_count);
 }
 
-int unicode_in_category(int code_point, const char *name)
+int unicode_in_category(rune code_point, const char *name)
 {
     if (strcmp(name, "L") == 0)
     {
@@ -150,7 +150,7 @@ int unicode_in_category(int code_point, const char *name)
     return -1;
 }
 
-int unicode_to_lower(int code_point)
+rune unicode_to_lower(rune code_point)
 {
     if (code_point < 0x80)
     {
@@ -163,7 +163,7 @@ int unicode_to_lower(int code_point)
     return mapped(code_point, unicode_lower, unicode_lower_count);
 }
 
-int unicode_to_upper(int code_point)
+rune unicode_to_upper(rune code_point)
 {
     if (code_point < 0x80)
     {

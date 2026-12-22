@@ -5,6 +5,7 @@
 
 #include "csi_sequence.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/clock.h"
@@ -51,7 +52,7 @@ static void emit_key(EscapeSequenceParser *self, KeyCode key, int modifiers)
     self->emit(self->emit_context, input_event_key(key, modifiers));
 }
 
-static void emit_character(EscapeSequenceParser *self, int character, int modifiers)
+static void emit_character(EscapeSequenceParser *self, rune character, int modifiers)
 {
     self->emit(self->emit_context, input_event_character(character, modifiers));
 }
@@ -63,7 +64,7 @@ static void handle_ss3(EscapeSequenceParser *self);
 static void handle_late_ss3(EscapeSequenceParser *self);
 static void dispatch_ss3(EscapeSequenceParser *self, unsigned char byte, int modifiers);
 
-static int read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
+static rune read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
 {
     int continuation = 0;
     if ((lead & 0xE0) == 0xC0)
@@ -90,7 +91,7 @@ static int read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
         }
         buffer[length++] = (char)next;
     }
-    int code_point;
+    rune code_point;
     int used = utf8_decode(buffer, (size_t)length, &code_point, NULL);
     if (used == length && code_point != UTF8_REPLACEMENT)
     {

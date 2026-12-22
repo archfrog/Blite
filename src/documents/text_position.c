@@ -8,7 +8,7 @@ TextPosition text_position(int line, int index)
     return position;
 }
 
-TextPosition text_position_after_insertion(TextPosition start, const int *text, int length)
+TextPosition text_position_after_insertion(TextPosition start, const rune *text, int length)
 {
     int newlines = 0;
     int last_newline = -1;

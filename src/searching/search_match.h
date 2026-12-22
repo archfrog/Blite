@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include "documents/text_position.h"
+#include "foundation/int_list.h"
 #include "foundation/line_list.h"
 
 /* A match in a document: where it is, where the cursor goes (\c), and the text of each regex group. */

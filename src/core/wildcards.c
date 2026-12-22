@@ -5,9 +5,10 @@
 
 #include "file_names.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
-#include "platform/file_system.h"
 #include "foundation/utf8.h"
+#include "platform/file_system.h"
 #include "regex/regex.h"
 
 bool wildcards_has_wildcards(const char *pattern)
@@ -171,7 +172,7 @@ static bool name_matches(const Regex *matcher, const char *name)
         return false;
     }
     int length;
-    int *code_points = utf8_code_points(name, &length);
+    rune *code_points = utf8_code_points(name, &length);
     RegexMatch match;
     regex_match_init(&match, matcher);
     bool found = regex_match(matcher, code_points, length, 0, &match);

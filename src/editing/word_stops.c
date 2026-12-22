@@ -6,7 +6,7 @@
 #include "characters/display_width.h"
 
 /* The start of the character that ends at `end`, which can have zero-width marks after it. */
-static int character_start(const IntList *line, int end)
+static int character_start(const RuneList *line, int end)
 {
     int start = end - 1;
     while (start > 0 && line->data[start] != '\t' && display_width_of(line->data[start]) == 0)
@@ -17,7 +17,7 @@ static int character_start(const IntList *line, int end)
 }
 
 /* True if two characters next to each other have no stop between them: both are word characters, or both are punctuation. */
-static bool belong_together(int left, int right)
+static bool belong_together(rune left, rune right)
 {
     if (character_is_white_space(left) || character_is_white_space(right))
     {
@@ -26,7 +26,7 @@ static bool belong_together(int left, int right)
     return character_is_word(left) == character_is_word(right);
 }
 
-int word_stops_first(const IntList *line, int index)
+int word_stops_first(const RuneList *line, int index)
 {
     while (index < line->length && character_is_white_space(line->data[index]))
     {
@@ -35,7 +35,7 @@ int word_stops_first(const IntList *line, int index)
     return index;
 }
 
-int word_stops_next(const IntList *line, int index)
+int word_stops_next(const RuneList *line, int index)
 {
     if (index >= line->length)
     {
@@ -43,7 +43,7 @@ int word_stops_next(const IntList *line, int index)
     }
     if (!character_is_white_space(line->data[index]))
     {
-        int previous;
+        rune previous;
         do
         {
             previous = line->data[index];
@@ -54,7 +54,7 @@ int word_stops_next(const IntList *line, int index)
     return word_stops_first(line, index);
 }
 
-int word_stops_previous(const IntList *line, int index)
+int word_stops_previous(const RuneList *line, int index)
 {
     int start = index;
     do

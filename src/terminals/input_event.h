@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "foundation/rune.h"
 #include "key_code.h"
 
 typedef enum InputEventKind
@@ -23,13 +24,13 @@ typedef struct InputEvent
 {
     InputEventKind kind;
     KeyCode key;
-    int character;
+    rune character;
     int modifiers;
     char *pasted_text; /* UTF-8, paste events only */
 } InputEvent;
 
 InputEvent input_event_key(KeyCode key, int modifiers);
-InputEvent input_event_character(int character, int modifiers);
+InputEvent input_event_character(rune character, int modifiers);
 /* Takes ownership of `text` (malloc'd). */
 InputEvent input_event_paste(char *text);
 InputEvent input_event_redraw(void);

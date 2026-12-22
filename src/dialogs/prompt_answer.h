@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-#include "foundation/int_list.h"
+#include "foundation/rune_list.h"
 #include "terminals/input_event.h"
 
 /*
@@ -12,7 +12,7 @@
  */
 typedef struct PromptAnswer
 {
-    IntList text;
+    RuneList text;
     int cursor;
     bool fresh;
 } PromptAnswer;
@@ -23,8 +23,8 @@ void prompt_answer_free(PromptAnswer *self);
 char *prompt_answer_text(const PromptAnswer *self);
 void prompt_answer_keep_editing(PromptAnswer *self);
 void prompt_answer_replace(PromptAnswer *self, const char *text);
-void prompt_answer_insert(PromptAnswer *self, const int *characters, int count);
-void prompt_answer_type(PromptAnswer *self, const int *characters, int count);
+void prompt_answer_insert(PromptAnswer *self, const rune *characters, int count);
+void prompt_answer_type(PromptAnswer *self, const rune *characters, int count);
 void prompt_answer_edit(PromptAnswer *self, const InputEvent *input);
 
 #endif

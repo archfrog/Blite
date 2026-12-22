@@ -6,6 +6,7 @@
 
 #include "dialogs/prompter.h"
 #include "editing/marked_block.h"
+#include "foundation/rune.h"
 #include "searching/replacement_builder.h"
 #include "searching/search_bounds.h"
 
@@ -86,10 +87,10 @@ static void limit_to_marked_block(TranslateSession *self)
     limit_to_block(self, self->backward ? last : first);
 }
 
-static int ask(TranslateSession *self, const SearchMatch *match)
+static rune ask(TranslateSession *self, const SearchMatch *match)
 {
     editor_set_highlight(self->editor, self->document, match->start, match->end);
-    int answer = prompter_ask_letter(self->editor->prompter, "Change [Yes|No|Global|One]? ", "yngo");
+    rune answer = prompter_ask_letter(self->editor->prompter, "Change [Yes|No|Global|One]? ", "yngo");
     editor_clear_highlight(self->editor);
     return answer;
 }
@@ -115,8 +116,8 @@ static bool skip_match(TranslateSession *self, const SearchMatch *match)
 
 static bool replace(TranslateSession *self, const SearchMatch *match)
 {
-    IntList replacement;
-    intlist_init(&replacement);
+    RuneList replacement;
+    runelist_init(&replacement);
     int cursor_index;
     replacement_build(self->options->replacement, self->pattern, match, self->options->regular_expressions,
                       &replacement, &cursor_index);
@@ -144,7 +145,7 @@ static bool replace(TranslateSession *self, const SearchMatch *match)
         self->cursor_after_last_change = end;
     }
     bool replacement_empty = replacement.length == 0;
-    intlist_free(&replacement);
+    runelist_free(&replacement);
     if (self->backward)
     {
         self->position = match->start;

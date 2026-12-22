@@ -5,7 +5,7 @@
 #include "foundation/memory.h"
 #include "key_names.h"
 
-static InputEvent make(InputEventKind kind, KeyCode key, int character, int modifiers)
+static InputEvent make(InputEventKind kind, KeyCode key, rune character, int modifiers)
 {
     InputEvent event;
     event.kind = kind;
@@ -21,7 +21,7 @@ InputEvent input_event_key(KeyCode key, int modifiers)
     return make(INPUT_KEY, key, 0, modifiers);
 }
 
-InputEvent input_event_character(int character, int modifiers)
+InputEvent input_event_character(rune character, int modifiers)
 {
     return make(INPUT_KEY, KEY_CHARACTER, character, modifiers);
 }

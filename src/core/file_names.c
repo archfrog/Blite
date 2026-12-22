@@ -5,6 +5,7 @@
 
 #include "characters/display_width.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/file_system.h"
@@ -129,7 +130,7 @@ static char *elided(const char *path, size_t head_length, const char *tail, int 
 static char *end_of(const char *text, int max_width)
 {
     int count;
-    int *characters = utf8_code_points(text, &count);
+    rune *characters = utf8_code_points(text, &count);
     int start = 0;
     int width = display_width_of_text(text) + 1;
     while (start < count && width > max_width)

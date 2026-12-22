@@ -9,12 +9,13 @@
 #include "core/file_names.h"
 #include "editing/marked_block.h"
 #include "editor_renderer.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "highlighting/syntax_highlighter.h"
 
 void window_painter_paint_title_line(Editor *editor, const EditorWindow *window, bool is_current)
 {
-    int line = is_current ? 0x2550 : 0x2500; /* ═ or ─ */
+    rune line = is_current ? 0x2550 : 0x2500; /* ═ or ─ */
     screen_fill(editor->screen, window->x, window->y, window->width, line, is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE);
 }
 
@@ -85,13 +86,13 @@ static void paint_tab(Editor *editor, const EditorWindow *window, int column, in
         int x = column + k - window->left_column;
         if (x >= 0 && x < window->width)
         {
-            int character = !is_shown ? ' ' : k == 0 ? 0x2192 : 0xB7; /* → and · */
+            rune character = !is_shown ? ' ' : k == 0 ? 0x2192 : 0xB7; /* → and · */
             screen_set(editor->screen, window->x + x, y, character, attribute);
         }
     }
 }
 
-static void paint_character(Editor *editor, EditorWindow *window, int character, int column, int width, int x, int y,
+static void paint_character(Editor *editor, EditorWindow *window, rune character, int column, int width, int x, int y,
                             unsigned char attribute)
 {
     int left = window->left_column;
@@ -124,14 +125,14 @@ static void paint_line(Editor *editor, EditorWindow *window, int line, int y, co
 {
     Document *document = window->document;
     unsigned char *syntax_colors = syntax_highlighter_colors_of_line(editor->highlighter, document, line);
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     int left = window->left_column;
     int right = window->left_column + window->width;
     int column = 0;
     int last_x = -1;
     for (int i = 0; i < text->length; i++)
     {
-        int character = text->data[i];
+        rune character = text->data[i];
         int width = display_width_at(character, column, document_tab_width(document));
         unsigned char attribute = color_of(editor, document, line, i, syntax_colors, block);
         if (width == 0)

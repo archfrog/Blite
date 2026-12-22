@@ -15,7 +15,7 @@ struct Document
 {
     DocumentHost *host;
     UndoHistory *history;
-    IntList *lines;
+    RuneList *lines;
     int line_count;
     int line_capacity;
     char *file_name;
@@ -26,7 +26,7 @@ struct Document
     bool is_latin1;
     bool has_byte_order_mark;
     bool missing_final_newline;
-    bool keeps_empty_line;       /* the file was one blank line with its line ending, not an empty file */
+    bool keeps_empty_line;      /* the file was one blank line with its line ending, not an empty file */
     bool is_new;
     int tab_width;
     bool use_tabs;
@@ -40,7 +40,7 @@ struct Document
     FileStamp file_stamp;       /* of the file as last read or written */
     unsigned long long file_hash;
     FileStamp noticed_stamp;    /* see document_is_new_change */
-    IntList no_line;            /* every line below the end: empty, never changed, and never with a NULL data pointer */
+    RuneList no_line;           /* every line below the end: empty, never changed, and never with a NULL data pointer */
     int no_line_storage[1];
     HighlightState highlight;
 };
@@ -63,7 +63,7 @@ static void reserve_lines(Document *self, int count)
     if (count > self->line_capacity)
     {
         self->line_capacity = mem_grow(self->line_capacity, count);
-        self->lines = mem_realloc(self->lines, sizeof(IntList) * (size_t)self->line_capacity);
+        self->lines = mem_realloc(self->lines, sizeof(RuneList) * (size_t)self->line_capacity);
     }
 }
 
@@ -72,10 +72,10 @@ static void insert_empty_lines(Document *self, int index, int count)
 {
     reserve_lines(self, self->line_count + count);
     memmove(self->lines + index + count, self->lines + index,
-            sizeof(IntList) * (size_t)(self->line_count - index));
+            sizeof(RuneList) * (size_t)(self->line_count - index));
     for (int i = 0; i < count; i++)
     {
-        intlist_init(&self->lines[index + i]);
+        runelist_init(&self->lines[index + i]);
     }
     self->line_count += count;
 }
@@ -84,10 +84,10 @@ static void remove_lines(Document *self, int index, int count)
 {
     for (int i = 0; i < count; i++)
     {
-        intlist_free(&self->lines[index + i]);
+        runelist_free(&self->lines[index + i]);
     }
     memmove(self->lines + index, self->lines + index + count,
-            sizeof(IntList) * (size_t)(self->line_count - index - count));
+            sizeof(RuneList) * (size_t)(self->line_count - index - count));
     self->line_count -= count;
 }
 
@@ -132,7 +132,7 @@ int document_line_count(const Document *self)
     return self->line_count;
 }
 
-const IntList *document_line(const Document *self, int index)
+const RuneList *document_line(const Document *self, int index)
 {
     if (index >= self->line_count)
     {
@@ -141,7 +141,7 @@ const IntList *document_line(const Document *self, int index)
     return &self->lines[index];
 }
 
-const IntList *document_lines(const Document *self)
+const RuneList *document_lines(const Document *self)
 {
     return self->lines;
 }
@@ -343,25 +343,25 @@ HighlightState *document_highlight(Document *self)
 
 int document_line_width(const Document *self, int line)
 {
-    const IntList *text = document_line(self, line);
+    const RuneList *text = document_line(self, line);
     return display_width_of_line(text->data, text->length, self->tab_width);
 }
 
 int document_column_of(const Document *self, int line, int index)
 {
-    const IntList *text = document_line(self, line);
+    const RuneList *text = document_line(self, line);
     return display_width_column_of(text->data, text->length, index, self->tab_width);
 }
 
 ColumnLocation document_locate(const Document *self, int line, int column)
 {
-    const IntList *text = document_line(self, line);
+    const RuneList *text = document_line(self, line);
     return display_width_locate(text->data, text->length, column, self->tab_width);
 }
 
 int document_index_at(const Document *self, int line, int column)
 {
-    const IntList *text = document_line(self, line);
+    const RuneList *text = document_line(self, line);
     return display_width_index_at(text->data, text->length, column, self->tab_width);
 }
 
@@ -373,7 +373,7 @@ static void touch(Document *self, int line)
     highlight_state_invalidate_from(&self->highlight, line);
 }
 
-static void insert_without_undo(Document *self, TextPosition at, const int *text, int length)
+static void insert_without_undo(Document *self, TextPosition at, const rune *text, int length)
 {
     touch(self, at.line);
     mark_adjust_for_insertion(&self->mark, at, text_position_after_insertion(at, text, length));
@@ -387,29 +387,29 @@ static void insert_without_undo(Document *self, TextPosition at, const int *text
     }
     if (newlines == 0)
     {
-        intlist_insert_range(&self->lines[at.line], at.index, text, length);
+        runelist_insert_range(&self->lines[at.line], at.index, text, length);
         return;
     }
     insert_empty_lines(self, at.line + 1, newlines);
-    IntList *first = &self->lines[at.line];
-    IntList *last = &self->lines[at.line + newlines];
+    RuneList *first = &self->lines[at.line];
+    RuneList *last = &self->lines[at.line + newlines];
     /* The tail of the original line moves to the end of the last new line. */
-    intlist_add_range(last, first->data + at.index, first->length - at.index);
-    intlist_set_length(first, at.index);
+    runelist_add_range(last, first->data + at.index, first->length - at.index);
+    runelist_set_length(first, at.index);
     int line = at.line;
     int start = 0;
     for (int i = 0; i <= length; i++)
     {
         if (i == length || text[i] == '\n')
         {
-            IntList *target = &self->lines[line];
+            RuneList *target = &self->lines[line];
             if (line == at.line + newlines)
             {
-                intlist_insert_range(target, 0, text + start, i - start);
+                runelist_insert_range(target, 0, text + start, i - start);
             }
             else
             {
-                intlist_add_range(target, text + start, i - start);
+                runelist_add_range(target, text + start, i - start);
             }
             line++;
             start = i + 1;
@@ -418,26 +418,26 @@ static void insert_without_undo(Document *self, TextPosition at, const int *text
     self->host->lines_changed(self->host->context, self, at.line, newlines);
 }
 
-void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text)
+void document_text_between(const Document *self, TextPosition start, TextPosition end, RuneList *text)
 {
-    const IntList *first = document_line(self, start.line);
+    const RuneList *first = document_line(self, start.line);
     if (start.line == end.line)
     {
-        intlist_add_range(text, first->data + start.index, end.index - start.index);
+        runelist_add_range(text, first->data + start.index, end.index - start.index);
         return;
     }
-    intlist_add_range(text, first->data + start.index, first->length - start.index);
+    runelist_add_range(text, first->data + start.index, first->length - start.index);
     for (int line = start.line + 1; line < end.line; line++)
     {
-        const IntList *middle = document_line(self, line);
-        intlist_add(text, '\n');
-        intlist_add_range(text, middle->data, middle->length);
+        const RuneList *middle = document_line(self, line);
+        runelist_add(text, '\n');
+        runelist_add_range(text, middle->data, middle->length);
     }
-    intlist_add(text, '\n');
-    intlist_add_range(text, document_line(self, end.line)->data, end.index);
+    runelist_add(text, '\n');
+    runelist_add_range(text, document_line(self, end.line)->data, end.index);
 }
 
-static void delete_without_undo(Document *self, TextPosition start, TextPosition end, IntList *removed)
+static void delete_without_undo(Document *self, TextPosition start, TextPosition end, RuneList *removed)
 {
     touch(self, start.line);
     if (self->has_mark && !mark_adjust_for_deletion(&self->mark, start, end))
@@ -448,24 +448,24 @@ static void delete_without_undo(Document *self, TextPosition start, TextPosition
     {
         document_text_between(self, start, end, removed);
     }
-    IntList *first = &self->lines[start.line];
+    RuneList *first = &self->lines[start.line];
     if (start.line == end.line)
     {
-        intlist_remove_range(first, start.index, end.index - start.index);
+        runelist_remove_range(first, start.index, end.index - start.index);
         return;
     }
-    const IntList *last = &self->lines[end.line];
-    intlist_set_length(first, start.index);
-    intlist_add_range(first, last->data + end.index, last->length - end.index);
+    const RuneList *last = &self->lines[end.line];
+    runelist_set_length(first, start.index);
+    runelist_add_range(first, last->data + end.index, last->length - end.index);
     remove_lines(self, start.line + 1, end.line - start.line);
     self->host->lines_changed(self->host->context, self, start.line, -(end.line - start.line));
 }
 
 /* ---- changes with undo ---- */
 
-static void insert_below_end(Document *self, TextPosition at, const int *text, int length);
+static void insert_below_end(Document *self, TextPosition at, const rune *text, int length);
 
-void document_insert(Document *self, TextPosition at, const int *text, int length)
+void document_insert(Document *self, TextPosition at, const rune *text, int length)
 {
     if (length == 0)
     {
@@ -487,28 +487,28 @@ void document_insert(Document *self, TextPosition at, const int *text, int lengt
  * lines up to `at.line`. A line ending at the end of the text is left out, as the line after it is there anyway, below the end:
  * pasting lines there adds no empty line.
  */
-static void insert_below_end(Document *self, TextPosition at, const int *text, int length)
+static void insert_below_end(Document *self, TextPosition at, const rune *text, int length)
 {
     int added_lines = at.line - self->line_count + 1;
     if (text[length - 1] == '\n')
     {
         length--;
     }
-    IntList moved;
-    intlist_init(&moved);
-    intlist_add_repeat(&moved, '\n', added_lines);
-    intlist_add_range(&moved, text, length);
+    RuneList moved;
+    runelist_init(&moved);
+    runelist_add_repeat(&moved, '\n', added_lines);
+    runelist_add_range(&moved, text, length);
     int last = self->line_count - 1;
     document_insert(self, text_position(last, self->lines[last].length), moved.data, moved.length);
-    intlist_free(&moved);
+    runelist_free(&moved);
 }
 
-void document_insert_at(Document *self, int line, int index, const int *text, int length)
+void document_insert_at(Document *self, int line, int index, const rune *text, int length)
 {
     document_insert(self, text_position(line, index), text, length);
 }
 
-void document_delete(Document *self, TextPosition start, TextPosition end, IntList *removed)
+void document_delete(Document *self, TextPosition start, TextPosition end, RuneList *removed)
 {
     int last = self->line_count - 1;
     if (end.line > last)
@@ -520,19 +520,19 @@ void document_delete(Document *self, TextPosition start, TextPosition end, IntLi
         return;
     }
     ViewState before = view_before_change(self); /* the change may move the mark */
-    IntList text;
-    intlist_init(&text);
+    RuneList text;
+    runelist_init(&text);
     delete_without_undo(self, start, end, &text);
     if (removed != NULL)
     {
-        intlist_add_range(removed, text.data, text.length);
+        runelist_add_range(removed, text.data, text.length);
     }
     EditOperation *operation = edit_operation_new(false, start, text.data, text.length);
-    intlist_free(&text);
+    runelist_free(&text);
     undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
 
-void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, IntList *removed)
+void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, RuneList *removed)
 {
     document_delete(self, text_position(start_line, start_index), text_position(end_line, end_index), removed);
 }
@@ -543,7 +543,7 @@ int document_strip_trailing_whitespace(Document *self)
     int line_count = document_line_count(self);
     for (int line = 0; line < line_count; line++)
     {
-        const IntList *text = document_line(self, line);
+        const RuneList *text = document_line(self, line);
         int end = text->length;
         while (end > 0 && (text->data[end - 1] == ' ' || text->data[end - 1] == '\t'))
         {
@@ -652,7 +652,7 @@ bool document_redo(Document *self, CursorPosition *cursor_after)
 
 /* ---- editing helpers ---- */
 
-void document_whitespace_between(const Document *self, int from_column, int to_column, IntList *whitespace)
+void document_whitespace_between(const Document *self, int from_column, int to_column, RuneList *whitespace)
 {
     int column = from_column;
     if (self->use_tabs)
@@ -664,13 +664,13 @@ void document_whitespace_between(const Document *self, int from_column, int to_c
             {
                 break;
             }
-            intlist_add(whitespace, '\t');
+            runelist_add(whitespace, '\t');
             column = next_stop;
         }
     }
     while (column < to_column)
     {
-        intlist_add(whitespace, ' ');
+        runelist_add(whitespace, ' ');
         column++;
     }
 }
@@ -680,11 +680,11 @@ void document_pad_to(Document *self, int line, int column)
     int width = document_line_width(self, line);
     if (width < column)
     {
-        IntList whitespace;
-        intlist_init(&whitespace);
+        RuneList whitespace;
+        runelist_init(&whitespace);
         document_whitespace_between(self, width, column, &whitespace);
         document_insert_at(self, line, document_line(self, line)->length, whitespace.data, whitespace.length);
-        intlist_free(&whitespace);
+        runelist_free(&whitespace);
     }
 }
 
@@ -692,11 +692,11 @@ void document_expand_tab(Document *self, int line, int index)
 {
     int width = display_width_at('\t', document_column_of(self, line, index), self->tab_width);
     document_delete_range(self, line, index, line, index + 1, NULL);
-    IntList spaces;
-    intlist_init(&spaces);
-    intlist_add_repeat(&spaces, ' ', width);
+    RuneList spaces;
+    runelist_init(&spaces);
+    runelist_add_repeat(&spaces, ' ', width);
     document_insert_at(self, line, index, spaces.data, spaces.length);
-    intlist_free(&spaces);
+    runelist_free(&spaces);
 }
 
 int document_prepare_insert(Document *self, int line, int column)
@@ -743,7 +743,7 @@ static unsigned long long hash_of(const char *data, size_t length)
 
 static void split_lines(FileText *self, const DecodedText *decoded)
 {
-    int last_character = self->line_ending == LINE_ENDING_CR ? '\r' : '\n'; /* of a line ending */
+    rune last_character = self->line_ending == LINE_ENDING_CR ? '\r' : '\n'; /* of a line ending */
     int start = 0;
     for (int i = 0; i <= decoded->length; i++)
     {
@@ -774,7 +774,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
     LineList *lines = &text->lines;
     if (lines->length > 1 && lines->data[lines->length - 1].length == 0)
     {
-        intlist_free(&lines->data[--lines->length]);
+        runelist_free(&lines->data[--lines->length]);
     }
     else if (decoded.length > 0)
     {
@@ -842,7 +842,7 @@ int document_load(Document *self, const char *file_name, const char **error)
     insert_empty_lines(self, 0, text.lines.length);
     for (int i = 0; i < text.lines.length; i++)
     {
-        intlist_add_range(&self->lines[i], text.lines.data[i].data, text.lines.data[i].length);
+        runelist_add_range(&self->lines[i], text.lines.data[i].data, text.lines.data[i].length);
     }
     linelist_free(&text.lines);
     return 0;
@@ -903,7 +903,7 @@ void document_accept_file(Document *self)
     free(data);
 }
 
-static bool is_same_line(const IntList *a, const IntList *b)
+static bool is_same_line(const RuneList *a, const RuneList *b)
 {
     return a->length == b->length && (a->length == 0 || memcmp(a->data, b->data, sizeof(int) * (size_t)a->length) == 0);
 }
@@ -941,15 +941,15 @@ static void replace_changed_lines(Document *self, const DocumentReload *reload, 
     {
         return;
     }
-    IntList text;
-    intlist_init(&text);
+    RuneList text;
+    runelist_init(&text);
     for (int i = first; i < reload->new_end_line; i++)
     {
         if (i > first)
         {
-            intlist_add(&text, '\n');
+            runelist_add(&text, '\n');
         }
-        intlist_add_range(&text, lines->data[i].data, lines->data[i].length);
+        runelist_add_range(&text, lines->data[i].data, lines->data[i].length);
     }
     TextPosition start = text_position(first, 0);
     if (has_old && has_new)
@@ -971,19 +971,19 @@ static void replace_changed_lines(Document *self, const DocumentReload *reload, 
     else if (first > 0)
     {
         /* Only new lines, after the line before them. */
-        int newline = '\n';
-        intlist_insert_range(&text, 0, &newline, 1);
+        rune newline = '\n';
+        runelist_insert_range(&text, 0, &newline, 1);
         start = text_position(first - 1, self->lines[first - 1].length);
     }
     else
     {
-        intlist_add(&text, '\n');
+        runelist_add(&text, '\n');
     }
     if (has_new)
     {
         document_insert(self, start, text.data, text.length);
     }
-    intlist_free(&text);
+    runelist_free(&text);
 }
 
 int document_reload(Document *self, DocumentReload *reload, const char **error)
@@ -1001,7 +1001,7 @@ int document_reload(Document *self, DocumentReload *reload, const char **error)
     return 0;
 }
 
-void document_encode(const Document *self, const IntList *lines, int line_count, bool final_line_ending, StringBuilder *output)
+void document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output)
 {
     file_codec_encode(lines, line_count, final_line_ending, self->line_ending, self->is_latin1,
                       self->has_byte_order_mark, output);

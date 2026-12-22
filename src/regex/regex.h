@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include "foundation/rune.h"
+
 /*
  * Blite's own regular expression engine: a backtracking matcher over code
  * points, with the .NET syntax that nano patterns and BRIEF patterns are
@@ -43,13 +45,13 @@ bool regex_match_found(const RegexMatch *self, int group);
  * Regex.Match(text, begin, length), the window is the whole input: ^, \A, $ and
  * look-behind do not see outside it; \G is `start`. Returns match->success.
  */
-bool regex_search(const Regex *self, const int *text, int begin, int end, int start, RegexMatch *match);
+bool regex_search(const Regex *self, const rune *text, int begin, int end, int start, RegexMatch *match);
 
 /* Appends `text` (UTF-8) with every regex metacharacter escaped, like .NET's Regex.Escape. */
 struct StringBuilder;
 void regex_escape(const char *text, struct StringBuilder *output);
 
 /* Convenience: the whole array as input, searching from `start`. */
-bool regex_match(const Regex *self, const int *text, int length, int start, RegexMatch *match);
+bool regex_match(const Regex *self, const rune *text, int length, int start, RegexMatch *match);
 
 #endif

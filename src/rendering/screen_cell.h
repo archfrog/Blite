@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include "foundation/rune.h"
+
 #define SCREEN_CELL_MAX_COMBINING 4
 
 /*
@@ -11,13 +13,13 @@
  */
 typedef struct ScreenCell
 {
-    int character;
-    int combining[SCREEN_CELL_MAX_COMBINING];
+    rune character;
+    rune combining[SCREEN_CELL_MAX_COMBINING];
     unsigned char combining_count;
     unsigned char attribute;
 } ScreenCell;
 
-ScreenCell screen_cell(int character, unsigned char attribute);
+ScreenCell screen_cell(rune character, unsigned char attribute);
 bool screen_cell_equals(const ScreenCell *a, const ScreenCell *b);
 
 #endif

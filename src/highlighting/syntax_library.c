@@ -423,7 +423,7 @@ void syntax_library_names(const SyntaxLibrary *self, StringList *names)
 static bool matches(const Regex *pattern, const char *text)
 {
     int length;
-    int *code_points = utf8_code_points(text, &length);
+    rune *code_points = utf8_code_points(text, &length);
     RegexMatch match;
     regex_match_init(&match, pattern);
     bool found = regex_match(pattern, code_points, length, 0, &match);
@@ -432,7 +432,7 @@ static bool matches(const Regex *pattern, const char *text)
     return found;
 }
 
-SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *file_name, const int *first_line, int length)
+SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *file_name, const rune *first_line, int length)
 {
     char *full_path = fs_full_path(file_name);
     for (char *p = full_path; *p != '\0'; p++)

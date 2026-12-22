@@ -2,8 +2,8 @@
 
 #include <stdlib.h>
 
-#include "foundation/int_list.h"
 #include "foundation/memory.h"
+#include "foundation/rune_list.h"
 
 JoinedText *joined_text_new(Document *document)
 {
@@ -12,20 +12,20 @@ JoinedText *joined_text_new(Document *document)
     self->version = document_version(document);
     self->line_count = document_line_count(document);
     self->line_starts = mem_alloc(sizeof(int) * (size_t)self->line_count);
-    IntList text;
-    intlist_init(&text);
+    RuneList text;
+    runelist_init(&text);
     for (int i = 0; i < self->line_count; i++)
     {
         self->line_starts[i] = text.length;
-        const IntList *line = document_line(document, i);
-        intlist_add_range(&text, line->data, line->length);
+        const RuneList *line = document_line(document, i);
+        runelist_add_range(&text, line->data, line->length);
         if (i < self->line_count - 1)
         {
-            intlist_add(&text, '\n');
+            runelist_add(&text, '\n');
         }
     }
     self->length = text.length;
-    self->text = intlist_take(&text);
+    self->text = runelist_take(&text);
     return self;
 }
 

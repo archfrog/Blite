@@ -21,7 +21,7 @@ struct Regex
     StringList names;
     int options;
     int anchored_at_start;  /* begins with \G */
-    int first_character;    /* a literal every match starts with, or -1 */
+    rune first_character;   /* a literal every match starts with, or -1 */
 };
 
 typedef struct BacktrackEntry
@@ -34,7 +34,7 @@ typedef struct BacktrackEntry
 typedef struct Machine
 {
     const Regex *regex;
-    const int *text;
+    const rune *text;
     int begin;
     int end;
     int search_start;
@@ -46,7 +46,7 @@ typedef struct Machine
     bool timed_out;
 } Machine;
 
-static int analyze_first(const Regex *self, int *anchored)
+static rune analyze_first(const Regex *self, int *anchored)
 {
     const RegexProgram *program = &self->program;
     *anchored = 0;
@@ -74,7 +74,7 @@ static int analyze_first(const Regex *self, int *anchored)
 Regex *regex_compile(const char *pattern, int options, const char **error)
 {
     int length;
-    int *code_points = utf8_code_points(pattern, &length);
+    rune *code_points = utf8_code_points(pattern, &length);
     RegexParseResult parsed;
     regex_parse(code_points, length, (options & REGEX_IGNORE_CASE) != 0, &parsed);
     free(code_points);
@@ -190,7 +190,7 @@ static void push(Machine *machine, bool is_restore, int a, int b)
     entry->b = b;
 }
 
-static bool same_character(int a, int b, bool ignore_case)
+static bool same_character(rune a, rune b, bool ignore_case)
 {
     if (a == b)
     {
@@ -418,7 +418,7 @@ static bool execute(Machine *machine, int pc, int position, int required_end)
     }
 }
 
-bool regex_search(const Regex *self, const int *text, int begin, int end, int start, RegexMatch *match)
+bool regex_search(const Regex *self, const rune *text, int begin, int end, int start, RegexMatch *match)
 {
     Machine machine;
     memset(&machine, 0, sizeof(machine));
@@ -459,7 +459,7 @@ bool regex_search(const Regex *self, const int *text, int begin, int end, int st
     return match->success;
 }
 
-bool regex_match(const Regex *self, const int *text, int length, int start, RegexMatch *match)
+bool regex_match(const Regex *self, const rune *text, int length, int start, RegexMatch *match)
 {
     return regex_search(self, text, 0, length, start, match);
 }

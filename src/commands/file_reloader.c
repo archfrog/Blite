@@ -6,6 +6,7 @@
 #include "core/document_list.h"
 #include "dialogs/prompter.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
 #include "platform/file_system.h"
@@ -156,7 +157,7 @@ static ReloadResult ask(FileReloader *self, Document *document)
     sb_init(&question);
     sb_append_format(&question, "%s changed on disk and in Blite.  Reload it [yn]? ",
                      fs_file_name(document_full_path(document)));
-    int answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "yn");
+    rune answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "yn");
     sb_free(&question);
     if (answer == 'y')
     {

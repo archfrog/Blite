@@ -9,6 +9,7 @@
 #include "editing/marked_block.h"
 #include "editing_commands.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 
 BlockCommands *block_commands_new(Editor *editor)
 {
@@ -98,20 +99,20 @@ static MarkedBlock current_block(BlockCommands *self)
 }
 
 /* The part of a line that covers display columns first..last, padded with spaces to the full width. */
-static void column_slice(const IntList *line, int first, int last, int tab_width, LineList *lines)
+static void column_slice(const RuneList *line, int first, int last, int tab_width, LineList *lines)
 {
-    IntList slice;
-    intlist_init(&slice);
+    RuneList slice;
+    runelist_init(&slice);
     int column = 0;
     for (int i = 0; i < line->length; i++)
     {
-        int character = line->data[i];
+        rune character = line->data[i];
         int width = display_width_at(character, column, tab_width);
         if (width == 0)
         {
             if (column - 1 >= first && column - 1 <= last && slice.length > 0)
             {
-                intlist_add(&slice, character);
+                runelist_add(&slice, character);
             }
             continue;
         }
@@ -124,11 +125,11 @@ static void column_slice(const IntList *line, int first, int last, int tab_width
             }
             if (character == '\t')
             {
-                intlist_add(&slice, ' ');
+                runelist_add(&slice, ' ');
             }
             else if (k == 0)
             {
-                intlist_add(&slice, character);
+                runelist_add(&slice, character);
             }
         }
         column += width;
@@ -139,14 +140,14 @@ static void column_slice(const IntList *line, int first, int last, int tab_width
     }
     while (display_width_of_line(slice.data, slice.length, tab_width) < last - first + 1)
     {
-        intlist_add(&slice, ' ');
+        runelist_add(&slice, ' ');
     }
     linelist_add_moved(lines, &slice);
 }
 
 static Scrap *scrap_of_current_line(BlockCommands *self)
 {
-    const IntList *line = editor_window_current_line(command_window(self->editor));
+    const RuneList *line = editor_window_current_line(command_window(self->editor));
     LineList lines;
     linelist_init(&lines);
     linelist_add(&lines, line->data, line->length);
@@ -162,7 +163,7 @@ static Scrap *scrap_of(BlockCommands *self, const MarkedBlock *block)
     {
         for (int line = marked_block_first_line(block); line <= marked_block_last_line(block); line++)
         {
-            const IntList *text = document_line(document, line);
+            const RuneList *text = document_line(document, line);
             linelist_add(&lines, text->data, text->length);
         }
         return scrap_of_lines(&lines);
@@ -176,11 +177,11 @@ static Scrap *scrap_of(BlockCommands *self, const MarkedBlock *block)
         }
         return scrap_of_columns(&lines, block->last_column - block->first_column + 1);
     }
-    IntList text;
-    intlist_init(&text);
+    RuneList text;
+    runelist_init(&text);
     document_text_between(document, block->start, block->end, &text);
     Scrap *scrap = scrap_of_characters(block->kind, text.data, text.length);
-    intlist_free(&text);
+    runelist_free(&text);
     return scrap;
 }
 
@@ -244,7 +245,7 @@ static void delete_columns(Document *document, int line, int first, int last)
 {
     document_split_tab_at(document, line, last + 1);
     document_split_tab_at(document, line, first);
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     int start = document_index_at(document, line, first);
     int end = document_index_at(document, line, last + 1);
     while (end < text->length && text->data[end] != '\t' && display_width_of(text->data[end]) == 0)
@@ -293,15 +294,15 @@ void blocks_delete_block(BlockCommands *self)
 static void paste_lines(Editor *editor, const Scrap *scrap)
 {
     EditorWindow *window = command_window(editor);
-    IntList text;
-    intlist_init(&text);
+    RuneList text;
+    runelist_init(&text);
     for (int i = 0; i < scrap->lines.length; i++)
     {
-        intlist_add_range(&text, scrap->lines.data[i].data, scrap->lines.data[i].length);
-        intlist_add(&text, '\n');
+        runelist_add_range(&text, scrap->lines.data[i].data, scrap->lines.data[i].length);
+        runelist_add(&text, '\n');
     }
     document_insert_at(window->document, window->cursor_line, 0, text.data, text.length);
-    intlist_free(&text);
+    runelist_free(&text);
     window->cursor_line += scrap->lines.length;
 }
 
@@ -313,7 +314,7 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
     for (int k = 0; k < scrap->lines.length; k++)
     {
         int line = window->cursor_line + k; /* below the end, inserting adds the lines up to it (see document_line) */
-        const IntList *piece = &scrap->lines.data[k];
+        const RuneList *piece = &scrap->lines.data[k];
         if (column >= document_line_width(document, line))
         {
             /* Beyond the end of the line: trailing spaces are not needed. */
@@ -390,7 +391,7 @@ void blocks_lines_of_block(BlockCommands *self, BlockLines *block)
     scrap_free(scrap);
     if (block->lines.length > 1 && block->lines.data[block->lines.length - 1].length == 0)
     {
-        intlist_free(&block->lines.data[block->lines.length - 1]);
+        runelist_free(&block->lines.data[block->lines.length - 1]);
         block->lines.length--;
         block->ends_with_line_ending = true;
         return;
@@ -422,7 +423,7 @@ void blocks_indent_block(BlockCommands *self, int direction)
     int tab = document_tab_width(document);
     for (int line = first; line <= last; line++)
     {
-        const IntList *text = document_line(document, line);
+        const RuneList *text = document_line(document, line);
         if (text->length == 0)
         {
             continue;
@@ -443,11 +444,11 @@ void blocks_indent_block(BlockCommands *self, int direction)
             target = (indent - 1) / tab * tab;
         }
         document_delete_range(document, line, 0, line, blanks, NULL);
-        IntList whitespace;
-        intlist_init(&whitespace);
+        RuneList whitespace;
+        runelist_init(&whitespace);
         document_whitespace_between(document, 0, target, &whitespace);
         document_insert_at(document, line, 0, whitespace.data, whitespace.length);
-        intlist_free(&whitespace);
+        runelist_free(&whitespace);
     }
 }
 
@@ -473,7 +474,7 @@ void blocks_insert_space_in_columns(BlockCommands *self)
     {
         if (block.first_column < document_line_width(document, line))
         {
-            int space = ' ';
+            rune space = ' ';
             int index = document_prepare_insert(document, line, block.first_column);
             document_insert_at(document, line, index, &space, 1);
             changed = true;
@@ -523,7 +524,7 @@ static SortRange sort_range_of(BlockCommands *self)
 
 static void add_line_to_sort(LineSorter *sorter, const Document *document, int line, const SortRange *range)
 {
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     if (!range->has_columns)
     {
         line_sorter_add(sorter, text, 0, text->length);
@@ -563,9 +564,9 @@ void blocks_sort(BlockCommands *self, SortOrder order)
     for (int i = 0; i < sorter.length; i++)
     {
         int line = range.first_line + i;
-        const IntList *old = document_line(document, line);
-        const IntList *new = &sorter.lines[i].text;
-        if (sorter.lines[i].position != i && !intlist_equals(old, new))
+        const RuneList *old = document_line(document, line);
+        const RuneList *new = &sorter.lines[i].text;
+        if (sorter.lines[i].position != i && !runelist_equals(old, new))
         {
             /* Line by line, so that bookmarks, the mark and the cursors of other windows are not moved. */
             document_delete_range(document, line, 0, line, old->length, NULL);
@@ -591,7 +592,7 @@ void blocks_sort(BlockCommands *self, SortOrder order)
 
 static void change_case_of_range(Document *document, int line, int start, int end, int to_upper)
 {
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     if (end > text->length)
     {
         end = text->length;
@@ -600,25 +601,25 @@ static void change_case_of_range(Document *document, int line, int start, int en
     {
         return;
     }
-    IntList converted;
-    intlist_init(&converted);
+    RuneList converted;
+    runelist_init(&converted);
     bool changed = false;
     for (int i = start; i < end; i++)
     {
-        int c = text->data[i];
-        int mapped = to_upper ? unicode_to_upper(c) : unicode_to_lower(c);
+        rune c = text->data[i];
+        rune mapped = to_upper ? unicode_to_upper(c) : unicode_to_lower(c);
         if (mapped != c)
         {
             changed = true;
         }
-        intlist_add(&converted, mapped);
+        runelist_add(&converted, mapped);
     }
     if (changed)
     {
         document_delete_range(document, line, start, line, end, NULL);
         document_insert_at(document, line, start, converted.data, converted.length);
     }
-    intlist_free(&converted);
+    runelist_free(&converted);
 }
 
 void blocks_change_case(BlockCommands *self, int to_upper)
@@ -643,7 +644,7 @@ void blocks_change_case(BlockCommands *self, int to_upper)
         }
         else if (block.kind == MARK_COLUMN)
         {
-            const IntList *text = document_line(document, line);
+            const RuneList *text = document_line(document, line);
             int tab = document_tab_width(document);
             int start = display_width_locate(text->data, text->length, block.first_column, tab).index;
             int end = display_width_locate(text->data, text->length, block.last_column + 1, tab).index;

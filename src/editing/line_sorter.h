@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-#include "foundation/int_list.h"
+#include "foundation/rune_list.h"
 
 typedef struct SortOrder
 {
@@ -14,7 +14,7 @@ typedef struct SortOrder
 /* A line to sort, by the part of it from key_start up to key_end. */
 typedef struct SortLine
 {
-    IntList text; /* a copy, owned */
+    RuneList text; /* a copy, owned */
     int key_start;
     int key_end;
     int position; /* where it was */
@@ -34,7 +34,7 @@ typedef struct LineSorter
 void line_sorter_init(LineSorter *self, SortOrder order);
 void line_sorter_free(LineSorter *self);
 /* Copies the line. The key is the part from `key_start` up to, but not including, `key_end`. */
-void line_sorter_add(LineSorter *self, const IntList *text, int key_start, int key_end);
+void line_sorter_add(LineSorter *self, const RuneList *text, int key_start, int key_end);
 /* Sorts the lines added. Don't copy or move the sorter before this. */
 void line_sorter_sort(LineSorter *self);
 

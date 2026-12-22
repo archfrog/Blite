@@ -121,7 +121,11 @@ These are Mikael's rules; follow them exactly.
   locals. Never for a value that only happens to be 0 or 1 (a count, a width, an exit status) or for a function that returns 0 or
   -1. A header that uses `bool` includes `<stdbool.h>`; a `.c` file does only if its own header doesn't. Windows' `BOOL` is only
   for the Windows API's own values.
-- **Text:** strings are UTF-8 `char *`. Lines are `IntList`s of Unicode code points. Screen widths come from
+- **`rune`** (`foundation/rune.h`, `int32_t`; Mikael's choice, as in Go) for every symbol that holds one character, a Unicode
+  code point: `rune c`, `const rune *text`, and `RuneList` (`foundation/rune_list.h`) for lists of them, such as lines. Signed, as
+  -1 means "no character" in places. A number that is only sometimes a character (a regex instruction's operand, a key code)
+  stays `int`, and so do positions, counts and widths, also when they count characters. `IntList` is for lists of numbers.
+- **Text:** strings are UTF-8 `char *`. Lines are `RuneList`s of Unicode code points. Screen widths come from
   `characters/display_width.h` (double-width CJK and emoji, zero-width combining marks); never use byte or code-point counts for
   alignment on screen.
 - `document_line()` returns a pointer that is valid only until the document changes. `sb_text()` likewise until the builder

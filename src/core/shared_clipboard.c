@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/clipboard.h"
@@ -127,7 +128,7 @@ Scrap *shared_clipboard_take_newer(SharedClipboard *self)
         return NULL;
     }
     int length;
-    int *characters = utf8_code_points(text, &length);
+    rune *characters = utf8_code_points(text, &length);
     Scrap *scrap = scrap_of_characters(MARK_NON_INCLUSIVE, characters, length);
     free(characters);
     free(self->known_text);

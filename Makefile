@@ -36,7 +36,7 @@ windows: dist/blite-win-x64.exe dist/blite-win-arm64.exe
 
 # Windows checks of what the tests in tests/ can't reach there (they need a Unix pty); CI runs them on its Windows runners.
 SAVE_TEST_SOURCES := tests/windows/save_test.c src/platform/file_system.c src/foundation/memory.c src/foundation/string_builder.c \
-                     src/foundation/utf8.c src/foundation/string_list.c src/foundation/int_list.c
+                     src/foundation/utf8.c src/foundation/string_list.c src/foundation/rune_list.c
 
 windows-tests: dist/tests/save-test-win-x64.exe dist/tests/save-test-win-arm64.exe
 

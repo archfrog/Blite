@@ -9,6 +9,7 @@
 #include "cursor_commands.h"
 #include "dialogs/popup_list.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "navigation/routine_list_coloring.h"
@@ -75,14 +76,14 @@ static int routine_at_cursor(NavigationCommands *self)
     return selection;
 }
 
-static bool starts_with_ignoring_case(const char *name, int character)
+static bool starts_with_ignoring_case(const char *name, rune character)
 {
-    int first;
+    rune first;
     utf8_decode(name, strlen(name), &first, NULL);
     return name[0] != '\0' && unicode_to_lower(first) == unicode_to_lower(character);
 }
 
-static int next_starting_with(NavigationCommands *self, int character, int selection)
+static int next_starting_with(NavigationCommands *self, rune character, int selection)
 {
     int count = self->routines.length;
     for (int step = 1; step <= count; step++)

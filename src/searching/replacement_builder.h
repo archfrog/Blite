@@ -4,7 +4,7 @@
 #include <stdbool.h>
 
 #include "compiled_pattern.h"
-#include "foundation/int_list.h"
+#include "foundation/rune_list.h"
 #include "search_match.h"
 
 /*
@@ -13,6 +13,6 @@
  * are tab and newline. Without regular expressions the text is taken as is.
  */
 void replacement_build(const char *replacement, const CompiledPattern *pattern, const SearchMatch *match,
-                       bool regular_expressions, IntList *text, int *cursor_index);
+                       bool regular_expressions, RuneList *text, int *cursor_index);
 
 #endif

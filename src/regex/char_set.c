@@ -15,7 +15,7 @@ typedef struct ClassItem
 
 struct CharSet
 {
-    int *ranges; /* pairs: first, last */
+    rune *ranges; /* pairs: first, last */
     int range_count;
     ClassItem *classes;
     int class_count;
@@ -38,7 +38,7 @@ void char_set_free(CharSet *self)
     free(self);
 }
 
-void char_set_add_range(CharSet *self, int first, int last)
+void char_set_add_range(CharSet *self, rune first, rune last)
 {
     self->ranges = mem_realloc(self->ranges, sizeof(int) * 2 * (size_t)(self->range_count + 1));
     self->ranges[2 * self->range_count] = first;
@@ -65,19 +65,19 @@ void char_set_negate(CharSet *self)
     self->negated = !self->negated;
 }
 
-bool char_set_is_word(int code_point)
+bool char_set_is_word(rune code_point)
 {
     return unicode_is_letter(code_point) || unicode_is_digit(code_point) ||
            unicode_is_nonspacing_mark(code_point) || unicode_is_connector(code_point);
 }
 
-static bool is_space(int code_point)
+static bool is_space(rune code_point)
 {
     return code_point == ' ' || (code_point >= '\t' && code_point <= '\r') || code_point == 0x85 ||
            unicode_in_category(code_point, "Z") == 1;
 }
 
-static bool class_contains(const ClassItem *item, int code_point)
+static bool class_contains(const ClassItem *item, rune code_point)
 {
     bool result;
     switch (item->kind)
@@ -98,7 +98,7 @@ static bool class_contains(const ClassItem *item, int code_point)
     return item->negated ? !result : result;
 }
 
-static bool contains_exactly(const CharSet *self, int code_point)
+static bool contains_exactly(const CharSet *self, rune code_point)
 {
     for (int i = 0; i < self->range_count; i++)
     {
@@ -117,13 +117,13 @@ static bool contains_exactly(const CharSet *self, int code_point)
     return false;
 }
 
-bool char_set_contains(const CharSet *self, int code_point, bool ignore_case)
+bool char_set_contains(const CharSet *self, rune code_point, bool ignore_case)
 {
     bool found = contains_exactly(self, code_point);
     if (!found && ignore_case)
     {
-        int lower = unicode_to_lower(code_point);
-        int upper = unicode_to_upper(code_point);
+        rune lower = unicode_to_lower(code_point);
+        rune upper = unicode_to_upper(code_point);
         found = (lower != code_point && contains_exactly(self, lower)) ||
                 (upper != code_point && contains_exactly(self, upper));
     }

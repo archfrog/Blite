@@ -8,7 +8,7 @@
 
 typedef struct RegexParser
 {
-    const int *pattern;
+    const rune *pattern;
     int length;
     int position;
     bool ignore_case;
@@ -32,7 +32,7 @@ static bool at_end(const RegexParser *self)
     return self->position >= self->length;
 }
 
-static int peek(const RegexParser *self, int offset)
+static rune peek(const RegexParser *self, int offset)
 {
     int index = self->position + offset;
     if (index < self->length)
@@ -42,12 +42,12 @@ static int peek(const RegexParser *self, int offset)
     return -1;
 }
 
-static bool is_hex(int c)
+static bool is_hex(rune c)
 {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 }
 
-static int hex_value(int c)
+static int hex_value(rune c)
 {
     if (c >= '0' && c <= '9')
     {
@@ -61,9 +61,9 @@ static int hex_value(int c)
 }
 
 /* Reads exactly `count` hex digits (or 1..count when `flexible`); -1 if none. */
-static int read_hex(RegexParser *self, int count, int flexible)
+static rune read_hex(RegexParser *self, int count, int flexible)
 {
-    int value = 0;
+    rune value = 0;
     int digits = 0;
     while (digits < count && is_hex(peek(self, 0)))
     {
@@ -78,7 +78,7 @@ static int read_hex(RegexParser *self, int count, int flexible)
     return value;
 }
 
-static RegexNode *char_node(RegexParser *self, int c)
+static RegexNode *char_node(RegexParser *self, rune c)
 {
     RegexNode *node = regex_node_new(NODE_CHAR);
     node->value = c;
@@ -123,7 +123,7 @@ static bool read_category(RegexParser *self, char *name, size_t size)
  * A simple escape (shared by sets and the main pattern): returns the character,
  * or -1 if the escape is a class (added to `classes` when not NULL) or invalid.
  */
-static int parse_simple_escape(RegexParser *self, int c, CharSet *classes, int in_set)
+static rune parse_simple_escape(RegexParser *self, rune c, CharSet *classes, int in_set)
 {
     switch (c)
     {
@@ -151,7 +151,7 @@ static int parse_simple_escape(RegexParser *self, int c, CharSet *classes, int i
             return 0;
         case 'x':
         {
-            int value;
+            rune value;
             if (peek(self, 0) == '{')
             {
                 self->position++;
@@ -178,7 +178,7 @@ static int parse_simple_escape(RegexParser *self, int c, CharSet *classes, int i
         }
         case 'u':
         {
-            int value = read_hex(self, 4, 0);
+            rune value = read_hex(self, 4, 0);
             if (value < 0)
             {
                 fail(self, "bad \\u escape");
@@ -253,14 +253,14 @@ static RegexNode *parse_set(RegexParser *self)
             fail(self, "missing ]");
             break;
         }
-        int c = peek(self, 0);
+        rune c = peek(self, 0);
         self->position++;
         if (c == ']' && !first)
         {
             break;
         }
         first = false;
-        int low;
+        rune low;
         if (c == '\\')
         {
             if (at_end(self))
@@ -268,7 +268,7 @@ static RegexNode *parse_set(RegexParser *self)
                 fail(self, "trailing \\");
                 break;
             }
-            int escaped = peek(self, 0);
+            rune escaped = peek(self, 0);
             self->position++;
             low = parse_simple_escape(self, escaped, node->set, 1);
             if (low < 0)
@@ -283,11 +283,11 @@ static RegexNode *parse_set(RegexParser *self)
         if (peek(self, 0) == '-' && peek(self, 1) != ']' && peek(self, 1) != -1)
         {
             self->position++;
-            int high = peek(self, 0);
+            rune high = peek(self, 0);
             self->position++;
             if (high == '\\')
             {
-                int escaped = peek(self, 0);
+                rune escaped = peek(self, 0);
                 self->position++;
                 high = parse_simple_escape(self, escaped, NULL, 1);
                 if (high < 0)
@@ -333,7 +333,7 @@ static bool read_name(RegexParser *self, int terminator, char *name, size_t size
     size_t used = 0;
     while (!at_end(self) && peek(self, 0) != terminator)
     {
-        int c = peek(self, 0);
+        rune c = peek(self, 0);
         if (!(c == '_' || (c >= '0' && c <= '9') || unicode_is_letter(c)))
         {
             return false;
@@ -358,7 +358,7 @@ static bool read_name(RegexParser *self, int terminator, char *name, size_t size
 
 static RegexNode *parse_escape(RegexParser *self)
 {
-    int c = peek(self, 0);
+    rune c = peek(self, 0);
     self->position++;
     switch (c)
     {
@@ -411,7 +411,7 @@ static RegexNode *parse_escape(RegexParser *self)
         return node;
     }
     CharSet *classes = char_set_new();
-    int value = parse_simple_escape(self, c, classes, 0);
+    rune value = parse_simple_escape(self, c, classes, 0);
     if (value >= 0)
     {
         char_set_free(classes);
@@ -432,7 +432,7 @@ static bool parse_options(RegexParser *self, bool *scoped, bool *new_ignore_case
     bool any = false;
     while (position < self->length)
     {
-        int c = self->pattern[position];
+        rune c = self->pattern[position];
         if (c == '-')
         {
             on = false;
@@ -473,7 +473,7 @@ static RegexNode *parse_group(RegexParser *self)
     if (peek(self, 0) == '?')
     {
         self->position++;
-        int c = peek(self, 0);
+        rune c = peek(self, 0);
         if (c == ':' || c == '>')
         {
             self->position++;
@@ -556,7 +556,7 @@ static RegexNode *parse_group(RegexParser *self)
 
 static RegexNode *parse_atom(RegexParser *self)
 {
-    int c = peek(self, 0);
+    rune c = peek(self, 0);
     self->position++;
     switch (c)
     {
@@ -633,7 +633,7 @@ static RegexNode *parse_quantified(RegexParser *self)
     RegexNode *atom = parse_atom(self);
     while (!self->failed && !at_end(self))
     {
-        int c = peek(self, 0);
+        rune c = peek(self, 0);
         int min;
         int max;
         if (c == '*')
@@ -717,7 +717,7 @@ static RegexNode *parse_alternation(RegexParser *self)
     return node;
 }
 
-void regex_parse(const int *pattern, int length, bool ignore_case, RegexParseResult *result)
+void regex_parse(const rune *pattern, int length, bool ignore_case, RegexParseResult *result)
 {
     RegexParser parser;
     parser.pattern = pattern;

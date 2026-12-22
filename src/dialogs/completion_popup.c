@@ -7,6 +7,7 @@
 #include "characters/display_width.h"
 #include "core/file_names.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
 #include "popup_list.h"
@@ -22,7 +23,7 @@ typedef struct CompletionPopup
     PopupList *popup;
     const char *label;
     char *chosen;          /* NULL until Enter is pressed */
-    bool chose_complete;    /* the chosen name was a complete one: not a folder, and nothing more can follow it */
+    bool chose_complete;   /* the chosen name was a complete one: not a folder, and nothing more can follow it */
 } CompletionPopup;
 
 /* The folder above another one, as an answer to show the list of, and the name to select there. */
@@ -254,7 +255,7 @@ static int go_up(CompletionPopup *self)
     return selection;
 }
 
-static bool type_character(CompletionPopup *self, int character)
+static bool type_character(CompletionPopup *self, rune character)
 {
     StringBuilder answer;
     sb_init(&answer);

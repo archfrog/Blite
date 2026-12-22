@@ -8,6 +8,7 @@
 #include "characters/unicode.h"
 #include "foundation/int_list.h"
 #include "foundation/memory.h"
+#include "foundation/rune_list.h"
 #include "foundation/utf8.h"
 #include "highlighting/posix_regex.h"
 
@@ -71,7 +72,7 @@ void routine_finder_free(RoutineFinder *self)
     free(self);
 }
 
-static bool starts_with_comment(const IntList *text)
+static bool starts_with_comment(const RuneList *text)
 {
     int start = 0;
     while (start < text->length && unicode_is_white_space(text->data[start]))
@@ -102,7 +103,7 @@ static bool starts_with_comment(const IntList *text)
     return false;
 }
 
-static bool is_blank(int character)
+static bool is_blank(rune character)
 {
     return character == ' ' || character == '\t' || character == 0xA0 || character == 0x3000;
 }
@@ -110,11 +111,11 @@ static bool is_blank(int character)
 /* The declaration: the line without indentation, tabs expanded, a trailing "{" removed; with its colors. */
 static void declaration(RoutineFinder *self, Document *document, int line, Routine *routine)
 {
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     unsigned char *line_colors = syntax_highlighter_colors_of_line(self->highlighter, document, line);
-    IntList characters;
+    RuneList characters;
     IntList colors;
-    intlist_init(&characters);
+    runelist_init(&characters);
     intlist_init(&colors);
     int column = 0;
     for (int i = 0; i < text->length; i++)
@@ -123,13 +124,13 @@ static void declaration(RoutineFinder *self, Document *document, int line, Routi
         if (text->data[i] == '\t')
         {
             int width = display_width_at('\t', column, document_tab_width(document));
-            intlist_add_repeat(&characters, ' ', width);
+            runelist_add_repeat(&characters, ' ', width);
             intlist_add_repeat(&colors, color, width);
             column += width;
         }
         else
         {
-            intlist_add(&characters, text->data[i]);
+            runelist_add(&characters, text->data[i]);
             intlist_add(&colors, color);
             column += display_width_of(text->data[i]);
         }
@@ -164,13 +165,13 @@ static void declaration(RoutineFinder *self, Document *document, int line, Routi
     {
         routine->declaration_colors[i - start] = (unsigned char)colors.data[i];
     }
-    intlist_free(&characters);
+    runelist_free(&characters);
     intlist_free(&colors);
 }
 
 static Routine *match_line(RoutineFinder *self, Document *document, int line, const PointerList *patterns)
 {
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     for (int i = 0; i < patterns->length; i++)
     {
         Regex *pattern = patterns->data[i];

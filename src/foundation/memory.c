@@ -63,6 +63,16 @@ int *mem_intdup(const int *values, int count)
     return copy;
 }
 
+rune *mem_runedup(const rune *values, int count)
+{
+    rune *copy = mem_alloc(sizeof(rune) * (size_t)(count > 0 ? count : 1));
+    if (count > 0)
+    {
+        memcpy(copy, values, sizeof(rune) * (size_t)count);
+    }
+    return copy;
+}
+
 int mem_grow(int capacity, int needed)
 {
     if (capacity < 8)

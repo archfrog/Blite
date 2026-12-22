@@ -6,7 +6,7 @@
 
 void prompt_answer_init(PromptAnswer *self, const char *default_answer)
 {
-    intlist_init(&self->text);
+    runelist_init(&self->text);
     utf8_to_code_points(default_answer, &self->text);
     self->cursor = self->text.length;
     self->fresh = true;
@@ -14,7 +14,7 @@ void prompt_answer_init(PromptAnswer *self, const char *default_answer)
 
 void prompt_answer_free(PromptAnswer *self)
 {
-    intlist_free(&self->text);
+    runelist_free(&self->text);
 }
 
 char *prompt_answer_text(const PromptAnswer *self)
@@ -29,22 +29,22 @@ void prompt_answer_keep_editing(PromptAnswer *self)
 
 void prompt_answer_replace(PromptAnswer *self, const char *text)
 {
-    intlist_clear(&self->text);
+    runelist_clear(&self->text);
     utf8_to_code_points(text, &self->text);
     self->cursor = self->text.length;
 }
 
-void prompt_answer_insert(PromptAnswer *self, const int *characters, int count)
+void prompt_answer_insert(PromptAnswer *self, const rune *characters, int count)
 {
-    intlist_insert_range(&self->text, self->cursor, characters, count);
+    runelist_insert_range(&self->text, self->cursor, characters, count);
     self->cursor += count;
 }
 
-void prompt_answer_type(PromptAnswer *self, const int *characters, int count)
+void prompt_answer_type(PromptAnswer *self, const rune *characters, int count)
 {
     if (self->fresh)
     {
-        intlist_clear(&self->text);
+        runelist_clear(&self->text);
         self->cursor = 0;
     }
     prompt_answer_insert(self, characters, count);
@@ -84,14 +84,14 @@ void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
         case KEY_BACKSPACE:
             if (self->cursor > 0)
             {
-                intlist_remove_range(&self->text, self->cursor - 1, 1);
+                runelist_remove_range(&self->text, self->cursor - 1, 1);
                 self->cursor--;
             }
             break;
         case KEY_DELETE:
             if (self->cursor < self->text.length)
             {
-                intlist_remove_range(&self->text, self->cursor, 1);
+                runelist_remove_range(&self->text, self->cursor, 1);
             }
             break;
         case KEY_CHARACTER:
@@ -100,7 +100,7 @@ void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
             input_event_name(input, name, sizeof(name));
             if (strcmp(name, "C-k") == 0 || strcmp(name, "M-k") == 0)
             {
-                intlist_set_length(&self->text, self->cursor);
+                runelist_set_length(&self->text, self->cursor);
                 break;
             }
             if (input_event_has_ctrl(input) || input_event_has_alt(input))

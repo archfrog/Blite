@@ -2,6 +2,7 @@
 #define BLITE_EDITING_COMMANDS_H
 
 #include "core/editor.h"
+#include "foundation/rune.h"
 
 /* Typing, Enter (with auto-indent), Tab, deleting, insert/overstrike, undo/redo and quoting. */
 typedef struct EditingCommands
@@ -13,8 +14,8 @@ EditingCommands *editing_commands_new(Editor *editor);
 void editing_commands_free(EditingCommands *self);
 void editing_commands_register(EditingCommands *self, Keymap *keymap);
 
-void editing_self_insert(EditingCommands *self, int character);
-void editing_insert_text(EditingCommands *self, const int *text, int length);
+void editing_self_insert(EditingCommands *self, rune character);
+void editing_insert_text(EditingCommands *self, const rune *text, int length);
 void editing_enter(void *context);
 void editing_split_line(void *context);
 void editing_open_line(void *context);

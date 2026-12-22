@@ -6,7 +6,7 @@
 #include "characters/display_width.h"
 #include "cursor_position.h"
 #include "document_host.h"
-#include "foundation/int_list.h"
+#include "foundation/rune_list.h"
 #include "foundation/string_builder.h"
 #include "highlighting/highlight_state.h"
 #include "line_ending.h"
@@ -37,9 +37,9 @@ int document_line_count(const Document *self);
  * Line `index`. The lines below the end (index >= document_line_count) are empty and can't be changed: the cursor can be there, as
  * in BRIEF, and inserting there (document_insert) first adds the lines up to it. Deleting there deletes nothing.
  */
-const IntList *document_line(const Document *self, int index);
+const RuneList *document_line(const Document *self, int index);
 /* All lines (count = document_line_count). */
-const IntList *document_lines(const Document *self);
+const RuneList *document_lines(const Document *self);
 
 const char *document_file_name(const Document *self);
 const char *document_full_path(const Document *self);
@@ -95,11 +95,11 @@ ColumnLocation document_locate(const Document *self, int line, int column);
 int document_index_at(const Document *self, int line, int column);
 
 /* ---- changes (recorded for undo) ---- */
-void document_insert(Document *self, TextPosition at, const int *text, int length);
-void document_insert_at(Document *self, int line, int index, const int *text, int length);
-/* Deletes and returns the removed text in `removed` (if not NULL; caller frees with intlist_free). */
-void document_delete(Document *self, TextPosition start, TextPosition end, IntList *removed);
-void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, IntList *removed);
+void document_insert(Document *self, TextPosition at, const rune *text, int length);
+void document_insert_at(Document *self, int line, int index, const rune *text, int length);
+/* Deletes and returns the removed text in `removed` (if not NULL; caller frees with runelist_free). */
+void document_delete(Document *self, TextPosition start, TextPosition end, RuneList *removed);
+void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, RuneList *removed);
 /*
  * Removes the spaces and tabs at the end of every line, with undo (one step with the rest of the current command). Returns the
  * number of lines changed.
@@ -111,7 +111,7 @@ int document_strip_trailing_whitespace(Document *self);
  */
 int document_strip_empty_last_lines(Document *self);
 /* The text between two positions, lines joined with '\n'. */
-void document_text_between(const Document *self, TextPosition start, TextPosition end, IntList *text);
+void document_text_between(const Document *self, TextPosition start, TextPosition end, RuneList *text);
 /* Whether the next undo or redo changes the text, not only the cursor or the mark. */
 bool document_undo_changes_text(const Document *self);
 bool document_redo_changes_text(const Document *self);
@@ -121,7 +121,7 @@ bool document_redo(Document *self, CursorPosition *cursor_after);
 
 /* ---- editing helpers ---- */
 /* Tabs (if the document uses them) and spaces that fill fromColumn..toColumn. */
-void document_whitespace_between(const Document *self, int from_column, int to_column, IntList *whitespace);
+void document_whitespace_between(const Document *self, int from_column, int to_column, RuneList *whitespace);
 void document_pad_to(Document *self, int line, int column);
 void document_expand_tab(Document *self, int line, int index);
 /* Makes a column insertable (padding virtual space, splitting a tab); returns the index to insert at. */
@@ -159,7 +159,7 @@ void document_accept_file(Document *self);
  */
 int document_reload(Document *self, DocumentReload *reload, const char **error);
 /* Encodes the given lines as the file would be written. */
-void document_encode(const Document *self, const IntList *lines, int line_count, bool final_line_ending, StringBuilder *output);
+void document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output);
 /* Encodes the whole document as saving writes it. */
 void document_encode_for_saving(const Document *self, StringBuilder *output);
 /*

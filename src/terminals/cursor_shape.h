@@ -9,7 +9,7 @@
  */
 typedef struct CursorShape
 {
-    bool overstrike;       /* the overstrike cursor (a full block, as in BRIEF), else the insert cursor (an underline) */
+    bool overstrike;      /* the overstrike cursor (a full block, as in BRIEF), else the insert cursor (an underline) */
     bool in_virtual_space; /* past the end of a line, inside a tab or below the end of the file: steady, not blinking */
 } CursorShape;
 

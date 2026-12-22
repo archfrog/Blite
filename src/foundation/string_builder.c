@@ -74,14 +74,14 @@ void sb_append_repeat(StringBuilder *self, char character, int count)
     }
 }
 
-void sb_append_code_point(StringBuilder *self, int code_point)
+void sb_append_code_point(StringBuilder *self, rune code_point)
 {
     char buffer[4];
     int length = utf8_encode(code_point, buffer);
     sb_append_n(self, buffer, (size_t)length);
 }
 
-void sb_append_code_points(StringBuilder *self, const int *code_points, int count)
+void sb_append_code_points(StringBuilder *self, const rune *code_points, int count)
 {
     for (int i = 0; i < count; i++)
     {

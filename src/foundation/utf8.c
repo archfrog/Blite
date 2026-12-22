@@ -5,12 +5,12 @@
 #include "memory.h"
 #include "string_builder.h"
 
-static bool is_valid_scalar(int code_point)
+static bool is_valid_scalar(rune code_point)
 {
     return code_point >= 0 && code_point <= 0x10FFFF && !(code_point >= 0xD800 && code_point <= 0xDFFF);
 }
 
-int utf8_encode(int code_point, char *buffer)
+int utf8_encode(rune code_point, char *buffer)
 {
     unsigned int c = (unsigned int)code_point;
     if (!is_valid_scalar(code_point))
@@ -42,7 +42,7 @@ int utf8_encode(int code_point, char *buffer)
     return 4;
 }
 
-int utf8_decode(const char *text, size_t length, int *code_point, int *complete)
+int utf8_decode(const char *text, size_t length, rune *code_point, int *complete)
 {
     const unsigned char *bytes = (const unsigned char *)text;
     if (complete != NULL)
@@ -56,7 +56,7 @@ int utf8_decode(const char *text, size_t length, int *code_point, int *complete)
         return 1;
     }
     int needed;
-    int value;
+    rune value;
     int minimum;
     if (first >= 0xC2 && first <= 0xDF)
     {
@@ -113,7 +113,7 @@ bool utf8_is_valid(const char *text, size_t length)
     size_t position = 0;
     while (position < length)
     {
-        int code_point;
+        rune code_point;
         int complete;
         int used = utf8_decode(text + position, length - position, &code_point, &complete);
         if (code_point == UTF8_REPLACEMENT)
@@ -130,28 +130,28 @@ bool utf8_is_valid(const char *text, size_t length)
     return true;
 }
 
-void utf8_to_code_points(const char *text, IntList *out)
+void utf8_to_code_points(const char *text, RuneList *out)
 {
     size_t length = strlen(text);
     size_t position = 0;
     while (position < length)
     {
-        int code_point;
+        rune code_point;
         position += (size_t)utf8_decode(text + position, length - position, &code_point, NULL);
-        intlist_add(out, code_point);
+        runelist_add(out, code_point);
     }
 }
 
-int *utf8_code_points(const char *text, int *count)
+rune *utf8_code_points(const char *text, int *count)
 {
-    IntList list;
-    intlist_init(&list);
+    RuneList list;
+    runelist_init(&list);
     utf8_to_code_points(text, &list);
     *count = list.length;
-    return intlist_take(&list);
+    return runelist_take(&list);
 }
 
-char *utf8_from_code_points(const int *code_points, int count)
+char *utf8_from_code_points(const rune *code_points, int count)
 {
     StringBuilder sb;
     sb_init(&sb);

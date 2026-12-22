@@ -92,7 +92,7 @@ void cursor_left(void *context)
     {
         return;
     }
-    const IntList *line = editor_window_current_line(window);
+    const RuneList *line = editor_window_current_line(window);
     int index = document_locate(window->document, window->cursor_line, window->cursor_column - 1).index;
     if (index < line->length && line->data[index] != '\t' && display_width_of(line->data[index]) == 2)
     {
@@ -105,7 +105,7 @@ void cursor_left(void *context)
 void cursor_right(void *context)
 {
     EditorWindow *window = command_window(editor_of(context));
-    const IntList *line = editor_window_current_line(window);
+    const RuneList *line = editor_window_current_line(window);
     ColumnLocation location = document_locate(window->document, window->cursor_line, window->cursor_column);
     if (location.index < line->length && line->data[location.index] != '\t' && display_width_of(line->data[location.index]) == 2)
     {
@@ -293,7 +293,7 @@ void cursor_previous_word(void *context)
     while (index < 0 && line > 0)
     {
         line--;
-        const IntList *text = document_line(document, line);
+        const RuneList *text = document_line(document, line);
         index = word_stops_previous(text, text->length);
     }
     editor_window_move_to_index(window, line, maximum(0, index));

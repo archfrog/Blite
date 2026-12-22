@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "characters/unicode.h"
+#include "foundation/rune.h"
 #include "foundation/utf8.h"
 
 const char *key_names_of_code(KeyCode key)
@@ -35,7 +36,7 @@ const char *key_names_name_of(const InputEvent *event, char *buffer, int size)
     }
     if (event->key == KEY_CHARACTER)
     {
-        int character = event->character;
+        rune character = event->character;
         if ((input_event_has_ctrl(event) || input_event_has_alt(event)) && character < 0x10000)
         {
             character = unicode_to_lower(character);

@@ -17,7 +17,7 @@ void editor_window_free(EditorWindow *self)
     free(self);
 }
 
-const IntList *editor_window_current_line(const EditorWindow *self)
+const RuneList *editor_window_current_line(const EditorWindow *self)
 {
     return document_line(self->document, self->cursor_line);
 }
@@ -54,7 +54,7 @@ bool editor_window_cursor_in_virtual_space(const EditorWindow *self)
         return true;
     }
     ColumnLocation location = document_locate(self->document, self->cursor_line, self->cursor_column);
-    const IntList *line = document_line(self->document, self->cursor_line);
+    const RuneList *line = document_line(self->document, self->cursor_line);
     if (location.index >= line->length)
     {
         return location.offset > 0; /* the end of the line itself, where Enter splits it, is not virtual */

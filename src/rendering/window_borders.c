@@ -4,6 +4,7 @@
 
 #include "color_attributes.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 
 /* The directions in which a border goes on from a cell. */
 enum
@@ -15,7 +16,7 @@ enum
 };
 
 /* The single-line character for each combination of arms. */
-static const int single_lines[16] = {
+static const rune single_lines[16] = {
     ' ',    0x2502, 0x2502, 0x2502, /* none, up, down, up + down: │ */
     0x2500, 0x2518, 0x2510, 0x2524, /* left: ─ ┘ ┐ ┤ */
     0x2500, 0x2514, 0x250C, 0x251C, /* right: ─ └ ┌ ├ */

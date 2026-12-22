@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "foundation/rune.h"
 #include "foundation/string_list.h"
 #include "terminals/terminal.h"
 
@@ -45,8 +46,8 @@ void screen_set_cursor_colors(Screen *self, const StringList *colors);
 void screen_set_bright_cursor_cell(Screen *self, bool enabled);
 void screen_set_cursor_cell_codes(Screen *self, const char *codes);
 
-void screen_set(Screen *self, int x, int y, int character, unsigned char attribute);
-void screen_add_combining(Screen *self, int x, int y, int character);
+void screen_set(Screen *self, int x, int y, rune character, unsigned char attribute);
+void screen_add_combining(Screen *self, int x, int y, rune character);
 void screen_set_attribute(Screen *self, int x, int y, unsigned char attribute);
 /* The color of a cell (COLOR_TEXT outside the screen). */
 unsigned char screen_attribute_at(const Screen *self, int x, int y);
@@ -57,7 +58,7 @@ int screen_text(Screen *self, int x, int y, const char *text, unsigned char attr
 /* Like screen_text, each character with its own color (0 or missing: `attribute`). */
 int screen_colored_text(Screen *self, int x, int y, const char *text, const unsigned char *colors, int color_count,
                         unsigned char attribute, int max_width);
-void screen_fill(Screen *self, int x, int y, int width, int character, unsigned char attribute);
+void screen_fill(Screen *self, int x, int y, int width, rune character, unsigned char attribute);
 void screen_flush(Screen *self, Terminal *terminal);
 
 #endif

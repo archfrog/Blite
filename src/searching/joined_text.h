@@ -3,6 +3,7 @@
 
 #include "documents/document.h"
 #include "documents/text_position.h"
+#include "foundation/rune.h"
 
 /*
  * A document's lines joined with '\n' into one array of code points, so that
@@ -10,7 +11,7 @@
  */
 typedef struct JoinedText
 {
-    int *text;
+    rune *text;
     int length;
     int *line_starts;
     int line_count;

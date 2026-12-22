@@ -9,27 +9,27 @@
 #define FIRST_BOX_DRAWING 0x2500
 #define LAST_BOX_DRAWING 0x257F
 
-static bool is_ascii_digit(int character)
+static bool is_ascii_digit(rune character)
 {
     return character >= '0' && character <= '9';
 }
 
-static bool is_ascii_letter(int character)
+static bool is_ascii_letter(rune character)
 {
     return (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
 }
 
-static bool is_end_of_word(const int *text, int index, int end)
+static bool is_end_of_word(const rune *text, int index, int end)
 {
     return index >= end || line_start_is_blank(text[index]);
 }
 
-bool line_start_is_blank(int character)
+bool line_start_is_blank(rune character)
 {
     return character == ' ' || character == '\t';
 }
 
-int line_start_skip_blanks(const int *text, int start, int end)
+int line_start_skip_blanks(const rune *text, int start, int end)
 {
     while (start < end && line_start_is_blank(text[start]))
     {
@@ -38,11 +38,11 @@ int line_start_skip_blanks(const int *text, int start, int end)
     return start;
 }
 
-bool line_start_has_words(const int *text, int start, int end)
+bool line_start_has_words(const rune *text, int start, int end)
 {
     for (int i = start; i < end; i++)
     {
-        int character = text[i];
+        rune character = text[i];
         if (is_ascii_letter(character) || is_ascii_digit(character))
         {
             return true;
@@ -55,13 +55,13 @@ bool line_start_has_words(const int *text, int start, int end)
     return false;
 }
 
-int line_start_list_marker(const int *text, int start, int end)
+int line_start_list_marker(const rune *text, int start, int end)
 {
     if (start >= end)
     {
         return 0;
     }
-    int first = text[start];
+    rune first = text[start];
     if (first == '*' || first == '-' || first == '+' || first == BULLET)
     {
         return is_end_of_word(text, start + 1, end) ? 1 : 0;
@@ -83,7 +83,7 @@ int line_start_list_marker(const int *text, int start, int end)
     return is_end_of_word(text, i + 1, end) ? i + 1 - start : 0;
 }
 
-int line_start_fence(const int *text, int start, int end)
+int line_start_fence(const rune *text, int start, int end)
 {
     if (start >= end || (text[start] != '`' && text[start] != '~'))
     {
@@ -109,7 +109,7 @@ int line_start_fence(const int *text, int start, int end)
     return length;
 }
 
-bool line_start_is_tag(const int *text, int start, int end, bool is_comment)
+bool line_start_is_tag(const rune *text, int start, int end, bool is_comment)
 {
     if (start + 1 >= end || !is_ascii_letter(text[start + 1]))
     {
@@ -132,7 +132,7 @@ bool line_start_is_tag(const int *text, int start, int end, bool is_comment)
     return false;
 }
 
-bool line_start_is_link_definition(const int *text, int start, int end)
+bool line_start_is_link_definition(const rune *text, int start, int end)
 {
     if (start >= end || text[start] != '[')
     {
@@ -165,7 +165,7 @@ static bool is_inline_tag(const char *name)
     return false;
 }
 
-bool line_start_is_html_block(const int *text, int start, int end, bool is_after_empty)
+bool line_start_is_html_block(const rune *text, int start, int end, bool is_after_empty)
 {
     if (start + 1 >= end || text[start] != '<')
     {
@@ -203,7 +203,7 @@ bool line_start_is_html_block(const int *text, int start, int end, bool is_after
     return is_after_empty && i == end - 1;
 }
 
-bool line_start_allows_word(const int *word, int length, bool is_markdown)
+bool line_start_allows_word(const rune *word, int length, bool is_markdown)
 {
     if (!line_start_has_words(word, 0, length) || line_start_list_marker(word, 0, length) > 0 || word[0] == '|')
     {

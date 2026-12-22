@@ -32,7 +32,7 @@ static const int wide_ends[] =
     0x1F93A, 0x1F945, 0x1F9FF, 0x1FAFF, 0x2FFFD, 0x3FFFD,
 };
 
-static bool is_zero_width(int code_point)
+static bool is_zero_width(rune code_point)
 {
     if (code_point == 0x200B || code_point == 0x200C || code_point == 0x200D || code_point == 0x2060 || code_point == 0xFEFF)
     {
@@ -45,7 +45,7 @@ static bool is_zero_width(int code_point)
     return unicode_is_mark(code_point);
 }
 
-static bool is_wide(int code_point)
+static bool is_wide(rune code_point)
 {
     int low = 0;
     int high = (int)(sizeof(wide_starts) / sizeof(wide_starts[0])) - 1;
@@ -68,7 +68,7 @@ static bool is_wide(int code_point)
     return false;
 }
 
-int display_width_of(int code_point)
+int display_width_of(rune code_point)
 {
     if (code_point < 0x300 || !unicode_is_valid(code_point))
     {
@@ -89,7 +89,7 @@ int display_width_of(int code_point)
     return 1;
 }
 
-int display_width_at(int code_point, int column, int tab_width)
+int display_width_at(rune code_point, int column, int tab_width)
 {
     if (code_point == '\t')
     {
@@ -105,14 +105,14 @@ int display_width_of_text(const char *text)
     int width = 0;
     while (position < length)
     {
-        int code_point;
+        rune code_point;
         position += (size_t)utf8_decode(text + position, length - position, &code_point, NULL);
         width += display_width_of(code_point);
     }
     return width;
 }
 
-int display_width_of_line(const int *line, int length, int tab_width)
+int display_width_of_line(const rune *line, int length, int tab_width)
 {
     int column = 0;
     for (int i = 0; i < length; i++)
@@ -122,7 +122,7 @@ int display_width_of_line(const int *line, int length, int tab_width)
     return column;
 }
 
-int display_width_column_of(const int *line, int length, int index, int tab_width)
+int display_width_column_of(const rune *line, int length, int index, int tab_width)
 {
     if (index > length)
     {
@@ -136,7 +136,7 @@ int display_width_column_of(const int *line, int length, int index, int tab_widt
     return column;
 }
 
-ColumnLocation display_width_locate(const int *line, int length, int column, int tab_width)
+ColumnLocation display_width_locate(const rune *line, int length, int column, int tab_width)
 {
     ColumnLocation location;
     int start = 0;
@@ -160,7 +160,7 @@ ColumnLocation display_width_locate(const int *line, int length, int column, int
     return location;
 }
 
-int display_width_index_at(const int *line, int length, int column, int tab_width)
+int display_width_index_at(const rune *line, int length, int column, int tab_width)
 {
     int index = display_width_locate(line, length, column, tab_width).index;
     if (index > length)
@@ -170,7 +170,7 @@ int display_width_index_at(const int *line, int length, int column, int tab_widt
     return index;
 }
 
-int display_width_cluster_end(const int *line, int length, int index)
+int display_width_cluster_end(const rune *line, int length, int index)
 {
     int end = index + 1;
     while (end < length && line[end] != '\t' && display_width_of(line[end]) == 0)

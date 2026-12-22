@@ -21,18 +21,18 @@ typedef struct EditorSettings
     bool use_tabs;
     bool auto_indent;
     bool create_backups;
-    bool auto_reload;         /* read files changed by other programs again (see FileReloader) */
-    bool use_clipboard;       /* --clipboard: the scrap is also the system's clipboard (see SharedClipboard) */
-    bool strip_trailing;      /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
-    bool strip_empty_lines;   /* remove empty lines at the end of the file when saving (not diff or patch files) */
-    bool show_tabs;           /* --show-tabs: draw tab characters as an arrow and dots */
-    bool highlight_line;      /* --highlight-line: a background for the line with the cursor, in 256 colors */
+    bool auto_reload;        /* read files changed by other programs again (see FileReloader) */
+    bool use_clipboard;      /* --clipboard: the scrap is also the system's clipboard (see SharedClipboard) */
+    bool strip_trailing;     /* remove trailing spaces and tabs when saving (not Markdown, diff or patch files) */
+    bool strip_empty_lines;  /* remove empty lines at the end of the file when saving (not diff or patch files) */
+    bool show_tabs;          /* --show-tabs: draw tab characters as an arrow and dots */
+    bool highlight_line;     /* --highlight-line: a background for the line with the cursor, in 256 colors */
     char theme_name[16];     /* --theme: brief, dark, light or mono */
-    bool has_color_depth;     /* --colors given */
+    bool has_color_depth;    /* --colors given */
     ColorDepth color_depth;
     bool syntax_coloring;
-    bool use_session;         /* --restore: restore and save the project's session */
-    bool show_borders;        /* --borders: borders on all sides of the windows, not only titles */
+    bool use_session;        /* --restore: restore and save the project's session */
+    bool show_borders;       /* --borders: borders on all sides of the windows, not only titles */
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
     int autosave_seconds;    /* --autosave: write recovery files after this many seconds without input; 0 for never */
     char *syntax_folder;     /* --syntax-folder: a tree of syntax files that replace the embedded ones; owned, NULL for none */

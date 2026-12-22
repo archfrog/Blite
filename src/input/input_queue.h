@@ -33,7 +33,7 @@ typedef struct InputQueue
     int playback_position;
     KeystrokeRecorder recorder;
     /* News that only concern the main loop, which clears them when it has looked for changed files. */
-    bool focus_gained;  /* the user came back to the window */
+    bool focus_gained; /* the user came back to the window */
     bool files_changed; /* another program may have changed an open file */
     InputQueueHost host; /* all NULL until input_queue_set_host */
 } InputQueue;

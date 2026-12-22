@@ -30,8 +30,8 @@ typedef struct CommandLine
     EditorSettings settings;
     StringList files;
     int start_line;
-    bool read_only;           /* --readonly: the files of the command line open read-only */
-    bool new_session;         /* --new-session: make the current folder a project */
+    bool read_only;          /* --readonly: the files of the command line open read-only */
+    bool new_session;        /* --new-session: make the current folder a project */
     char error_message[160];
     StringList messages;     /* problems found in the configuration files, to show when the editor starts */
     StringList startup;      /* the global file's [startup] files: as written ("~/notes/TODO.md"), maybe wildcards */

@@ -20,7 +20,7 @@ static void character_block(Document *document, MarkKind kind, CursorPosition fi
     block->first_column = 0;
     block->last_column = 0;
     block->start = text_position(first.line, document_index_at(document, first.line, first.column));
-    const IntList *end_line = document_line(document, last.line);
+    const RuneList *end_line = document_line(document, last.line);
     int end_index = document_locate(document, last.line, last.column).index;
     if (kind == MARK_NON_INCLUSIVE)
     {

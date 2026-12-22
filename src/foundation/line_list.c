@@ -15,7 +15,7 @@ void linelist_clear(LineList *self)
 {
     for (int i = 0; i < self->length; i++)
     {
-        intlist_free(&self->data[i]);
+        runelist_free(&self->data[i]);
     }
     self->length = 0;
 }
@@ -27,32 +27,32 @@ void linelist_free(LineList *self)
     linelist_init(self);
 }
 
-static IntList *append_empty(LineList *self)
+static RuneList *append_empty(LineList *self)
 {
     if (self->length >= self->capacity)
     {
         self->capacity = mem_grow(self->capacity, self->length + 1);
-        self->data = mem_realloc(self->data, sizeof(IntList) * (size_t)self->capacity);
+        self->data = mem_realloc(self->data, sizeof(RuneList) * (size_t)self->capacity);
     }
-    IntList *line = &self->data[self->length++];
-    intlist_init(line);
+    RuneList *line = &self->data[self->length++];
+    runelist_init(line);
     return line;
 }
 
-void linelist_add(LineList *self, const int *code_points, int count)
+void linelist_add(LineList *self, const rune *code_points, int count)
 {
-    IntList *line = append_empty(self);
-    intlist_add_range(line, code_points, count);
+    RuneList *line = append_empty(self);
+    runelist_add_range(line, code_points, count);
 }
 
-void linelist_add_moved(LineList *self, IntList *line)
+void linelist_add_moved(LineList *self, RuneList *line)
 {
-    IntList *target = append_empty(self);
+    RuneList *target = append_empty(self);
     *target = *line;
-    intlist_init(line);
+    runelist_init(line);
 }
 
-void linelist_split(LineList *self, const int *text, int length)
+void linelist_split(LineList *self, const rune *text, int length)
 {
     int start = 0;
     for (int i = 0; i < length; i++)

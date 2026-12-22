@@ -3,7 +3,7 @@
 
 #include <stdbool.h>
 
-/* A growable array of ints; used for lines of code points. */
+/* A growable array of ints, such as positions or group numbers (text is a RuneList). */
 typedef struct IntList
 {
     int *data;

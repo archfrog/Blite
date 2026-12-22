@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/string_list.h"
 #include "foundation/utf8.h"
@@ -19,7 +20,7 @@ typedef struct PatternItem
 
 typedef struct BriefPatternTranslator
 {
-    int *pattern;
+    rune *pattern;
     int length;
     int position;
     int group_count;
@@ -50,7 +51,7 @@ static PatternItem item(char *regex, bool is_repeatable)
     return result;
 }
 
-static char *escaped_character(int c)
+static char *escaped_character(rune c)
 {
     char encoded[5];
     int length = utf8_encode(c, encoded);
@@ -105,7 +106,7 @@ static PatternItem parse_set(BriefPatternTranslator *self)
             fail(self, "missing ]");
             return item(NULL, false);
         }
-        int c = self->pattern[self->position++];
+        rune c = self->pattern[self->position++];
         if (c == ']' && !first)
         {
             break;
@@ -113,7 +114,7 @@ static PatternItem parse_set(BriefPatternTranslator *self)
         first = false;
         if (c == '\\' && !at_end(self))
         {
-            int escaped = self->pattern[self->position++];
+            rune escaped = self->pattern[self->position++];
             if (escaped == 't')
             {
                 sb_append(&set, "\\t");
@@ -147,18 +148,18 @@ static PatternItem parse_set(BriefPatternTranslator *self)
     return item(sb_take(&set), true);
 }
 
-static bool is_hex(int c)
+static bool is_hex(rune c)
 {
     return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
 }
 
 static PatternItem parse_hex_character(BriefPatternTranslator *self)
 {
-    int value = 0;
+    rune value = 0;
     int digits = 0;
     while (digits < 2 && !at_end(self) && is_hex(self->pattern[self->position]))
     {
-        int c = self->pattern[self->position++];
+        rune c = self->pattern[self->position++];
         value = value * 16 + (c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10);
         digits++;
     }
@@ -176,7 +177,7 @@ static PatternItem parse_escape(BriefPatternTranslator *self)
     {
         return item(mem_strdup("\\\\"), true);
     }
-    int c = self->pattern[self->position++];
+    rune c = self->pattern[self->position++];
     switch (c)
     {
         case 'c':
@@ -197,7 +198,7 @@ static PatternItem parse_escape(BriefPatternTranslator *self)
 
 static PatternItem parse_item(BriefPatternTranslator *self)
 {
-    int c = self->pattern[self->position++];
+    rune c = self->pattern[self->position++];
     switch (c)
     {
         case '?':
@@ -240,7 +241,7 @@ static char *parse_sequence(BriefPatternTranslator *self, int inside_group)
     bool ok = true;
     while (ok && !at_end(self))
     {
-        int c = self->pattern[self->position];
+        rune c = self->pattern[self->position];
         if (c == '}' && inside_group)
         {
             break;

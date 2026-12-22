@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "posix_regex.h"
 #include "rendering/color_attributes.h"
 #include "syntax_rule.h"
@@ -70,7 +71,7 @@ void syntax_highlighter_recolor(SyntaxHighlighter *self, SyntaxColorMapper mappe
 void syntax_highlighter_attach(SyntaxHighlighter *self, Document *document)
 {
     const char *name = document_file_name(document)[0] == '\0' ? "noname" : document_file_name(document);
-    const IntList *first_line = document_line(document, 0);
+    const RuneList *first_line = document_line(document, 0);
     SyntaxDefinition *syntax = syntax_library_detect(self->library, name, first_line->data, first_line->length);
     highlight_state_attach(document_highlight(document), syntax);
 }
@@ -174,7 +175,7 @@ static PaintSpan span_of(const RegexMatch *match, int paint_group)
 }
 
 /* The end of a multi-line construct from `from`; -1 if it does not end on this line, -2 on timeout. */
-static int find_end(const SyntaxRule *rule, const int *text, int length, int from)
+static int find_end(const SyntaxRule *rule, const rune *text, int length, int from)
 {
     RegexMatch match;
     regex_match_init(&match, rule->end);
@@ -197,7 +198,7 @@ static int find_end(const SyntaxRule *rule, const int *text, int length, int fro
  * returns whether the construct is still open at the end of the line.
  * *timed_out is set if a pattern gave up.
  */
-static bool apply_multi_line_rule(const SyntaxRule *rule, const int *text, int length, int inside,
+static bool apply_multi_line_rule(const SyntaxRule *rule, const rune *text, int length, int inside,
                                  unsigned char *colors, bool *timed_out)
 {
     int position = 0;
@@ -251,7 +252,7 @@ static bool apply_multi_line_rule(const SyntaxRule *rule, const int *text, int l
     return result;
 }
 
-static void apply_single_line_rule(const SyntaxRule *rule, const int *text, int length, unsigned char *colors)
+static void apply_single_line_rule(const SyntaxRule *rule, const rune *text, int length, unsigned char *colors)
 {
     RegexMatch match;
     regex_match_init(&match, rule->pattern);
@@ -270,7 +271,7 @@ static void apply_single_line_rule(const SyntaxRule *rule, const int *text, int 
     regex_match_free(&match);
 }
 
-static uint64_t state_after_line(const PointerList *rules, const int *text, int length, uint64_t state)
+static uint64_t state_after_line(const PointerList *rules, const rune *text, int length, uint64_t state)
 {
     for (int i = 0; i < rules->length; i++)
     {
@@ -304,7 +305,7 @@ static uint64_t state_at_line(Document *document, const PointerList *rules, int 
     while (states->count <= line)
     {
         int previous = states->count - 1;
-        const IntList *text = document_line(document, previous);
+        const RuneList *text = document_line(document, previous);
         highlight_state_add(states, state_after_line(rules, text->data, text->length, states->line_states[previous]));
     }
     return states->line_states[line];
@@ -323,7 +324,7 @@ static unsigned char trailing_whitespace_attribute(SyntaxHighlighter *self)
 }
 
 /* Where the spaces and tabs at the end of a line start; the line's length if there are none. */
-static int trailing_whitespace_start(const IntList *text)
+static int trailing_whitespace_start(const RuneList *text)
 {
     int start = text->length;
     while (start > 0 && (text->data[start - 1] == ' ' || text->data[start - 1] == '\t'))
@@ -334,7 +335,7 @@ static int trailing_whitespace_start(const IntList *text)
 }
 
 /* Paints the spaces and tabs at the end of a line, over whatever the syntax's rules painted there. */
-static void paint_trailing_whitespace(SyntaxHighlighter *self, const IntList *text, unsigned char *colors)
+static void paint_trailing_whitespace(SyntaxHighlighter *self, const RuneList *text, unsigned char *colors)
 {
     int start = trailing_whitespace_start(text);
     if (start < text->length)
@@ -346,7 +347,7 @@ static void paint_trailing_whitespace(SyntaxHighlighter *self, const IntList *te
 unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Document *document, int line)
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     if (syntax == NULL || !self->enabled)
     {
         /* Trailing whitespace is shown also without syntax coloring. */

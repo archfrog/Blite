@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 
+#include "foundation/rune.h"
 #include "foundation/string_list.h"
 #include "syntax_definition.h"
 
@@ -26,7 +27,7 @@ void syntax_library_forget_compiled_rules(SyntaxLibrary *self);
 SyntaxDefinition *syntax_library_find(const SyntaxLibrary *self, const char *name);
 void syntax_library_names(const SyntaxLibrary *self, StringList *names);
 /* The language for a file name or its first line; the "default" syntax (or NULL) otherwise. */
-SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *file_name, const int *first_line, int length);
+SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *file_name, const rune *first_line, int length);
 /*
  * Compiles every pattern and reports the ones that cannot be used, what was read from the folder given to syntax_library_load,
  * and the totals; returns 0 if all patterns are usable.

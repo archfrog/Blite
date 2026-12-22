@@ -18,7 +18,7 @@ void line_sorter_free(LineSorter *self)
 {
     for (int i = 0; i < self->length; i++)
     {
-        intlist_free(&self->lines[i].text);
+        runelist_free(&self->lines[i].text);
     }
     free(self->lines);
     self->lines = NULL;
@@ -26,7 +26,7 @@ void line_sorter_free(LineSorter *self)
     self->capacity = 0;
 }
 
-void line_sorter_add(LineSorter *self, const IntList *text, int key_start, int key_end)
+void line_sorter_add(LineSorter *self, const RuneList *text, int key_start, int key_end)
 {
     if (self->length == self->capacity)
     {
@@ -34,8 +34,8 @@ void line_sorter_add(LineSorter *self, const IntList *text, int key_start, int k
         self->lines = mem_realloc(self->lines, sizeof(SortLine) * (size_t)self->capacity);
     }
     SortLine *line = &self->lines[self->length];
-    intlist_init(&line->text);
-    intlist_add_range(&line->text, text->data, text->length);
+    runelist_init(&line->text);
+    runelist_add_range(&line->text, text->data, text->length);
     line->key_start = key_start;
     line->key_end = key_end;
     line->position = self->length;
@@ -56,8 +56,8 @@ static int compare_keys(const SortLine *a, const SortLine *b)
     int j = b->key_start;
     while (i < a->key_end && j < b->key_end)
     {
-        int first = a->text.data[i];
-        int second = b->text.data[j];
+        rune first = a->text.data[i];
+        rune second = b->text.data[j];
         if (a->order->ignore_case)
         {
             first = unicode_to_lower(first);

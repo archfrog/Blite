@@ -15,6 +15,7 @@
 #include "documents/file_codec.h"
 #include "file_reloader.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/file_system.h"
@@ -262,7 +263,7 @@ static int ask_about(FileCommands *self, const RecoveredText *found, const char 
     {
         sb_append_format(&question, "A buffer without a file had unsaved text at %s. Restore it [ynd]? ", when);
     }
-    int answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "ynd");
+    rune answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "ynd");
     sb_free(&question);
     return answer == 'y' || answer == 'd' ? answer : 'n';
 }
@@ -544,7 +545,7 @@ void files_change_output_file(void *context)
 }
 
 /* The text of a file (or open buffer) with '\n' line ends; returns false if it cannot be read. */
-static bool read_text(FileCommands *self, const char *name, IntList *text)
+static bool read_text(FileCommands *self, const char *name, RuneList *text)
 {
     Editor *editor = self->editor;
     Document *source = document_list_find(editor->documents, name);
@@ -557,9 +558,9 @@ static bool read_text(FileCommands *self, const char *name, IntList *text)
         }
         for (int i = 0; i < document_line_count(source); i++)
         {
-            const IntList *line = document_line(source, i);
-            intlist_add_range(text, line->data, line->length);
-            intlist_add(text, '\n');
+            const RuneList *line = document_line(source, i);
+            runelist_add_range(text, line->data, line->length);
+            runelist_add(text, '\n');
         }
         return true;
     }
@@ -584,7 +585,7 @@ static bool read_text(FileCommands *self, const char *name, IntList *text)
             continue;
         }
         bool is_cr_ending = line_ending == LINE_ENDING_CR && decoded.code_points[i] == '\r';
-        intlist_add(text, is_cr_ending ? '\n' : decoded.code_points[i]);
+        runelist_add(text, is_cr_ending ? '\n' : decoded.code_points[i]);
     }
     free(decoded.code_points);
     return true;
@@ -605,8 +606,8 @@ void files_read_file(void *context)
     }
     char *name = file_names_expand_home(answer);
     free(answer);
-    IntList text;
-    intlist_init(&text);
+    RuneList text;
+    runelist_init(&text);
     if (read_text(self, name, &text))
     {
         EditorWindow *window = command_window(editor);
@@ -614,7 +615,7 @@ void files_read_file(void *context)
         document_insert_at(window->document, window->cursor_line, index, text.data, text.length);
         status_bar_show(&editor->status, "File read.");
     }
-    intlist_free(&text);
+    runelist_free(&text);
     free(name);
 }
 
@@ -624,7 +625,7 @@ static bool confirm_delete(FileCommands *self, Document *document)
     {
         return true;
     }
-    int answer = prompter_ask_letter(self->editor->prompter, "This buffer has not been saved.  Delete [ynw]? ", "ynw");
+    rune answer = prompter_ask_letter(self->editor->prompter, "This buffer has not been saved.  Delete [ynw]? ", "ynw");
     if (answer == 'y')
     {
         return true;
@@ -818,7 +819,7 @@ void files_exit(void *context)
         {
             snprintf(question, sizeof(question), "%d buffers have not been saved. Exit [ynw]? ", count);
         }
-        int answer = prompter_ask_letter(editor->prompter, question, "ynw");
+        rune answer = prompter_ask_letter(editor->prompter, question, "ynw");
         if (answer == 'w')
         {
             if (!files_save_all(self))

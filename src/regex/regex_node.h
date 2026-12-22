@@ -44,7 +44,7 @@ typedef struct RegexNode
     int min;         /* repeat */
     int max;
     bool lazy;
-    bool behind;      /* look-around */
+    bool behind;     /* look-around */
     bool negate;
     CharSet *set;
     struct RegexNode **children;

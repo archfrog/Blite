@@ -3,6 +3,7 @@
 #ifdef _WIN32
 
 #include "characters/unicode.h"
+#include "foundation/rune.h"
 
 #define VK_F1_KEY 0x70
 #define VK_F12_KEY 0x7B
@@ -83,7 +84,7 @@ static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *ev
         self->pending_high_surrogate = unit;
         return false;
     }
-    int character = unit;
+    rune character = unit;
     if (unit >= 0xDC00 && unit <= 0xDFFF && self->pending_high_surrogate != 0)
     {
         character = 0x10000 + ((self->pending_high_surrogate - 0xD800) << 10) + (unit - 0xDC00);

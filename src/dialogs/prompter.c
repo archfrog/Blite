@@ -30,7 +30,7 @@ void prompter_free(Prompter *self)
     free(self);
 }
 
-static int width_of(const int *text, int start, int end)
+static int width_of(const rune *text, int start, int end)
 {
     int width = 0;
     for (int i = start; i < end; i++)
@@ -40,7 +40,7 @@ static int width_of(const int *text, int start, int end)
     return width;
 }
 
-void prompter_draw_prompt_line(Prompter *self, const char *label, const int *answer, int length, int cursor)
+void prompter_draw_prompt_line(Prompter *self, const char *label, const rune *answer, int length, int cursor)
 {
     Screen *screen = self->editor->screen;
     int y = screen_height(screen) - 1;
@@ -75,7 +75,7 @@ static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
     {
         quoted = input_queue_next(&self->editor->input);
     }
-    int character = quoted.key == KEY_TAB ? '\t' : quoted.character;
+    rune character = quoted.key == KEY_TAB ? '\t' : quoted.character;
     if (input_event_is_key(&quoted) && character != 0)
     {
         prompt_answer_insert(answer, &character, 1);
@@ -158,7 +158,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
             const char *newline = strchr(text, '\n');
             char *first = newline != NULL ? mem_strndup(text, (size_t)(newline - text)) : mem_strdup(text);
             int count;
-            int *characters = utf8_code_points(first, &count);
+            rune *characters = utf8_code_points(first, &count);
             prompt_answer_type(&answer, characters, count);
             free(characters);
             free(first);
@@ -212,7 +212,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                 editor_refresh_scrap(editor);
                 if (editor->scrap != NULL)
                 {
-                    const int *line;
+                    const rune *line;
                     int length;
                     scrap_first_line(editor->scrap, &line, &length);
                     prompt_answer_insert(&answer, line, length);
@@ -241,7 +241,7 @@ done:
     return result;
 }
 
-int prompter_ask_letter(Prompter *self, const char *question, const char *allowed)
+rune prompter_ask_letter(Prompter *self, const char *question, const char *allowed)
 {
     Editor *editor = self->editor;
     for (;;)
@@ -265,7 +265,7 @@ int prompter_ask_letter(Prompter *self, const char *question, const char *allowe
         }
         if (input_event_is_plain_character(&input) && input.character < 0x10000)
         {
-            int letter = unicode_to_lower(input.character);
+            rune letter = unicode_to_lower(input.character);
             if (letter < 0x80 && letter != 0 && strchr(allowed, letter) != NULL)
             {
                 return letter;

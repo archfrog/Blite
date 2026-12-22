@@ -6,13 +6,13 @@
 /* Text this far to the right after an empty line is code, in Markdown and in comments. */
 #define CODE_INDENTATION 4
 
-static bool is_text_at(const IntList *line, int index, int first, int second)
+static bool is_text_at(const RuneList *line, int index, int first, int second)
 {
     return index + 1 < line->length && line->data[index] == first && line->data[index + 1] == second;
 }
 
 /* The index of a pair of characters from `start`, or -1. */
-static int find_pair(const IntList *line, int start, int first, int second)
+static int find_pair(const RuneList *line, int start, int first, int second)
 {
     for (int i = start; i + 1 < line->length; i++)
     {
@@ -24,7 +24,7 @@ static int find_pair(const IntList *line, int start, int first, int second)
     return -1;
 }
 
-static int run_end(const IntList *line, int start)
+static int run_end(const RuneList *line, int start)
 {
     int end = start;
     while (end < line->length && line->data[end] == line->data[start])
@@ -34,13 +34,13 @@ static int run_end(const IntList *line, int start)
     return end;
 }
 
-static bool is_blank_or_end(const IntList *line, int index)
+static bool is_blank_or_end(const RuneList *line, int index)
 {
     return index >= line->length || line_start_is_blank(line->data[index]);
 }
 
 /* The end of the quotation signs at `start`, such as "> >", or `start` if there are none. */
-static int quotation_end(const IntList *line, int start, bool is_markdown)
+static int quotation_end(const RuneList *line, int start, bool is_markdown)
 {
     int end = start;
     int i = start;
@@ -53,20 +53,20 @@ static int quotation_end(const IntList *line, int start, bool is_markdown)
 }
 
 /* The end of a comment sign at `start` that is valid to the end of the line, or `start` if there is none. */
-static int line_comment_end(const IntList *line, int start)
+static int line_comment_end(const RuneList *line, int start)
 {
     if (is_text_at(line, start, '/', '/'))
     {
         int end = run_end(line, start);
         return end < line->length && line->data[end] == '!' ? end + 1 : end;
     }
-    int sign = line->data[start];
+    rune sign = line->data[start];
     int end = run_end(line, start);
     bool is_sign = sign == '#' || sign == ';' || sign == '%' || (sign == '-' && end - start >= 2);
     return is_sign && is_blank_or_end(line, end) ? end : start;
 }
 
-static int comment_start_end(const IntList *line, int start)
+static int comment_start_end(const RuneList *line, int start)
 {
     int end = start + 2;
     while (end < line->length && (line->data[end] == '*' || line->data[end] == '!') && !is_text_at(line, end, '*', '/'))
@@ -76,7 +76,7 @@ static int comment_start_end(const IntList *line, int start)
     return end;
 }
 
-static void find_leader(const ParagraphReader *self, const IntList *line, ParagraphLine *result)
+static void find_leader(const ParagraphReader *self, const RuneList *line, ParagraphLine *result)
 {
     int start = line_start_skip_blanks(line->data, 0, line->length);
     result->leader = LEADER_NONE;
@@ -114,7 +114,7 @@ static void find_leader(const ParagraphReader *self, const IntList *line, Paragr
 }
 
 /* Takes a line apart, without what depends on the lines before it (except for being in a comment). */
-static ParagraphLine take_apart(const ParagraphReader *self, const IntList *line)
+static ParagraphLine take_apart(const ParagraphReader *self, const RuneList *line)
 {
     ParagraphLine result;
     find_leader(self, line, &result);
@@ -149,13 +149,13 @@ static bool is_empty(const ParagraphLine *line)
 }
 
 /* The line below the heading of a Markdown table, such as "--- | :--:". */
-static bool is_table_rule(const IntList *line, const ParagraphLine *parts)
+static bool is_table_rule(const RuneList *line, const ParagraphLine *parts)
 {
     bool has_bar = false;
     bool has_dash = false;
     for (int i = parts->text_start; i < parts->text_end; i++)
     {
-        int character = line->data[i];
+        rune character = line->data[i];
         has_bar = has_bar || character == '|';
         has_dash = has_dash || character == '-';
         if (character != '|' && character != '-' && character != ':' && !line_start_is_blank(character))
@@ -176,7 +176,7 @@ static bool is_table_heading(const ParagraphReader *self, int line)
     return is_table_rule(&self->lines[line + 1], &next);
 }
 
-static bool is_heading(const IntList *line, const ParagraphLine *parts)
+static bool is_heading(const RuneList *line, const ParagraphLine *parts)
 {
     if (is_empty(parts) || line->data[parts->text_start] != '#')
     {
@@ -187,7 +187,7 @@ static bool is_heading(const IntList *line, const ParagraphLine *parts)
 }
 
 /* Follows blocks of code between fences; returns true if the line is in one, or is a fence. */
-static bool read_fence(ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
+static bool read_fence(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
 {
     if (self->fence_character != 0 && self->fence_has_leader && parts->leader == LEADER_NONE)
     {
@@ -214,7 +214,7 @@ static bool read_fence(ParagraphReader *self, const IntList *line, const Paragra
 }
 
 /* Follows HTML in Markdown, which goes on to the next empty line, and a comment in it to its end. */
-static bool read_html(ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
+static bool read_html(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
 {
     if (!self->is_in_html_comment)
     {
@@ -242,7 +242,7 @@ static bool read_html(ParagraphReader *self, const IntList *line, const Paragrap
 }
 
 /* Settings at the start of a Markdown file, between two lines with "---". */
-static bool read_front_matter(ParagraphReader *self, const IntList *line, int number)
+static bool read_front_matter(ParagraphReader *self, const RuneList *line, int number)
 {
     bool is_rule = line->length == 3 && line->data[0] == '-' && line->data[1] == '-' && line->data[2] == '-';
     if (number == 0)
@@ -293,7 +293,7 @@ static bool read_indentation(ParagraphReader *self, const ParagraphLine *parts)
     return false;
 }
 
-static bool read_table(ParagraphReader *self, const IntList *line, const ParagraphLine *parts, int number)
+static bool read_table(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts, int number)
 {
     if (is_empty(parts))
     {
@@ -310,7 +310,7 @@ static bool read_table(ParagraphReader *self, const IntList *line, const Paragra
 static void read_line(ParagraphReader *self)
 {
     int number = self->next_line++;
-    const IntList *line = &self->lines[number];
+    const RuneList *line = &self->lines[number];
     ParagraphLine parts = take_apart(self, line);
     bool is_other = false;
     if (self->is_markdown && read_front_matter(self, line, number))
@@ -347,7 +347,7 @@ static void read_line(ParagraphReader *self)
     self->current = parts;
 }
 
-void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line_count, int tab_width, bool is_markdown,
+void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int line_count, int tab_width, bool is_markdown,
                            int split_line)
 {
     static const ParagraphReader empty;
@@ -365,7 +365,7 @@ void paragraph_reader_init(ParagraphReader *self, const IntList *lines, int line
 }
 
 /* The signs of two leaders without the blanks in them, so that "> >" and ">>" are the same. */
-static bool has_same_sign(const IntList *a, const ParagraphLine *a_parts, const IntList *b, const ParagraphLine *b_parts)
+static bool has_same_sign(const RuneList *a, const ParagraphLine *a_parts, const RuneList *b, const ParagraphLine *b_parts)
 {
     int i = a_parts->leader_start;
     int j = b_parts->leader_start;
@@ -385,7 +385,7 @@ static bool has_same_sign(const IntList *a, const ParagraphLine *a_parts, const 
 }
 
 /* Markdown: a line that ends with a "\" or with two spaces stays the end of a line. */
-static bool has_hard_break(const ParagraphReader *self, const IntList *line, const ParagraphLine *parts)
+static bool has_hard_break(const ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
 {
     return self->is_markdown && (line->length - parts->text_end >= 2 || line->data[parts->text_end - 1] == '\\');
 }
@@ -394,8 +394,8 @@ static bool has_hard_break(const ParagraphReader *self, const IntList *line, con
 static bool continues(const ParagraphReader *self, int number, const ParagraphLine *previous, int line_count)
 {
     const ParagraphLine *current = &self->current;
-    const IntList *line = &self->lines[number];
-    const IntList *previous_line = &self->lines[number - 1];
+    const RuneList *line = &self->lines[number];
+    const RuneList *previous_line = &self->lines[number - 1];
     if (number == self->split_line || !current->is_text || current->marker_length > 0 || current->is_tag ||
         previous->ends_comment || has_hard_break(self, previous_line, previous))
     {
@@ -423,7 +423,7 @@ static bool is_comment_without_stars(const ParagraphReader *self, int number, co
     }
     for (int i = number + 1; i < self->line_count; i++)
     {
-        const IntList *line = &self->lines[i];
+        const RuneList *line = &self->lines[i];
         int start = line_start_skip_blanks(line->data, 0, line->length);
         if (start < line->length)
         {
@@ -434,26 +434,26 @@ static bool is_comment_without_stars(const ParagraphReader *self, int number, co
 }
 
 /* The prefix for the other lines of a paragraph that has only one line so far. */
-static void make_rest_prefix(const ParagraphReader *self, int number, const ParagraphLine *first, IntList *prefix)
+static void make_rest_prefix(const ParagraphReader *self, int number, const ParagraphLine *first, RuneList *prefix)
 {
-    const IntList *line = &self->lines[number];
+    const RuneList *line = &self->lines[number];
     if (first->leader == LEADER_COMMENT_START)
     {
-        intlist_add_range(prefix, line->data, first->leader_start);
-        intlist_add(prefix, ' ');
-        intlist_add(prefix, is_comment_without_stars(self, number, first) ? ' ' : '*');
-        intlist_add(prefix, ' ');
-        intlist_add_repeat(prefix, ' ', first->indentation);
+        runelist_add_range(prefix, line->data, first->leader_start);
+        runelist_add(prefix, ' ');
+        runelist_add(prefix, is_comment_without_stars(self, number, first) ? ' ' : '*');
+        runelist_add(prefix, ' ');
+        runelist_add_repeat(prefix, ' ', first->indentation);
     }
     else
     {
-        intlist_add_range(prefix, line->data, first->text_start);
+        runelist_add_range(prefix, line->data, first->text_start);
     }
     if (first->marker_length > 0)
     {
         int text = line_start_skip_blanks(line->data, first->text_start + first->marker_length, first->text_end);
         int column = display_width_column_of(line->data, line->length, text, self->tab_width);
-        intlist_add_repeat(prefix, ' ', column - first->text_column);
+        runelist_add_repeat(prefix, ' ', column - first->text_column);
     }
 }
 
@@ -474,16 +474,16 @@ bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
     int number = self->next_line - 1;
     ParagraphLine first = self->current;
     ParagraphLine previous = first;
-    const IntList *line = &self->lines[number];
+    const RuneList *line = &self->lines[number];
     int start = line_start_skip_blanks(line->data, first.text_start + first.marker_length, first.text_end);
     paragraph->first_line = number;
     paragraph->last_line = number;
     paragraph->is_markdown = self->is_markdown;
     intlist_clear(&paragraph->text_starts);
-    intlist_clear(&paragraph->first_prefix);
-    intlist_clear(&paragraph->rest_prefix);
+    runelist_clear(&paragraph->first_prefix);
+    runelist_clear(&paragraph->rest_prefix);
     intlist_add(&paragraph->text_starts, start);
-    intlist_add_range(&paragraph->first_prefix, line->data, start);
+    runelist_add_range(&paragraph->first_prefix, line->data, start);
     bool has_more = false;
     while (self->next_line < self->line_count)
     {
@@ -496,7 +496,7 @@ bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
         }
         if (number == paragraph->first_line + 1)
         {
-            intlist_add_range(&paragraph->rest_prefix, self->lines[number].data, self->current.text_start);
+            runelist_add_range(&paragraph->rest_prefix, self->lines[number].data, self->current.text_start);
         }
         intlist_add(&paragraph->text_starts, self->current.text_start);
         paragraph->last_line = number;

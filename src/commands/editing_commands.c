@@ -9,6 +9,7 @@
 #include "command_group.h"
 #include "editing/word_stops.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "indentation.h"
 #include "rendering/editor_renderer.h"
 
@@ -55,7 +56,7 @@ static Editor *editor_of(void *context)
     return ((EditingCommands *)context)->editor;
 }
 
-void editing_self_insert(EditingCommands *self, int character)
+void editing_self_insert(EditingCommands *self, rune character)
 {
     if (!command_can_change(self->editor))
     {
@@ -77,21 +78,21 @@ void editing_self_insert(EditingCommands *self, int character)
         document_insert_at(document, line, index, &character, 1);
         return;
     }
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     if (!editor->insert_mode && index < text->length)
     {
         if (text->data[index] == '\t')
         {
             document_expand_tab(document, line, index);
         }
-        const IntList *fresh = document_line(document, line);
+        const RuneList *fresh = document_line(document, line);
         document_delete_range(document, line, index, line, display_width_cluster_end(fresh->data, fresh->length, index), NULL);
     }
     document_insert_at(document, line, index, &character, 1);
     window->cursor_column = document_column_of(document, line, index + 1);
 }
 
-void editing_insert_text(EditingCommands *self, const int *text, int length)
+void editing_insert_text(EditingCommands *self, const rune *text, int length)
 {
     if (!command_can_change(self->editor))
     {
@@ -138,7 +139,7 @@ void editing_enter(void *context)
     {
         if (window->cursor_line == document_line_count(window->document) - 1)
         {
-            int newline = '\n';
+            rune newline = '\n';
             document_insert_at(window->document, window->cursor_line, editor_window_current_line(window)->length, &newline, 1);
         }
         window->cursor_line++;
@@ -149,10 +150,10 @@ void editing_enter(void *context)
 }
 
 /* The indentation of text[0..length) (copied). */
-static Indentation indentation_of(const Editor *editor, const Document *document, const int *text, int length)
+static Indentation indentation_of(const Editor *editor, const Document *document, const rune *text, int length)
 {
     Indentation indentation;
-    intlist_init(&indentation.whitespace);
+    runelist_init(&indentation.whitespace);
     indentation.column = 0;
     if (!editor->settings->auto_indent)
     {
@@ -164,7 +165,7 @@ static Indentation indentation_of(const Editor *editor, const Document *document
         indentation.column = -1;
         return indentation;
     }
-    intlist_add_range(&indentation.whitespace, text, blanks);
+    runelist_add_range(&indentation.whitespace, text, blanks);
     indentation.column = display_width_column_of(text, length, blanks, document_tab_width(document));
     return indentation;
 }
@@ -184,7 +185,7 @@ void editing_split_line(void *context)
     Document *document = window->document;
     int line = window->cursor_line;
     ColumnLocation location = document_locate(document, line, window->cursor_column);
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     int index = location.index < text->length ? location.index : text->length;
     if (index < text->length && text->data[index] == '\t' && location.offset > 0)
     {
@@ -200,7 +201,7 @@ void editing_split_line(void *context)
         /* The text before the cursor is blank: keep the cursor column at the end of the line. */
         new_column = editor->settings->auto_indent && at_end ? window->cursor_column : 0;
     }
-    int newline = '\n';
+    rune newline = '\n';
     if (at_end)
     {
         document_insert_at(document, line, index, &newline, 1);
@@ -214,12 +215,12 @@ void editing_split_line(void *context)
     {
         document_delete_range(document, line, index, line, index + blanks, NULL);
     }
-    IntList inserted;
-    intlist_init(&inserted);
-    intlist_add(&inserted, '\n');
-    intlist_add_range(&inserted, indentation.whitespace.data, indentation.whitespace.length);
+    RuneList inserted;
+    runelist_init(&inserted);
+    runelist_add(&inserted, '\n');
+    runelist_add_range(&inserted, indentation.whitespace.data, indentation.whitespace.length);
     document_insert_at(document, line, index, inserted.data, inserted.length);
-    intlist_free(&inserted);
+    runelist_free(&inserted);
     window->cursor_line++;
     window->cursor_column = editor->settings->auto_indent ? new_column : 0;
     indentation_free(&indentation);
@@ -239,9 +240,9 @@ void editing_open_line(void *context)
     }
     Document *document = window->document;
     int line = window->cursor_line;
-    int newline = '\n';
+    rune newline = '\n';
     document_insert_at(document, line, document_line(document, line)->length, &newline, 1);
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     Indentation indentation = indentation_of(editor, document, text->data, text->length);
     window->cursor_line++;
     window->cursor_column = indentation.column > 0 ? indentation.column : 0;
@@ -270,18 +271,18 @@ void editing_tab(void *context)
         return;
     }
     int index = document_prepare_insert(document, window->cursor_line, window->cursor_column);
-    IntList filler;
-    intlist_init(&filler);
+    RuneList filler;
+    runelist_init(&filler);
     if (document_use_tabs(document))
     {
-        intlist_add(&filler, '\t');
+        runelist_add(&filler, '\t');
     }
     else
     {
-        intlist_add_repeat(&filler, ' ', next_stop - window->cursor_column);
+        runelist_add_repeat(&filler, ' ', next_stop - window->cursor_column);
     }
     document_insert_at(document, window->cursor_line, index, filler.data, filler.length);
-    intlist_free(&filler);
+    runelist_free(&filler);
     window->cursor_column = next_stop;
 }
 
@@ -336,7 +337,7 @@ void editing_backspace(void *context)
         return;
     }
     int line = window->cursor_line;
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     if (window->cursor_column > document_line_width(document, line))
     {
         window->cursor_column--; /* in virtual space */
@@ -366,7 +367,7 @@ void editing_backspace(void *context)
             return;
         }
         document_delete_range(document, line, index, line, display_width_cluster_end(text->data, text->length, index), NULL);
-        int space = ' ';
+        rune space = ' ';
         document_insert_at(document, line, index, &space, 1);
         window->cursor_column = document_column_of(document, line, index);
         return;
@@ -392,7 +393,7 @@ void editing_delete(void *context)
     }
     int line = window->cursor_line;
     ColumnLocation location = document_locate(document, line, window->cursor_column);
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     if (location.index >= text->length)
     {
         if (line + 1 >= document_line_count(document))
@@ -412,7 +413,7 @@ void editing_delete(void *context)
         document_expand_tab(document, line, index);
         index = document_locate(document, line, window->cursor_column).index;
     }
-    const IntList *fresh = document_line(document, line);
+    const RuneList *fresh = document_line(document, line);
     document_delete_range(document, line, index, line, display_width_cluster_end(fresh->data, fresh->length, index), NULL);
 }
 
@@ -499,7 +500,7 @@ void editing_delete_previous_word(void *context)
         return;
     }
     int line = window->cursor_line;
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     int end = editor_window_cursor_index(window);
     int stop = word_stops_previous(text, end);
     int start = stop < 0 ? 0 : stop; /* only white space before the cursor: all of it */
@@ -516,7 +517,7 @@ void editing_delete_next_word(void *context)
     EditorWindow *window = command_window(editor_of(context));
     Document *document = window->document;
     int line = window->cursor_line;
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     int start = document_locate(document, line, window->cursor_column).index;
     if (start >= text->length)
     {
@@ -573,7 +574,7 @@ void editing_redo(void *context)
     status_bar_show(&editor->status, "Redone.");
 }
 
-static int quoted_character(const InputEvent *input)
+static rune quoted_character(const InputEvent *input)
 {
     if (input->key == KEY_CHARACTER && input_event_has_ctrl(input))
     {
@@ -638,7 +639,7 @@ void editing_quote(void *context)
         input_event_dispose(&input);
         return;
     }
-    int character = quoted_character(&input);
+    rune character = quoted_character(&input);
     if (character >= 0)
     {
         editing_self_insert(self, character);

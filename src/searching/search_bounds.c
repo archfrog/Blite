@@ -21,7 +21,7 @@ SearchBounds search_bounds_of_block(const MarkedBlock *block, const Document *do
     {
         return bounds_between(joined, block->start, block->end);
     }
-    const IntList *text = document_line(document, line);
+    const RuneList *text = document_line(document, line);
     ColumnLocation first = document_locate(document, line, block->first_column);
     int start = minimum(first.offset > 0 ? first.index + 1 : first.index, text->length);
     int end = minimum(document_locate(document, line, block->last_column + 1).index, text->length);

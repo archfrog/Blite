@@ -2,5 +2,5 @@
 
 void indentation_free(Indentation *self)
 {
-    intlist_free(&self->whitespace);
+    runelist_free(&self->whitespace);
 }

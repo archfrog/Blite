@@ -40,7 +40,7 @@ typedef struct EditorWindow
 
 EditorWindow *editor_window_new(Document *document);
 void editor_window_free(EditorWindow *self);
-const IntList *editor_window_current_line(const EditorWindow *self);
+const RuneList *editor_window_current_line(const EditorWindow *self);
 int editor_window_cursor_index(const EditorWindow *self);
 CursorPosition editor_window_cursor(const EditorWindow *self);
 /* Whether the cursor is on a line below the end of the document. */

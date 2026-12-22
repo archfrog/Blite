@@ -19,7 +19,7 @@ bool fs_directory_exists(const char *path);
 /* What tells whether a file has been changed, without reading it. */
 typedef struct FileStamp
 {
-    bool exists;         /* false for a missing file or a folder; the other fields are then 0 too */
+    bool exists;        /* false for a missing file or a folder; the other fields are then 0 too */
     long long modified; /* when the file was last written, in the platform's own unit */
     long long size;
 } FileStamp;

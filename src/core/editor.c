@@ -25,6 +25,7 @@
 #include "editing/line_shift.h"
 #include "file_names.h"
 #include "foundation/memory.h"
+#include "foundation/rune.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/file_system.h"
@@ -641,7 +642,7 @@ void editor_dispatch(Editor *self, InputEvent *input)
     {
         snprintf(self->current_command, COMMAND_NAME_SIZE, "%s", PASTE_COMMAND);
         int length;
-        int *text = utf8_code_points(input->pasted_text != NULL ? input->pasted_text : "", &length);
+        rune *text = utf8_code_points(input->pasted_text != NULL ? input->pasted_text : "", &length);
         editing_insert_text(self->editing, text, length);
         free(text);
         record_view(self);

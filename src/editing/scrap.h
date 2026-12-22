@@ -4,8 +4,8 @@
 #include <stdbool.h>
 
 #include "documents/mark.h"
-#include "foundation/int_list.h"
 #include "foundation/line_list.h"
+#include "foundation/rune_list.h"
 #include "foundation/string_builder.h"
 
 /*
@@ -15,12 +15,12 @@
 typedef struct Scrap
 {
     MarkKind kind;
-    IntList text;   /* character scraps */
+    RuneList text;  /* character scraps */
     LineList lines; /* line and column scraps */
     int width;      /* column scraps */
 } Scrap;
 
-Scrap *scrap_of_characters(MarkKind kind, const int *text, int length);
+Scrap *scrap_of_characters(MarkKind kind, const rune *text, int length);
 /* Takes over the lines (the list is left empty). */
 Scrap *scrap_of_lines(LineList *lines);
 Scrap *scrap_of_columns(LineList *lines, int width);
@@ -29,6 +29,6 @@ bool scrap_is_character_scrap(const Scrap *self);
 /* Adds the scrap as UTF-8 text: whole lines with a line ending each, columns with one between them. */
 void scrap_append_text(const Scrap *self, StringBuilder *output);
 /* The first line of the scrap. */
-void scrap_first_line(const Scrap *self, const int **text, int *length);
+void scrap_first_line(const Scrap *self, const rune **text, int *length);
 
 #endif

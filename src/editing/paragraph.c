@@ -12,10 +12,10 @@ typedef struct Filling
     LineList *filled;
     int margin;
     int tab_width;
-    IntList line;
+    RuneList line;
     int width;
-    bool has_word;        /* the line has more than its prefix */
-    int last_character;  /* of the word added last */
+    bool has_word;       /* the line has more than its prefix */
+    rune last_character; /* of the word added last */
     int sentence_spaces; /* between sentences that are joined */
 } Filling;
 
@@ -24,8 +24,8 @@ void paragraph_init(Paragraph *self)
     self->first_line = 0;
     self->last_line = -1;
     intlist_init(&self->text_starts);
-    intlist_init(&self->first_prefix);
-    intlist_init(&self->rest_prefix);
+    runelist_init(&self->first_prefix);
+    runelist_init(&self->rest_prefix);
     self->is_markdown = false;
     self->has_hard_break = false;
 }
@@ -33,12 +33,12 @@ void paragraph_init(Paragraph *self)
 void paragraph_free(Paragraph *self)
 {
     intlist_free(&self->text_starts);
-    intlist_free(&self->first_prefix);
-    intlist_free(&self->rest_prefix);
+    runelist_free(&self->first_prefix);
+    runelist_free(&self->rest_prefix);
 }
 
 /* True if text[..end) ends a sentence, also when quotes or parentheses are closed after it. */
-static bool ends_sentence(const int *text, int end)
+static bool ends_sentence(const rune *text, int end)
 {
     int i = end - 1;
     while (i > 0 && (text[i] == '"' || text[i] == '\'' || text[i] == ')' || text[i] == '*'))
@@ -49,11 +49,11 @@ static bool ends_sentence(const int *text, int end)
 }
 
 /* Two, if the paragraph has two spaces after a sentence somewhere, as some people write; else one. */
-static int find_sentence_spaces(const Paragraph *self, const IntList *lines)
+static int find_sentence_spaces(const Paragraph *self, const RuneList *lines)
 {
     for (int line = self->first_line; line <= self->last_line; line++)
     {
-        const IntList *text = &lines[line];
+        const RuneList *text = &lines[line];
         int start = self->text_starts.data[line - self->first_line];
         for (int i = start + 1; i + 2 < text->length; i++)
         {
@@ -67,15 +67,15 @@ static int find_sentence_spaces(const Paragraph *self, const IntList *lines)
     return 1;
 }
 
-static void start_line(Filling *self, const IntList *prefix)
+static void start_line(Filling *self, const RuneList *prefix)
 {
-    intlist_clear(&self->line);
-    intlist_add_range(&self->line, prefix->data, prefix->length);
+    runelist_clear(&self->line);
+    runelist_add_range(&self->line, prefix->data, prefix->length);
     self->width = display_width_of_line(prefix->data, prefix->length, self->tab_width);
     self->has_word = false;
 }
 
-static void add_word(Filling *self, const int *word, int length, int spaces)
+static void add_word(Filling *self, const rune *word, int length, int spaces)
 {
     int width = display_width_of_line(word, length, self->tab_width);
     /* In Markdown, a "\" at the end of a line is a line break. */
@@ -88,16 +88,16 @@ static void add_word(Filling *self, const int *word, int length, int spaces)
     }
     if (self->has_word)
     {
-        intlist_add_repeat(&self->line, ' ', spaces);
+        runelist_add_repeat(&self->line, ' ', spaces);
         self->width += spaces;
     }
-    intlist_add_range(&self->line, word, length);
+    runelist_add_range(&self->line, word, length);
     self->width += width;
     self->has_word = true;
     self->last_character = word[length - 1];
 }
 
-static void add_words_of_line(Filling *self, const IntList *text, int start)
+static void add_words_of_line(Filling *self, const RuneList *text, int start)
 {
     int spaces = self->has_word ? 1 : 0;
     if (self->has_word && self->sentence_spaces == 2 && ends_sentence(self->line.data, self->line.length))
@@ -125,7 +125,7 @@ static void add_words_of_line(Filling *self, const IntList *text, int start)
     }
 }
 
-void paragraph_fill(const Paragraph *self, const IntList *lines, int margin, int tab_width, LineList *filled)
+void paragraph_fill(const Paragraph *self, const RuneList *lines, int margin, int tab_width, LineList *filled)
 {
     Filling filling;
     filling.paragraph = self;
@@ -134,7 +134,7 @@ void paragraph_fill(const Paragraph *self, const IntList *lines, int margin, int
     filling.tab_width = tab_width;
     filling.last_character = 0;
     filling.sentence_spaces = find_sentence_spaces(self, lines);
-    intlist_init(&filling.line);
+    runelist_init(&filling.line);
     start_line(&filling, &self->first_prefix);
     for (int line = self->first_line; line <= self->last_line; line++)
     {
@@ -142,8 +142,8 @@ void paragraph_fill(const Paragraph *self, const IntList *lines, int margin, int
     }
     if (self->has_hard_break)
     {
-        intlist_add_repeat(&filling.line, ' ', 2);
+        runelist_add_repeat(&filling.line, ' ', 2);
     }
     linelist_add_moved(filled, &filling.line);
-    intlist_free(&filling.line);
+    runelist_free(&filling.line);
 }

@@ -3,7 +3,7 @@
 #include "display_width.h"
 #include "unicode.h"
 
-bool character_is_word(int code_point)
+bool character_is_word(rune code_point)
 {
     if (code_point == '_')
     {
@@ -20,17 +20,17 @@ bool character_is_word(int code_point)
     return code_point != '\t' && display_width_of(code_point) == 0;
 }
 
-bool character_is_blank(int code_point)
+bool character_is_blank(rune code_point)
 {
     return code_point == ' ' || code_point == '\t';
 }
 
-bool character_is_white_space(int code_point)
+bool character_is_white_space(rune code_point)
 {
     return unicode_is_white_space(code_point);
 }
 
-int character_leading_blanks(const int *line, int length)
+int character_leading_blanks(const rune *line, int length)
 {
     int count = 0;
     while (count < length && character_is_blank(line[count]))

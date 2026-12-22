@@ -32,7 +32,7 @@ typedef struct TextPlace
 {
     int paragraph; /* an index into the ReformedList, or -1 */
     int count;     /* the characters before the place */
-    bool is_after;  /* it belongs to the character before it, not to the one after it */
+    bool is_after; /* it belongs to the character before it, not to the one after it */
     TextPosition position; /* where it was */
 } TextPlace;
 
@@ -61,7 +61,7 @@ static void reformed_list_free(ReformedList *self)
 /* Finds and fills the paragraphs in first_line..last_line; with `only_line` >= 0, only the paragraph with that line. */
 static void read_paragraphs(Document *document, int first_line, int last_line, int only_line, int margin, ReformedList *list)
 {
-    const IntList *lines = document_lines(document);
+    const RuneList *lines = document_lines(document);
     int count = only_line >= 0 ? document_line_count(document) : last_line + 1;
     ParagraphReader reader;
     paragraph_reader_init(&reader, lines, count, document_tab_width(document), document_kind_is_markdown(document), first_line);
@@ -89,7 +89,7 @@ static void read_paragraphs(Document *document, int first_line, int last_line, i
 }
 
 /* Counts the characters of line[start..end) that are not blank. */
-static int count_characters(const IntList *line, int start, int end)
+static int count_characters(const RuneList *line, int start, int end)
 {
     int count = 0;
     for (int i = start; i < end; i++)
@@ -112,11 +112,11 @@ static TextPlace place_of(const Document *document, const ReformedList *list, Te
         place.paragraph = i;
         for (int line = paragraph->first_line; line <= position.line; line++)
         {
-            const IntList *text = document_line(document, line);
+            const RuneList *text = document_line(document, line);
             int end = line < position.line ? text->length : position.index;
             place.count += count_characters(text, paragraph->text_starts.data[line - paragraph->first_line], end);
         }
-        const IntList *text = document_line(document, position.line);
+        const RuneList *text = document_line(document, position.line);
         int start = paragraph->text_starts.data[position.line - paragraph->first_line];
         place.is_after = place.count > 0 && position.index > start &&
                          (position.index >= text->length || line_start_is_blank(text->data[position.index]));
@@ -131,7 +131,7 @@ static TextPosition position_in(const Reformed *reformed, const TextPlace *place
     const LineList *lines = &reformed->lines;
     for (int line = 0; line < lines->length; line++)
     {
-        const IntList *text = &lines->data[line];
+        const RuneList *text = &lines->data[line];
         int start = line == 0 ? reformed->paragraph.first_prefix.length : reformed->paragraph.rest_prefix.length;
         for (int i = start; i < text->length; i++)
         {
@@ -184,18 +184,18 @@ static bool replace_lines(Document *document, const Reformed *reformed)
     bool changed = false;
     for (int i = 0; i < lines->length; i++)
     {
-        const IntList *new_line = &lines->data[i];
+        const RuneList *new_line = &lines->data[i];
         if (i >= old_count)
         {
-            IntList text;
-            intlist_init(&text);
-            intlist_add(&text, '\n');
-            intlist_add_range(&text, new_line->data, new_line->length);
+            RuneList text;
+            runelist_init(&text);
+            runelist_add(&text, '\n');
+            runelist_add_range(&text, new_line->data, new_line->length);
             document_insert_at(document, first + i - 1, document_line(document, first + i - 1)->length, text.data, text.length);
-            intlist_free(&text);
+            runelist_free(&text);
             changed = true;
         }
-        else if (!intlist_equals(document_line(document, first + i), new_line))
+        else if (!runelist_equals(document_line(document, first + i), new_line))
         {
             document_delete_range(document, first + i, 0, first + i, document_line(document, first + i)->length, NULL);
             document_insert_at(document, first + i, 0, new_line->data, new_line->length);

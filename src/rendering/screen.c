@@ -222,7 +222,7 @@ static bool is_inside(const Screen *self, int x, int y)
     return x >= 0 && y >= 0 && x < self->width && y < self->height;
 }
 
-void screen_set(Screen *self, int x, int y, int character, unsigned char attribute)
+void screen_set(Screen *self, int x, int y, rune character, unsigned char attribute)
 {
     if (!is_inside(self, x, y))
     {
@@ -247,7 +247,7 @@ void screen_set(Screen *self, int x, int y, int character, unsigned char attribu
     self->cells[i] = screen_cell(character, attribute);
 }
 
-void screen_add_combining(Screen *self, int x, int y, int character)
+void screen_add_combining(Screen *self, int x, int y, rune character)
 {
     if (!is_inside(self, x, y))
     {
@@ -297,7 +297,7 @@ int screen_colored_text(Screen *self, int x, int y, const char *text, const unsi
     size_t position = 0;
     while (position < length)
     {
-        int code_point;
+        rune code_point;
         position += (size_t)utf8_decode(text + position, length - position, &code_point, NULL);
         unsigned char color = attribute;
         if (colors != NULL && index < color_count && colors[index] != 0)
@@ -329,7 +329,7 @@ int screen_text(Screen *self, int x, int y, const char *text, unsigned char attr
     return screen_colored_text(self, x, y, text, NULL, 0, attribute, max_width);
 }
 
-void screen_fill(Screen *self, int x, int y, int width, int character, unsigned char attribute)
+void screen_fill(Screen *self, int x, int y, int width, rune character, unsigned char attribute)
 {
     for (int i = 0; i < width; i++)
     {

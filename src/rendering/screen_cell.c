@@ -1,6 +1,6 @@
 #include "screen_cell.h"
 
-ScreenCell screen_cell(int character, unsigned char attribute)
+ScreenCell screen_cell(rune character, unsigned char attribute)
 {
     ScreenCell cell;
     cell.character = character;
