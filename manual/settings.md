@@ -55,21 +55,35 @@ creates them on its own.
   an empty one yourself. Blite uses the first one it finds in the folder it starts in or above, so the project is the same anywhere
   in it. It can override your settings, and it holds the project's session.
 
-Paths in the files always use `/`, on Windows too, and `~` for your home folder.
+Paths in the files always use `/`, on Windows too, and `~` for your home folder. Blite writes them with LF line endings only, and
+reads CRLF too. Settings are read when Blite starts.
 
 ## Settings
 
 A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones
-before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`.
+before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names
+with `-` of Blite 2.0, such as `tab-width`, still work.
 
     [settings]
     tab_width = 4
-    use_tabs = no
-    backups = yes
-    strip_trailing = yes
-    ruler = 132
+    use_tabs = no            # insert spaces instead of tab characters
+    auto_indent = yes        # indent a new line as the one above
+    backups = yes            # .bak files (off by default)
+    auto_reload = yes        # read files changed by other programs again
+    clipboard = yes          # copy to and paste from the system's clipboard
+    strip_trailing = yes     # remove trailing whitespace when saving
+    strip_empty_lines = yes  # remove empty lines at the end of the file when saving
+    show_tabs = yes          # tab characters as an arrow and dots
+    highlight_line = yes     # a background of its own for the line with the cursor
+    syntax_coloring = yes
+    borders = yes            # on all sides of the windows; no: only the titles
+    restore_session = yes    # no: neither restore nor save the project's session (--no-restore)
+    ruler = 132              # off for none
+    autosave = 30            # seconds without a key before changes go to recovery files; off for never
     theme = dark
+    colors = 256
 
+Leave out what you don't want to change.
 An unknown setting or a bad value is reported on the status line when Blite starts, and the other settings still apply.
 `syntax_folder` is read only from the global file, so that a project from somebody else cannot point Blite at other files.
 
@@ -91,6 +105,18 @@ command line are added to the session's buffers, and the first one is shown.
 
 Only files inside the project's folder are kept, and paths that lead outside it are ignored, so a project file that came with
 someone else's project cannot open your other files. The paths are relative to the project's folder, so a project can be moved.
+
+The session is one section for each item, such as a buffer:
+
+    [buffer]
+    path = "src/main.c"
+    line = 120
+    column = 5
+    read-only = true
+    wrap = ruler
+
+`read-only` is `true` when you made the buffer read-only and `disk` when its file could not be written; `wrap` is there when F10
+`wrap` is on. A damaged section is skipped on its own, and a damaged window layout gives one window.
 
 `-n` (`--no-restore`), or `restore_session = no`, neither reads nor writes the session. Blite rewrites only the session's sections
 of the file, and keeps the others and the comments before them as they are. If you delete `.blite.cfg`, Blite doesn't create it

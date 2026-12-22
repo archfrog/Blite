@@ -102,7 +102,7 @@ These are Mikael's rules; follow them exactly.
   validated, errors and edge cases (bad, empty, huge or overflowing values; platform differences) handled on purpose, and new
   behavior covered by tests.  If something is knowingly left "good enough for now", say so.
 - **One "class" per `.c`/`.h` pair**, named after the type in snake_case (`StatusBar` lives in `status_bar.c`/`status_bar.h`), in
-  folders by area (see the source map in README.md). Functions are prefixed with the class name:
+  folders by area (see the source map in CONTRIBUTING.md). Functions are prefixed with the class name:
   `status_bar_draw(StatusBar *self, ...)`.
 - **The instance pointer of a class's functions is named `self`**: the first parameter (`status_bar_draw(StatusBar *self, ...)`),
   the object a constructor creates, and the local that a callback or command casts `context` or `base` to. (Not `this`, which is a
@@ -153,7 +153,7 @@ These are Mikael's rules; follow them exactly.
 Python.
 
 Adding or changing a command or key: see `.claude/rules/commands.md` (loads when you work in `src/commands/`). Always update the
-manual (`manual/`, which is the Alt+H help) and README.md with it.
+manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lists when it is a new feature.
 
 ## Decisions already made (don't undo without asking)
 
@@ -196,7 +196,7 @@ manual (`manual/`, which is the Alt+H help) and README.md with it.
   `--check-manual` reports the rest, links that lead nowhere, and keys that no `<!-- keys: -->` comment names.
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
-  only goes there (and in the manual and README.md).
+  only goes there (and in the manual, `manual/commands.md`).
 - **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never in
   diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
   removing it changes lines the user never touched; and nothing in between, such as only changed lines (Mikael's choice).
@@ -258,8 +258,8 @@ manual (`manual/`, which is the Alt+H help) and README.md with it.
 - **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-s` new session, `-n`
   no restore, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values follow a space or `=`. The settings have
   the same names with `_` for `-` (`restore_session` for `--restore`), like the F10 commands, so that they can be names in a macro
-  language someday. The names with `-` (Blite 2.0) are still read, but only mentioned in the changelog and README.md's Settings
-  section; `on`/`off` mean `yes`/`no`. `--new-session` is refused in `BLITE_FLAGS`.
+  language someday. The names with `-` (Blite 2.0) are still read, but only mentioned in the changelog and the manual's Settings
+  section (`manual/settings.md`); `on`/`off` mean `yes`/`no`. `--new-session` is refused in `BLITE_FLAGS`.
 - **`--syntax-folder DIR`** (`syntax_folder`) reads a tree of nano syntax files, so that users can update the syntaxes should
   Blite no longer be maintained. The setting is only read from the global file: a project from somebody else must not point Blite
   at other files.
@@ -312,5 +312,6 @@ accurate when the folders change.
 
 ## Where things are
 
-README.md has a full source map, the key summary and the feature list. CHANGELOG.md has the history. `tests/README.md` describes
-every test.
+README.md is short on purpose (Mikael's choice): what Blite is, its feature lists, installing, where the manual is, the license and
+the credits. Everything about using Blite is in `manual/`; building, the tests, the source map and the project's story are in
+CONTRIBUTING.md. CHANGELOG.md has the history. `tests/README.md` describes every test.

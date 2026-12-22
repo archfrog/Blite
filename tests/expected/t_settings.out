@@ -48,7 +48,7 @@
 11 --: D/-b
 12 .blite.cfg: 1 line could not be read; use_tabs must be yes or no; colors must be 16 or 256.  New file (unable to open a.txt).
 12 still set: Ruler at column 33. | Theme dark (nano's colors: light gray on black), 256 colors.
-12 README example: New file (unable to open a.txt). | Ruler at column 132. | Theme dark (nano's colors: light gray on black), 256 colors.
+12 manual example: New file (unable to open a.txt). | Ruler at column 132. | Theme dark (nano's colors: light gray on black), 256 colors.
 12 trailing blanks removed
 13 t.c ('C', False) ('C', True)
 13 t.zz ('', False) ('Last', True)

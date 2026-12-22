@@ -97,7 +97,7 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3413];
+    char part0[3508];
 } text2 =
 {
     "# Buffers and files\n"
@@ -119,7 +119,7 @@ static const struct
     "- The arrows (or Tab and Shift+Tab) select, typing more of the name shortens the list, Enter chooses, and Esc goes back to what\n"
     "  you had typed.\n"
     "- Enter or Right on a folder shows what is in it, and `../` at the top, or Backspace or Left with no letters typed, goes to the\n"
-    "  folder above.\n"
+    "  folder above, with the one you came from selected. Enter on an empty folder puts the folder into the answer.\n"
     "- Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to\n"
     "  confirm with Enter.\n"
     "\n"
@@ -251,7 +251,7 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[2774];
+    char part0[3187];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -304,6 +304,11 @@ static const struct
     "\n"
     "Ctrl+G lists the routines of the buffer: functions, methods, classes, headings in Markdown, targets in Makefiles. The one the\n"
     "cursor is in is selected. Enter goes to the selected routine, and typing a letter selects the next one whose name starts with it.\n"
+    "Lines inside block comments and strings of several lines are passed over, as the syntax coloring sees them.\n"
+    "\n"
+    "Each of Blite's own languages has patterns of its own; the others use general ones that know `def`, `function`, `func`, `fn`,\n"
+    "`sub`, `proc`, `class` and similar words, and declarations as in C. Your own `.nanorc` files can add patterns for any language:\n"
+    "see [Syntax coloring](screen.md#syntax-coloring).\n"
     "\n"
     "## Scrolling\n"
     "<!-- keys: C-d C-e C-t C-b C-c -->\n"
@@ -427,7 +432,7 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3902];
+    char part0[3990];
     char part1[567];
 } text6 =
 {
@@ -482,7 +487,7 @@ static const struct
     "\n"
     "`--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network\n"
     "drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the\n"
-    "terminal reports that.\n"
+    "terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.\n"
     "\n"
     "## Recovery files\n"
     "\n"
@@ -709,8 +714,8 @@ static const struct
 /* manual/screen.md */
 static const struct
 {
-    char part0[3910];
-    char part1[1077];
+    char part0[3956];
+    char part1[3218];
 } text10 =
 {
     "# The screen\n"
@@ -735,26 +740,47 @@ static const struct
     "Linux console. `--colors 16` or `--colors 256` overrides the guess, and F10 `colors 256` changes it while editing.\n"
     "\n"
     "Over ssh, the colors come from the terminal on your own computer. PuTTY reports plain `xterm` unless you set *Connection \342\206\222 Data \342\206\222\n"
-    "Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server.\n"
+    "Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server. Inside tmux or screen,\n"
+    "make sure their `TERM` is a `256color` one.\n"
     "\n"
     "## Syntax coloring\n"
     "\n"
     "Files are colored by nano-style syntax definitions (`.nanorc`), chosen by the file's name or its first line (such as `#!/bin/sh`).\n"
-    "The status line shows the syntax's name. Blite has about 150 of them built in: its own for C#, PHP, C/C++, Go, TypeScript, Python,\n"
-    "shell, Makefile, Markdown, JSON, XML/HTML, batch files and PowerShell, GNU nano's, and a larger collection for the rest. No files\n"
-    "are needed.\n"
+    "The status line shows the syntax's name. All of these are part of the executable, so no files are needed; when more than one\n"
+    "source has a language, the first one here is used:\n"
+    "\n"
+    "- **Blite's own:** C and C++, C#, Go, HTML, JSON, Makefile, Markdown, PHP, PowerShell, Python, shell scripts, TypeScript, Windows\n"
+    "  batch files, XML (with .csproj and .xaml).\n"
+    "- **GNU nano 9.4:** Ada, Assembly, Autoconf, AWK, ChangeLog, CMake, CSS, email, Fortran, Groff, Guile (Scheme), Haskell, Java,\n"
+    "  JavaScript, Lua, man pages, nano help, nanorc, nftables, Objective-C, OCaml, patch and diff files, Perl, PO (translations),\n"
+    "  POV-Ray, RPM spec, Ruby, Rust, sources.list (apt), SQL, Tcl, TeX, Texinfo, YAML.\n"
+    "- **Galen Guyer's collection** (<https://github.com/galenguyer/nano-syntax-highlighting>): Apache, AsciiDoc, Beancount, BibTeX,\n"
+    "  Brainfuck, Brewfile, C shell, Clojure, CoffeeScript, .conf files, Conky, Creole, CSV, Cython, D, Dockerfile, DOT (Graphviz),\n"
+    "  Ebuild (Gentoo), Elixir, .env, /etc/hosts, Expect, F#, Fish, GDScript (Godot), Gemini, Genie, Git commit messages, Git\n"
+    "  configuration, Git rebase lists, GLSL, Gophermap, Groovy (Gradle), Haml, HCL (Terraform), i3, iCalendar, INI, .inputrc, Jade,\n"
+    "  jrnl, JSX, Julia, Keymap, Kickstart, Kotlin, Ledger, Lisp (with Emacs Lisp), M3U playlists, MoonScript, MPD configuration, Mutt,\n"
+    "  Nginx, Nmap, PEG, Perl 6, pkg-config, PKGBUILD, Portage (Gentoo), Privoxy, Prolog, .properties files, Pug, Puppet, Rego (Open\n"
+    "  Policy Agent), reStructuredText, Salt, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit\n"
+    "  messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh.\n"
     "\n"
     "F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer, and\n"
-    "`--no-syntax-coloring` starts with coloring off.\n"
+    "`--no-syntax-coloring` starts with coloring off. A few syntaxes share their file names with another, or have none, and are only\n"
+    "used when chosen so: `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.\n"
     "\n"
-    "Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\\.config\\blite\\syntax`) come before everything\n"
-    "else; one with the name of a built-in syntax replaces it, and `extendsyntax` adds to one. `--syntax-folder DIR`, or `syntax_folder\n"
-    "= DIR` in the global `blite.cfg`, reads all `.nanorc` files below a folder, such as those of a newer nano, before the built-in\n"
-    "ones. `blite --check-syntax` tells whether Blite can use them all.\n"
+    "Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\\.config\\blite\\syntax`, also a `syntax` folder\n"
+    "next to `blite.exe` or `%APPDATA%\\blite\\syntax`) come before everything else; one with the name of a built-in syntax replaces it,\n"
+    "such as `syntax csharp \"\\.cs$\"`, and `extendsyntax` adds to one.\n"
+    "\n",
+    "`--syntax-folder DIR`, or `syntax_folder = DIR` in the global `blite.cfg`, reads all `.nanorc` files in a folder and those below\n"
+    "it, such as the `syntax` folder of a newer nano (`/usr/share/nano` on Linux), before the built-in ones, so the colors can be kept\n"
+    "up to date without a new Blite. As in nano, the last syntax in the folder that fits a file is used. `blite --check-syntax\n"
+    "--syntax-folder DIR` tells how many syntaxes it has, which built-in ones they replace, and whether Blite can use them all.\n"
     "\n"
-    "A `routine` line adds patterns for Go to routine (Ctrl+G); the group named `name` is the routine's name:\n"
+    "A `routine` line adds patterns for Go to routine (Ctrl+G), used along with the language's own; the group named `name` is the\n"
+    "routine's name:\n"
     "\n"
     "    routine \"^[[:blank:]]*(\?:public[[:blank:]]+)\?function[[:blank:]]+(\?P<name>[[:word:]]+)\"\n"
+    "    extendsyntax rust routine \"^[[:blank:]]*macro_rules![[:blank:]]+(\?P<name>[[:word:]]+)\"\n"
     "\n"
     "## The ruler, tabs and the current line\n"
     "\n"
@@ -774,7 +800,7 @@ static const struct
     "\n"
     "The insert cursor is a thick underline and the overstrike cursor a full block, as in BRIEF. They blink over the text and stop\n"
     "blinking in virtual space (past the end of a line, inside a tab and below the end of the file), so that you see where typing would\n"
-    "first add spaces or lines. On the Linux console, whose cursor always blinks, the cell around it is light gray there instead. Most\n",
+    "first add spaces or lines. On the Linux console, whose cursor always blinks, the cell around it is light gray there instead. Most\n"
     "terminal emulators draw the underline thin, and one set never to blink its cursor shows no difference in virtual space.\n"
     "\n"
     "## The terminal\n"
@@ -783,8 +809,8 @@ static const struct
     "  `metaSendsEscape`.\n"
     "- **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work.\n"
     "- **Keypad + \342\210\222 \\*** need a terminal that sends them differently from the main keyboard's + \342\210\222 \\*. Most do; some send plain\n"
-    "  characters while Num Lock is on, and under WSL2 they always type + \342\210\222 \\*. Use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins\n"
-    "  (paste) then, and Alt+U for undo.\n"
+    "  characters while Num Lock is on, COSMIC Terminal never sends them, and under WSL2 they always type + \342\210\222 \\*. Use Ctrl+Ins\n"
+    "  (copy), Shift+Del (cut) and Shift+Ins (paste) then, and Alt+U for undo.\n"
     "- **Ctrl+Enter** needs a terminal that reports it. Most do; Ctrl+J also works.\n"
     "- **Esc:** over ssh, Blite waits up to 250 ms for the rest of a key's sequence (60 ms locally) before it takes Esc as a key. On a\n"
     "  slow link, set `BLITE_ESCDELAY` to a time in milliseconds.\n"
@@ -855,8 +881,8 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[3886];
-    char part1[1178];
+    char part0[3956];
+    char part1[2663];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -916,26 +942,40 @@ static const struct
     "  an empty one yourself. Blite uses the first one it finds in the folder it starts in or above, so the project is the same anywhere\n"
     "  in it. It can override your settings, and it holds the project's session.\n"
     "\n"
-    "Paths in the files always use `/`, on Windows too, and `~` for your home folder.\n"
+    "Paths in the files always use `/`, on Windows too, and `~` for your home folder. Blite writes them with LF line endings only, and\n"
+    "reads CRLF too. Settings are read when Blite starts.\n"
     "\n"
     "## Settings\n"
     "\n"
     "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n"
-    "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`.\n"
+    "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n"
+    "with `-` of Blite 2.0, such as `tab-width`, still work.\n"
     "\n"
     "    [settings]\n"
     "    tab_width = 4\n"
-    "    use_tabs = no\n"
-    "    backups = yes\n"
-    "    strip_trailing = yes\n"
-    "    ruler = 132\n"
+    "    use_tabs = no            # insert spaces instead of tab characters\n"
+    "    auto_indent = yes        # indent a new line as the one above\n"
+    "    backups = yes            # .bak files (off by default)\n"
+    "    auto_reload = yes        # read files changed by other programs again\n",
+    "    clipboard = yes          # copy to and paste from the system's clipboard\n"
+    "    strip_trailing = yes     # remove trailing whitespace when saving\n"
+    "    strip_empty_lines = yes  # remove empty lines at the end of the file when saving\n"
+    "    show_tabs = yes          # tab characters as an arrow and dots\n"
+    "    highlight_line = yes     # a background of its own for the line with the cursor\n"
+    "    syntax_coloring = yes\n"
+    "    borders = yes            # on all sides of the windows; no: only the titles\n"
+    "    restore_session = yes    # no: neither restore nor save the project's session (--no-restore)\n"
+    "    ruler = 132              # off for none\n"
+    "    autosave = 30            # seconds without a key before changes go to recovery files; off for never\n"
     "    theme = dark\n"
+    "    colors = 256\n"
     "\n"
+    "Leave out what you don't want to change.\n"
     "An unknown setting or a bad value is reported on the status line when Blite starts, and the other settings still apply.\n"
     "`syntax_folder` is read only from the global file, so that a project from somebody else cannot point Blite at other files.\n"
     "\n"
     "## Files to open at every start\n"
-    "\n",
+    "\n"
     "A `[startup]` section in the global file names files that Blite opens every time it starts, whatever else it opens, such as a to-do\n"
     "list:\n"
     "\n"
@@ -952,6 +992,18 @@ static const struct
     "\n"
     "Only files inside the project's folder are kept, and paths that lead outside it are ignored, so a project file that came with\n"
     "someone else's project cannot open your other files. The paths are relative to the project's folder, so a project can be moved.\n"
+    "\n"
+    "The session is one section for each item, such as a buffer:\n"
+    "\n"
+    "    [buffer]\n"
+    "    path = \"src/main.c\"\n"
+    "    line = 120\n"
+    "    column = 5\n"
+    "    read-only = true\n"
+    "    wrap = ruler\n"
+    "\n"
+    "`read-only` is `true` when you made the buffer read-only and `disk` when its file could not be written; `wrap` is there when F10\n"
+    "`wrap` is on. A damaged section is skipped on its own, and a damaged window layout gives one window.\n"
     "\n"
     "`-n` (`--no-restore`), or `restore_session = no`, neither reads nor writes the session. Blite rewrites only the session's sections\n"
     "of the file, and keeps the others and the comments before them as they are. If you delete `.blite.cfg`, Blite doesn't create it\n"

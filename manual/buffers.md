@@ -17,7 +17,7 @@ opens a list:
 - The arrows (or Tab and Shift+Tab) select, typing more of the name shortens the list, Enter chooses, and Esc goes back to what
   you had typed.
 - Enter or Right on a folder shows what is in it, and `../` at the top, or Backspace or Left with no letters typed, goes to the
-  folder above.
+  folder above, with the one you came from selected. Enter on an empty folder puts the folder into the answer.
 - Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to
   confirm with Enter.
 

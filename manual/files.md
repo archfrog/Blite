@@ -49,7 +49,7 @@ buffer keeps the text.
 
 `--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network
 drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the
-terminal reports that.
+terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.
 
 ## Recovery files
 

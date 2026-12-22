@@ -48,6 +48,11 @@ Alt+G asks for a line number and goes there.
 
 Ctrl+G lists the routines of the buffer: functions, methods, classes, headings in Markdown, targets in Makefiles. The one the
 cursor is in is selected. Enter goes to the selected routine, and typing a letter selects the next one whose name starts with it.
+Lines inside block comments and strings of several lines are passed over, as the syntax coloring sees them.
+
+Each of Blite's own languages has patterns of its own; the others use general ones that know `def`, `function`, `func`, `fn`,
+`sub`, `proc`, `class` and similar words, and declarations as in C. Your own `.nanorc` files can add patterns for any language:
+see [Syntax coloring](screen.md#syntax-coloring).
 
 ## Scrolling
 <!-- keys: C-d C-e C-t C-b C-c -->

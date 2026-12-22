@@ -187,11 +187,11 @@ def problems(text, keys=()):
 print('12', problems('[settings]  # mine\ntab_width = 7 # a = b\nruler = 33\t; tab before\ntheme = "dark" # quoted\n'
                      'use_tabs = no#x\ncolors = # nothing\nbackups = "no" x\n'))
 print('12 still set:', f10('ruler'), '|', f10('theme')); e.close()
-readme = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'README.md')
-example = re.search(r'^    \[settings\]\n(    .*\n)+', open(readme).read(), re.M).group(0)
+manual = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'manual', 'settings.md')
+example = re.search(r'^    \[settings\]\n(    .*\n)+', open(manual).read(), re.M).group(0)
 example = re.sub('^    ', '', example, flags=re.M)
 assert '#' in example, example
-print('12 README example:', problems(example)[:40], '|', f10('ruler'), '|', f10('theme')); e.close()
+print('12 manual example:', problems(example)[:40], '|', f10('ruler'), '|', f10('theme')); e.close()
 # Saving with comments and trailing blanks after every value, as in the report: the setting applies, also to the settings file.
 blanks = '[settings]\nstrip_trailing = yes     # remove them \t \nbackups = yes   # one   \n'
 open(cfg, 'w').write(blanks)

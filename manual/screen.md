@@ -20,26 +20,47 @@ uses 256 colors on Windows, and on Linux if `TERM` contains `256color` or `COLOR
 Linux console. `--colors 16` or `--colors 256` overrides the guess, and F10 `colors 256` changes it while editing.
 
 Over ssh, the colors come from the terminal on your own computer. PuTTY reports plain `xterm` unless you set *Connection → Data →
-Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server.
+Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server. Inside tmux or screen,
+make sure their `TERM` is a `256color` one.
 
 ## Syntax coloring
 
 Files are colored by nano-style syntax definitions (`.nanorc`), chosen by the file's name or its first line (such as `#!/bin/sh`).
-The status line shows the syntax's name. Blite has about 150 of them built in: its own for C#, PHP, C/C++, Go, TypeScript, Python,
-shell, Makefile, Markdown, JSON, XML/HTML, batch files and PowerShell, GNU nano's, and a larger collection for the rest. No files
-are needed.
+The status line shows the syntax's name. All of these are part of the executable, so no files are needed; when more than one
+source has a language, the first one here is used:
+
+- **Blite's own:** C and C++, C#, Go, HTML, JSON, Makefile, Markdown, PHP, PowerShell, Python, shell scripts, TypeScript, Windows
+  batch files, XML (with .csproj and .xaml).
+- **GNU nano 9.4:** Ada, Assembly, Autoconf, AWK, ChangeLog, CMake, CSS, email, Fortran, Groff, Guile (Scheme), Haskell, Java,
+  JavaScript, Lua, man pages, nano help, nanorc, nftables, Objective-C, OCaml, patch and diff files, Perl, PO (translations),
+  POV-Ray, RPM spec, Ruby, Rust, sources.list (apt), SQL, Tcl, TeX, Texinfo, YAML.
+- **Galen Guyer's collection** (<https://github.com/galenguyer/nano-syntax-highlighting>): Apache, AsciiDoc, Beancount, BibTeX,
+  Brainfuck, Brewfile, C shell, Clojure, CoffeeScript, .conf files, Conky, Creole, CSV, Cython, D, Dockerfile, DOT (Graphviz),
+  Ebuild (Gentoo), Elixir, .env, /etc/hosts, Expect, F#, Fish, GDScript (Godot), Gemini, Genie, Git commit messages, Git
+  configuration, Git rebase lists, GLSL, Gophermap, Groovy (Gradle), Haml, HCL (Terraform), i3, iCalendar, INI, .inputrc, Jade,
+  jrnl, JSX, Julia, Keymap, Kickstart, Kotlin, Ledger, Lisp (with Emacs Lisp), M3U playlists, MoonScript, MPD configuration, Mutt,
+  Nginx, Nmap, PEG, Perl 6, pkg-config, PKGBUILD, Portage (Gentoo), Privoxy, Prolog, .properties files, Pug, Puppet, Rego (Open
+  Policy Agent), reStructuredText, Salt, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit
+  messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh.
 
 F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer, and
-`--no-syntax-coloring` starts with coloring off.
+`--no-syntax-coloring` starts with coloring off. A few syntaxes share their file names with another, or have none, and are only
+used when chosen so: `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
 
-Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\.config\blite\syntax`) come before everything
-else; one with the name of a built-in syntax replaces it, and `extendsyntax` adds to one. `--syntax-folder DIR`, or `syntax_folder
-= DIR` in the global `blite.cfg`, reads all `.nanorc` files below a folder, such as those of a newer nano, before the built-in
-ones. `blite --check-syntax` tells whether Blite can use them all.
+Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\.config\blite\syntax`, also a `syntax` folder
+next to `blite.exe` or `%APPDATA%\blite\syntax`) come before everything else; one with the name of a built-in syntax replaces it,
+such as `syntax csharp "\.cs$"`, and `extendsyntax` adds to one.
 
-A `routine` line adds patterns for Go to routine (Ctrl+G); the group named `name` is the routine's name:
+`--syntax-folder DIR`, or `syntax_folder = DIR` in the global `blite.cfg`, reads all `.nanorc` files in a folder and those below
+it, such as the `syntax` folder of a newer nano (`/usr/share/nano` on Linux), before the built-in ones, so the colors can be kept
+up to date without a new Blite. As in nano, the last syntax in the folder that fits a file is used. `blite --check-syntax
+--syntax-folder DIR` tells how many syntaxes it has, which built-in ones they replace, and whether Blite can use them all.
+
+A `routine` line adds patterns for Go to routine (Ctrl+G), used along with the language's own; the group named `name` is the
+routine's name:
 
     routine "^[[:blank:]]*(?:public[[:blank:]]+)?function[[:blank:]]+(?P<name>[[:word:]]+)"
+    extendsyntax rust routine "^[[:blank:]]*macro_rules![[:blank:]]+(?P<name>[[:word:]]+)"
 
 ## The ruler, tabs and the current line
 
@@ -68,8 +89,8 @@ terminal emulators draw the underline thin, and one set never to blink its curso
   `metaSendsEscape`.
 - **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work.
 - **Keypad + − \*** need a terminal that sends them differently from the main keyboard's + − \*. Most do; some send plain
-  characters while Num Lock is on, and under WSL2 they always type + − \*. Use Ctrl+Ins (copy), Shift+Del (cut) and Shift+Ins
-  (paste) then, and Alt+U for undo.
+  characters while Num Lock is on, COSMIC Terminal never sends them, and under WSL2 they always type + − \*. Use Ctrl+Ins
+  (copy), Shift+Del (cut) and Shift+Ins (paste) then, and Alt+U for undo.
 - **Ctrl+Enter** needs a terminal that reports it. Most do; Ctrl+J also works.
 - **Esc:** over ssh, Blite waits up to 250 ms for the rest of a key's sequence (60 ms locally) before it takes Esc as a key. On a
   slow link, set `BLITE_ESCDELAY` to a time in milliseconds.
