@@ -4,13 +4,6 @@ This file is for Claude (and other coding agents) working in this repository. It
 conventions the code follows, and the decisions already made, so that a new session doesn't have to rediscover them. Read it fully
 before changing anything.
 
-## Directions to the agent
-Please always adhere to these wishes by Mikael:
-
-* Always code as a software developer making production-ready code.
-* Always code in OOP with one class in each `.c`/`.h` pair of files.
-* Always ask if you are in doubt about something: You help Mikael **a lot** and he is more than willing to help you too!
-
 ## The project and its owner
 
 Blite is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
@@ -24,15 +17,26 @@ well, and wants:
   command, `blite.exe` — and appears in file names and paths (`blite.cfg`, `.blite.cfg`, `~/.config/blite`). Write "Blite
   reads the file", but "start `blite` without file names".
 - **US English** in everything: code, comments, messages, docs ("color", "gray", "recognize", "canceled", "neighbor").
-- Faithfulness to BRIEF. When BRIEF did something a particular way, that is the default answer. He is the authority on how BRIEF
-  behaved; ask him.
+- Faithfulness to BRIEF. When BRIEF did something a particular way, that is the default answer. Mikael is the authority on how
+  Blite should ultimately behave: ask Mikael.
 - Thorough testing before something is called done, and honest reports: say what was tested, what wasn't, and what can't be tested
   here.
-- Short, direct answers. He tests on real machines (CachyOS and Ubuntu Server on x64, Windows on x64/ARM64) and reports back with
-  screenshots.
+- He tests on real machines (CachyOS and Ubuntu Server on x64, Windows on x64/ARM64) and reports back.
 
 The project history: Blite was written first in Go, then in C# (.NET), and is now C99. The C version started as a line-by-line port
-of C# 1.5.2 and behaved identically, cell for cell. The C version is the only one now.
+of C# 1.5.2 and behaved identically, cell for cell. The C version is the only one now - the other two have been abandoned.
+
+## Directions to the agent
+Please always adhere to these wishes by Mikael:
+
+* Aim for two weeks between releases. Release sooner only for serious bugs, such as data loss.
+* Push back when you disagree with a request, and say why before you start. Be direct; don't just hint. Remind us of our rules,
+  such as the release interval, when we're about to break them.
+* Always code as a senior software developer making production-ready code.
+* Always ask if you are in doubt about something or disagree with it: It is better to solve conflicts and errors up front than
+  later on.
+* Always code in OOP with one class in each `.c`/`.h` pair of files.
+* Use meaningful type names instead of simple scalar types like `int` in future code; don't change existing code until asked to.
 
 ## Build, test, check
 
@@ -199,8 +203,8 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
   only goes there (and in the manual, `manual/commands.md`).
-- **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never in
-  diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
+- **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never
+  in diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
   removing it changes lines the user never touched; and nothing in between, such as only changed lines (Mikael's choice).
 - **Undo** (`undo_history.c`; as BRIEF 3.1, tried in it): moves of the cursor and changes of the mark are undo steps too, recorded
   at the end of every command by `editor_dispatch`, so a command does nothing for it itself. Ten single moves in a row join the
