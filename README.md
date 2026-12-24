@@ -53,6 +53,29 @@ Blite also has features of its own:
 * Showing tabs (if you want) and trailing whitespace, and removing it when saving if you want that
 * Wildcards in file names, such as `src/**/*.c`
 
+Blite differs from BRIEF v3.1 on purpose in a few places, where we think another way works better. If you know BRIEF well, these
+are the ones to know about:
+
+* Tab and Shift+Tab on a marked block write each line's indentation anew, with tabs only or (with `--no-use-tabs`) spaces only,
+  and move lines without indentation too. BRIEF added a tab after the indentation that was there, and moved only indented lines.
+* Search and translate in a marked block lock it: its ends stay where they are when the cursor moves, until Esc or the mark key
+  removes it. So a search can't extend a block, but a stray key can't cost you the block either.
+* Undo: redo still works after moving the cursor (in BRIEF, any move ended it), and typing is undone a word at a time.
+* The cursor goes at most a window's height below the end of the file, and no scrolling takes the end of the file out of the
+  window. BRIEF's limit was the screen's height, and its PgDn could scroll the whole file out of sight.
+* Ctrl+Left, Ctrl+Right and the keys that delete words use BRIEF's word stops for C files in every file; BRIEF used white space
+  alone in other files.
+* In virtual space (past the end of a line, inside a tab, below the end of the file) the cursor keeps its insert or overstrike
+  shape and stops blinking, the same on every system; BRIEF used shapes of their own there.
+* In the buffer list, letters select a buffer by its name, so its commands are on Alt+E, Alt+D and Alt+W instead of E, D and W.
+* Backup files are off by default (`--backups` turns them on), and keep the whole name: `foo.c.bak`, so that `foo.c` and `foo.h`
+  don't share one.
+* Saving removes empty lines at the end of the file, except in diff and patch files (`--no-strip-empty-lines` turns it off).
+* Error messages are white on red, so that they are not missed; BRIEF colored only their letters.
+* There is no clock on the status line.
+* Options have long names in the GNU style, such as `--no-backups`, and come from `BLITE_FLAGS` (not `BFLAGS`, which other BRIEF
+  clones use too), the configuration files and the command line.
+
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
 700 KB, including the manual and the syntax coloring for all its languages.
 
