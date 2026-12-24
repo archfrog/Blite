@@ -11,6 +11,11 @@ char *file_names_expand_home(const char *name);
  */
 char *file_names_from_portable(const char *path);
 /*
+ * A full path as Blite shows it (malloc'd): "~" for the home folder, as in "~/notes/TODO.md", so that a file outside it stands
+ * out; with the system's own separators ("~\notes\TODO.md" on Windows). Other paths are returned as they are.
+ */
+char *file_names_for_display(const char *full_path);
+/*
  * A full path the way Blite's configuration files write it (malloc'd): "~/..." for a path in the home folder, and "/"
  * separators on every system.
  */

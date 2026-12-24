@@ -34,8 +34,9 @@ Each window has a border on all sides, shared with its neighbors, and the curren
 borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for
 text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.
 
-Each window's title shows the full path of its file, followed by `*` when the buffer is modified. A path too long for the window
-keeps its first folder and as many of the last ones as fit, with `…` for the rest: `/home/…/src/main.c`.
+Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,
+as in `~/notes/TODO.md`, so that a file outside it stands out. A path too long for the window keeps its first folder and as many of
+the last ones as fit, with `…` for the rest: `~/…/src/main.c`.
 
 ## The status line
 

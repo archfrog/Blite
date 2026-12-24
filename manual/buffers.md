@@ -75,7 +75,7 @@ In a read-only buffer it works too, and the buffer can then be changed, as the n
 <!-- keys: M-f -->
 
 Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is
-modified: `/home/me/TEST.md*`.
+modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.
 
 ## Backups
 <!-- keys: C-w -->

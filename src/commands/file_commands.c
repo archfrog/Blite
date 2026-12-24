@@ -191,7 +191,16 @@ void files_display_file_name(void *context)
     StringBuilder text;
     sb_init(&text);
     sb_append(&text, "File: ");
-    sb_append(&text, document_full_path(document)[0] != '\0' ? document_full_path(document) : document_display_name(document));
+    if (document_full_path(document)[0] != '\0')
+    {
+        char *shown = file_names_for_display(document_full_path(document));
+        sb_append(&text, shown);
+        free(shown);
+    }
+    else
+    {
+        sb_append(&text, document_display_name(document));
+    }
     if (document_is_modified(document))
     {
         sb_append_char(&text, '*');
@@ -839,7 +848,8 @@ static void buffer_list_items(void *context, StringList *items)
     for (int i = 0; i < ordered.length; i++)
     {
         Document *document = ordered.data[i];
-        const char *path = document_full_path(document)[0] != '\0' ? document_full_path(document) : "(no file)";
+        char *path = document_full_path(document)[0] != '\0' ? file_names_for_display(document_full_path(document))
+                                                               : mem_strdup("(no file)");
         const char *name = list_name_of(document);
         StringBuilder item;
         sb_init(&item);
@@ -848,6 +858,7 @@ static void buffer_list_items(void *context, StringList *items)
         sb_append_repeat(&item, ' ', padding > 0 ? padding : 0);
         sb_append_char(&item, ' ');
         sb_append(&item, path);
+        free(path);
         strlist_add_owned(items, sb_take(&item));
     }
     ptrlist_free(&ordered);

@@ -52,36 +52,43 @@ char *file_names_from_portable(const char *path)
     return sb_take(&native);
 }
 
-char *file_names_to_portable(const char *full_path)
+char *file_names_for_display(const char *full_path)
 {
-    StringBuilder portable;
-    sb_init(&portable);
+    StringBuilder shown;
+    sb_init(&shown);
     const char *home = home_folder();
     char *home_path = home[0] != '\0' ? fs_full_path(home) : NULL;
     if (home_path != NULL && file_names_same_path(home_path, full_path))
     {
-        sb_append_char(&portable, '~');
+        sb_append_char(&shown, '~');
     }
     else if (home_path != NULL && fs_is_inside(home_path, full_path))
     {
         char *relative = fs_relative_path(home_path, full_path);
-        sb_append(&portable, "~/");
-        sb_append(&portable, relative);
+        sb_append_char(&shown, '~');
+        sb_append_char(&shown, fs_separator());
+        sb_append(&shown, relative);
         free(relative);
     }
     else
     {
-        sb_append(&portable, full_path);
+        sb_append(&shown, full_path);
     }
     free(home_path);
-    for (size_t i = 0; i < portable.length; i++)
+    return sb_take(&shown);
+}
+
+char *file_names_to_portable(const char *full_path)
+{
+    char *portable = file_names_for_display(full_path);
+    for (char *c = portable; *c != '\0'; c++)
     {
-        if (portable.data[i] == '\\' && fs_separator() == '\\')
+        if (*c == '\\' && fs_separator() == '\\')
         {
-            portable.data[i] = '/';
+            *c = '/';
         }
     }
-    return sb_take(&portable);
+    return portable;
 }
 
 static int fold(int c)

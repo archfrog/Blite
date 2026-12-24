@@ -104,8 +104,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3991];
-    char part1[119];
+    char part0[4001];
+    char part1[203];
 } text2 =
 {
     "# Buffers and files\n"
@@ -185,7 +185,7 @@ static const struct
     "<!-- keys: M-f -->\n"
     "\n"
     "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n"
-    "modified: `/home/me/TEST.md*`.\n"
+    "modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.\n"
     "\n"
     "## Backups\n"
     "<!-- keys: C-w -->\n"
@@ -197,9 +197,9 @@ static const struct
     "## Exiting\n"
     "<!-- keys: M-x C-x -->\n"
     "\n"
-    "Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]\?`, where y exits without\n"
+    "Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]\?`, where y exits without\n",
     "saving them and w writes them first. Ctrl+X writes all modified buffers and exits.\n"
-    "\n",
+    "\n"
     "In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).\n",
 };
 
@@ -1074,7 +1074,7 @@ static const struct
 /* manual/windows.md */
 static const struct
 {
-    char part0[2142];
+    char part0[2235];
 } text13 =
 {
     "# Windows\n"
@@ -1113,8 +1113,9 @@ static const struct
     "borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for\n"
     "text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.\n"
     "\n"
-    "Each window's title shows the full path of its file, followed by `*` when the buffer is modified. A path too long for the window\n"
-    "keeps its first folder and as many of the last ones as fit, with `\342\200\246` for the rest: `/home/\342\200\246/src/main.c`.\n"
+    "Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,\n"
+    "as in `~/notes/TODO.md`, so that a file outside it stands out. A path too long for the window keeps its first folder and as many of\n"
+    "the last ones as fit, with `\342\200\246` for the rest: `~/\342\200\246/src/main.c`.\n"
     "\n"
     "## The status line\n"
     "\n"

@@ -54,9 +54,9 @@ static char *shortened_label(const char *label, int room)
 }
 
 /*
- * The full path of the window's file in the middle of the title row, and "*" after it if the buffer is modified. If the window is
- * too narrow, the path is shortened (see file_names_shorten). A buffer without a file shows its label, if it has one, and the
- * asterisk.
+ * The full path of the window's file in the middle of the title row, with "~" for the home folder (file_names_for_display), and
+ * "*" after it if the buffer is modified. If the window is too narrow, the path is shortened (see file_names_shorten). A buffer
+ * without a file shows its label, if it has one, and the asterisk.
  */
 void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_current)
 {
@@ -70,7 +70,17 @@ void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_cu
     }
     /* Room for the path: the window's width less a space on each side, the asterisk and a border character on each side. */
     int room = window->width - 4 - (modified ? 1 : 0);
-    char *shortened = path[0] != '\0' ? file_names_shorten(path, room) : shortened_label(document_label(document), room);
+    char *shortened = NULL;
+    if (path[0] != '\0')
+    {
+        char *shown = file_names_for_display(path);
+        shortened = file_names_shorten(shown, room);
+        free(shown);
+    }
+    else
+    {
+        shortened = shortened_label(document_label(document), room);
+    }
     StringBuilder label;
     sb_init(&label);
     sb_append_format(&label, " %s%s ", shortened, modified ? "*" : "");

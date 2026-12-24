@@ -168,8 +168,9 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   chars` for Alt+C, the total number of characters for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a
   modified buffer: that is in the window title. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and
   Blite now sleeps until input instead of waking every minute. Don't bring either back.
-- **Window title:** the file's full path, then `*` if modified: `/home/me/TEST.md*`. Not the syntax: it was there briefly, but can
-  confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No
+- **Window title:** the file's full path, with `~` for the home folder (`file_names_for_display`; Mikael's choice: a file outside
+  it stands out; also in the buffer list and Alt+F), then `*` if modified: `~/TEST.md*`. Not the syntax: it was there briefly, but
+  can confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No
   path for a buffer without a file; one can have a label instead (`document_set_label`: F10 `run`'s "(run: make)").
 - **Window borders** on all sides by default, as in BRIEF: neighbors share the border between them, and the current window has a
   double line all around (`window_borders.c`). Alt+F1, `--no-borders` and `borders = no` leave only the title rows and a line
