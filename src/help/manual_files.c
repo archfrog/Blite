@@ -456,8 +456,8 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3990];
-    char part1[567];
+    char part0[3924];
+    char part1[1145];
 } text6 =
 {
     "# Files on disk\n"
@@ -465,8 +465,14 @@ static const struct
     "## Unicode and line endings\n"
     "\n"
     "Files are read as UTF-8, including combining marks, and double-width CJK and emoji are laid out correctly. A file that is not valid\n"
-    "UTF-8 is read as Latin-1 and written back byte for byte. Line endings (LF, CRLF or CR), a UTF-8 BOM and a missing final newline are\n"
+    "UTF-8 is read as Latin-1 and written back byte for byte. Latin-1 holds only the first 256 characters, so when such a buffer gets\n"
+    "others, such as `\342\202\254`, saving asks whether to save it as UTF-8 instead; no saves nothing. Writing a marked block asks the same, and a\n"
+    "recovery file is then kept in UTF-8. Line endings (LF, CRLF or CR), a UTF-8 BOM and a missing final newline are\n"
     "all kept. A file is read as CR only if it has no LF at all.\n"
+    "\n"
+    "A file with mixed line endings is read as CRLF if at least half of its lines end in CRLF, and saving then ends every line in CRLF:\n"
+    "Blite says so when it opens such a file. With more LF, a line that ends in CRLF keeps its CR as part of the text and is saved\n"
+    "unchanged.\n"
     "\n"
     "The status line shows the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings. F10 `line_ending lf`, `line_ending\n"
     "crlf` or `line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).\n"
@@ -514,13 +520,13 @@ static const struct
     "terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.\n"
     "\n"
     "## Recovery files\n"
-    "\n"
+    "\n",
     "When Blite is stopped from outside with changes that are not saved, it keeps them in recovery files: when its terminal window is\n"
     "closed, an ssh connection drops, the system shuts down, or its console window is closed on Windows. It also writes them after 30\n"
     "seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave did; `--autosave N` (or `autosave = N`) sets\n"
     "another time, and `off` turns it off. The file itself is never touched: you still save it yourself.\n"
     "\n"
-    "When Blite opens a file that has one, left by a Blite that is no longer running, it asks:\n",
+    "When Blite opens a file that has one, left by a Blite that is no longer running, it asks:\n"
     "`TEST.md has unsaved changes from 2026-12-21 00:31. Restore them [ynd]\?` y puts the changes into the buffer (Alt+U takes them out\n"
     "again), n asks again next time, and d deletes them. Text of buffers without a file is offered when Blite starts.\n"
     "\n"

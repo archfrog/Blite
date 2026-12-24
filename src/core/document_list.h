@@ -29,10 +29,10 @@ Document *document_list_create_empty(DocumentList *self);
 /* The open document for a file name, or NULL. */
 Document *document_list_find(const DocumentList *self, const char *file_name);
 /*
- * Opens a file (or returns its open document). Returns NULL with a message in
- * *error (malloc'd) if it cannot be read.
+ * Opens a file (or returns its open document), adding to `messages` what the user must know about a file just read (mixed line
+ * endings). Returns NULL with a message in *error (malloc'd) if it cannot be read.
  */
-Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, char **error);
+Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, StringList *messages, char **error);
 /*
  * Opens a file or every file matching a wildcard pattern; adds the documents
  * to `opened` and notes to `messages`. Returns false with *error on a read error.

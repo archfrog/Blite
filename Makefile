@@ -38,7 +38,11 @@ windows: dist/blite-win-x64.exe dist/blite-win-arm64.exe
 SAVE_TEST_SOURCES := tests/windows/save_test.c src/platform/file_system.c src/foundation/memory.c src/foundation/string_builder.c \
                      src/foundation/utf8.c src/foundation/string_list.c src/foundation/rune_list.c
 
-windows-tests: dist/tests/save-test-win-x64.exe dist/tests/save-test-win-arm64.exe
+PASTE_TEST_SOURCES := tests/windows/paste_test.c src/terminals/paste_batch.c src/foundation/string_builder.c src/foundation/utf8.c \
+                      src/foundation/memory.c src/foundation/rune_list.c
+
+windows-tests: dist/tests/save-test-win-x64.exe dist/tests/save-test-win-arm64.exe dist/tests/paste-test-win-x64.exe \
+               dist/tests/paste-test-win-arm64.exe
 
 dist/tests/save-test-win-x64.exe: $(SAVE_TEST_SOURCES) src/platform/file_system.h
 	@mkdir -p dist/tests
@@ -47,6 +51,14 @@ dist/tests/save-test-win-x64.exe: $(SAVE_TEST_SOURCES) src/platform/file_system.
 dist/tests/save-test-win-arm64.exe: $(SAVE_TEST_SOURCES) src/platform/file_system.h
 	@mkdir -p dist/tests
 	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -o $@ $(SAVE_TEST_SOURCES)
+
+dist/tests/paste-test-win-x64.exe: $(PASTE_TEST_SOURCES) src/terminals/paste_batch.h
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target x86_64-windows-gnu -o $@ $(PASTE_TEST_SOURCES)
+
+dist/tests/paste-test-win-arm64.exe: $(PASTE_TEST_SOURCES) src/terminals/paste_batch.h
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -o $@ $(PASTE_TEST_SOURCES)
 
 dist/blite-win-x64.exe: $(SOURCES)
 	@mkdir -p dist

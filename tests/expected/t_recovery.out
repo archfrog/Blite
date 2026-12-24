@@ -12,7 +12,7 @@ ended on SIGHUP: True 1
 ended when the terminal went away: True 1
 autosave wrote: 1
 exited: True recovery files: []
-while the other runs: Blite 2.2.0.
+while the other runs: Blite 2.2.1.
 after it was killed: a.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
 'ALIVE NEW one'
 left: []
@@ -30,4 +30,6 @@ Alt+E asks: b.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
 buffer deleted: 1 -> 0
 project, plain start: c.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them [ynd]?
 'C see' True
+Latin-1 recovered as: b'\xe2\x82\xaccaf\xc3\xa9\n'
+restored: '€café' True | file: b'caf\xe9\n'
 ok recovery

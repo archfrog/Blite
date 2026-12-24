@@ -175,6 +175,11 @@ jobs:
         run: |
           dist/tests/save-test-win-x64.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Pasting (pasted text told from typed keys)
+        shell: pwsh
+        run: |
+          dist/tests/paste-test-win-x64.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
 
   windows-arm64:
     name: Windows ARM64 smoke test
@@ -202,4 +207,9 @@ jobs:
         shell: pwsh
         run: |
           dist/tests/save-test-win-arm64.exe
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Pasting (pasted text told from typed keys)
+        shell: pwsh
+        run: |
+          dist/tests/paste-test-win-arm64.exe
           if ($LASTEXITCODE -ne 0) { exit 1 }

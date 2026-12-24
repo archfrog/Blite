@@ -13,7 +13,7 @@
 7 settings now: ['[settings]', 'tab_width = 4', 'ruler = 50']
 7 session written too: True
 7 next start: Ruler at column 50.
-8 global, no files: Blite 2.2.0.  Alt+H for help.           
+8 global, no files: Blite 2.2.1.  Alt+H for help.           
 8 global | ruler: Ruler at column 30. | theme: Theme dark (nano's colors: light gray on black), 16 colors. | b'\tx\n'
 8 + BLITE_FLAGS | ruler: Ruler at column 30. | theme: Theme dark (nano's colors: light gray on black), 16 colors. | b'     x\n'
 8 + project | ruler: Ruler at column 50. | theme: Theme light (black on white), 16 colors. | b'\tx\n'
@@ -23,7 +23,7 @@
 10 current: /tmp/t_settings/sub/b.txt | buffers: ['b.txt', 'todo.md', 'a.md', 'b.md']
 10 no session buffers, current: /tmp/t_settings_home/todo.md
 10 session paths: []
-10 alone: /tmp/t_settings_home/todo.md | Blite 2.2.0.  Alt+H 
+10 alone: /tmp/t_settings_home/todo.md | Blite 2.2.1.  Alt+H 
 11 ['--ruler'] (2, 'blite: --ruler needs a value')
 11 ['--ruler=x'] (2, 'blite: --ruler must be a column from 1 to 9999, or off')
 11 ['--ruler', '10000'] (2, 'blite: --ruler must be a column from 1 to 9999, or off')

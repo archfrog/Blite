@@ -28,6 +28,7 @@ struct Document
     bool has_byte_order_mark;
     bool missing_final_newline;
     bool keeps_empty_line;      /* The file was one blank line with its line ending, not an empty file. */
+    int other_endings;          /* lines read with an ending saving changes (LF alone in a CRLF file); 0 after saving */
     bool is_new;
     int tab_width;
     bool use_tabs;
@@ -57,6 +58,7 @@ typedef struct FileText
     bool has_byte_order_mark;
     bool missing_final_newline;
     bool keeps_empty_line;
+    int other_endings; /* lines that end in LF alone in a CRLF file: saving gives them CRLF */
     FileStamp stamp;
     unsigned long long hash;
 } FileText;
@@ -223,6 +225,11 @@ void document_set_access(Document *self, DocumentAccess access)
 bool document_is_read_only(const Document *self)
 {
     return self->access != DOCUMENT_READ_WRITE;
+}
+
+int document_other_line_endings(const Document *self)
+{
+    return self->other_endings;
 }
 
 bool document_is_latin1(const Document *self)
@@ -791,6 +798,10 @@ static void split_lines(FileText *self, const DecodedText *decoded)
             {
                 end--;
             }
+            else if (self->line_ending == LINE_ENDING_CRLF && i < decoded->length)
+            {
+                self->other_endings++;
+            }
             linelist_add(&self->lines, decoded->code_points + start, end - start);
             start = i + 1;
         }
@@ -806,6 +817,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
     text->has_byte_order_mark = decoded.has_byte_order_mark;
     text->line_ending = line_ending_detect(data, length);
     text->missing_final_newline = false;
+    text->other_endings = 0;
     linelist_init(&text->lines);
     split_lines(text, &decoded);
     LineList *lines = &text->lines;
@@ -843,6 +855,7 @@ static int read_file(const char *path, FileText *text, const char **error)
 static void take_file_properties(Document *self, const FileText *text)
 {
     self->line_ending = text->line_ending;
+    self->other_endings = text->other_endings;
     self->is_latin1 = text->is_latin1;
     self->has_byte_order_mark = text->has_byte_order_mark;
     self->missing_final_newline = text->missing_final_newline;
@@ -1061,23 +1074,52 @@ int document_reload(Document *self, DocumentReload *reload, const char **error)
     return 0;
 }
 
-void document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output)
+bool document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output)
 {
-    file_codec_encode(lines, line_count, final_line_ending, self->line_ending, self->is_latin1,
-                      self->has_byte_order_mark, output);
+    return file_codec_encode(lines, line_count, final_line_ending, self->line_ending, self->is_latin1, self->has_byte_order_mark,
+                             output);
 }
 
-void document_encode_for_saving(const Document *self, StringBuilder *output)
+/* Encodes the whole document as saving writes it, in Latin-1 if `latin1`; false if Latin-1 can't hold the text. */
+static bool encode_whole(const Document *self, bool latin1, StringBuilder *output)
 {
     if (self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line)
     {
         /* An empty buffer is an empty file. */
-        document_encode(self, self->lines, 0, false, output);
+        return file_codec_encode(self->lines, 0, false, self->line_ending, latin1, self->has_byte_order_mark, output);
     }
-    else
+    return file_codec_encode(self->lines, self->line_count, !self->missing_final_newline, self->line_ending, latin1,
+                             self->has_byte_order_mark, output);
+}
+
+bool document_encode_for_saving(const Document *self, StringBuilder *output)
+{
+    return encode_whole(self, self->is_latin1, output);
+}
+
+void document_encode_for_recovery(const Document *self, StringBuilder *output)
+{
+    size_t start = output->length;
+    if (!encode_whole(self, self->is_latin1, output))
     {
-        document_encode(self, self->lines, self->line_count, !self->missing_final_newline, output);
+        sb_truncate(output, start);
+        encode_whole(self, false, output);
     }
+}
+
+int document_first_line_beyond_latin1(const Document *self)
+{
+    if (!self->is_latin1)
+    {
+        return -1;
+    }
+    return file_codec_first_line_beyond_latin1(self->lines, self->line_count);
+}
+
+void document_convert_to_utf8(Document *self)
+{
+    self->is_latin1 = false;
+    self->has_byte_order_mark = false;
 }
 
 void document_restore_text(Document *self, const char *data, size_t length)
@@ -1109,7 +1151,16 @@ int document_save(Document *self, bool create_backup, char **error)
     }
     StringBuilder data;
     sb_init(&data);
-    document_encode_for_saving(self, &data);
+    if (!document_encode_for_saving(self, &data))
+    {
+        StringBuilder message;
+        sb_init(&message);
+        sb_append_format(&message, "line %d has characters that Latin-1 can't hold",
+                         document_first_line_beyond_latin1(self) + 1);
+        *error = sb_take(&message);
+        sb_free(&data);
+        return -1;
+    }
     if (create_backup && !self->backup_done)
     {
         if (fs_file_exists(self->disk_path))
@@ -1142,6 +1193,7 @@ int document_save(Document *self, bool create_backup, char **error)
     self->file_stamp = fs_file_stamp(self->disk_path);
     self->file_hash = hash_of(data.data != NULL ? data.data : "", data.length);
     sb_free(&data);
+    self->other_endings = 0;
     undo_history_mark_saved(self->history);
     self->is_new = false;
     return 0;

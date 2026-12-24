@@ -12,6 +12,7 @@
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
 #include "platform/process.h"
+#include "terminals/paste_batch.h"
 
 #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
 #define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
@@ -262,42 +263,15 @@ static void queue_event(WindowsConsole *self, InputEvent event)
     self->events[self->event_count++] = event;
 }
 
-/* Queues a batch of decoded keys, or one paste event if they look like pasted text. */
+/* Queues a batch of decoded keys, or one paste event if they look like pasted text (see paste_batch.h). */
 static void emit_batch(WindowsConsole *self, InputEvent *batch, int count)
 {
-    bool looks_like_paste = count >= 3 && batch[0].key == KEY_CHARACTER;
-    StringBuilder text;
-    sb_init(&text);
-    for (int i = 0; i < count && looks_like_paste; i++)
+    char *pasted = paste_batch_text(batch, count);
+    if (pasted != NULL)
     {
-        InputEvent *event = &batch[i];
-        if (event->modifiers != MODIFIER_NONE)
-        {
-            looks_like_paste = false;
-        }
-        else if (event->key == KEY_CHARACTER)
-        {
-            sb_append_code_point(&text, event->character);
-        }
-        else if (event->key == KEY_ENTER)
-        {
-            sb_append_char(&text, '\n');
-        }
-        else if (event->key == KEY_TAB)
-        {
-            sb_append_char(&text, '\t');
-        }
-        else
-        {
-            looks_like_paste = false;
-        }
-    }
-    if (looks_like_paste)
-    {
-        queue_event(self, input_event_paste(sb_take(&text)));
+        queue_event(self, input_event_paste(pasted));
         return;
     }
-    sb_free(&text);
     for (int i = 0; i < count; i++)
     {
         queue_event(self, batch[i]);

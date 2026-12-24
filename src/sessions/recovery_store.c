@@ -113,7 +113,7 @@ static int write_entry(RecoveryStore *self, RecoveryEntry *entry, const Document
     sb_append_format(&data, "file = %s\n", entry->file_path);
     sb_append_format(&data, "process = %lu\n", process_id());
     sb_append_format(&data, "saved = %lld\n\n", (long long)time(NULL));
-    document_encode_for_saving(document, &data);
+    document_encode_for_recovery(document, &data);
     int result = fs_save_file(entry->path, data.data, data.length);
     sb_free(&data);
     return result;

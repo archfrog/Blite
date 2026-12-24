@@ -245,12 +245,16 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto_reload = no` turn off all of it.
 - **Other editors:** open-source projects (brief.el, GNU nano) may be credited; ask before naming a commercial editor in anything
   checked in. Notes about where an idea came from belong in WISHES.md, which is not checked in.
+- **Task lists** (TODO.md, WISHES.md and the like, not checked in): every task is a heading of its own, such as
+  `### BLOCK-INDENT: Tab on a block keeps the whitespace`, with a short name in capitals, never a table row or a `- [ ]` item, so
+  that Ctrl+G (Go to routine, which lists a Markdown file's headings) finds them all. A finished task's heading is removed.
 - **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
   and the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
   and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
   taller than its text (at least 3 rows). A new popup must do the same, never take a fixed size.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
-  buffer that is shown (D, also held down) shows the next one in the list; deleting the last one leaves an empty buffer.
+  buffer that is shown (Alt+D, Del or Minus, also held down) shows the next one in the list; deleting the last one leaves an empty
+  buffer. Letters select a buffer by its name, so the commands are on Alt+E, Alt+D and Alt+W, not BRIEF's plain E, D and W.
 - **Search and translate with a marked block** stay inside it; without a mark they use the whole buffer. They lock the block
   (`marked_block_lock`): both ends stay when the cursor moves, until Esc or the mark key removes it. Mikael chose this over
   BRIEF's way, knowing that a search can't extend a block anymore, so that mistakes don't cost the user the block.

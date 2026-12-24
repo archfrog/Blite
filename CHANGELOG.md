@@ -1,5 +1,13 @@
 # Changelog
 
+## Blite 2.2.1 (2026.12.24) C99
+- Saving a Latin-1 file no longer writes `?` for the characters Latin-1 can't hold, such as `€`: it asks whether to save the file
+  as UTF-8 instead, and saves nothing if not. Writing a marked block asks the same, and recovery files keep such text in UTF-8.
+- Opening a file with mixed line endings, where saving gives every line CRLF, says so: "Mixed line endings in a.txt: saving makes
+  them all CRLF (3 lines end in LF)." It changed them without a word before.
+- Windows: pasted text that starts with Enter or Tab, such as indented code, or a later part of a long paste, is pasted as it is.
+  It was typed key by key, so Enter indented the next line and the code's own indentation came on top of it.
+
 ## Blite 2.2.0 (2026.12.22) C99
 - F10 `reform`, as in BRIEF, reformats the marked paragraphs or the current one, so that the lines end before the ruler, at the
   column given (`reform 100`) or at column 70. It knows comments, lists and quotations, and leaves tables, code and headings in

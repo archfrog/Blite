@@ -95,6 +95,14 @@ e = Ed(['--no-backups', 'empty-new.txt'], cwd=d); e.send(alt('w')); e.wait_statu
 assert open(d+'/empty-new.txt','rb').read() == b''
 print("ok single line ending")
 
+# A file of zero bytes, with the default settings: saved unchanged it stays zero bytes, and only what is typed changes it.
+def zero_bytes(*keys):
+    open(d + '/zero.txt', 'wb').write(b'')
+    e = Ed(['--no-backups', 'zero.txt'], cwd=d); e.send(*keys, alt('w')); e.wait_status('Write'); e.close()
+    return open(d + '/zero.txt', 'rb').read()
+print('zero bytes, saved:', zero_bytes(), '| typed:', zero_bytes('x'), '| two lines:', zero_bytes('a', 'enter', 'b'),
+      '| undone:', zero_bytes('a', 'enter', 'b', 'kp*', 'kp*', 'kp*'), '| below the end:', zero_bytes('down', 'down', 'x'))
+
 # F10 backups on|off: the same setting as Ctrl+W (and --backups), with the same messages; a bare `backups` toggles it.
 def message(): return e.status().split('   ')[0].strip()
 def run(command): e.send('f10'); e.type(command); e.send('enter'); return message()
@@ -122,3 +130,43 @@ print(run('strip_trailing off'), '|', run('strip_empty_lines off')); save_change
 print('both off:', repr(open(d + '/st.c').read()))
 e.send('f10'); e.type('strip_e'); e.send('tab'); print('completed:', repr(e.status().strip()[:40])); e.send('esc'); e.close()
 print("ok strip commands")
+
+# A Latin-1 file never gets characters it can't hold written as something else (2.2.0 wrote them as ?): saving asks whether to
+# save as UTF-8, and N saves nothing; Latin-1 text alone is still saved as Latin-1, without asking. Writing a block asks too.
+def latin1_buffer(data=b'caf\xe9\n'):
+    global e
+    open(d + '/l1.txt', 'wb').write(data)
+    e = Ed(['--no-backups', 'l1.txt'], cwd=d)
+def file_bytes(name='l1.txt'): return open(d + '/' + name, 'rb').read() if os.path.exists(d + '/' + name) else None
+def encoding(): return [f for f in ('Latin-1', 'UTF-8') if f in e.status()]
+latin1_buffer(); e.type('\u00e5'); e.send(alt('w')); e.wait_status('Write')
+print('Latin-1 alone:', file_bytes(), encoding()); e.close()
+latin1_buffer(); e.type('\u20ac'); e.send(alt('w')); print('asks:', e.status().strip())
+e.send('n'); print('n:', e.status().strip()[:12], file_bytes(), encoding(), '| modified:', 'l1.txt*' in e.screen.display[0])
+e.send(alt('w'), 'esc'); print('Esc:', e.status().strip()[:12], file_bytes())
+e.send(alt('w')); e.send('y'); e.wait_status('Write')
+print('y:', e.status().strip()[:16], file_bytes(), encoding()); e.close()
+latin1_buffer(b'one\ncaf\xe9\n'); e.send('down', 'end'); e.type('\u20ac'); e.send('up', alt('l'), 'down', alt('w'))
+e.type('block.txt'); e.send('enter'); print('block asks:', e.status().strip())
+e.send('n'); print('block n:', e.status().strip()[:12], file_bytes('block.txt'))
+e.send(alt('l'), 'up', alt('l'), 'down', alt('w')); e.type('block.txt'); e.send('enter', 'y'); e.wait_status('Write')
+print('block y:', file_bytes('block.txt'), '| buffer still', encoding(), file_bytes()); e.close()
+print("ok Latin-1")
+
+# Mixed line endings: with at least half CRLF, saving gives the lines that end in LF alone CRLF too, so opening the file says so
+# (from the command line and with Alt+E). With more LF, a CRLF line keeps its CR as text and is saved unchanged: nothing to say.
+def mixed(data, keys=[]):
+    open(d + '/m.txt', 'wb').write(data)
+    e = Ed(['--no-backups', '--no-strip-empty-lines', 'm.txt'], cwd=d)
+    shown = e.status().split('  ')[0].strip()
+    shown = shown if shown.startswith('Mixed') else '-'
+    e.send(*keys); e.type('x'); e.send('bksp', alt('w')); e.wait_status('Write'); e.close()
+    return shown, open(d + '/m.txt', 'rb').read()
+print('mostly CRLF:', *mixed(b'a\r\nb\nc\r\n'))
+print('one LF in four:', *mixed(b'a\r\nb\nc\r\nd\r\n'))
+print('mostly LF:', *mixed(b'a\nb\r\nc\n'))
+print('CRLF only:', *mixed(b'a\r\nb\r\n'))
+print('last line without ending:', *mixed(b'a\r\nb\r\nc'))
+open(d + '/m.txt', 'wb').write(b'a\r\nb\nc\r\nd\n')
+e = Ed(['--no-backups'], cwd=d); e.send(alt('e')); e.type('m.txt'); e.send('enter'); print('Alt+E:', e.status().strip()); e.close()
+print("ok mixed line endings")

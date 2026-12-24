@@ -84,7 +84,22 @@ Document *document_list_find(const DocumentList *self, const char *file_name)
     return found;
 }
 
-Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, char **error)
+/* Mixed line endings that saving will change: "Mixed line endings in a.txt: saving makes them all CRLF (3 lines end in LF)." */
+static void note_line_endings(const Document *document, const char *file_name, StringList *messages)
+{
+    int others = document_other_line_endings(document);
+    if (others == 0)
+    {
+        return;
+    }
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "Mixed line endings in %s: saving makes them all %s (%d %s in LF).", file_name,
+                     line_ending_name(document_line_ending(document)), others, others == 1 ? "line ends" : "lines end");
+    strlist_add_owned(messages, sb_take(&message));
+}
+
+Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, StringList *messages, char **error)
 {
     *new_file = false;
     Document *open = document_list_find(self, file_name);
@@ -108,6 +123,7 @@ Document *document_list_open(DocumentList *self, const char *file_name, bool *ne
     syntax_highlighter_attach(self->highlighter, document);
     ptrlist_add(&self->documents, document);
     *new_file = document_is_new(document);
+    note_line_endings(document, file_name, messages);
     return document;
 }
 
@@ -117,7 +133,7 @@ bool document_list_open_matching(DocumentList *self, const char *specification, 
     bool new_file;
     if (!wildcards_has_wildcards(name) || fs_file_exists(name))
     {
-        Document *document = document_list_open(self, name, &new_file, error);
+        Document *document = document_list_open(self, name, &new_file, messages, error);
         if (document == NULL)
         {
             free(name);
@@ -148,7 +164,7 @@ bool document_list_open_matching(DocumentList *self, const char *specification, 
     }
     for (int i = 0; i < matches.length; i++)
     {
-        Document *document = document_list_open(self, matches.data[i], &new_file, error);
+        Document *document = document_list_open(self, matches.data[i], &new_file, messages, error);
         if (document == NULL)
         {
             strlist_free(&matches);

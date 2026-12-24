@@ -57,6 +57,11 @@ void document_set_line_ending(Document *self, LineEnding line_ending);
 DocumentAccess document_access(const Document *self);
 void document_set_access(Document *self, DocumentAccess access);
 bool document_is_read_only(const Document *self);
+/*
+ * How many lines the file had with another line ending than the document's, which saving changes: lines that end in LF alone in
+ * a file read as CRLF (in a file read as LF, a CRLF line keeps its CR as text and is saved unchanged). 0 after saving.
+ */
+int document_other_line_endings(const Document *self);
 bool document_is_latin1(const Document *self);
 bool document_has_byte_order_mark(const Document *self);
 bool document_is_new(const Document *self);
@@ -173,9 +178,22 @@ void document_accept_file(Document *self);
  */
 int document_reload(Document *self, DocumentReload *reload, const char **error);
 /* Encodes the given lines as the file would be written. */
-void document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output);
-/* Encodes the whole document as saving writes it. */
-void document_encode_for_saving(const Document *self, StringBuilder *output);
+/*
+ * Appends `lines` to `output` in the document's encoding and line endings. Returns false, with `output` incomplete, if the
+ * document is Latin-1 and a line holds a character that Latin-1 can't hold (document_first_line_beyond_latin1).
+ */
+bool document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output);
+/* Encodes the whole document as saving writes it; false as for document_encode. */
+bool document_encode_for_saving(const Document *self, StringBuilder *output);
+/*
+ * Encodes the whole document for a recovery file, which must never lose a character: as saving writes it, but in UTF-8 if the
+ * document is Latin-1 and Latin-1 can't hold its text. document_restore_text takes the encoding from the bytes.
+ */
+void document_encode_for_recovery(const Document *self, StringBuilder *output);
+/* For a Latin-1 document: the index of the first line holding a character Latin-1 can't hold, or -1. Always -1 for UTF-8. */
+int document_first_line_beyond_latin1(const Document *self);
+/* Makes a Latin-1 document UTF-8 (without a byte order mark), so that saving can write every character. The text stays. */
+void document_convert_to_utf8(Document *self);
 /*
  * Makes the text the same as `data`, which holds a file's bytes (as document_encode_for_saving gives them), taking its encoding
  * and line endings too; for recovered text. One change that undo takes back, and the document is modified (unless nothing

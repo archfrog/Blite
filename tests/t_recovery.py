@@ -103,4 +103,13 @@ p = d + '/project'; os.makedirs(p); open(p + '/.blite.cfg', 'w').write(''); open
 e = Ed(['--no-backups', 'c.txt'], cwd=p, cols=100, rows=12); e.type('C '); stop()
 e = Ed(['--no-backups'], cwd=p, cols=100, rows=12); print('project, plain start:', wait_for_question()); e.send('y'); e.pump(0.3)
 print(repr(e.line(1)), 'c.txt' in e.line(0)); e.send(alt('x')); e.pump(0.3); e.send('y'); e.wait_exit(3); e.close()
+# A Latin-1 buffer with characters Latin-1 can't hold is kept in UTF-8, as nothing may be lost; restored, the buffer is UTF-8.
+for name in recovery_files():
+    os.remove(folder + '/' + name)
+open(d + '/l1.txt', 'wb').write(b'caf\xe9\n')
+start('l1.txt'); e.type('\u20ac'); stop()
+print('Latin-1 recovered as:', header(recovery_files()[0])[2])
+start('l1.txt'); wait_for_question(); e.send('y'); e.pump(0.3); e.send('home')  # the message covers the status line's fields
+print('restored:', repr(e.line(1)), 'UTF-8' in e.status(), '| file:', open(d + '/l1.txt', 'rb').read())
+e.send(alt('x'), 'n'); e.close()
 print('ok recovery')

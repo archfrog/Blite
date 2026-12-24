@@ -417,6 +417,38 @@ static void strip_before_saving(Editor *editor, Document *document)
     }
 }
 
+/*
+ * Asks whether to write text that Latin-1 can't hold as UTF-8; `what` names it ("Line 12" or "Line 3 of the block"). True for
+ * yes. Never writes such characters as something else (as 2.2.0 wrote them as ?).
+ */
+static bool agree_to_utf8(Editor *editor, const char *what, const char *verb)
+{
+    char question[160];
+    snprintf(question, sizeof(question), "%s has characters that Latin-1 can't hold.  %s as UTF-8 [yn]? ", what, verb);
+    return prompter_ask_letter(editor->prompter, question, "yn") == 'y';
+}
+
+/*
+ * For a Latin-1 document with characters Latin-1 can't hold: asks, and makes it UTF-8 if the user agrees. False to save nothing.
+ */
+static bool ready_for_encoding(Editor *editor, Document *document)
+{
+    int line = document_first_line_beyond_latin1(document);
+    if (line < 0)
+    {
+        return true;
+    }
+    char what[40];
+    snprintf(what, sizeof(what), "Line %d", line + 1);
+    if (!agree_to_utf8(editor, what, "Save"))
+    {
+        status_bar_show(&editor->status, "Not saved.");
+        return false;
+    }
+    document_convert_to_utf8(document);
+    return true;
+}
+
 bool files_save(FileCommands *self, Document *document)
 {
     Editor *editor = self->editor;
@@ -445,6 +477,10 @@ bool files_save(FileCommands *self, Document *document)
         {
             return false;
         }
+    }
+    if (!ready_for_encoding(editor, document))
+    {
+        return false;
     }
     strip_before_saving(editor, document);
     char *error = NULL;
@@ -475,9 +511,26 @@ static void write_marked_block(FileCommands *self)
     }
     BlockLines block;
     blocks_lines_of_block(editor->blocks, &block);
+    bool final_line_ending = block.ends_with_line_ending || block.lines.length > 0;
     StringBuilder data;
     sb_init(&data);
-    document_encode(document, block.lines.data, block.lines.length, block.ends_with_line_ending || block.lines.length > 0, &data);
+    if (!document_encode(document, block.lines.data, block.lines.length, final_line_ending, &data))
+    {
+        char what[48];
+        snprintf(what, sizeof(what), "Line %d of the block",
+                 file_codec_first_line_beyond_latin1(block.lines.data, block.lines.length) + 1);
+        if (!agree_to_utf8(editor, what, "Write it"))
+        {
+            status_bar_show(&editor->status, "Not written.");
+            linelist_free(&block.lines);
+            sb_free(&data);
+            free(name);
+            return;
+        }
+        sb_truncate(&data, 0);
+        file_codec_encode(block.lines.data, block.lines.length, final_line_ending, document_line_ending(document), false, false,
+                          &data);
+    }
     linelist_free(&block.lines);
     char *expanded = file_names_expand_home(name);
     free(name);

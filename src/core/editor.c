@@ -290,7 +290,7 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
         char *relative = fs_relative_path(folder, entry->full_path);
         bool new_file;
         char *error = NULL;
-        Document *document = document_list_open(self->documents, relative, &new_file, &error);
+        Document *document = document_list_open(self->documents, relative, &new_file, messages, &error);
         if (error != NULL)
         {
             strlist_add_owned(messages, error);

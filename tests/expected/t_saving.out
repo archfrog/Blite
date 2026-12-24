@@ -1,6 +1,7 @@
 ok trailing whitespace
 ok line endings
 ok single line ending
+zero bytes, saved: b'' | typed: b'x\n' | two lines: b'a\nb\n' | undone: b'' | below the end: b'\n\nx\n'
 Backups will not be created. | Backups will be created. | Backups will not be created.
 off: .bak made: False
 Ctrl+W: Backups will be created.
@@ -15,3 +16,19 @@ Saving keeps trailing spaces and tabs. | Saving keeps empty lines at the end of 
 both off: 'a  \nb\n\n\n'
 completed: 'Command: strip_empty_lines'
 ok strip commands
+Latin-1 alone: b'\xe5caf\xe9\n' ['Latin-1']
+asks: Line 1 has characters that Latin-1 can't hold.  Save as UTF-8 [yn]?
+n: Not saved.   b'caf\xe9\n' ['Latin-1'] | modified: True
+Esc: Not saved.   b'caf\xe9\n'
+y: Write successful b'\xe2\x82\xaccaf\xc3\xa9\n' ['UTF-8']
+block asks: Line 2 of the block has characters that Latin-1 can't hold.  Write it as UTF-8 [yn]?
+block n: Not written. None
+block y: b'one\ncaf\xc3\xa9\xe2\x82\xac\n' | buffer still ['Latin-1'] b'one\ncaf\xe9\n'
+ok Latin-1
+mostly CRLF: Mixed line endings in m.txt: saving makes them all CRLF (1 line ends in LF). b'a\r\nb\r\nc\r\n'
+one LF in four: Mixed line endings in m.txt: saving makes them all CRLF (1 line ends in LF). b'a\r\nb\r\nc\r\nd\r\n'
+mostly LF: - b'a\nb\r\nc\n'
+CRLF only: - b'a\r\nb\r\n'
+last line without ending: - b'a\r\nb\r\nc'
+Alt+E: Mixed line endings in m.txt: saving makes them all CRLF (2 lines end in LF).
+ok mixed line endings

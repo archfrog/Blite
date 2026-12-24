@@ -36,7 +36,34 @@ DecodedText file_codec_decode(const char *data, size_t length)
     return decoded;
 }
 
-void file_codec_encode(const RuneList *lines, int line_count, bool final_line_ending, LineEnding line_ending, bool latin1,
+/* The largest code point that Latin-1 holds. */
+#define LATIN1_LAST 0xFF
+
+static bool fits_latin1(const RuneList *line)
+{
+    for (int i = 0; i < line->length; i++)
+    {
+        if (line->data[i] < 0 || line->data[i] > LATIN1_LAST)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+int file_codec_first_line_beyond_latin1(const RuneList *lines, int line_count)
+{
+    for (int i = 0; i < line_count; i++)
+    {
+        if (!fits_latin1(&lines[i]))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+bool file_codec_encode(const RuneList *lines, int line_count, bool final_line_ending, LineEnding line_ending, bool latin1,
                        bool byte_order_mark, StringBuilder *output)
 {
     if (byte_order_mark)
@@ -48,10 +75,13 @@ void file_codec_encode(const RuneList *lines, int line_count, bool final_line_en
         const RuneList *line = &lines[i];
         if (latin1)
         {
+            if (!fits_latin1(line))
+            {
+                return false;
+            }
             for (int j = 0; j < line->length; j++)
             {
-                rune c = line->data[j];
-                sb_append_char(output, (char)(c > 255 ? '?' : c));
+                sb_append_char(output, (char)line->data[j]);
             }
         }
         else
@@ -63,4 +93,5 @@ void file_codec_encode(const RuneList *lines, int line_count, bool final_line_en
             sb_append(output, line_ending_text(line_ending));
         }
     }
+    return true;
 }

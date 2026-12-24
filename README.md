@@ -135,6 +135,8 @@ BSD 3-Clause License.
 Blite was designed by Mikael Egevig and written by Claude Opus 5.5, an AI model made by Anthropic, in stages: first in Go, then
 in C#, and finally in C99.
 
+Claude Opus 5.5 writes the code.  Mikael guides and tests.  Claude Opus 5.6 reviews the project now and then.
+
 ### Improved Nano Syntax Highlighting Files
 
 The `more-syntax` folder of the source code holds 95 files from this collection
