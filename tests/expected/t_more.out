@@ -36,3 +36,11 @@ run, reloaded: Exit status 0, and there is no output. changed
 run, buffers: ['1)   a.txt                      /tmp/t5/run/sub/a.txt', '2)   (run: printf "\\346\\370\\n") (no file)']
 run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt               /tmp/t5/run/sub/a.txt', '3)   (run: echo again)   (no file)']
 run: exit without questions
+error color brief 16: white red bold | status line: black cyan
+error color brief 256: ffffff af0000 bold | status line: 00005f 87d7ff
+error color dark 16: white red bold | status line: black white
+error color dark 256: ffffff d70000 bold | status line: 000000 bcbcbc
+error color light 16: white red bold | status line: black cyan
+error color light 256: ffffff d70000 bold | status line: 000000 d0d0d0
+error color mono 16: default default bold reverse | status line: default default
+error color mono 256: default default bold reverse | status line: default default

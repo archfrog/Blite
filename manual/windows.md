@@ -39,7 +39,8 @@ keeps its first folder and as many of the last ones as fit, with `…` for the r
 
 ## The status line
 
-The status line shows messages on the left and these fields on the right:
+The status line shows messages on the left and these fields on the right. An error message, such as `Pattern not found.`, is
+white on red (in the `mono` theme bold and in reverse video), so that it is not missed. The fields are:
 
 - `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;
 - the syntax that colors the file, such as `Markdown` (nothing for plain text);

@@ -1065,7 +1065,7 @@ static const struct
 /* manual/windows.md */
 static const struct
 {
-    char part0[1987];
+    char part0[2142];
 } text13 =
 {
     "# Windows\n"
@@ -1109,7 +1109,8 @@ static const struct
     "\n"
     "## The status line\n"
     "\n"
-    "The status line shows messages on the left and these fields on the right:\n"
+    "The status line shows messages on the left and these fields on the right. An error message, such as `Pattern not found.`, is\n"
+    "white on red (in the `mono` theme bold and in reverse video), so that it is not missed. The fields are:\n"
     "\n"
     "- `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;\n"
     "- the syntax that colors the file, such as `Markdown` (nothing for plain text);\n"

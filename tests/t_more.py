@@ -261,3 +261,12 @@ print('run, buffers:', buffers())
 run('echo again'); e.send('f10'); e.type('read_only off'); e.send('enter'); run('echo another')
 print('run, kept when writable:', buffers())
 e.send(alt('x')); e.wait_exit(); print('run: exit without questions')
+
+# Error messages stand out on the status line: white on red, in every theme and both color depths (mono: bold, reverse video).
+for theme in ('brief', 'dark', 'light', 'mono'):
+    for colors in ('16', '256'):
+        e = Ed(['--colors', colors, '--theme', theme, '--no-restore'], cwd=d, cols=60, rows=8)
+        e.send(alt('g')); e.type('abc'); e.send('enter')
+        error, field = e.screen.buffer[7][1], e.screen.buffer[7][58]
+        style = ('bold' if error.bold else '') + (' reverse' if error.reverse else '')
+        print('error color', theme, colors + ':', error.fg, error.bg, style, '| status line:', field.fg, field.bg); e.close()

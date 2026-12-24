@@ -329,7 +329,7 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
         HelpFrame frame = frame_of(self->editor->screen);
         if (frame.width < 24 || frame.height < 6)
         {
-            status_bar_show(&self->editor->status, "The screen is too small for the help.");
+            status_bar_show_error(&self->editor->status, "The screen is too small for the help.");
             break;
         }
         lay_out(self, frame.text_width);

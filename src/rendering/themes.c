@@ -72,7 +72,7 @@ static const UiColor brief_colors[] =
     { 231, 19, true, "0;1;37;44" }, /* CurrentTitle */
     { 74, 19, false, "0;36;44" },    /* Separator */
     { 17, 117, false, "0;30;46" },   /* Status */
-    { 231, 124, true, "0;1;31;46" }, /* Error */
+    { 231, 124, true, "0;1;37;41" }, /* Error: white on red in 16 colors too, so that it is not missed */
     { 16, 220, false, "0;30;43" },   /* SearchMatch */
     { 16, 252, false, "0;30;47" },   /* Popup */
     { 231, 25, true, "0;1;37;46" }, /* PopupSelection */
