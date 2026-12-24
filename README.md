@@ -65,6 +65,8 @@ Blite also has features of its own:
 * Optionally removing trailing whitespace when saving
 * Removing empty lines at the end of the file when saving, which can be turned off
 * Wildcards in file names, such as `src/**/*.c`, on the command line and in Alt+E
+* `~` for your home folder in file names, on Linux and Windows alike: on the command line, at the prompts, in the settings
+  files, and in the window titles and the buffer list
 
 Blite differs from BRIEF v3.1 on purpose in a few places, where we think another way works better. If you know BRIEF well, these
 are the ones to know about:
