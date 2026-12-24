@@ -33,7 +33,7 @@ files.
     make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
     make expected    # record the tests' new expected output after an intended change
     make style       # every if/else/loop body on its own lines, in braces
-    make generate    # after changing a .nanorc file or manual/: embeds them in the source code
+    make generate    # after changing a .nanorc file or manual/ (embeds them), or the number of tests (README.md gives it)
 
 `tests/README.md` describes the tests, including a check of the regex engine against 161,000 results from .NET's regex engine.
 GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release
@@ -42,7 +42,8 @@ archives and puts them in a draft release on GitHub, to be tried and then publis
 The rules for the code are in [CLAUDE.md](CLAUDE.md), which the AI that writes Blite follows too: C99, one "class" per
 `.c`/`.h` pair, `self` for the instance, braces around every body, `/* */` comments, lines of at most 131 characters, and US
 English. Before a change is done, `make` must give no warnings, and `make test` and `make style` must pass. Some files are
-generated: `make generate` after changing a `.nanorc` file or `manual/`, and `make unicode` for the Unicode tables.
+generated: `make generate` after changing a `.nanorc` file, `manual/` or the number of tests, and `make unicode` for the Unicode
+tables.
 
 The screenshots in `images/` show the real Blite on its own source code, drawn cell by cell from the screen: they are taken with
 `tools/screenshots.py` of the website's repository (<https://github.com/archfrog/brief-editor.org>), as the website's are.
@@ -105,7 +106,7 @@ I still get angry at the memory even three decades after it happened.
 In time, when the dust settles a bit, we will perhaps spend quality time working on the code quality of Blite, but as Claude once
 said, more or less, when porting the Go version to C#: "*The tests make it easy to port [and improve] the code.*" Claude is also
 very good at writing lots of tests, much more thorough than any I would ever write.  So the task of "improving" the code quality,
-for an OOP C99 project with 29 test suites, 161,000 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
+for an OOP C99 project with 30 test suites, 164,229 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
 ARM64), is not a high priority.  I want to see exactly how useful Claude is when Claude is the software developer and I am the
 supervisor and the tester (of things that Claude cannot test).  I have never accomplished as much in less than ten days (not even
 working every day) as I have with Claude's help.  The current code base works very well and I see no need for a big overhaul.

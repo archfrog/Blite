@@ -99,6 +99,7 @@ style:
 generate:
 	python3 tools/gen_builtin.py
 	python3 tools/gen_manual.py
+	python3 tools/gen_test_counts.py
 
 unicode:
 	python3 tools/gen_unicode.py > src/characters/unicode_tables.c

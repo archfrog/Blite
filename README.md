@@ -157,6 +157,34 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest: cross-compiling, the tests, the source map, and how Blite came to be.
 
+## How Blite is tested
+
+The tests run before every commit, and again in GitHub's CI for every push and pull request:
+
+* **The editor itself:** 30 test suites start Blite in a pseudo-terminal, press keys, and read the screen back, text and colors
+  alike ([pyte](https://github.com/selectel/pyte)). They cover editing, blocks, search and replace, undo, windows, the buffer
+  list, sessions, saving and recovery files, and compare everything Blite shows with the recorded output, so that a change nobody
+  meant shows up.
+* **The regular expressions:** Blite has an engine of its own. 999 patterns, from the syntax files it embeds, search 3,245 sample
+  lines, and the 164,229 lines of results (every match, where it starts and how long it is) must be identical to .NET's.
+* **Memory errors and undefined behavior:** the suites run again under AddressSanitizer and UndefinedBehaviorSanitizer, which must
+  report nothing.
+* **Compilers and platforms:** gcc and clang with `-Wall -Wextra -pedantic` and warnings as errors, and zig for the static release
+  builds. The static ARM64 build runs the suites on an ARM64 machine, the Windows x64 and ARM64 builds run 2 test programs (saving
+  and pasting) on Windows, and the .deb and .rpm packages are installed on Debian, Ubuntu, Fedora and openSUSE.
+* **Self-checks:** `blite --check-syntax` checks that every syntax pattern can be used, and `blite --check-manual` the built-in
+  manual's links and that it describes every key.
+* **Refactorings:** `tests/t_compare.py` compares every screen cell of the old and the new build.
+
+What isn't automated:
+
+* **BRIEF 3.1:** where Blite follows BRIEF, it is compared with BRIEF 3.1 itself, running in a DOS emulator (dosemu2); this is not
+  part of CI.
+* **The Windows console:** keys, AltGr, the keypad and drawing can't be tested by the suites, which need a Unix pseudo-terminal.
+  Mikael tests them on Windows 11, x64 and ARM64, as well as Linux on CachyOS and Ubuntu Server.
+
+[tests/README.md](tests/README.md) describes every test.
+
 ## License
 
 Blite is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License** as

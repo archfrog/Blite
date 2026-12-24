@@ -44,10 +44,10 @@ Please always adhere to these wishes by Mikael:
     make test            # regression tests (needs Python 3 + pyte, see below)
     make style           # brace-style check of src/
     make expected        # record new expected test output (only for intended changes)
-    tests/regex/run.sh . # regex engine against .NET's results (161,000 lines)
+    tests/regex/run.sh . # regex engine against .NET's results (164,229 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
     make windows-tests   # Windows test programs in dist/tests/ (zig; CI runs them on Windows)
-    make generate        # after changing a .nanorc file or manual/ (CI checks it)
+    make generate        # after changing a .nanorc file, manual/ or the number of tests (CI checks it)
     ./blite --check-syntax   # every syntax pattern must be usable: "0 unusable"
     ./blite --check-manual   # links, Markdown the help can't show, and keys no section names: "0 problems"
 
