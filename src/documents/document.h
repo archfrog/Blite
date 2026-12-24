@@ -29,7 +29,8 @@ typedef enum DocumentAccess
     DOCUMENT_READ_ONLY_DISK, /* because the file could not be written when it was opened */
 } DocumentAccess;
 
-Document *document_new(DocumentHost *host, int tab_width, bool use_tabs);
+/* A new, empty document; `line_ending` is what it gets, and a file without any line ending that it reads (--line-ending). */
+Document *document_new(DocumentHost *host, int tab_width, bool use_tabs, LineEnding line_ending);
 void document_free(Document *self);
 
 int document_line_count(const Document *self);

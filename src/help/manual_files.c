@@ -466,8 +466,8 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3889];
-    char part1[1400];
+    char part0[3887];
+    char part1[1529];
 } text6 =
 {
     "# Files on disk\n"
@@ -479,10 +479,11 @@ static const struct
     "others, such as `\342\202\254`, saving asks whether to save it as UTF-8 instead; no saves nothing. Writing a marked block asks the same, and a\n"
     "recovery file is then kept in UTF-8. A UTF-8 BOM and a missing final newline are kept too.\n"
     "\n"
-    "Every line keeps its own line ending, LF, CRLF or CR, so a file with mixed line endings is saved with each of them as it was;\n"
-    "Blite says so when it opens such a file. CR ends a line only in a file without any LF; elsewhere a lone CR is a character of its\n"
-    "line, and is kept as well. A new line, from Enter, pasting or wrapping, gets the ending of the line it is made from; two lines\n"
-    "joined into one keep the lower one's. Undo brings back every ending as it was.\n"
+    "Every line keeps its own line ending, LF, CRLF or CR, so a file with mixed line endings is saved with each of them as it was; Blite\n"
+    "says so when it opens such a file. CR LF, LF alone and CR alone all end a line. A new line, from Enter, pasting or wrapping, gets\n"
+    "the ending of the line it is made from; two lines joined into one keep the lower one's. Undo brings back every ending as it was. A\n"
+    "new file gets LF, or CRLF on Windows, unless `--line-ending` or `line_ending = lf`, `crlf` or `cr` in the\n"
+    "[settings](settings.md#settings) says otherwise; so does a file without any line ending.\n"
     "\n"
     "The status line shows the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings: `LF`, `CRLF`, `CR`, or `MIXED` when\n"
     "the lines have more than one kind. F10 `line_ending lf`, `line_ending crlf` or `line_ending cr` gives every line of the current\n"
@@ -525,8 +526,8 @@ static const struct
     "you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to\n"
     "Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its\n"
     "buffer keeps the text.\n"
-    "\n"
-    "`--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network\n",
+    "\n",
+    "`--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network\n"
     "drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the\n"
     "terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.\n"
     "\n"
@@ -925,8 +926,8 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[3956];
-    char part1[2663];
+    char part0[3966];
+    char part1[2862];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -947,6 +948,7 @@ static const struct
     "| `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |\n"
     "| `--autosave N` | Seconds without a key before changes go to recovery files (30; `off`: never) |\n"
     "| `--colors N` | 16 or 256 colors |\n"
+    "| `--line-ending KIND` | `lf`, `crlf` or `cr` for new files and files without any line ending (LF; CRLF on Windows) |\n"
     "| `--ruler N` | A vertical ruler at column N (`off`: none) |\n"
     "| `--syntax-folder DIR` | Use the `.nanorc` files below this folder before the built-in syntaxes |\n"
     "| `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |\n"
@@ -998,9 +1000,10 @@ static const struct
     "    [settings]\n"
     "    tab_width = 4\n"
     "    use_tabs = no            # insert spaces instead of tab characters\n"
+    "    line_ending = lf         # for new files and files without any; the others keep theirs\n",
     "    auto_indent = yes        # indent a new line as the one above\n"
     "    backups = yes            # .bak files (off by default)\n"
-    "    auto_reload = yes        # read files changed by other programs again\n",
+    "    auto_reload = yes        # read files changed by other programs again\n"
     "    clipboard = yes          # copy to and paste from the system's clipboard\n"
     "    strip_trailing = yes     # remove trailing whitespace when saving\n"
     "    strip_empty_lines = yes  # remove empty lines at the end of the file when saving\n"

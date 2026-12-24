@@ -245,12 +245,13 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   if the one that wrote them no longer runs. Saving, deleting the buffer and an exit the user chose delete them. Autosave
   (`--autosave N`, `autosave`) writes them after N idle seconds; 30 by default (Mikael's choice). Never the file itself.
 - **Line endings are kept line by line** (`Document`'s `endings`, one per line): a file with mixed LF, CRLF and CR is saved as it
-  was read. CR ends a line only in a file without any LF; elsewhere a lone CR is a character (Mikael's choice, as a stray CR is
-  rarely meant as a line ending: change it only if users ask). A new line gets the ending of the line it is made from, joined lines
-  the lower one's (but removing the last lines leaves the line above with its own), and every undo record carries the endings of
-  the lines it covers, so undo and redo restore them exactly (`EDIT_LINE_ENDINGS` records a change of endings alone: F10
-  `line_ending`, a reload). The status line shows `MIXED` for more than one kind (Mikael's choice), and opening such a file says
-  "Mixed line endings in a.txt: 120 CRLF, 3 LF; saving keeps them." The clipboard gets plain text.
+  was read. CR LF, LF and CR all end a line, wherever they are (Mikael's choice: what users expect; before 2.3.0 a lone CR was a
+  character in a file with LFs). A new line gets the ending of the line it is made from, joined lines the lower one's (but removing
+  the last lines leaves the line above with its own), and every undo record carries the endings of the lines it covers, so undo and
+  redo restore them exactly (`EDIT_LINE_ENDINGS` records a change of endings alone: F10 `line_ending`, a reload). The status line
+  shows `MIXED` for more than one kind (Mikael's choice), and opening such a file says "Mixed line endings in a.txt: 120 CRLF, 3
+  LF; saving keeps them." New files, and files without any line ending, get `--line-ending` (`line_ending`): LF by default, CRLF on
+  Windows (Mikael's choice). The clipboard gets plain text.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

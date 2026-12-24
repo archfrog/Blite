@@ -12,14 +12,16 @@
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
-    "tab_width", "use_tabs", "auto_indent", "backups", "auto_reload", "clipboard", "strip_trailing", "strip_empty_lines",
-    "syntax_coloring", "show_tabs", "highlight_line", "borders", "restore_session", "ruler", "autosave", "theme", "colors", "syntax_folder",
+    "tab_width", "use_tabs", "line_ending", "auto_indent", "backups", "auto_reload", "clipboard", "strip_trailing",
+    "strip_empty_lines", "syntax_coloring", "show_tabs", "highlight_line", "borders", "restore_session", "ruler", "autosave",
+    "theme", "colors", "syntax_folder",
 };
 
 void editor_settings_init(EditorSettings *self)
 {
     self->tab_width = 8;
     self->use_tabs = true;
+    self->line_ending = line_ending_default(); /* LF, but CRLF on Windows */
     self->auto_indent = true;
     self->create_backups = false; /* Off by default since 2.1.0 (Mikael's choice): .bak files clutter the folders. */
     self->auto_reload = true;
@@ -170,6 +172,22 @@ static void read_theme(EditorSettings *self, const KeyValueSection *section, Str
     snprintf(self->theme_name, sizeof(self->theme_name), "%s", theme->name);
 }
 
+static void read_line_ending(EditorSettings *self, const KeyValueSection *section, StringList *problems)
+{
+    const char *text = key_value_section_get(section, "line_ending");
+    if (text == NULL)
+    {
+        return;
+    }
+    LineEnding line_ending;
+    if (!line_ending_parse(text, &line_ending))
+    {
+        report(problems, "line_ending", "lf, crlf or cr");
+        return;
+    }
+    self->line_ending = line_ending;
+}
+
 static void read_colors(EditorSettings *self, const KeyValueSection *section, StringList *problems)
 {
     const char *text = key_value_section_get(section, "colors");
@@ -252,6 +270,7 @@ void editor_settings_read_section(EditorSettings *self, const KeyValueSection *f
         report(problems, "tab_width", expected);
     }
     read_yes_no(section, "use_tabs", &self->use_tabs, problems);
+    read_line_ending(self, section, problems);
     read_yes_no(section, "auto_indent", &self->auto_indent, problems);
     read_yes_no(section, "backups", &self->create_backups, problems);
     read_yes_no(section, "auto_reload", &self->auto_reload, problems);

@@ -36,6 +36,8 @@ const char *const command_line_usage =
     "  --check-manual         report what is wrong with the built-in manual\n"
     "  --check-syntax         report syntax-file patterns that cannot be used\n"
     "  --colors N             16 or 256 colors (default: from TERM; 256 on Windows)\n"
+    "  --line-ending KIND     lf, crlf or cr: for new files and files without any\n"
+    "                         line ending (default lf; crlf on Windows)\n"
     "  --ruler N              show a vertical ruler at column N (off: none)\n"
     "  --syntax-folder DIR    use the .nanorc files in this folder and those below it\n"
     "                         before the built-in syntaxes (off: none)\n"
@@ -147,6 +149,18 @@ static bool set_theme(CommandLine *self, const char *value)
     return true;
 }
 
+static bool set_line_ending(CommandLine *self, const char *value)
+{
+    LineEnding line_ending;
+    if (!line_ending_parse(value, &line_ending))
+    {
+        report_error(self, "--line-ending must be lf, crlf or cr");
+        return false;
+    }
+    self->settings.line_ending = line_ending;
+    return true;
+}
+
 static bool set_colors(CommandLine *self, const char *value)
 {
     ColorDepth depth;
@@ -178,6 +192,7 @@ typedef struct ValueOption
 
 static const ValueOption value_options[] = {
     { "--tab-width", set_tab_width },
+    { "--line-ending", set_line_ending },
     { "--ruler", set_ruler_column },
     { "--autosave", set_autosave },
     { "--theme", set_theme },

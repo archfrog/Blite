@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include "configuration/key_value_section.h"
+#include "documents/line_ending.h"
 #include "foundation/string_list.h"
 #include "rendering/color_depth.h"
 
@@ -19,6 +20,7 @@ typedef struct EditorSettings
 {
     int tab_width;
     bool use_tabs;
+    LineEnding line_ending;  /* --line-ending: what new files get, and files without any line ending */
     bool auto_indent;
     bool create_backups;
     bool auto_reload;        /* read files changed by other programs again (see FileReloader) */
@@ -50,6 +52,7 @@ bool editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
  *
  *     tab_width = 1..32
  *     use_tabs = yes | no          no: insert spaces instead of tab characters
+ *     line_ending = lf | crlf | cr for new files and files without any line ending; others keep theirs
  *     auto_indent = yes | no
  *     backups = yes | no           .bak files
  *     auto_reload = yes | no       read files changed by other programs again

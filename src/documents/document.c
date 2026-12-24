@@ -25,6 +25,7 @@ struct Document
     char *disk_path;            /* for reading and writing the file; see fs_fixed_path */
     char *label;                /* owned; what a buffer without a file is called, "" for none */
     LineEnding line_ending;     /* the file's own: the one most of its lines have, or of new files; see document_line_ending */
+    LineEnding new_line_ending; /* what a new file gets, and a file without any line ending (--line-ending) */
     DocumentAccess access;
     bool is_latin1;
     bool has_byte_order_mark;
@@ -112,7 +113,7 @@ static void set_ending(Document *self, int line, LineEnding ending)
     self->ending_counts[ending]++;
 }
 
-Document *document_new(DocumentHost *host, int tab_width, bool use_tabs)
+Document *document_new(DocumentHost *host, int tab_width, bool use_tabs, LineEnding line_ending)
 {
     static int next_id;
     Document *self = mem_zalloc(sizeof(Document));
@@ -121,7 +122,8 @@ Document *document_new(DocumentHost *host, int tab_width, bool use_tabs)
     self->history = undo_history_new();
     self->tab_width = tab_width;
     self->use_tabs = use_tabs;
-    self->line_ending = line_ending_default();
+    self->line_ending = line_ending;
+    self->new_line_ending = line_ending;
     self->access = DOCUMENT_READ_WRITE;
     self->file_name = mem_strdup("");
     self->label = mem_strdup("");
@@ -946,34 +948,33 @@ static unsigned long long hash_of(const char *data, size_t length)
 }
 
 /*
- * Splits the text into lines, each with its own line ending: in a text with LFs, CR LF is CRLF and LF alone is LF, and a CR alone
- * is a character of its line; only in a text without any LF does a CR end a line. So any mixture is kept byte for byte. The text
- * after the last line ending gets the file's own line ending, which is only written if a line is added after it.
+ * Splits the text into lines, each with its own line ending: CR LF, LF alone and CR alone all end a line, so any mixture is kept
+ * byte for byte. The text after the last line ending gets the file's own line ending, which is only written if a line is added
+ * after it.
  */
 static void split_lines(FileText *self, const DecodedText *decoded)
 {
-    bool has_line_feed = false;
-    for (int i = 0; i < decoded->length && !has_line_feed; i++)
-    {
-        has_line_feed = decoded->code_points[i] == '\n';
-    }
-    rune last_character = has_line_feed ? '\n' : '\r'; /* of a line ending */
     int capacity = 0;
     int start = 0;
     for (int i = 0; i <= decoded->length; i++)
     {
-        if (i == decoded->length || decoded->code_points[i] == last_character)
+        rune c = i < decoded->length ? decoded->code_points[i] : -1;
+        if (i == decoded->length || c == '\n' || c == '\r')
         {
             int end = i;
-            LineEnding ending = has_line_feed ? LINE_ENDING_LF : LINE_ENDING_CR;
-            if (i == decoded->length)
+            LineEnding ending = self->line_ending;
+            if (c == '\n')
             {
-                ending = self->line_ending;
+                ending = LINE_ENDING_LF;
             }
-            else if (has_line_feed && end > start && decoded->code_points[end - 1] == '\r')
+            else if (c == '\r' && i + 1 < decoded->length && decoded->code_points[i + 1] == '\n')
             {
-                end--;
                 ending = LINE_ENDING_CRLF;
+                i++; /* past the LF */
+            }
+            else if (c == '\r')
+            {
+                ending = LINE_ENDING_CR;
             }
             if (self->lines.length == capacity)
             {
@@ -994,14 +995,17 @@ static void file_text_free(FileText *self)
     self->endings = NULL;
 }
 
-/* Splits a file's bytes into lines and finds its encoding and line endings; all but text->stamp. */
-static void decode_file_text(const char *data, size_t length, FileText *text)
+/*
+ * Splits a file's bytes into lines and finds its encoding and line endings, `line_ending` for a file without any; all but
+ * text->stamp.
+ */
+static void decode_file_text(const char *data, size_t length, LineEnding line_ending, FileText *text)
 {
     DecodedText decoded = file_codec_decode(data, length);
     text->hash = hash_of(data, length);
     text->is_latin1 = decoded.is_latin1;
     text->has_byte_order_mark = decoded.has_byte_order_mark;
-    text->line_ending = line_ending_detect(data, length);
+    text->line_ending = line_ending_detect(data, length, line_ending);
     text->missing_final_newline = false;
     text->endings = NULL;
     linelist_init(&text->lines);
@@ -1021,7 +1025,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
 }
 
 /* Reads and decodes a file; returns 0 (file_text_free the text), or -1 with *error set (static text). */
-static int read_file(const char *path, FileText *text, const char **error)
+static int read_file(const char *path, LineEnding line_ending, FileText *text, const char **error)
 {
     /* Before reading: if the file is written to meanwhile, its stamp is another one afterwards. */
     text->stamp = fs_file_stamp(path);
@@ -1032,7 +1036,7 @@ static int read_file(const char *path, FileText *text, const char **error)
         *error = fs_last_error();
         return -1;
     }
-    decode_file_text(data, length, text);
+    decode_file_text(data, length, line_ending, text);
     free(data);
     return 0;
 }
@@ -1080,7 +1084,7 @@ int document_load(Document *self, const char *file_name, const char **error)
         return 0;
     }
     FileText text;
-    if (read_file(self->disk_path, &text, error) != 0)
+    if (read_file(self->disk_path, self->new_line_ending, &text, error) != 0)
     {
         return -1;
     }
@@ -1093,7 +1097,7 @@ int document_load(Document *self, const char *file_name, const char **error)
 void document_set_text(Document *self, const char *data, size_t length)
 {
     FileText text;
-    decode_file_text(data, length, &text);
+    decode_file_text(data, length, self->new_line_ending, &text);
     touch(self, 0);
     undo_history_free(self->history);
     self->history = undo_history_new();
@@ -1264,7 +1268,7 @@ static void replace_changed_lines(Document *self, const DocumentReload *reload, 
 int document_reload(Document *self, DocumentReload *reload, const char **error)
 {
     FileText text;
-    if (read_file(self->disk_path, &text, error) != 0)
+    if (read_file(self->disk_path, self->new_line_ending, &text, error) != 0)
     {
         return -1;
     }
@@ -1328,7 +1332,7 @@ void document_convert_to_utf8(Document *self)
 void document_restore_text(Document *self, const char *data, size_t length)
 {
     FileText text;
-    decode_file_text(data, length, &text);
+    decode_file_text(data, length, self->new_line_ending, &text);
     DocumentReload change = find_changed_lines(self, &text);
     replace_changed_lines(self, &change, &text);
     /* How the file is written, but not what is known about the file on disk: the document stays modified. */

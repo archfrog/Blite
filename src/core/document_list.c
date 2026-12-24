@@ -59,9 +59,16 @@ char *document_list_new_file_message(const char *file_name)
     return sb_take(&message);
 }
 
+/* A new, empty document with the settings' tab width, tabs and line ending. */
+static Document *new_document(const DocumentList *self)
+{
+    const EditorSettings *settings = self->settings;
+    return document_new(self->host, settings->tab_width, settings->use_tabs, settings->line_ending);
+}
+
 Document *document_list_create_empty(DocumentList *self)
 {
-    Document *document = document_new(self->host, self->settings->tab_width, self->settings->use_tabs);
+    Document *document = new_document(self);
     syntax_highlighter_attach(self->highlighter, document);
     ptrlist_add(&self->documents, document);
     return document;
@@ -116,7 +123,7 @@ Document *document_list_open(DocumentList *self, const char *file_name, bool *ne
     {
         return open;
     }
-    Document *document = document_new(self->host, self->settings->tab_width, self->settings->use_tabs);
+    Document *document = new_document(self);
     const char *reason = NULL;
     if (document_load(document, file_name, &reason) != 0)
     {

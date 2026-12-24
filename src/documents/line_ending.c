@@ -11,7 +11,7 @@ LineEnding line_ending_default(void)
 #endif
 }
 
-LineEnding line_ending_detect(const char *data, size_t length)
+LineEnding line_ending_detect(const char *data, size_t length, LineEnding fallback)
 {
     size_t lf_count = 0;
     size_t crlf_count = 0;
@@ -31,11 +31,17 @@ LineEnding line_ending_detect(const char *data, size_t length)
             }
         }
     }
-    if (lf_count == 0)
+    size_t lone_lf_count = lf_count - crlf_count;
+    size_t lone_cr_count = cr_count - crlf_count;
+    if (crlf_count == 0 && lone_lf_count == 0 && lone_cr_count == 0)
     {
-        return cr_count > 0 ? LINE_ENDING_CR : line_ending_default();
+        return fallback;
     }
-    return crlf_count >= lf_count - crlf_count ? LINE_ENDING_CRLF : LINE_ENDING_LF;
+    if (lone_lf_count >= crlf_count && lone_lf_count >= lone_cr_count)
+    {
+        return LINE_ENDING_LF;
+    }
+    return crlf_count >= lone_cr_count ? LINE_ENDING_CRLF : LINE_ENDING_CR;
 }
 
 const char *line_ending_text(LineEnding line_ending)

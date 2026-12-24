@@ -77,3 +77,12 @@
 14 --help 0 Home page: https://brief-editor.org
 14 --version 0 Home page: https://brief-editor.org
 14 Alt+H: ['Home page: https://brief-editor.org']
+15 default: b'\nx\n'
+15 --line-ending crlf: b'\r\nx\r\n' b'one\r\nx'
+15 --line-ending cr: b'\rx\r' b'one\rx'
+15 --line-ending lf: b'\nx\n' b'one\nx'
+15 --line-ending CRLF: b'\r\nx\r\n' b'one\r\nx'
+15 a file with endings keeps them: b'a\nb\nx\n'
+15 project file: b'\r\nx\r\n' | over BLITE_FLAGS: b'\rx\r' | command line over both: b'\nx\n'
+15 bad value: .blite.cfg: line_ending must be lf, crlf or cr.
+15 bad option: 2 blite: --line-ending must be lf, crlf or cr

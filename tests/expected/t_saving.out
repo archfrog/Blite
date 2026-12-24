@@ -35,6 +35,8 @@ ok mixed line endings
 kept b'a\r\nb\nc\r\n': MIXED
 kept b'a\r\nb\nc\rd\r\n': MIXED
 kept b'a\rb\rc\r': CR
+kept b'a\r\r\nb\n\rc': MIXED
+kept b'\r\n\r\n\r': MIXED
 kept b'a\nb\r\n\r\n': MIXED
 kept b'a\r\nb': CRLF
 kept b'a\r\nb\r\n': CRLF
@@ -50,5 +52,9 @@ pasting a CRLF line before an LF one: MIXED b'a\r\na\nb\nc\r\n'
 line_ending lf: LF b'a\nb\nc\n'
 line_ending lf and undo: MIXED b'a\r\nb\nc\r\n'
 line_ending lf, undo, redo: LF b'a\nb\nc\n'
+three kinds: ['one', 'two', 'three', '', 'four'] Mixed line endings in p.txt: 1 LF, 1 CRLF, 2 CR; saving keeps them.
+tie b'a\r\nb\nc': b'a\r\nb\nc\nx'
+tie b'a\r\nb\rc': b'a\r\nb\rc\r\nx'
+tie b'a\nb\r\nc\r\nd': b'a\nb\r\nc\r\nd\r\nx'
 reloaded as LF: True
 ok per-line endings

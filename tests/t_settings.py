@@ -271,3 +271,28 @@ for option in '--help', '--version':
     r = subprocess.run([os.environ.get('BL_BIN', 'blite'), option], capture_output=True, text=True)
     print('14', option, r.returncode, r.stdout.splitlines()[-1])
 start(['--no-restore', 't.c']); e.send(alt('h'), 'enter', 'end'); print('14 Alt+H:', [l.strip(' │║') for l in e.screen.display if 'Home page' in l]); e.close()
+
+# 15. --line-ending and line_ending = lf | crlf | cr: what a new file gets, and a file without any line ending (also one line with
+#     none); a file with line endings keeps its own. The project file overrides BLITE_FLAGS, the command line both; bad values
+#     are reported.
+def saved_with(args, name, data=None, cfg_text=None, flags=''):
+    path = d + '/' + name
+    if os.path.exists(path): os.remove(path)
+    if data is not None: open(path, 'wb').write(data)
+    if cfg_text is not None: open(cfg, 'w').write(cfg_text)
+    start(['--no-restore', '--no-backups'] + args + [name], env={'BLITE_FLAGS': flags})
+    e.send('cpgdn', 'end', 'enter'); e.type('x'); e.send(alt('w')); e.wait_status('Write'); e.close()
+    if cfg_text is not None: os.remove(cfg)
+    return open(path, 'rb').read()
+print('15 default:', saved_with([], 'n.txt'))
+for kind in ('crlf', 'cr', 'lf', 'CRLF'):
+    print('15 --line-ending', kind + ':', saved_with(['--line-ending', kind], 'n.txt'), saved_with(['--line-ending=' + kind], 'o.txt', b'one'))
+print('15 a file with endings keeps them:', saved_with(['--line-ending', 'crlf'], 'p.txt', b'a\nb\n'))
+print('15 project file:', saved_with([], 'n.txt', cfg_text='[settings]\nline_ending = crlf\n'),
+      '| over BLITE_FLAGS:', saved_with([], 'n.txt', cfg_text='[settings]\nline_ending = cr\n', flags='--line-ending crlf'),
+      '| command line over both:', saved_with(['--line-ending', 'lf'], 'n.txt', cfg_text='[settings]\nline_ending = cr\n',
+                                               flags='--line-ending crlf'))
+open(cfg, 'w').write('[settings]\nline_ending = dos\n'); start(['--no-restore', 'n.txt'])
+print('15 bad value:', re.sub(r'\s{3,}.*$', '', e.status().strip()).replace(d, 'D')); e.close(); os.remove(cfg)
+r = subprocess.run([os.environ.get('BL_BIN', 'blite'), '--line-ending', 'mac'], capture_output=True, text=True)
+print('15 bad option:', r.returncode, r.stderr.strip())

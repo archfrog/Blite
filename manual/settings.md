@@ -16,6 +16,7 @@ expands them itself, the same on Linux and Windows; names starting with a dot on
 | `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |
 | `--autosave N` | Seconds without a key before changes go to recovery files (30; `off`: never) |
 | `--colors N` | 16 or 256 colors |
+| `--line-ending KIND` | `lf`, `crlf` or `cr` for new files and files without any line ending (LF; CRLF on Windows) |
 | `--ruler N` | A vertical ruler at column N (`off`: none) |
 | `--syntax-folder DIR` | Use the `.nanorc` files below this folder before the built-in syntaxes |
 | `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |
@@ -67,6 +68,7 @@ with `-` of Blite 2.0, such as `tab-width`, still work.
     [settings]
     tab_width = 4
     use_tabs = no            # insert spaces instead of tab characters
+    line_ending = lf         # for new files and files without any; the others keep theirs
     auto_indent = yes        # indent a new line as the one above
     backups = yes            # .bak files (off by default)
     auto_reload = yes        # read files changed by other programs again

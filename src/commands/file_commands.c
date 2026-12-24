@@ -638,16 +638,14 @@ static bool read_text(FileCommands *self, const char *name, RuneList *text)
         return false;
     }
     DecodedText decoded = file_codec_decode(data, length);
-    LineEnding line_ending = line_ending_detect(data, length);
     free(data);
-    for (int i = 0; i < decoded.length; i++)
+    for (int i = 0; i < decoded.length; i++) /* CR LF, LF and CR all end a line, as when a file is opened */
     {
         if (decoded.code_points[i] == '\r' && i + 1 < decoded.length && decoded.code_points[i + 1] == '\n')
         {
             continue;
         }
-        bool is_cr_ending = line_ending == LINE_ENDING_CR && decoded.code_points[i] == '\r';
-        runelist_add(text, is_cr_ending ? '\n' : decoded.code_points[i]);
+        runelist_add(text, decoded.code_points[i] == '\r' ? '\n' : decoded.code_points[i]);
     }
     free(decoded.code_points);
     return true;

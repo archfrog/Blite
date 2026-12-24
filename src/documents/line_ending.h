@@ -18,10 +18,10 @@ typedef enum LineEnding
 /* The line ending of new files: CRLF on Windows, LF elsewhere. */
 LineEnding line_ending_default(void);
 /*
- * The line ending of a file's contents: CRLF if at least half of its LFs follow a CR, otherwise LF if it has any. CR only if
- * there are CRs and no LF at all, so a stray CR in another file stays a character. The default if there is neither.
+ * The line ending most of a file's lines have (CR LF, LF alone or CR alone), which its new lines get when it has no other to
+ * give them; a tie goes to LF, then CRLF. `fallback` if the file has no line ending at all.
  */
-LineEnding line_ending_detect(const char *data, size_t length);
+LineEnding line_ending_detect(const char *data, size_t length, LineEnding fallback);
 /* The characters written at the end of a line. */
 const char *line_ending_text(LineEnding line_ending);
 /* "LF", "CRLF" or "CR". */
