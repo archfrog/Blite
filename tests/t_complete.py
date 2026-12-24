@@ -47,6 +47,16 @@ e.send(alt('e')); e.type('.h'); e.send('tab'); assert status() == 'File: .hidden
 e.send(alt('e')); e.type('main.'); e.send('tab', 'tab', 'stab', 'enter'); assert e.line(1) == 'main.c', e.text(); e.close()
 start(env={'HOME': d}); e.send(alt('e')); e.type('~'); e.send('tab'); assert status() == 'File: ~/', (status(), e.ended); e.type('not'); e.send('tab', 'enter'); assert e.line(1) == 'notes.txt'
 e.send(alt('e')); e.type('/no/such/'); e.send('tab'); assert 'No matches.' in e.text(); e.send('esc'); e.close()
+# "~" is the home folder only alone or before a separator: "~notes.txt" is a file of that name in the current folder, also when
+# completed, and Alt+O writes "~copy.txt" there (the home folder is another one, so a "~" taken as it would miss both).
+open(d+'/~notes.txt', 'w').write('tilde notes\n')
+start(env={'HOME': d+'/source'}); e.send(alt('e')); e.type('~notes.txt'); e.send('enter')
+print('~notes.txt:', repr(e.line(1)), '|', e.line(0).strip('═ '))
+e.send(alt('e')); e.type('~no'); e.send('tab'); print('~no, Tab:', status()); e.send('esc', 'esc')
+e.send(alt('o')); e.send(*['bksp'] * 12); e.type('~copy.txt'); e.send('enter', alt('w'))
+print('Alt+O ~copy.txt:', os.path.exists(d+'/~copy.txt'), os.path.exists(d+'/sourcecopy.txt'), '|', e.line(0).strip('═ '))
+e.close()
+os.remove(d+'/~notes.txt'); os.remove(d+'/~copy.txt')
 
 # F10: commands with what they do, then their values.
 def tab(text, *keys): e.send('esc', 'esc', 'f10'); e.type(text); e.send('tab', *keys); return popup() or status()

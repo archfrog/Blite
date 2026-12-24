@@ -156,6 +156,10 @@ open(global_cfg, 'w').write('[startup]\nopen = "~/todo.md"\n')
 start([], cwd=d + '/sub', env=STARTUP)
 print('10 alone:', e.line(0).strip('═ '), '|', e.status().strip()[:20])
 e.send(alt('x')); e.wait_exit()
+open(global_cfg, 'w').write('[startup]\nopen = "~todo.md"\n')  # "~" before a name is not the home folder: a relative path
+start([], cwd=d + '/sub', env=STARTUP, cols=120)
+print('10 ~todo.md:', e.status().strip()[:80])
+e.send(alt('x')); e.wait_exit()
 shutil.rmtree(home, ignore_errors=True)
 
 # 11. Options: both ways to give a value, the --no- forms, "--", and an error for a bad one, an old one or a missing value.

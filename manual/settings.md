@@ -97,7 +97,7 @@ list:
     [startup]
     open = "~/notes/TODO.md"
 
-A path must start with `~` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.
+A path must start with `~/` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.
 
 ## Sessions
 

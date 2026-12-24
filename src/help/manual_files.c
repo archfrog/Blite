@@ -104,8 +104,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3983];
-    char part1[796];
+    char part0[3899];
+    char part1[1074];
 } text2 =
 {
     "# Buffers and files\n"
@@ -130,6 +130,9 @@ static const struct
     "  folder above, with the one you came from selected. Enter on an empty folder puts the folder into the answer.\n"
     "- Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to\n"
     "  confirm with Enter.\n"
+    "\n"
+    "In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\\` on Windows): `~/notes/TODO.md`. A name\n"
+    "such as `~notes.txt` is a file of that name in the current folder.\n"
     "\n"
     "At any question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes forward again. File\n"
     "names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts\n"
@@ -183,13 +186,13 @@ static const struct
     "Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a\n"
     "column block). See [Saving](files.md#saving) for how Blite writes files.\n"
     "\n"
-    "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n"
+    "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n",
     "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
     "\n"
     "## The file's name\n"
     "<!-- keys: M-f -->\n"
     "\n"
-    "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n",
+    "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n"
     "modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.\n"
     "\n"
     "## Backups\n"
@@ -971,7 +974,7 @@ static const struct
 static const struct
 {
     char part0[3966];
-    char part1[2862];
+    char part1[2863];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -1073,7 +1076,7 @@ static const struct
     "    [startup]\n"
     "    open = \"~/notes/TODO.md\"\n"
     "\n"
-    "A path must start with `~` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.\n"
+    "A path must start with `~/` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.\n"
     "\n"
     "## Sessions\n"
     "\n"

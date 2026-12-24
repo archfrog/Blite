@@ -16,6 +16,9 @@ Left: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
 ('File: æbler/æble', ['æble.txt', 'æblegrød.txt'])
 ('File: æbler/æbleg', ['æblegrød.txt'])
+~notes.txt: 'tilde notes' | /tmp/t_complete/~notes.txt
+~no, Tab: File: ~notes.txt
+Alt+O ~copy.txt: True False | /tmp/t_complete/~copy.txt
 Command:
 auto_reload  Read files changed by other programs again
 autoindent  Indent a new line as the one above

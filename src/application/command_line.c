@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include "core/editor.h"
+#include "core/file_names.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/file_system.h"
@@ -427,9 +428,9 @@ static void read_startup(CommandLine *self, const KeyValueSection *section, Stri
         {
             sb_append_format(&problem, "unknown [startup] key %s", key);
         }
-        else if (path[0] != '~' && !fs_is_rooted(path))
+        else if (!file_names_starts_with_home(path) && !fs_is_rooted(path))
         {
-            sb_append_format(&problem, "[startup] file %s must start with ~ or be a full path", path);
+            sb_append_format(&problem, "[startup] file %s must start with ~/ or be a full path", path);
         }
         else
         {

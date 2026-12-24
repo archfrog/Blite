@@ -218,10 +218,10 @@ static void read_syntax_folder(EditorSettings *self, const KeyValueSection *sect
         return;
     }
     char *path = file_names_from_portable(text);
-    bool is_unambiguous = text[0] == '~' || fs_is_rooted(path) || strcmp(text, "off") == 0;
+    bool is_unambiguous = file_names_starts_with_home(text) || fs_is_rooted(path) || strcmp(text, "off") == 0;
     if (!is_unambiguous || !editor_settings_set_syntax_folder(self, path))
     {
-        report(problems, "syntax_folder", "off or an existing folder that starts with ~ or is a full path");
+        report(problems, "syntax_folder", "off or an existing folder that starts with ~/ or is a full path");
     }
     free(path);
 }

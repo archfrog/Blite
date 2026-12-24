@@ -92,7 +92,7 @@ static bool parent_of(const char *folder, ParentFolder *parent)
     {
         return false;
     }
-    if (folder[0] == '~' && (length == 1 || fs_is_separator(folder[1])))
+    if (file_names_starts_with_home(folder))
     {
         char *expanded = file_names_expand_home(folder);
         bool found = expanded[0] != '~' && parent_of(expanded, parent);

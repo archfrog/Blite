@@ -21,6 +21,9 @@ opens a list:
 - Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to
   confirm with Enter.
 
+In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\` on Windows): `~/notes/TODO.md`. A name
+such as `~notes.txt` is a file of that name in the current folder.
+
 At any question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes forward again. File
 names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts
 while Blite runs.

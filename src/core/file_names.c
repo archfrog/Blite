@@ -22,9 +22,14 @@ static const char *home_folder(void)
     return home != NULL ? home : "";
 }
 
+bool file_names_starts_with_home(const char *path)
+{
+    return path[0] == '~' && (path[1] == '\0' || fs_is_separator(path[1]));
+}
+
 char *file_names_expand_home(const char *name)
 {
-    if (name[0] == '~' && home_folder()[0] != '\0')
+    if (file_names_starts_with_home(name) && home_folder()[0] != '\0')
     {
         StringBuilder expanded;
         sb_init(&expanded);
@@ -40,7 +45,7 @@ char *file_names_from_portable(const char *path)
     StringBuilder native;
     sb_init(&native);
     const char *rest = path;
-    if (path[0] == '~' && (path[1] == '\0' || path[1] == '/' || path[1] == '\\') && home_folder()[0] != '\0')
+    if (file_names_starts_with_home(path) && home_folder()[0] != '\0')
     {
         sb_append(&native, home_folder());
         rest = path + 1;

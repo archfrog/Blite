@@ -3,11 +3,16 @@
 
 #include <stdbool.h>
 
-/* "~/x" to the home folder's "x" (malloc'd copy otherwise). */
+/*
+ * True if `path` starts with the home folder's "~": "~" alone or followed by a separator ("/", or also "\\" on Windows). A name
+ * such as "~notes.txt" is a file of that name, not the home folder.
+ */
+bool file_names_starts_with_home(const char *path);
+/* "~/x" to the home folder's "x" (malloc'd copy otherwise, also of "~x"); see file_names_starts_with_home. */
 char *file_names_expand_home(const char *name);
 /*
  * A path as Blite's configuration files write it ("/" separators, "~" for the home folder: "~/notes/TODO.md") to a native
- * path (malloc'd). Only "~" alone or followed by "/" or "\\" means the home folder; on Windows "/" becomes "\\".
+ * path (malloc'd). The "~" is the home folder as file_names_starts_with_home says; on Windows "/" becomes "\\".
  */
 char *file_names_from_portable(const char *path);
 /*
