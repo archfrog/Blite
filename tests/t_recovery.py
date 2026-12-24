@@ -117,3 +117,20 @@ start('l1.txt'); wait_for_question(); e.send('y'); e.pump(0.3); e.send('home')  
 print('restored:', repr(e.line(1)), 'UTF-8' in e.status(), '| file:', open(d + '/l1.txt', 'rb').read())
 e.send(alt('x'), 'n'); e.close()
 print('ok recovery')
+
+# An autosave that can't write a recovery file says so in an error popup, once: later failures only on the status line, until
+# a recovery file has been written again.
+blocked = d + '/state-is-a-file'
+open(blocked, 'w').write('')                                      # the recovery folder can't be made inside a file
+open(d + '/p.txt', 'w').write('one\n')
+start('p.txt', args=ARGS + ['--autosave', '1'], env={'XDG_STATE_HOME': blocked})
+def popup(): return [l.strip(' ║') for l in e.screen.display if '║' in l and l.strip(' ║')]
+e.type('x'); e.pump(1.5); print('autosave failed:', popup())
+e.type('typed'); e.send('esc'); print('Esc closes it:', popup(), '| typing did nothing:', e.line(1), '|', message()[:40])
+e.type('y'); e.pump(1.5); print('failing again, no popup:', popup(), '|', message()[:40])
+os.remove(blocked); os.makedirs(blocked)                          # now it can be written
+e.type('z'); e.pump(1.5); print('written again:', popup(), '|', repr(message()[:30]))
+shutil.rmtree(blocked); open(blocked, 'w').write('')              # and fails once more: the popup is back
+e.type('w'); e.pump(1.5); print('failing after a success:', popup() != []); e.send('enter'); print('Enter closes it:', popup())
+e.close()
+os.remove(blocked)

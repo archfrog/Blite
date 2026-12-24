@@ -1,5 +1,5 @@
 from harness import *
-import os, shutil, stat
+import os, shutil, stat, time
 
 # Saving writes a new file next to the old one and renames it over it, so that a failure never leaves half a file. Where that
 # would change what the file is (a hard link) or can't be done (a folder that takes no new files), the file is written in place.
@@ -9,7 +9,16 @@ def start(name, args=ARGS):
     global e
     e = Ed(args + [name], cwd=d, cols=100, rows=12)
 # A long wait: typing thousands of keys first takes a while in a sanitizer build.
-def save(): e.send(alt('w')); e.wait_status('Write', 60); return e.status().split('  ')[0].strip()
+def popup_text(): return ' '.join(' '.join(l.strip(' ║') for l in e.screen.display if '║' in l).split())
+def save():
+    """Saves, and returns the message: of the error popup if one opened (and closes it), else of the status line."""
+    e.send(alt('w')); end = time.time() + 60
+    while 'Write' not in e.status() and 'Write' not in popup_text():
+        assert time.time() < end, e.status(); e.pump(0.05)
+    message = popup_text()
+    if message:
+        e.send('esc'); return message
+    return e.status().split('  ')[0].strip()
 def edit_and_save(text='new '): e.type(text); message = save(); e.close(); return message
 def leftovers(folder=d): return sorted(n for n in os.listdir(folder) if '.blite-' in n)
 def mode(path): return oct(stat.S_IMODE(os.stat(path).st_mode))

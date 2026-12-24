@@ -34,3 +34,9 @@ project, plain start: c.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore t
 Latin-1 recovered as: b'\xe2\x82\xaccaf\xc3\xa9\n'
 restored: '€café' True | file: b'caf\xe9\n'
 ok recovery
+autosave failed: ['Autosave failed: a recovery file could', 'not be written, so your changes are safe', 'only once you save them. Blite keeps', 'trying, and says so only on the status', 'line until it has succeeded.']
+Esc closes it: [] | typing did nothing: xone | 
+failing again, no popup: [] | Autosave failed: a recovery file could n
+written again: [] | ''
+failing after a success: True
+Enter closes it: []

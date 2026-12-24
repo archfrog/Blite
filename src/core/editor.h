@@ -99,6 +99,8 @@ typedef struct Editor
     char current_command[COMMAND_NAME_SIZE];
     char last_command[COMMAND_NAME_SIZE];
     bool quit_requested;
+    bool autosave_failed;        /* a recovery file could not be written, and the popup has said so: not again until one can */
+    bool shows_autosave_failure; /* the main loop shows that popup between commands, not inside the wait for input */
     int command_sequence;
     CursorPosition command_start_cursor;
     /* Where the command sequence started, for undo; only valid while that window shows that document. */

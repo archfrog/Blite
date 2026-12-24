@@ -73,7 +73,7 @@ for what, keys in {'typing': ['x'], 'enter': ['enter'], 'split': [ctrl('m')], 't
                    'delete': ['del'], 'line': [alt('d')], 'to end': [alt('k')], 'to start': [ctrl('k')], 'word': [K['abksp']],
                    'quote': [alt('q')], 'paste': ['ins'], 'cut': ['kp-'],
                    'pasted text': ['\x1b[200~pasted\x1b[201~'], 'translate': [alt('t')], 'read file': [alt('r')],
-                   'rename': [alt('o')], 'save': [alt('w')]}.items():
+                   'save': [alt('w')]}.items():
     e.send('cpgup'); e.send(*keys)
     assert 'Buffer is read-only.' in e.screen.display[-1], (what, e.screen.display[-1]); unchanged(what)
 for what, keys in {'block delete': ['del'], 'block cut': ['kp-'], 'indent': ['tab'], 'outdent': ['stab']}.items():
@@ -96,6 +96,17 @@ os.chmod(d+'/ro.txt', 0o444)
 e = Ed(['--no-backups','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.screen.display[-1]  # the file itself
 e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]
 e.close(); os.chmod(d+'/ro.txt', 0o644)
+# Alt+O gives a read-only buffer a file of its own, which it may change and save; the read-only file stays as it was. The same
+# for a file that is read-only on disk.
+for how, args in (('-r', ['-r']), ('on disk', [])):
+    copy = d + '/copy.txt'
+    if os.path.exists(copy): os.remove(copy)
+    if not args: os.chmod(d+'/ro.txt', 0o444)
+    e = Ed(['--no-backups', '--no-restore'] + args + ['ro.txt'], cwd=d); before = open(d+'/ro.txt').read()
+    e.send(alt('o'), *['bksp'] * 6); e.type('copy.txt'); e.send('enter')
+    print('Alt+O, read-only ' + how + ':', re.sub(r'\s{3,}.*$', '', e.status().strip()), '|', field(), '|', title_of().replace(d, 'D'))
+    e.type('new '); e.send(alt('w')); e.wait_status('Write successful'); e.close(); os.chmod(d+'/ro.txt', 0o644)
+    print('  copy.txt:', repr(open(copy).read()[:15]), '| ro.txt unchanged:', open(d+'/ro.txt').read() == before)
 print("ok read-only buffers")
 
 # Alt+O: a new name changes the output file; the name the question shows, left as it is, ends the command without a message.

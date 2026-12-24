@@ -10,6 +10,7 @@
 #include "command_group.h"
 #include "core/document_list.h"
 #include "core/file_names.h"
+#include "dialogs/error_popup.h"
 #include "dialogs/file_name_completer.h"
 #include "dialogs/popup_list.h"
 #include "documents/document_kind.h"
@@ -210,13 +211,13 @@ void files_display_file_name(void *context)
     sb_free(&text);
 }
 
+/* Writing a marked block failed: says why in an error popup, like a save that failed. */
 static void show_write_failed(Editor *editor, const char *reason)
 {
     StringBuilder message;
     sb_init(&message);
-    sb_append(&message, "Write failed: ");
-    sb_append(&message, reason);
-    status_bar_show_error(&editor->status, sb_text(&message));
+    sb_append_format(&message, "Write failed: %s. The block is not written.", reason);
+    error_popup_show(editor, sb_text(&message), "Enter or Esc close");
     sb_free(&message);
 }
 
@@ -449,6 +450,31 @@ static bool ready_for_encoding(Editor *editor, Document *document)
     return true;
 }
 
+/* What came of asking for a new output file name. */
+typedef enum OutputFileAnswer
+{
+    OUTPUT_FILE_CHANGED,  /* the document has the new name */
+    OUTPUT_FILE_SAME,     /* the user kept the name it has */
+    OUTPUT_FILE_CANCELED, /* Esc, no name, or a name that is taken: nothing changed */
+} OutputFileAnswer;
+
+static OutputFileAnswer change_output_file(FileCommands *self, Document *document);
+
+/*
+ * A save failed: says why in an error popup, as the text is at risk, and on Enter asks for another name to save it under, as
+ * BRIEF did; true to save again, under the new name or, if the user kept it, the same one. Esc, or no name, leaves the buffer
+ * modified and unsaved.
+ */
+static bool offer_another_name(FileCommands *self, Document *document, const char *reason)
+{
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "Write failed: %s. The buffer is not saved.", reason);
+    ErrorPopupAnswer answer = error_popup_show(self->editor, sb_text(&message), "Enter another name  Esc close");
+    sb_free(&message);
+    return answer == ERROR_POPUP_ENTER && change_output_file(self, document) != OUTPUT_FILE_CANCELED;
+}
+
 bool files_save(FileCommands *self, Document *document)
 {
     Editor *editor = self->editor;
@@ -484,11 +510,15 @@ bool files_save(FileCommands *self, Document *document)
     }
     strip_before_saving(editor, document);
     char *error = NULL;
-    if (document_save(document, editor->settings->create_backups, &error) != 0)
+    while (document_save(document, editor->settings->create_backups, &error) != 0)
     {
-        show_write_failed(editor, error);
+        bool has_new_name = offer_another_name(self, document, error);
         free(error);
-        return false;
+        error = NULL;
+        if (!has_new_name)
+        {
+            return false;
+        }
     }
     recovery_store_forget(editor->recovery, document);
     return true;
@@ -569,46 +599,56 @@ void files_write(void *context)
     }
 }
 
-void files_change_output_file(void *context)
+/*
+ * Asks for a new output file name for the document (Alt+O) and gives it that name; a read-only buffer can be changed then. Nothing
+ * changes if the user keeps the name it has (as the question shows it), gives none, or gives one that a file or another buffer
+ * has already.
+ */
+static OutputFileAnswer change_output_file(FileCommands *self, Document *document)
 {
-    if (!command_can_change(((FileCommands *)context)->editor))
-    {
-        return;
-    }
-    FileCommands *self = context;
     Editor *editor = self->editor;
-    Document *document = command_document(editor);
     char *answer = ask_file_name(self, "Enter new output file name: ", document_file_name(document), FILE_TO_WRITE);
     if (answer == NULL)
     {
-        return;
+        return OUTPUT_FILE_CANCELED;
     }
     char *name = file_names_expand_home(answer);
     free(answer);
     Document *other = document_list_find(editor->documents, name);
-    if (other == document) /* the name it has, as the prompt showed it: nothing to change */
+    if (other == document)
     {
         free(name);
-        return;
+        return OUTPUT_FILE_SAME;
     }
     if (fs_file_exists(name))
     {
         status_bar_show_error(&editor->status, "File already exists.");
         free(name);
-        return;
+        return OUTPUT_FILE_CANCELED;
     }
     if (other != NULL)
     {
         status_bar_show_error(&editor->status, "That file is already in the buffer list.");
         free(name);
-        return;
+        return OUTPUT_FILE_CANCELED;
     }
+    bool was_read_only = document_is_read_only(document);
     document_rename(document, name);
     free(name);
+    document_set_access(document, DOCUMENT_READ_WRITE); /* a new file, so neither the user's nor the disk's read-only applies */
     document_mark_modified(document);
     document_set_backup_done(document, true);
     syntax_highlighter_attach(editor->highlighter, document);
-    status_bar_show(&editor->status, "Output file changed.");
+    const char *message = was_read_only ? "Output file changed; the buffer can be changed now." : "Output file changed.";
+    status_bar_show(&editor->status, message);
+    return OUTPUT_FILE_CHANGED;
+}
+
+/* Also in a read-only buffer: the new name is a file of its own, which the buffer may change. */
+void files_change_output_file(void *context)
+{
+    FileCommands *self = context;
+    change_output_file(self, command_document(self->editor)); /* the same name, or none, ends Alt+O without a word */
 }
 
 /* The text of a file (or open buffer) with '\n' line ends; returns false if it cannot be read. */

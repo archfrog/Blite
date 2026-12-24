@@ -58,3 +58,18 @@ tie b'a\r\nb\rc': b'a\r\nb\rc\r\nx'
 tie b'a\nb\r\nc\r\nd': b'a\nb\r\nc\r\nd\r\nx'
 reloaded as LF: True
 ok per-line endings
+failed save: ['╔═══════════════ Error ════════════════╗', '║                                      ║', '║ Write failed: Permission denied. The ║', '║ buffer is not saved.                 ║', '║                                      ║', '╚═══ Enter another name  Esc close ════╝']
+other keys do nothing: xone True
+Enter asks: Enter new output file name: locked/f.txt
+saved under it: Write successful.
+another.txt: 'xone\n' | f.txt: 'one\n'
+Esc: [] UTF-8  LF  RW  Line: 1  Char: 2 | modified: True
+Enter, then no name: [] | modified: True
+the same name again: the popup is back: True
+  Esc: [] | modified: True
+Alt+X w: True
+  still running: True | modified: True
+Alt+X w, another name: exited: True | kept.txt: 'xone\n'
+block: ['╔═══════════════ Error ════════════════╗', '║                                      ║', '║ Write failed: Permission denied. The ║', '║ block is not written.                ║', '║                                      ║', '╚═════════ Enter or Esc close ═════════╝']
+  closed: []
+ok error popups

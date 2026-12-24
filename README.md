@@ -1,4 +1,5 @@
-# Blite (BRIEF Lite), a portable BRIEF-style console editor in C99
+# Blite
+Blite stands for "BRIEF Lite" and is a portable BRIEF-style console editor in C99 with many enhancements.
 
 Blite is a small console editor for Linux and Windows.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
 Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is, and because Mikael has missed BRIEF deeply
@@ -51,6 +52,7 @@ Blite also has features of its own:
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
 * Reloading files that other programs have changed
 * Recovery files: unsaved changes survive the terminal being closed or the system shutting down, crashes and power cuts
+* A popup for errors that put your text at risk, such as a save that fails, so that they are not missed
 * Copying to and pasting from the system's clipboard
 * Highlighting the line with the cursor
 * Showing tabs (if you want) and trailing whitespace, and removing it when saving if you want that

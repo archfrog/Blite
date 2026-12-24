@@ -27,6 +27,11 @@ A file with several names (hard links), or in a folder where Blite may not creat
 editors do then. On a network share, Windows may not tell Blite that a file has several names: only the name you save then gets the
 new text, and the others keep the old one.
 
+When a save fails, as when the disk is full or the file may not be written, a popup in the middle of the screen says why, so that
+it is not missed; only Enter and Esc close it, so that typing can't by accident. Enter asks for another name to save the buffer
+under, as Alt+O does and as BRIEF did; keeping the name tries the same one again. Esc leaves the buffer modified. Alt+X with w
+doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.
+
 ## Trailing spaces and empty lines
 
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With
@@ -43,7 +48,8 @@ Undo (Alt+U) brings both back into the buffer.
 ## Read-only buffers
 
 Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still
-move, search, mark and copy, and write a marked block to a file.
+move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and
+the buffer can then be changed and saved, as that is a file of its own.
 
 `--readonly` (`-r`) opens the files named on the command line read-only, and a file you may not write opens read-only by itself.
 F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified buffer must be saved first.
@@ -64,7 +70,8 @@ terminal reports that. Most do, but tmux only with `set -g focus-events on`, and
 When Blite is stopped from outside with changes that are not saved, it keeps them in recovery files: when its terminal window is
 closed, an ssh connection drops, the system shuts down, or its console window is closed on Windows. It also writes them after 30
 seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave did; `--autosave N` (or `autosave = N`) sets
-another time, and `off` turns it off. The file itself is never touched: you still save it yourself.
+another time, and `off` turns it off. The file itself is never touched: you still save it yourself. If a recovery file can't be
+written, a popup says so once; Blite keeps trying, and until one has been written, says so only on the status line.
 
 When Blite opens a file that has one, left by a Blite that is no longer running, it asks:
 `TEST.md has unsaved changes from 2026-12-21 00:31. Restore them [ynd]?` y puts the changes into the buffer (Alt+U takes them out

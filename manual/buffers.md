@@ -69,6 +69,7 @@ Alt+W writes the buffer to its file. With a marked block, it asks for a file's n
 column block). See [Saving](files.md#saving) for how Blite writes files.
 
 Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.
+In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.
 
 ## The file's name
 <!-- keys: M-f -->

@@ -19,6 +19,7 @@
 #include "commands/search_commands.h"
 #include "commands/window_commands.h"
 #include "configuration/user_folder.h"
+#include "dialogs/error_popup.h"
 #include "dialogs/help_browser.h"
 #include "dialogs/popup_list.h"
 #include "dialogs/prompter.h"
@@ -109,10 +110,27 @@ static int host_idle_timeout(void *context)
 static void host_on_idle(void *context)
 {
     Editor *self = context;
-    if (recovery_store_update(self->recovery, &self->documents->documents) > 0)
+    if (recovery_store_update(self->recovery, &self->documents->documents) == 0)
     {
-        status_bar_show_error(&self->status, "Autosave failed: a recovery file could not be written.");
+        self->autosave_failed = false;
+        return;
     }
+    status_bar_show_error(&self->status, "Autosave failed: a recovery file could not be written.");
+    if (!self->autosave_failed)
+    {
+        self->autosave_failed = true;
+        self->shows_autosave_failure = true;
+    }
+}
+
+/* The popup about a failed autosave, once until a recovery file can be written again, as the changes are at risk. */
+static void show_autosave_failure(Editor *self)
+{
+    self->shows_autosave_failure = false;
+    error_popup_show(self,
+                     "Autosave failed: a recovery file could not be written, so your changes are safe only once you save them. "
+                     "Blite keeps trying, and says so only on the status line until it has succeeded.",
+                     "Enter or Esc close");
 }
 
 /*
@@ -598,6 +616,10 @@ void editor_run(Editor *self)
         {
             self->input.files_changed = false;
             file_reloader_check_watched(self->reloader);
+        }
+        if (self->shows_autosave_failure)
+        {
+            show_autosave_failure(self);
         }
     }
 }

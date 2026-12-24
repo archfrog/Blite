@@ -272,6 +272,11 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (Alt+D, Del or Minus, also held down) shows the next one in the list; deleting the last one leaves an empty
   buffer. Letters select a buffer by its name, so the commands are on Alt+E, Alt+D and Alt+W, not BRIEF's plain E, D and W.
+- **Error popups** (`dialogs/error_popup.h`; Mikael's choice over BRIEF, which had none): only errors where text is at risk get
+  one: a failed save (then Enter asks for another name, as BRIEF's Alt+O did after a failed write, and saves again, under the same
+  name if it is kept; Esc leaves the buffer modified), a marked block that can't be written, and an autosave that can't write a
+  recovery file (once, until one is written again; shown by the main loop, never from inside the wait for input). Only Enter and
+  Esc close it, so that typing can't by accident. Every other error stays on the status line, white on red.
 - **An empty answer ends the command, as Esc does** (Mikael's choice; BRIEF does so too, except that it says "No pattern
   specified." for an emptied F5 or F6): at every question but F6's replacement, where empty deletes the matches. Alt+O with the
   name left as it is ends the same way. A new question must do the same.
@@ -279,8 +284,9 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   (`marked_block_lock`): both ends stay when the cursor moves, until Esc or the mark key removes it. Mikael chose this over
   BRIEF's way, knowing that a search can't extend a block anymore, so that mistakes don't cost the user the block.
 - **Read-only buffers:** every command that changes text or saves starts with `command_can_change` (or checks
-  `document_is_read_only`); a new one must too. The session's `read-only` is `true` (asked for) or `disk` (the file's permissions,
-  checked again at every start), and absent otherwise.
+  `document_is_read_only`); a new one must too. Alt+O is the exception (Mikael's choice): it gives a read-only buffer a file of its
+  own, and the buffer becomes `RW`. The session's `read-only` is `true` (asked for) or `disk` (the file's permissions, checked
+  again at every start), and absent otherwise.
 - **The project file** `.blite.cfg` makes a folder a project; the user creates it, or asks Blite to with `--new-session` (`-s`);
   Blite never creates it otherwise. Blite uses the first one found going up from the folder it starts in
   (`src/configuration/project_file.h`); without one there are no project settings, no session, and nothing is written. One deleted

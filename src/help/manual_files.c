@@ -104,7 +104,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3999];
+    char part0[3991];
+    char part1[119];
 } text2 =
 {
     "# Buffers and files\n"
@@ -178,6 +179,7 @@ static const struct
     "column block). See [Saving](files.md#saving) for how Blite writes files.\n"
     "\n"
     "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n"
+    "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
     "\n"
     "## The file's name\n"
     "<!-- keys: M-f -->\n"
@@ -197,7 +199,7 @@ static const struct
     "\n"
     "Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]\?`, where y exits without\n"
     "saving them and w writes them first. Ctrl+X writes all modified buffers and exits.\n"
-    "\n"
+    "\n",
     "In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).\n",
 };
 
@@ -469,8 +471,8 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3887];
-    char part1[1529];
+    char part0[3934];
+    char part1[2259];
 } text6 =
 {
     "# Files on disk\n"
@@ -502,6 +504,11 @@ static const struct
     "editors do then. On a network share, Windows may not tell Blite that a file has several names: only the name you save then gets the\n"
     "new text, and the others keep the old one.\n"
     "\n"
+    "When a save fails, as when the disk is full or the file may not be written, a popup in the middle of the screen says why, so that\n"
+    "it is not missed; only Enter and Esc close it, so that typing can't by accident. Enter asks for another name to save the buffer\n"
+    "under, as Alt+O does and as BRIEF did; keeping the name tries the same one again. Esc leaves the buffer modified. Alt+X with w\n"
+    "doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.\n"
+    "\n"
     "## Trailing spaces and empty lines\n"
     "\n"
     "Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With\n"
@@ -518,9 +525,10 @@ static const struct
     "## Read-only buffers\n"
     "\n"
     "Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still\n"
-    "move, search, mark and copy, and write a marked block to a file.\n"
+    "move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and\n"
+    "the buffer can then be changed and saved, as that is a file of its own.\n"
     "\n"
-    "`--readonly` (`-r`) opens the files named on the command line read-only, and a file you may not write opens read-only by itself.\n"
+    "`--readonly` (`-r`) opens the files named on the command line read-only, and a file you may not write opens read-only by itself.\n",
     "F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified buffer must be saved first.\n"
     "\n"
     "## Files changed by other programs\n"
@@ -529,7 +537,7 @@ static const struct
     "you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to\n"
     "Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its\n"
     "buffer keeps the text.\n"
-    "\n",
+    "\n"
     "`--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network\n"
     "drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the\n"
     "terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.\n"
@@ -539,7 +547,8 @@ static const struct
     "When Blite is stopped from outside with changes that are not saved, it keeps them in recovery files: when its terminal window is\n"
     "closed, an ssh connection drops, the system shuts down, or its console window is closed on Windows. It also writes them after 30\n"
     "seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave did; `--autosave N` (or `autosave = N`) sets\n"
-    "another time, and `off` turns it off. The file itself is never touched: you still save it yourself.\n"
+    "another time, and `off` turns it off. The file itself is never touched: you still save it yourself. If a recovery file can't be\n"
+    "written, a popup says so once; Blite keeps trying, and until one has been written, says so only on the status line.\n"
     "\n"
     "When Blite opens a file that has one, left by a Blite that is no longer running, it asks:\n"
     "`TEST.md has unsaved changes from 2026-12-21 00:31. Restore them [ynd]\?` y puts the changes into the buffer (Alt+U takes them out\n"

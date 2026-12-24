@@ -218,3 +218,38 @@ print('reloaded as LF:', 'MIXED' not in e.status())
 open(d + '/p.txt', 'wb').write(M); e.send('\x1b[O', '\x1b[I'); e.wait_status('MIXED'); e.type('x'); e.send('bksp', alt('w'))
 e.wait_status('Write successful.'); e.close(); assert open(d + '/p.txt', 'rb').read() == M, open(d + '/p.txt', 'rb').read()
 print('ok per-line endings')
+
+# A save that fails is shown in an error popup, which only Enter and Esc close. Enter asks for another name and saves the buffer
+# under it, as BRIEF did; Esc, or no new name, leaves it modified. Alt+X with w doesn't exit when a save fails. A block that
+# can't be written gets the popup too.
+locked = d + '/locked'
+def locked_buffer(*keys):
+    os.makedirs(locked, exist_ok=True); os.chmod(locked, 0o755); open(locked + '/f.txt', 'w').write('one\n')
+    global e
+    e = Ed(['--no-backups', '--no-restore', '--no-clipboard', 'locked/f.txt'], cwd=d, cols=80, rows=14)
+    os.chmod(locked + '/f.txt', 0o444); os.chmod(locked, 0o555)              # neither the file nor its folder takes a write
+    e.type('x'); e.send(*keys)
+def unlock(): os.chmod(locked, 0o755); os.chmod(locked + '/f.txt', 0o644)
+def popup(): return [l.strip() for l in e.screen.display if '║' in l or 'Error' in l or 'Esc' in l]
+for name in ('another.txt', 'kept.txt'):
+    if os.path.exists(d + '/' + name): os.remove(d + '/' + name)
+locked_buffer(alt('w')); print('failed save:', popup())
+e.type('abc'); e.send('bksp', 'f5', 'del'); print('other keys do nothing:', e.line(1), popup() != [])
+e.send('enter'); print('Enter asks:', e.status().strip()[:40])
+e.send(*['bksp'] * 12); e.type('another.txt'); e.send('enter'); print('saved under it:', e.status().strip()[:17])
+e.close(); unlock(); print('another.txt:', repr(open(d + '/another.txt').read()), '| f.txt:', repr(open(locked + '/f.txt').read()))
+locked_buffer(alt('w'), 'esc'); print('Esc:', popup(), e.status().strip()[:40], '| modified:', '*' in e.screen.display[0])
+e.close(); unlock()
+locked_buffer(alt('w'), 'enter', 'esc'); print('Enter, then no name:', popup(), '| modified:', '*' in e.screen.display[0])
+e.close(); unlock()
+locked_buffer(alt('w'), 'enter', 'enter'); print('the same name again: the popup is back:', popup() != [])
+e.send('esc'); print('  Esc:', popup(), '| modified:', '*' in e.screen.display[0]); e.close(); unlock()
+locked_buffer(alt('x'), 'w'); print('Alt+X w:', popup() != []); e.send('esc')
+print('  still running:', not e.wait_exit(0.5), '| modified:', '*' in e.screen.display[0]); e.close(); unlock()
+locked_buffer(alt('x'), 'w', 'enter'); e.send(*['bksp'] * 12); e.type('kept.txt'); e.send('enter')
+exited = e.wait_exit(3); kept = repr(open(d + '/kept.txt').read()) if os.path.exists(d + '/kept.txt') else None
+print('Alt+X w, another name: exited:', exited, '| kept.txt:', kept)
+e.close(); unlock()
+locked_buffer('home', alt('l'), alt('w')); e.type('locked/b.txt'); e.send('enter'); print('block:', popup()); e.send('enter')
+print('  closed:', popup()); e.close(); unlock()
+print('ok error popups')

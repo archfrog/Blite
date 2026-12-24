@@ -4,6 +4,10 @@ a again: ['avocado.txt']
 d: ['deleted.txt'] ['apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt']
 w, no match: ['deleted.txt']
 ok deleting buffers
+Alt+O, read-only -r: Output file changed; the buffer can be changed now. | RW | D/copy.txt*
+  copy.txt: 'new xalpha beta' | ro.txt unchanged: True
+Alt+O, read-only on disk: Output file changed; the buffer can be changed now. | RW | D/copy.txt*
+  copy.txt: 'new xalpha beta' | ro.txt unchanged: True
 ok read-only buffers
 Alt+O asks: Enter new output file name: o.txt
 unchanged name: 'UTF-8  LF  RW  Line: 1  Char: 1' /tmp/t8/o.txt
