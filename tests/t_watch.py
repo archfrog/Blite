@@ -34,12 +34,16 @@ start(['a.txt'], 'one\n'); e.type('my '); write('a.txt', 'theirs\n'); e.wait_sta
 e.type('yn'); assert e.line(1) == 'my ynone', e.line(1)
 write('other', 'x'); e.pump(0.3); assert 'changed' not in e.status(), e.status()
 e.send(alt('w')); print('3', e.status().strip()); e.send('y'); assert e.line(1) == 'theirs'; e.close()
-# 4. Written slowly, with pauses shorter than the one Blite waits for: not read half finished.
+# 4. Written slowly, with pauses shorter than the 100 ms Blite waits for: not read half finished. The pauses are measured from
+#    one change of the file to the next (opening it empties it, the first change), as a busy machine may make one longer; then
+#    Blite may read the file in between, as it should.
 start(['a.txt'], 'one\n'); seen = set(); longest = 0
 with open(d + '/a.txt', 'w') as f:
+    changed = time.time()
     for i in range(8):
-        f.write('part %d\n' % i); f.flush(); written = time.time(); e.pump(0.03); longest = max(longest, time.time() - written); seen.add((e.line(1), e.line(8)))
-wait_line('part 7', 8); assert longest > 0.08 or seen == {('one', '')}, seen; e.close()  # a busy machine may pause for longer
+        e.pump(0.03); seen.add((e.line(1), e.line(8)))
+        f.write('part %d\n' % i); f.flush(); now = time.time(); longest = max(longest, now - changed); changed = now
+wait_line('part 7', 8); assert longest > 0.08 or seen == {('one', '')}, (seen, longest); e.close()
 # 5. A file written to all the time is still shown along the way, and other files in the folder do not matter.
 start(['a.txt'], 'log\n'); seen = set(); end = time.time() + 2.5; i = 0
 while time.time() < end:
