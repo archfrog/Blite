@@ -9,6 +9,9 @@ plans to add BRIEF's macro language because Mikael didn't use that after 1993 an
 
 ![Blite with two windows on its own C source code, in the brief theme](images/blite.png)
 
+Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
+700 KB, including the manual and the syntax coloring for all its languages.
+
 Blite supports a growing number of features from BRIEF v3.1:
 
 * BRIEF's keymap, including the keypad keys for copy, cut, paste and undo
@@ -75,9 +78,6 @@ are the ones to know about:
 * There is no clock on the status line.
 * Options have long names in the GNU style, such as `--no-backups`, and come from `BLITE_FLAGS` (not `BFLAGS`, which other BRIEF
   clones use too), the configuration files and the command line.
-
-Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
-700 KB, including the manual and the syntax coloring for all its languages.
 
 The home page of Blite is <https://brief-editor.org>. The source code, new versions and the place to report problems are on GitHub,
 <https://github.com/archfrog/Blite>.
