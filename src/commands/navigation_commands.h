@@ -2,7 +2,7 @@
 #define BLITE_NAVIGATION_COMMANDS_H
 
 #include "core/editor.h"
-#include "navigation/routine_filter.h"
+#include "dialogs/list_filter.h"
 #include "navigation/routine_finder.h"
 
 /* Go to routine (Ctrl+G): lists the routines of the buffer and jumps to the chosen one. */
@@ -11,7 +11,7 @@ typedef struct NavigationCommands
     Editor *editor;
     RoutineFinder *finder;
     PointerList routines; /* Routine*, owned */
-    RoutineFilter filter; /* of the routine list, while it is shown */
+    ListFilter filter;    /* of the routine list, which searches the names; while it is shown */
 } NavigationCommands;
 
 NavigationCommands *navigation_commands_new(Editor *editor);

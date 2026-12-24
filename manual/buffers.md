@@ -35,12 +35,17 @@ Alt+B lists the buffers, with the current one selected.
 
 | Key | What it does |
 | :-- | :-- |
-| A letter | Selects the next buffer whose name starts with it, ignoring case |
+| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case |
+| Backspace | Takes the last character typed back |
 | Enter, Alt+E | Shows the selected buffer in the window |
-| Alt+D, Del, Minus | Deletes the selected buffer |
+| Alt+D, Del, Keypad − | Deletes the selected buffer |
 | Alt+W | Writes the selected buffer to its file |
 
-BRIEF used plain E, D and W; Blite keeps the letters for finding a buffer.
+Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the
+bottom of the list's frame and marked in the names, and the buffers keep their numbers. Once you type a `/` (or `\` on Windows),
+the paths are searched instead of the names, so `dialogs/` lists the files of that folder. When no buffer is left, Enter and
+the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W for the commands; in Blite every
+character is typed into the filter, the `-` of names such as `my-notes.txt` too.
 
 Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after
 the other, stopping to ask about modified ones.

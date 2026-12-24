@@ -4,6 +4,7 @@
 #include <stdbool.h>
 
 #include "core/editor.h"
+#include "dialogs/list_filter.h"
 #include "foundation/string_list.h"
 
 /* What a popup's key handler decides: close the list or not, and the new selection. */
@@ -62,6 +63,11 @@ void popup_list_set_title(PopupList *self, const char *title);
  * list again when it closes.
  */
 void popup_list_set_filter(PopupList *self, const char *filter);
+/*
+ * For a list's handler after its filter has changed (list_filter_handle_key, list_filter_apply): shows the filter's text, and
+ * keeps the item `selected` (an index among all items, or -1) selected if it is still shown, else selects the first one.
+ */
+PopupResponse popup_list_filter_changed(PopupList *self, const ListFilter *filter, int selected);
 /* Fills a box with `fill` and draws a double frame around it in `frame`, with `title` in the middle of its top. */
 void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, const char *title, unsigned char fill,
                            unsigned char frame);

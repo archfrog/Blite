@@ -16,7 +16,7 @@ e = Ed(['--no-backups','b1','b2','b3','b4'], cwd=d)
 e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
 e.send(alt('d')); assert buffers() == ['b1', 'b2', 'b4'], buffers()  # the shown one: the next row is shown
 e.send('end', 'del'); assert buffers() == ['b1', 'b2'], buffers()  # the last row, not shown; Del as Alt+D
-e.send('home', alt('d'), alt('d'), '-', '-'); assert buffers() == ['[No file]'], buffers()  # a held key; Minus as Alt+D
+e.send('home', alt('d'), alt('d'), 'kp-', 'kp-'); assert buffers() == ['[No file]'], buffers()  # a held key; keypad minus
 e.send('esc'); assert title_of() == '' and e.line(1) == '', (title_of(), e.line(1))
 e.send('cminus'); assert 'No buffer to delete' in e.status(), e.status()
 e.type('x'); assert title_of() == '*' and e.line(1) == 'x', title_of()  # the empty buffer is usable
@@ -43,19 +43,38 @@ assert [title_of(i) for i in rows] == [d+'/b3', d+'/b2'], [title_of(i) for i in 
 e.send(alt('b'), alt('d'), alt('d'), alt('d'), 'esc')  # both windows end up with the empty buffer
 assert [title_of(i) for i in rows] == ['', ''], [title_of(i) for i in rows]
 e.send(alt('x')); assert e.wait_exit()
-# Letters select the next buffer whose name starts with them, ignoring case; they no longer run the commands.
-for name in ('apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt'):
+# Typing filters the list: only the buffers whose name holds the text, anywhere and ignoring case, are left, with their numbers
+# in the whole list; the text is shown in the bottom of the frame and marked in the names. "-" is typed into the filter too, and
+# keypad minus deletes. Once a "/" is typed, the paths are searched. A text nothing holds leaves the list empty: the commands do
+# nothing then, and Backspace brings the buffers back.
+for name in ('apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt', 'my-notes.txt'):
     open(d+'/'+name, 'w').write(name + '\n')
 def selected():
-    """The name on the row whose background differs from the others': the selection."""
-    rows = [(m.group(1), e.screen.buffer[y][m.start(1)].bg) for y, line in enumerate(e.screen.display)
-            for m in [re.search(r'\d\) [ *] (\S+) ', line)] if m]
-    return [name for name, bg in rows if [b for _, b in rows].count(bg) == 1]
-e = Ed(['--no-backups', 'apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt'], cwd=d); e.send(alt('b'))
-e.type('b'); print('b:', selected()); e.type('a'); print('a:', selected()); e.type('a'); print('a again:', selected())
-e.type('d'); print('d:', selected(), buffers()); e.type('w'); print('w, no match:', selected())
-e.send('enter'); assert title_of() == d+'/deleted.txt', title_of()
-e.send(alt('b')); e.type('A'); e.send(alt('e')); assert title_of() == d+'/apple.txt', title_of()
+    """The names on rows whose background is not the popup's (its frame's): the selection."""
+    top = next(y for y, line in enumerate(e.screen.display) if '╔' in line)
+    popup = e.screen.buffer[top][e.screen.display[top].index('╔')].bg
+    return [m.group(1) for y, line in enumerate(e.screen.display) for m in [re.search(r'\d\) [ *] (\S+) ', line)]
+            if m and e.screen.buffer[y][m.start()].bg != popup]
+def numbered():
+    return [m.group(1) + ' ' + m.group(2) for line in e.screen.display for m in [re.search(r'(\d+)\) [ *] (\S+) ', line)] if m]
+def frame_bottom(): return next(l for l in e.screen.display if '╚' in l).strip(' ═╚╝')
+e = Ed(['--colors', '256', '--no-backups', 'apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt', 'my-notes.txt'], cwd=d)
+e.send(alt('b'))
+e.type('a'); print('a:', numbered(), '| frame:', frame_bottom(), '| selected:', selected())
+row = next(y for y, l in enumerate(e.screen.display) if 'Banana.txt' in l); x = e.screen.display[row].index('Banana.txt')
+print('  marked in Banana.txt:', ''.join('#' if e.screen.buffer[row][x + i].bg == 'ffd700' else '.' for i in range(10)))
+e.type('N'); print('aN:', numbered(), '| frame:', frame_bottom())
+e.send('bksp'); e.type('V'); print('aV:', numbered())
+e.send('bksp', 'bksp'); print('all back:', numbered(), '| frame:', repr(frame_bottom()))
+e.type('-'); print('-:', numbered())
+e.send('bksp'); e.type('t8/'); print('t8/ (the paths):', numbered())
+e.send('bksp', 'bksp', 'bksp'); e.type('zz'); print('zz:', numbered(), '| frame:', frame_bottom())
+e.send('enter', alt('d'), 'kp-', alt('w'))
+print('  the commands do nothing:', numbered(), '| still open:', 'zz' in frame_bottom())
+e.send('bksp', 'bksp'); e.type('a'); e.send('down'); print('a, Down:', selected())
+e.send('kp-'); print('keypad minus deleted it:', numbered(), '| selected:', selected())
+e.send('enter'); assert title_of() == d+'/Banana.txt', title_of()
+e.send(alt('b')); e.type('APP'); e.send(alt('e')); assert title_of() == d+'/apple.txt', title_of()
 e.close()
 print("ok deleting buffers")
 

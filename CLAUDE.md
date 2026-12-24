@@ -285,8 +285,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   is in the bottom of the frame and marked as a search match; a text nothing holds empties the list, and Backspace brings the
   routines back. All Mikael's choices; BRIEF listed only the names.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
-  buffer that is shown (Alt+D, Del or Minus, also held down) shows the next one in the list; deleting the last one leaves an empty
-  buffer. Letters select a buffer by its name, so the commands are on Alt+E, Alt+D and Alt+W, not BRIEF's plain E, D and W.
+  buffer that is shown (Alt+D, Del or keypad minus, also held down) shows the next one in the list; deleting the last one leaves an
+  empty buffer. Typing filters the list as the routine list's (the shared `dialogs/list_filter.h`): the names, or the paths once a
+  `/` (or the system's separator) is typed; the buffers keep their numbers. So the commands are on Alt+E, Alt+D and Alt+W, not
+  BRIEF's plain E, D and W, and `-` is typed into the filter, as names hold it (Mikael's choices; BRIEF ignored typing there).
 - **Error popups** (`dialogs/error_popup.h`; Mikael's choice over BRIEF, which had none): only errors where text is at risk get
   one: a failed save (then Enter asks for another name, as BRIEF's Alt+O did after a failed write, and saves again, under the same
   name if it is kept; Esc leaves the buffer modified), a marked block that can't be written, and an autosave that can't write a

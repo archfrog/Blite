@@ -188,6 +188,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
     found.name_end = found.name_end < found.name_start ? found.name_start : (found.name_end > length ? length : found.name_end);
     RoutineSignature signature;
     routine_signature_init(&signature);
+    free(routine->name);
     if (routine_signature_arrange(&signature, &found, style))
     {
         routine->declaration = utf8_from_code_points(signature.text.data, signature.text.length);
@@ -199,6 +200,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
         }
         routine->name_start = signature.name_start;
         routine->name_length = signature.name_length;
+        routine->name = utf8_from_code_points(signature.text.data + signature.name_start, signature.name_length);
         routine->tags_start = signature.tags_start;
         free(line_part_colors);
     }
@@ -209,6 +211,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
         routine->declaration_colors = line_part_colors;
         routine->name_start = found.name_start;
         routine->name_length = found.name_end - found.name_start;
+        routine->name = utf8_from_code_points(found.text + found.name_start, routine->name_length);
         routine->tags_start = -1;
     }
     routine_signature_free(&signature);

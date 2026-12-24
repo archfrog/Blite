@@ -4,11 +4,21 @@
 #include <stdbool.h>
 
 #include "core/editor.h"
+#include "dialogs/list_filter.h"
+#include "foundation/pointer_list.h"
 
 /* Buffers and files: edit (with wildcards), next/previous buffer, write, read, rename, buffer list, exit. */
 typedef struct FileCommands
 {
     Editor *editor;
+    /* The buffer list, while it is shown: */
+    PointerList buffer_order;  /* Document*, all buffers in the list's order, the current one first */
+    ListFilter buffer_filter;  /* the buffers shown; searches the names, or the paths once a folder separator is typed */
+    char *searched_text;       /* what buffer_filter searches in for one buffer; owned */
+    unsigned char *colors;     /* of one row; owned */
+    int colors_size;
+    int number_width;          /* of the list's columns, as wide as their widest entry */
+    int name_width;
 } FileCommands;
 
 FileCommands *file_commands_new(Editor *editor);

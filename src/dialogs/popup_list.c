@@ -60,6 +60,15 @@ void popup_list_set_filter(PopupList *self, const char *filter)
     self->filter = copy;
 }
 
+PopupResponse popup_list_filter_changed(PopupList *self, const ListFilter *filter, int selected)
+{
+    char *text = list_filter_text(filter);
+    popup_list_set_filter(self, text);
+    free(text);
+    int selection = selected >= 0 ? list_filter_index_of(filter, selected) : -1;
+    return popup_response_other_items(selection >= 0 ? selection : 0);
+}
+
 /* The text typed to filter the list, in the middle of the bottom of its frame. */
 static void draw_filter(Screen *screen, int x, int y, int width, const char *filter, unsigned char frame)
 {

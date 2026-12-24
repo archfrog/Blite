@@ -104,8 +104,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[4001];
-    char part1[203];
+    char part0[3983];
+    char part1[796];
 } text2 =
 {
     "# Buffers and files\n"
@@ -145,12 +145,17 @@ static const struct
     "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
-    "| A letter | Selects the next buffer whose name starts with it, ignoring case |\n"
+    "| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case |\n"
+    "| Backspace | Takes the last character typed back |\n"
     "| Enter, Alt+E | Shows the selected buffer in the window |\n"
-    "| Alt+D, Del, Minus | Deletes the selected buffer |\n"
+    "| Alt+D, Del, Keypad \342\210\222 | Deletes the selected buffer |\n"
     "| Alt+W | Writes the selected buffer to its file |\n"
     "\n"
-    "BRIEF used plain E, D and W; Blite keeps the letters for finding a buffer.\n"
+    "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n"
+    "bottom of the list's frame and marked in the names, and the buffers keep their numbers. Once you type a `/` (or `\\` on Windows),\n"
+    "the paths are searched instead of the names, so `dialogs/` lists the files of that folder. When no buffer is left, Enter and\n"
+    "the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W for the commands; in Blite every\n"
+    "character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
     "\n"
     "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n"
     "the other, stopping to ask about modified ones.\n"
@@ -184,7 +189,7 @@ static const struct
     "## The file's name\n"
     "<!-- keys: M-f -->\n"
     "\n"
-    "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n"
+    "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n",
     "modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.\n"
     "\n"
     "## Backups\n"
@@ -197,7 +202,7 @@ static const struct
     "## Exiting\n"
     "<!-- keys: M-x C-x -->\n"
     "\n"
-    "Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]\?`, where y exits without\n",
+    "Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]\?`, where y exits without\n"
     "saving them and w writes them first. Ctrl+X writes all modified buffers and exits.\n"
     "\n"
     "In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).\n",

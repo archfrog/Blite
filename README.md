@@ -57,11 +57,13 @@ Blite also has features of its own:
 * A popup for errors that put your text at risk, such as a save that fails, so that they are not missed
 * A routine list (Ctrl+G) with the names first and the type returned last
 * Typing in the routine list to show only the names you want
+* Typing in the buffer list to show only the buffers you want, by name or by folder
 * Copying to and pasting from the system's clipboard
 * Highlighting the line with the cursor
 * Showing tabs, if you want
 * Trailing whitespace shown, so that it is never missed
 * Optionally removing trailing whitespace when saving
+* Removing empty lines at the end of the file when saving, which can be turned off
 * Wildcards in file names, such as `src/**/*.c`, on the command line and in Alt+E
 
 Blite differs from BRIEF v3.1 on purpose in a few places, where we think another way works better. If you know BRIEF well, these
@@ -80,7 +82,8 @@ are the ones to know about:
   shape and stops blinking, the same on every system; BRIEF used shapes of their own there.
 * The routine list (Ctrl+G) shows each name with its parameters and, after `→`, the type it returns, and typing filters it by
   the names; BRIEF listed the names alone.
-* In the buffer list, letters select a buffer by its name, so its commands are on Alt+E, Alt+D and Alt+W instead of E, D and W.
+* Typing in the buffer list shows only the buffers whose name holds it, so its commands are on Alt+E, Alt+D and Alt+W instead of
+  E, D and W.
 * Backup files are off by default (`--backups` turns them on), and keep the whole name: `foo.c.bak`, so that `foo.c` and `foo.h`
   don't share one.
 * Saving removes empty lines at the end of the file, except in diff and patch files (`--no-strip-empty-lines` turns it off).

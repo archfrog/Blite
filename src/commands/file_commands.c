@@ -21,17 +21,28 @@
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/file_system.h"
+#include "rendering/color_attributes.h"
 #include "sessions/recovery_store.h"
 
 FileCommands *file_commands_new(Editor *editor)
 {
     FileCommands *self = mem_zalloc(sizeof(FileCommands));
     self->editor = editor;
+    ptrlist_init(&self->buffer_order);
+    list_filter_init(&self->buffer_filter);
     return self;
 }
 
 void file_commands_free(FileCommands *self)
 {
+    if (self == NULL)
+    {
+        return;
+    }
+    ptrlist_free(&self->buffer_order);
+    list_filter_free(&self->buffer_filter);
+    free(self->searched_text);
+    free(self->colors);
     free(self);
 }
 
@@ -835,69 +846,121 @@ static int buffer_list_name_width(const PointerList *documents)
     return widest < BUFFER_LIST_MAX_NAME_WIDTH ? widest : BUFFER_LIST_MAX_NAME_WIDTH;
 }
 
+/* The path the buffer list shows for a buffer (malloc'd): "~" for the home folder, or "(no file)". */
+static char *list_path_of(const Document *document)
+{
+    const char *path = document_full_path(document);
+    return path[0] != '\0' ? file_names_for_display(path) : mem_strdup("(no file)");
+}
+
+/* True if the buffer list's filter searches the paths: once a folder separator is typed (Mikael's choice). */
+static bool filter_searches_paths(const FileCommands *self)
+{
+    return list_filter_typed_holds(&self->buffer_filter, '/') || list_filter_typed_holds(&self->buffer_filter, fs_separator());
+}
+
+/* The text the buffer list's filter searches in: the buffer's name, or its path. */
+static const char *searched_text_of(void *context, int index)
+{
+    FileCommands *self = context;
+    const Document *document = self->buffer_order.data[index];
+    free(self->searched_text);
+    self->searched_text = filter_searches_paths(self) ? list_path_of(document) : mem_strdup(list_name_of(document));
+    return self->searched_text;
+}
+
+/* Orders the buffers for the list (the current one first) and filters them; again after every key, as a buffer can be deleted. */
+static void order_and_filter_buffers(FileCommands *self)
+{
+    ptrlist_clear(&self->buffer_order);
+    document_list_in_list_order(self->editor->documents, command_document(self->editor), &self->buffer_order);
+    list_filter_apply(&self->buffer_filter, self->buffer_order.length, searched_text_of, self);
+}
+
+/* The buffer shown at `selection`; NULL when the filter has left none. */
+static Document *shown_buffer(const FileCommands *self, int selection)
+{
+    if (selection < 0 || selection >= list_filter_count(&self->buffer_filter))
+    {
+        return NULL;
+    }
+    return self->buffer_order.data[list_filter_item(&self->buffer_filter, selection)];
+}
+
 static void buffer_list_items(void *context, StringList *items)
 {
     FileCommands *self = context;
-    Editor *editor = self->editor;
-    PointerList ordered;
-    ptrlist_init(&ordered);
-    document_list_in_list_order(editor->documents, command_document(editor), &ordered);
-    /* Both columns are as wide as their widest entry, so the names and paths line up. */
-    int number_width = digit_count(ordered.length);
-    int name_width = buffer_list_name_width(&ordered);
-    for (int i = 0; i < ordered.length; i++)
+    order_and_filter_buffers(self);
+    /* Both columns are as wide as their widest entry among all buffers, so the names and paths line up, also when filtered. */
+    self->number_width = digit_count(self->buffer_order.length);
+    self->name_width = buffer_list_name_width(&self->buffer_order);
+    for (int i = 0; i < list_filter_count(&self->buffer_filter); i++)
     {
-        Document *document = ordered.data[i];
-        char *path = document_full_path(document)[0] != '\0' ? file_names_for_display(document_full_path(document))
-                                                               : mem_strdup("(no file)");
+        int number = list_filter_item(&self->buffer_filter, i);
+        Document *document = self->buffer_order.data[number];
+        char *path = list_path_of(document);
         const char *name = list_name_of(document);
         StringBuilder item;
         sb_init(&item);
-        sb_append_format(&item, "%*d) %s %s", number_width, i + 1, document_is_modified(document) ? "*" : " ", name);
-        int padding = name_width - display_width_of_text(name);
+        sb_append_format(&item, "%*d) %s %s", self->number_width, number + 1, document_is_modified(document) ? "*" : " ", name);
+        int padding = self->name_width - display_width_of_text(name);
         sb_append_repeat(&item, ' ', padding > 0 ? padding : 0);
         sb_append_char(&item, ' ');
         sb_append(&item, path);
         free(path);
         strlist_add_owned(items, sb_take(&item));
     }
-    ptrlist_free(&ordered);
 }
 
-/* The row after `selection` (round to the first) whose buffer's name starts with `character`, ignoring case; else `selection`. */
-static int next_buffer_starting_with(const PointerList *ordered, rune character, int selection)
+/* The buffer list's colors: the popup's, with the typed text marked in the names or paths as a search match. */
+static void buffer_list_colors_of(void *context, int index, const unsigned char **colors, int *count)
 {
-    for (int step = 1; step <= ordered->length; step++)
+    FileCommands *self = context;
+    const Document *document = shown_buffer(self, index);
+    if (document == NULL)
     {
-        int candidate = (selection + step) % ordered->length;
-        if (unicode_text_starts_with_ignoring_case(list_name_of(ordered->data[candidate]), character))
-        {
-            return candidate;
-        }
+        *colors = NULL;
+        *count = 0;
+        return;
     }
-    return selection;
+    const char *name = list_name_of(document);
+    int name_start = self->number_width + 4; /* "12) * " */
+    int padding = self->name_width - display_width_of_text(name);
+    int path_start = name_start + utf8_length(name) + (padding > 0 ? padding : 0) + 1;
+    char *path = list_path_of(document);
+    int size = path_start + utf8_length(path);
+    free(path);
+    if (size > self->colors_size)
+    {
+        self->colors = mem_realloc(self->colors, (size_t)size);
+        self->colors_size = size;
+    }
+    memset(self->colors, 0, (size_t)size);
+    list_filter_mark_match(&self->buffer_filter, index, self->colors, size, filter_searches_paths(self) ? path_start : name_start);
+    *colors = self->colors;
+    *count = size;
 }
 
 /*
- * Letters select a buffer by the first letter of its name, so the commands are on Alt+E, Alt+D and Alt+W, not on BRIEF's plain
- * E, D and W (Mikael's choice). Minus deletes too, as hardly any file name starts with it.
+ * Typing filters the list (as in the routine list), so the commands are on Alt+E, Alt+D and Alt+W, not on BRIEF's plain E, D
+ * and W (Mikael's choice); keypad minus deletes too, as BRIEF's did, but "-" is typed into the filter, as file names hold it.
  */
 static PopupResponse handle_buffer_list_key(void *context, const InputEvent *input, int selection)
 {
     FileCommands *self = context;
     Editor *editor = self->editor;
-    PointerList ordered;
-    ptrlist_init(&ordered);
-    document_list_in_list_order(editor->documents, command_document(editor), &ordered);
-    Document *document = ordered.data[selection];
-    Document *next = ordered.data[(selection + 1) % ordered.length];
-    if (input_event_is_plain_character(input) && input->character != '-')
+    Document *document = shown_buffer(self, selection);
+    int selected = document != NULL ? list_filter_item(&self->buffer_filter, selection) : -1;
+    if (list_filter_handle_key(&self->buffer_filter, input))
     {
-        int found = next_buffer_starting_with(&ordered, input->character, selection);
-        ptrlist_free(&ordered);
-        return popup_response(false, found);
+        order_and_filter_buffers(self);
+        return popup_list_filter_changed(editor->popup, &self->buffer_filter, selected);
     }
-    ptrlist_free(&ordered);
+    if (document == NULL)
+    {
+        return popup_response(false, selection); /* no buffer is left to act on: Backspace or Esc */
+    }
+    Document *next = self->buffer_order.data[(selected + 1) % self->buffer_order.length];
     char name[48];
     input_event_name(input, name, sizeof(name));
     if (input->key == KEY_ENTER || strcmp(name, "M-e") == 0)
@@ -905,7 +968,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
         editor_window_show(command_window(editor), document);
         return popup_response(true, selection);
     }
-    if (strcmp(name, "M-d") == 0 || strcmp(name, "-") == 0 || input->key == KEY_DELETE)
+    if (strcmp(name, "M-d") == 0 || strcmp(name, "Pad-") == 0 || input->key == KEY_DELETE)
     {
         /* The selection stays on its row, where the next buffer moves up, so holding the key deletes one after the other. */
         if (!has_only_an_empty_buffer(editor) && confirm_delete(self, document))
@@ -927,9 +990,18 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
 void files_buffer_list(void *context)
 {
     FileCommands *self = context;
+    list_filter_free(&self->buffer_filter);
+    list_filter_init(&self->buffer_filter);
+    PopupColoring coloring;
+    coloring.context = self;
+    coloring.background_attribute = COLOR_POPUP;
+    coloring.frame_attribute = COLOR_POPUP;
+    coloring.colors_of = buffer_list_colors_of;
+    popup_list_set_filter(self->editor->popup, "");
     popup_list_show(self->editor->popup, "Buffer List", buffer_list_items, 0,
-                    "\xE2\x86\x91\xE2\x86\x93 select  letter find  Enter edit  Alt+D/Del/- delete  Alt+W write  Esc exit",
-                    handle_buffer_list_key, self, NULL);
+                    "\xE2\x86\x91\xE2\x86\x93 select  typing: filter  Enter edit  Alt+D/Del delete  Alt+W write  Esc exit",
+                    handle_buffer_list_key, self, &coloring);
+    ptrlist_clear(&self->buffer_order);
 }
 
 bool files_save_all(FileCommands *self)

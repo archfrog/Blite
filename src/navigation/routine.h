@@ -6,7 +6,7 @@ typedef struct Routine
 {
     int line;
     int index;               /* the character index of the name in its line */
-    char *name;
+    char *name;              /* as the declaration shows it (tabs expanded): what the list's filter searches */
     /*
      * The declaration as shown in the list: "name(parameters) → type" where it can be laid out so (routine_signature.h), else the
      * line itself, with its indentation and a "{" at its end removed, and tabs expanded.

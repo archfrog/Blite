@@ -1,8 +1,14 @@
-b: ['Banana.txt']
-a: ['apple.txt']
-a again: ['avocado.txt']
-d: ['deleted.txt'] ['apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt']
-w, no match: ['deleted.txt']
+a: ['1 apple.txt', '2 avocado.txt', '3 Banana.txt'] | frame: a | selected: ['apple.txt']
+  marked in Banana.txt: .#........
+aN: ['3 Banana.txt'] | frame: aN
+aV: ['2 avocado.txt']
+all back: ['1 apple.txt', '2 avocado.txt', '3 Banana.txt', '4 deleted.txt', '5 my-notes.txt'] | frame: ''
+-: ['5 my-notes.txt']
+t8/ (the paths): ['1 apple.txt', '2 avocado.txt', '3 Banana.txt', '4 deleted.txt', '5 my-notes.txt']
+zz: [] | frame: zz
+  the commands do nothing: [] | still open: True
+a, Down: ['avocado.txt']
+keypad minus deleted it: ['1 apple.txt', '2 Banana.txt'] | selected: ['Banana.txt']
 ok deleting buffers
 Alt+O, read-only -r: Output file changed; the buffer can be changed now. | RW | D/copy.txt*
   copy.txt: 'new xalpha beta' | ro.txt unchanged: True

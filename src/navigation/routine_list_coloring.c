@@ -7,8 +7,10 @@
 #include "rendering/color_attributes.h"
 #include "routine.h"
 
-void routine_list_coloring_init(RoutineListColoring *self, const RoutineFilter *filter, int prefix_length)
+void routine_list_coloring_init(RoutineListColoring *self, const PointerList *routines, const ListFilter *filter,
+                                 int prefix_length)
 {
+    self->routines = routines;
     self->filter = filter;
     self->prefix_length = prefix_length;
     self->buffer = NULL;
@@ -33,13 +35,13 @@ static void paint(unsigned char *colors, int size, int start, int length, unsign
 static void colors_of(void *context, int index, const unsigned char **colors, int *count)
 {
     RoutineListColoring *self = context;
-    if (index < 0 || index >= routine_filter_count(self->filter))
+    if (index < 0 || index >= list_filter_count(self->filter))
     {
         *colors = NULL;
         *count = 0;
         return;
     }
-    const Routine *routine = routine_filter_routine(self->filter, index);
+    const Routine *routine = self->routines->data[list_filter_item(self->filter, index)];
     int size = self->prefix_length + routine->color_count;
     if (size > self->buffer_size)
     {
@@ -56,12 +58,7 @@ static void colors_of(void *context, int index, const unsigned char **colors, in
     {
         paint(self->buffer, size, self->prefix_length + routine->tags_start, size, COLOR_TITLE);
     }
-    int match_start = routine_filter_match_start(self->filter, index);
-    if (match_start >= 0)
-    {
-        int typed_length = routine_filter_typed_length(self->filter);
-        paint(self->buffer, size, self->prefix_length + match_start, typed_length, COLOR_SEARCH_MATCH);
-    }
+    list_filter_mark_match(self->filter, index, self->buffer, size, self->prefix_length + routine->name_start);
     *colors = self->buffer;
     *count = size;
 }
