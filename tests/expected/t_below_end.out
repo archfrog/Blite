@@ -24,7 +24,7 @@ PgUp 1:4 'one'
 lines pasted: 5:1
 columns pasted: 5:3
 characters pasted: 5:4
-line block below the end: Size: 4 5:1
+line block below the end: Size: 7 5:1
 cut to below the end: 1:1
 marked from below the end: Size: 7
 F5 from below the end: Pattern not found. 5:1
@@ -34,3 +34,4 @@ b'two\n\n\n\nz\n'
 strip on save: b'one\n' 3:1
 Alt+G far below the end: 2:1
 ok below end
+ok blocks below the end

@@ -58,6 +58,10 @@ static bool next_line_of_columns(TranslateSession *self)
 
 static SearchMatch *find_next(TranslateSession *self)
 {
+    if (self->has_bounds && self->block.is_below_end)
+    {
+        return NULL; /* The block is below the end of the document: there is no text in it. */
+    }
     DocumentSearcher *searcher = self->editor->searcher;
     for (;;)
     {

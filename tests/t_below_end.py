@@ -56,10 +56,10 @@ assert save() == b'one\ntwo\n\n  on\n'; e.send('ins'); assert save() == b'one\nt
 start(); e.send(alt('m'), 'right', 'right', 'kp+', 'home'); down(4); e.send('ins'); print('characters pasted:', place())
 assert save() == b'one\ntwo\n\n\none\n'; e.close()
 
-# A block that reaches below the end ends at the end of the last line.
+# A character block that reaches below the end ends at the end of the last line; a line block keeps its lines there (see below).
 start(); down(1); e.send(alt('l')); down(3)
 print('line block below the end:', re.search(r'Size: \d+', e.status()).group(), place())
-e.send('kp+', 'cpgup', 'ins'); assert save() == b'two\none\ntwo\n'; e.close()
+e.send('kp+', 'cpgup', 'ins'); assert save() == b'two\n\n\n\none\ntwo\n'; e.close()
 start(); e.send(alt('m')); down(4); e.send('right', 'kp-'); print('cut to below the end:', place()); assert save() == b''
 e.close()
 start(); down(3); e.send(alt('m')); e.send('up', 'up', 'up')
@@ -81,3 +81,31 @@ start(b'one\n\n\n', args=['--strip-empty-lines']); e.send('cpgdn'); print('strip
 # The cursor can't go further below the end than the limit (EDITOR_WINDOW_LINES_BELOW_END), so line numbers can't overflow.
 start(); e.send(alt('g')); e.type('5000000'); e.send('enter'); print('Alt+G far below the end:', place()); e.close()
 print('ok below end')
+
+# A line or column block that goes on below the end, as in BRIEF 3.1 (tried in it): its lines below the end are copied, cut and
+# written as empty lines, and drawn as marked, but there is no text in them to change. Cutting one that lies entirely below the end
+# used to delete the file's last line.
+def pasted(first, below, key):
+    start(); down(first - 1); e.send(alt('l')); down(below); e.send(key, 'cpgup', 'ins'); text = save(); e.close(); return text
+for first, below, key, expected in [(2, 1, 'kp+', b'two\n\none\ntwo\n'), (2, 2, 'kp+', b'two\n\n\none\ntwo\n'),
+                                    (2, 2, 'kp-', b'two\n\n\none\n'), (4, 1, 'kp-', b'\n\none\ntwo\n')]:
+    result = pasted(first, below, key); assert result == expected, (first, below, key, result)
+start(args=['--no-highlight-line']); down(1); e.send(alt('l')); down(2)
+block_color = e.screen.buffer[2][5].bg; marked = [e.screen.buffer[y][5].bg == block_color for y in range(1, 6)]
+assert marked == [False, True, True, True, False] and 'Size: 6' in e.status(), (marked, e.status())
+e.send(alt('w')); e.type('w.txt'); e.send('enter'); e.wait_status('Write successful.'); e.close()
+assert open(d + '/w.txt', 'rb').read() == b'two\n\n\n', open(d + '/w.txt', 'rb').read()
+start(); down(1); e.send(alt('c'), 'right'); down(1); assert 'Size: 2 x 2' in e.status(), e.status()
+e.send('kp+', 'cpgup', 'ins'); assert [e.line(1), e.line(2)] == ['twone', '  two'], e.text(); e.close()
+# Entirely below the end: nothing changes, and searching finds nothing in it.
+def f10(command): e.send('f10'); e.type(command); e.send('enter')
+for mark, change in [(alt('l'), lambda: e.send('tab')), (alt('l'), lambda: e.send('stab')), (alt('l'), lambda: e.send('del')),
+                     (alt('l'), lambda: f10('toupper')), (alt('l'), lambda: f10('sort')), (alt('l'), lambda: f10('reform')),
+                     (alt('c'), lambda: e.send('right', 'del')), (alt('c'), lambda: e.type(' '))]:
+    start(b'zero\none\n\ttwo ' + b'words ' * 14 + b'\n'); before = e.text(); down(4); e.send(mark); down(1); change()
+    assert not modified() and e.text().split('\n')[1:4] == before.split('\n')[1:4], (mark, e.text(), e.status()); e.close()
+start(); down(3); e.send(alt('l')); down(1); e.send('f5'); e.type('one'); e.send('enter')
+assert 'Pattern not found in the block.' in e.status(), e.status()
+e.send('f6'); e.type('one'); e.send('enter'); e.type('x'); e.send('enter'); e.wait_status('Pattern not found in the block.')
+assert not modified(), e.text(); e.close()
+print('ok blocks below the end')

@@ -30,6 +30,10 @@ F10 `swap_anchor` moves the cursor to the other end of the block.
 A block is pasted as what it was: characters, lines (before the current line) or columns. After pasting columns, the cursor is
 below them, so that you can paste them again into the next lines (or with Ctrl+R), also below the end of the file.
 
+A line or column block can go on below the end of the file, as the cursor can. Those lines are part of the block, as in BRIEF:
+they are copied, cut and written (Alt+W) as empty lines. As they hold no text, nothing in them is deleted or changed, so a block
+that lies entirely below the end only gives the scrap its empty lines. A character block ends at the end of the last line.
+
 Keypad + and − need a terminal that sends them differently from the main keyboard's + and −. When yours doesn't, use Ctrl+Ins,
 Shift+Del and Shift+Ins. See [the terminal](screen.md#the-terminal).
 

@@ -353,7 +353,10 @@ void paragraphs_reform(Editor *editor, int margin)
     MarkedBlock block;
     if (marked_block_of(window, &block))
     {
-        read_paragraphs(document, marked_block_first_line(&block), last_line_of(&block), -1, margin, &list);
+        if (!block.is_below_end) /* A block below the end of the document has no paragraphs. */
+        {
+            read_paragraphs(document, marked_block_first_line(&block), last_line_of(&block), -1, margin, &list);
+        }
     }
     else if (!editor_window_is_below_end(window))
     {

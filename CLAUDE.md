@@ -218,8 +218,11 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **Lines below the end of the file** (as in BRIEF): Down goes on below the end, PgDn one page below it. They are empty lines
   that only the cursor uses: `document_line` gives an empty line there, and inserting there (`document_insert`) first adds the
   lines up to it, in the same undo step, without an empty line after pasted lines. Enter only moves down there; the keys that
-  delete do nothing. Search and blocks treat a place below the end as the end of the last line (`editor_window_cursor_in_text`,
-  `marked_block_of`). `EDITOR_WINDOW_LINES_BELOW_END` limits it. Pasting columns adds no line for the cursor anymore.
+  delete do nothing. Search and character blocks treat a place below the end as the end of the last line
+  (`editor_window_cursor_in_text`, `marked_block_of`). Line and column blocks keep their lines below the end (`lines_below_end`,
+  `is_below_end` in `marked_block.h`), as BRIEF 3.1 does (tried in it): they are copied, cut, written and drawn as empty lines,
+  and a command that changes text leaves a block entirely below the end alone. `EDITOR_WINDOW_LINES_BELOW_END` limits it.
+  Pasting columns adds no line for the cursor anymore.
 - **The cursor in virtual space** (past the end of a line, inside a tab, below the end of the file) keeps its insert or
   overstrike shape and stops blinking, the same on every platform (Mikael's choice over BRIEF's separate shapes); the Linux
   console, whose cursor always blinks, adds its steady software cursor, a light gray cell (`unix_set_cursor_shape`).

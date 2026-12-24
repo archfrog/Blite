@@ -204,9 +204,9 @@ static void paint_block_cell(Screen *screen, int x, int y)
 
 static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int line, int y, const MarkedBlock *block)
 {
-    if (line < marked_block_first_line(block) || line > marked_block_last_line(block))
+    if (!marked_block_covers_line(block, line))
     {
-        return;
+        return; /* Its lines below the end of the document are drawn as marked too, as in BRIEF. */
     }
     if (block->kind == MARK_LINE)
     {
@@ -319,10 +319,10 @@ void window_painter_paint_text(Editor *editor, EditorWindow *window, bool is_cur
         if (line < document_line_count(window->document))
         {
             paint_line(editor, window, line, y, has_block ? &block : NULL);
-            if (has_block)
-            {
-                paint_line_or_column_block(editor, window, line, y, &block);
-            }
+        }
+        if (has_block)
+        {
+            paint_line_or_column_block(editor, window, line, y, &block);
         }
         if (is_highlighted)
         {

@@ -91,8 +91,7 @@ static void append_block_size(const EditorWindow *window, StringBuilder *output)
     }
     if (block.kind == MARK_COLUMN)
     {
-        int lines = marked_block_last_line(&block) - marked_block_first_line(&block) + 1;
-        sb_append_format(output, "Size: %d x %d  ", lines, block.last_column - block.first_column + 1);
+        sb_append_format(output, "Size: %d x %d  ", marked_block_line_count(&block), block.last_column - block.first_column + 1);
         return;
     }
     sb_append_format(output, "Size: %lld  ", marked_block_character_count(&block, window->document));

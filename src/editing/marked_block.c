@@ -40,6 +40,37 @@ static void character_block(Document *document, MarkKind kind, CursorPosition fi
     }
 }
 
+/* The first and the last line of a line or column block as marked: below the end of the document too. */
+typedef struct MarkedLines
+{
+    int first;
+    int last;
+} MarkedLines;
+
+static MarkedLines marked_lines_of(const EditorWindow *window, const Mark *mark)
+{
+    MarkedLines lines;
+    if (mark->is_locked)
+    {
+        lines.first = mark->locked_start.line;
+        lines.last = mark->locked_end.line;
+        return lines;
+    }
+    int anchor = maximum(mark->line, 0);
+    lines.first = minimum(anchor, window->cursor_line);
+    lines.last = maximum(anchor, window->cursor_line);
+    return lines;
+}
+
+/* Notes which of the block's lines are below the end of the document; see marked_block.h. */
+static void note_lines_below_end(const Document *document, MarkedLines lines, MarkedBlock *block)
+{
+    int last_line = document_line_count(document) - 1;
+    block->is_below_end = lines.first > last_line;
+    block->first_line_below_end = maximum(lines.first, last_line + 1);
+    block->lines_below_end = lines.last >= block->first_line_below_end ? lines.last - block->first_line_below_end + 1 : 0;
+}
+
 static TextPosition existing_position(Document *document, TextPosition position)
 {
     int line = clamp(position.line, 0, document_line_count(document) - 1);
@@ -77,6 +108,13 @@ bool marked_block_of(const EditorWindow *window, MarkedBlock *block)
     if (mark == NULL)
     {
         return false;
+    }
+    block->first_line_below_end = document_line_count(document);
+    block->lines_below_end = 0;
+    block->is_below_end = false;
+    if (mark->kind == MARK_LINE || mark->kind == MARK_COLUMN)
+    {
+        note_lines_below_end(document, marked_lines_of(window, mark), block);
     }
     if (mark->is_locked)
     {
@@ -122,11 +160,17 @@ void marked_block_lock(EditorWindow *window)
         return;
     }
     Mark *mark = document_mark(window->document);
+    MarkedLines lines = marked_lines_of(window, mark);
     mark->is_locked = true;
     mark->locked_start = block.start;
     mark->locked_end = block.end;
     mark->locked_first_column = block.first_column;
     mark->locked_last_column = block.last_column;
+    if (block.kind == MARK_LINE || block.kind == MARK_COLUMN)
+    {
+        mark->locked_start.line = lines.first; /* Its lines below the end of the document stay in it. */
+        mark->locked_end.line = lines.last;
+    }
 }
 
 bool marked_block_is_character_block(const MarkedBlock *self)
@@ -142,6 +186,26 @@ int marked_block_first_line(const MarkedBlock *self)
 int marked_block_last_line(const MarkedBlock *self)
 {
     return self->end.line;
+}
+
+int marked_block_line_count(const MarkedBlock *self)
+{
+    int text_lines = self->is_below_end ? 0 : self->end.line - self->start.line + 1;
+    return text_lines + self->lines_below_end;
+}
+
+bool marked_block_covers_line(const MarkedBlock *self, int line)
+{
+    if (marked_block_is_character_block(self))
+    {
+        return false;
+    }
+    if (!self->is_below_end && line >= self->start.line && line <= self->end.line)
+    {
+        return true;
+    }
+    return self->lines_below_end > 0 && line >= self->first_line_below_end &&
+           line < self->first_line_below_end + self->lines_below_end;
 }
 
 bool marked_block_contains_position(const MarkedBlock *self, TextPosition position)
@@ -160,8 +224,12 @@ bool marked_block_contains_character(const MarkedBlock *self, int line, int inde
 
 long long marked_block_character_count(const MarkedBlock *self, const Document *document)
 {
-    /* A line block is copied and written with the ending of its last line too. */
-    int last_ending = self->kind == MARK_LINE ? 1 : 0;
+    if (self->is_below_end)
+    {
+        return self->lines_below_end;
+    }
+    /* A line block is copied and written with the ending of its last line too, and one for each of its lines below the end. */
+    int last_ending = self->kind == MARK_LINE ? 1 + self->lines_below_end : 0;
     if (self->start.line == self->end.line)
     {
         return self->end.index - self->start.index + last_ending;

@@ -154,26 +154,32 @@ static Scrap *scrap_of_current_line(BlockCommands *self)
     return scrap_of_lines(&lines);
 }
 
+/* The text of a line or column block's lines, with an empty line for each of its lines below the end of the document. */
 static Scrap *scrap_of(BlockCommands *self, const MarkedBlock *block)
 {
     Document *document = command_document(self->editor);
     LineList lines;
     linelist_init(&lines);
-    if (block->kind == MARK_LINE)
+    if (block->kind == MARK_LINE || block->kind == MARK_COLUMN)
     {
-        for (int line = marked_block_first_line(block); line <= marked_block_last_line(block); line++)
+        int count = marked_block_line_count(block);
+        int first = block->is_below_end ? block->first_line_below_end : marked_block_first_line(block);
+        for (int line = first; line < first + count; line++)
         {
+            /* document_line gives an empty line below the end. */
             const RuneList *text = document_line(document, line);
-            linelist_add(&lines, text->data, text->length);
+            if (block->kind == MARK_LINE)
+            {
+                linelist_add(&lines, text->data, text->length);
+            }
+            else
+            {
+                column_slice(text, block->first_column, block->last_column, document_tab_width(document), &lines);
+            }
         }
-        return scrap_of_lines(&lines);
-    }
-    if (block->kind == MARK_COLUMN)
-    {
-        for (int line = marked_block_first_line(block); line <= marked_block_last_line(block); line++)
+        if (block->kind == MARK_LINE)
         {
-            column_slice(document_line(document, line), block->first_column, block->last_column,
-                         document_tab_width(document), &lines);
+            return scrap_of_lines(&lines);
         }
         return scrap_of_columns(&lines, block->last_column - block->first_column + 1);
     }
@@ -267,6 +273,11 @@ void blocks_delete_block(BlockCommands *self)
         return;
     }
     MarkedBlock block = current_block(self);
+    if (block.is_below_end)
+    {
+        document_clear_mark(document); /* Its lines are below the end of the document: there is no text to delete. */
+        return;
+    }
     if (block.kind == MARK_LINE)
     {
         delete_lines(document, marked_block_first_line(&block), marked_block_last_line(&block));
@@ -418,6 +429,10 @@ void blocks_indent_block(BlockCommands *self, int direction)
     }
     Document *document = command_document(self->editor);
     MarkedBlock block = current_block(self);
+    if (block.is_below_end)
+    {
+        return;
+    }
     int first = marked_block_first_line(&block);
     int last = last_whole_line(&block);
     int tab = document_tab_width(document);
@@ -467,6 +482,10 @@ void blocks_insert_space_in_columns(BlockCommands *self)
     EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     MarkedBlock block = current_block(self);
+    if (block.is_below_end)
+    {
+        return;
+    }
     int first = marked_block_first_line(&block);
     int last = marked_block_last_line(&block);
     bool changed = false;
@@ -515,7 +534,7 @@ static SortRange sort_range_of(BlockCommands *self)
     }
     MarkedBlock block = current_block(self);
     range.first_line = marked_block_first_line(&block);
-    range.last_line = last_whole_line(&block);
+    range.last_line = block.is_below_end ? range.first_line - 1 : last_whole_line(&block); /* nothing to sort below the end */
     range.has_columns = block.kind == MARK_COLUMN;
     range.first_column = block.first_column;
     range.last_column = block.last_column;
@@ -636,6 +655,10 @@ void blocks_change_case(BlockCommands *self, int to_upper)
         return;
     }
     MarkedBlock block = current_block(self);
+    if (block.is_below_end)
+    {
+        return;
+    }
     for (int line = marked_block_first_line(&block); line <= marked_block_last_line(&block) && line < document_line_count(document); line++)
     {
         if (block.kind == MARK_LINE)

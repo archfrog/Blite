@@ -32,7 +32,7 @@ static const struct
 /* manual/blocks.md */
 static const struct
 {
-    char part0[3222];
+    char part0[3602];
 } text1 =
 {
     "# Blocks and the scrap\n"
@@ -66,6 +66,10 @@ static const struct
     "\n"
     "A block is pasted as what it was: characters, lines (before the current line) or columns. After pasting columns, the cursor is\n"
     "below them, so that you can paste them again into the next lines (or with Ctrl+R), also below the end of the file.\n"
+    "\n"
+    "A line or column block can go on below the end of the file, as the cursor can. Those lines are part of the block, as in BRIEF:\n"
+    "they are copied, cut and written (Alt+W) as empty lines. As they hold no text, nothing in them is deleted or changed, so a block\n"
+    "that lies entirely below the end only gives the scrap its empty lines. A character block ends at the end of the last line.\n"
     "\n"
     "Keypad + and \342\210\222 need a terminal that sends them differently from the main keyboard's + and \342\210\222. When yours doesn't, use Ctrl+Ins,\n"
     "Shift+Del and Shift+Ins. See [the terminal](screen.md#the-terminal).\n"

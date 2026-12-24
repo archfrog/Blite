@@ -176,7 +176,8 @@ static void search(SearchCommands *self, bool backward, bool again)
             from = start_of_search(editor->searcher, document, block, backward);
         }
     }
-    bool can_search = !goes_on || backward || step_forward(document, &from);
+    /* A block below the end of the document has no text to search. */
+    bool can_search = (block == NULL || !block->is_below_end) && (!goes_on || backward || step_forward(document, &from));
     SearchMatch *match = can_search ? find(editor->searcher, document, pattern, from, backward, block) : NULL;
     compiled_pattern_free(pattern);
     if (match == NULL)
