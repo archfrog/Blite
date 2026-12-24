@@ -187,3 +187,20 @@ bool unicode_text_starts_with_ignoring_case(const char *text, rune character)
     utf8_decode(text, strlen(text), &first, NULL);
     return unicode_to_lower(first) == unicode_to_lower(character);
 }
+
+int unicode_find_ignoring_case(const rune *text, int length, const rune *pattern, int pattern_length)
+{
+    for (int start = 0; start + pattern_length <= length; start++)
+    {
+        int matched = 0;
+        while (matched < pattern_length && unicode_to_lower(text[start + matched]) == unicode_to_lower(pattern[matched]))
+        {
+            matched++;
+        }
+        if (matched == pattern_length)
+        {
+            return start;
+        }
+    }
+    return -1;
+}

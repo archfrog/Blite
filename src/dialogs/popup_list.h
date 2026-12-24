@@ -40,7 +40,8 @@ typedef struct PopupColoring
 typedef struct PopupList
 {
     Editor *editor;
-    char *title; /* of the list being shown; owned, NULL when none is */
+    char *title;  /* of the list being shown; owned, NULL when none is */
+    char *filter; /* the text typed to filter the list being shown; owned, NULL when it has no filter */
 } PopupList;
 
 PopupList *popup_list_new(Editor *editor);
@@ -54,6 +55,13 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
                      PopupHandler handler, void *context, const PopupColoring *coloring);
 /* Changes the title of the list being shown; for its handler. */
 void popup_list_set_title(PopupList *self, const char *title);
+/*
+ * Makes the next list, or the one being shown, a list that typing filters (the routine list), with `filter` the text typed so
+ * far, shown in the middle of the bottom of its frame. Such a list stays open when no item is left, so that Backspace can bring
+ * them back, and it keeps the size it had with more items, so that it doesn't jump around while the user types. It is a plain
+ * list again when it closes.
+ */
+void popup_list_set_filter(PopupList *self, const char *filter);
 /* Fills a box with `fill` and draws a double frame around it in `frame`, with `title` in the middle of its top. */
 void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, const char *title, unsigned char fill,
                            unsigned char frame);

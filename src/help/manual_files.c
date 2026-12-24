@@ -273,7 +273,8 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3682];
+    char part0[3976];
+    char part1[1007];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -334,8 +335,27 @@ static const struct
     "says so; an empty answer does nothing, as Esc.\n"
     "\n"
     "Ctrl+G lists the routines of the buffer: functions, methods, classes, headings in Markdown, targets in Makefiles. The one the\n"
-    "cursor is in is selected. Enter goes to the selected routine, and typing a letter selects the next one whose name starts with it.\n"
-    "Lines inside block comments and strings of several lines are passed over, as the syntax coloring sees them.\n"
+    "cursor is in is selected, and Enter goes to the selected routine. Lines inside block comments and strings of several lines are\n"
+    "passed over, as the syntax coloring sees them.\n"
+    "\n"
+    "Each routine is shown by its line number and its name first, a little brighter than the rest, so that the names can be read\n"
+    "down the list. Then come the parameters, and after ` -> ` the type it returns; words such as `static`, `public`, `async` and\n"
+    "`function` are left out:\n"
+    "\n"
+    "| In the file | In the list |\n"
+    "| :-- | :-- |\n"
+    "| `static int helper(int value, const char *name)` | `helper(int value, const char *name) -> int` |\n"
+    "| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) -> EditorWindow *` |\n"
+    "| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) -> Task<int>` |\n"
+    "| `public function find($id): \?User` | `find($id) -> \?User` |\n"
+    "| `def second(a, b) -> int:` | `second(a, b) -> int` |\n"
+    "\n"
+    "Parameters that go on in the next line end in `\342\200\246)`. A line that can't be split so is shown as it is: classes, headings, a macro\n"
+    "before the name (`BLITE_API int f(void)`), a function pointer, a method in Go, a comment after the parameters.\n"
+    "\n",
+    "Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`\n"
+    "among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a\n"
+    "search match is. Backspace takes the last character back; when no name holds the text, the list is empty until you do.\n"
     "\n"
     "Each of Blite's own languages has patterns of its own; the others use general ones that know `def`, `function`, `func`, `fn`,\n"
     "`sub`, `proc`, `class` and similar words, and declarations as in C. Your own `.nanorc` files can add patterns for any language:\n"
@@ -597,7 +617,7 @@ static const struct
 /* manual/keys.md */
 static const struct
 {
-    char part0[3960];
+    char part0[3981];
     char part1[1751];
 } text8 =
 {
@@ -617,7 +637,7 @@ static const struct
     "| Alt+Left, Alt+Right | Matching bracket, or the one around: `(` `[` `{` |\n"
     "| Shift+Home, Shift+End | Left or right side of the window |\n"
     "| Alt+G | Go to a line |\n"
-    "| Ctrl+G | Go to a routine: lists functions and methods, Enter goes there |\n"
+    "| Ctrl+G | Go to a routine: lists functions and methods, typing filters them, Enter goes there |\n"
     "| Tab, Shift+Tab | Insert a tab (overstrike: to the next tab stop), or go back one |\n"
     "| Ctrl+D, Ctrl+E | Scroll the buffer down or up in the window |\n"
     "| Ctrl+T, Ctrl+B, Ctrl+C | The current line to the top, bottom or center of the window |\n"

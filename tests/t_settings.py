@@ -231,7 +231,7 @@ for name in ('t.c', 't.zz', 't.below', 't.hidden', 't.notes', 't.py'):
     print('13', name, colored([], name), colored(['--syntax-folder', tree], name))
 open(d + '/r.c', 'w').write('int main(void)\n{\n}\n')
 start(['--syntax-folder', tree, '--no-restore', 'r.c']); e.send(ctrl('g'))
-assert any('1  int main(void)' in line for line in e.screen.display), e.screen.display
+assert any('1  main(void) -> int' in line for line in e.screen.display), e.screen.display
 e.close(); print('13 Go to routine: ok')
 for args in (['--syntax-folder'], ['--syntax-folder='], ['--syntax-folder', '/no/such'], ['--syntax-folder', 'two.txt']):
     print('13', args, option_error(args))

@@ -2,21 +2,22 @@
 #define BLITE_ROUTINE_LIST_COLORING_H
 
 #include "dialogs/popup_list.h"
-#include "foundation/pointer_list.h"
+#include "routine_filter.h"
 
 /*
- * Colors the routine list like the buffer: drawn on the editing background,
- * line numbers in the window-title color and each declaration in its syntax colors.
+ * Colors the routine list like the buffer: drawn on the editing background, line numbers in the window-title color and each
+ * declaration in its syntax colors, but its name a little brighter (Mikael's choice), and the text typed to filter the list in
+ * the names as search matches are.
  */
 typedef struct RoutineListColoring
 {
-    const PointerList *routines; /* Routine* */
+    const RoutineFilter *filter; /* the routines shown; not owned */
     int prefix_length;           /* characters before each declaration (the line number) */
     unsigned char *buffer;
     int buffer_size;
 } RoutineListColoring;
 
-void routine_list_coloring_init(RoutineListColoring *self, const PointerList *routines, int prefix_length);
+void routine_list_coloring_init(RoutineListColoring *self, const RoutineFilter *filter, int prefix_length);
 void routine_list_coloring_free(RoutineListColoring *self);
 /* The PopupColoring interface of this object. */
 PopupColoring routine_list_coloring_as_popup_coloring(RoutineListColoring *self);

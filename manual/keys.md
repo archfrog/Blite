@@ -14,7 +14,7 @@
 | Alt+Left, Alt+Right | Matching bracket, or the one around: `(` `[` `{` |
 | Shift+Home, Shift+End | Left or right side of the window |
 | Alt+G | Go to a line |
-| Ctrl+G | Go to a routine: lists functions and methods, Enter goes there |
+| Ctrl+G | Go to a routine: lists functions and methods, typing filters them, Enter goes there |
 | Tab, Shift+Tab | Insert a tab (overstrike: to the next tab stop), or go back one |
 | Ctrl+D, Ctrl+E | Scroll the buffer down or up in the window |
 | Ctrl+T, Ctrl+B, Ctrl+C | The current line to the top, bottom or center of the window |

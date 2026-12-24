@@ -84,6 +84,7 @@ static const UiColor brief_colors[] =
     { 124, 252, true, "0;1;31;47" }, /* HelpHeading */
     { 22, 252, false, "0;32;47" },   /* HelpCode */
     { 19, 252, false, "0;34;47" },   /* HelpLink */
+    { 231, 19, true, "0;1;37;44" },  /* RoutineName */
 };
 
 static const UiColor dark_colors[] =
@@ -106,6 +107,7 @@ static const UiColor dark_colors[] =
     { 231, 237, true, "0;1;31;47" },
     { 150, 237, false, "0;32;47" },
     { 117, 237, false, "0;34;47" },
+    { 231, 16, true, "0;1;37;40" },
 };
 
 static const UiColor light_colors[] =
@@ -128,6 +130,7 @@ static const UiColor light_colors[] =
     { 124, 254, true, "0;1;31;46" },
     { 22, 254, false, "0;35;46" },
     { 19, 254, false, "0;34;46" },
+    { 16, 231, true, "0;1;30;47" },
 };
 
 static const UiColor mono_colors[] =
@@ -150,6 +153,7 @@ static const UiColor mono_colors[] =
     { -1, -1, false, "0;1;7" },
     { -1, -1, false, "0;7" },
     { -1, -1, false, "0;4;7" },
+    { -1, -1, false, "0;1" },
 };
 
 const Theme theme_brief =

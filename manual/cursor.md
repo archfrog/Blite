@@ -56,8 +56,27 @@ Alt+G asks for a line number and goes there. A number past the end of the file g
 says so; an empty answer does nothing, as Esc.
 
 Ctrl+G lists the routines of the buffer: functions, methods, classes, headings in Markdown, targets in Makefiles. The one the
-cursor is in is selected. Enter goes to the selected routine, and typing a letter selects the next one whose name starts with it.
-Lines inside block comments and strings of several lines are passed over, as the syntax coloring sees them.
+cursor is in is selected, and Enter goes to the selected routine. Lines inside block comments and strings of several lines are
+passed over, as the syntax coloring sees them.
+
+Each routine is shown by its line number and its name first, a little brighter than the rest, so that the names can be read
+down the list. Then come the parameters, and after ` -> ` the type it returns; words such as `static`, `public`, `async` and
+`function` are left out:
+
+| In the file | In the list |
+| :-- | :-- |
+| `static int helper(int value, const char *name)` | `helper(int value, const char *name) -> int` |
+| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) -> EditorWindow *` |
+| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) -> Task<int>` |
+| `public function find($id): ?User` | `find($id) -> ?User` |
+| `def second(a, b) -> int:` | `second(a, b) -> int` |
+
+Parameters that go on in the next line end in `…)`. A line that can't be split so is shown as it is: classes, headings, a macro
+before the name (`BLITE_API int f(void)`), a function pointer, a method in Go, a comment after the parameters.
+
+Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`
+among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a
+search match is. Backspace takes the last character back; when no name holds the text, the list is empty until you do.
 
 Each of Blite's own languages has patterns of its own; the others use general ones that know `def`, `function`, `func`, `fn`,
 `sub`, `proc`, `class` and similar words, and declarations as in C. Your own `.nanorc` files can add patterns for any language:

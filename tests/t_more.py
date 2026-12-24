@@ -168,10 +168,64 @@ assert found == [1, 2, 4, 5, 9, 10, 12], (found, e.text())
 # The line numbers are as wide as the largest one: two digits here, four below.
 def routine_items():
     return [l[l.index('║') + 1:l.rindex('║')].rstrip() for l in e.screen.display if re.search(r'║ +\d+  \S', l)]
-items = routine_items(); assert items[0].startswith('  1  export') and items[-1].startswith(' 12  export'), items; e.close()
+items = routine_items(); assert items[0].startswith('  1  export') and items[-1].startswith(' 12  generate()'), items; e.close()
 open(d+'/long.py','w').write('def first():\n    pass\n' + '\n' * 1497 + 'def last():\n    pass\n')
 e = Ed(['--no-restore','long.py'], cwd=d, cols=80, rows=24); e.send(ctrl('g'))
-assert routine_items() == ['    1  def first():', ' 1500  def last():'], routine_items(); e.close()
+assert routine_items() == ['    1  first()', ' 1500  last()'], routine_items(); e.close()
+
+# The routine list shows the name first, then the parameters and " -> " with the type returned, without modifiers; a line that
+# can't be split cleanly is shown as it is.
+layouts = {
+    'l.c': 'static int helper(int value, const char *name)\n{\n}\nEditorWindow *command_window(const Editor *editor)\n{\n}\n'
+           'unsigned long long counter(struct list *items)\n{\n}\nstatic void finish(void)\n{\n}\n'
+           'BLITE_API int exported(void)\n{\n}\n'
+           'static void (*handler(int sig))(int)\n{\n}\nauto later(int x) -> std::vector<int>\n{\n}\n'
+           'int many(int a,\n         int b)\n{\n}\nsize_t Stack::size() const\n{\n}\nStack::Stack(int n) : n_(n)\n{\n}\n',
+    'l.cs': 'class C\n{\n    public static async Task<int> LoadAsync(string path)\n    {\n    }\n'
+            '    public T Get<T>(int id) where T : class\n    {\n    }\n    public C(int x) : base(x)\n    {\n    }\n}\n',
+    'l.php': '<?php\nclass User {\n    public function find($id): ?User {\n    }\n    public static function make() {\n    }\n}\n',
+    'l.py': 'def first(x):\n    pass\nasync def second(a, b) -> int:\n    pass\nclass Foo(Base):\n    pass\n',
+    'l.go': 'func Name(x int) error {\n}\nfunc (r *T) Method() (int, error) {\n}\nfunc main() {\n}\n',
+    'l.md': '# Title\n## A heading (with parentheses)\n',
+}
+for name, text in layouts.items():
+    open(d + '/' + name, 'w').write(text)
+    e = Ed(['--no-restore', name], cwd=d, cols=100, rows=30); e.send(ctrl('g'))
+    print('routines of', name + ':', routine_items()); e.close()
+
+# The name is a little brighter than the rest; the text typed filters the list by the names holding it, ignoring case, and is
+# shown in the bottom of the frame and as a search match in the names. The list keeps its size; a text that nothing holds
+# leaves it empty, Enter then does nothing, and Backspace brings the routines back.
+def frame_bottom(): return next(l for l in e.screen.display if '╚' in l).strip()
+def box_rows(): return sum(1 for l in e.screen.display if l.count('║') == 2)
+def cells_of(word):
+    """The cells of `word` in the popup (not in the text behind it)."""
+    row = next(y for y, l in enumerate(e.screen.display) if l.count('║') == 2 and word in l[l.index('║'):])
+    x = e.screen.display[row].index(word, e.screen.display[row].index('║'))
+    return [e.screen.buffer[row][x + i] for i in range(len(word))]
+open(d + '/f.c', 'w').write(''.join('int %s(void)\n{\n}\n' % n for n in
+                                    ('command_window', 'command_document', 'command_text_rows', 'foo_bar_baz', 'baz_init')))
+e = Ed(['--colors', '256', '--no-restore', 'f.c'], cwd=d, cols=100, rows=30)
+e.send('cpgdn'); e.send(ctrl('g'))  # baz_init selected
+size = (box_rows(), len(frame_bottom()))
+name, params = cells_of('command_window'), cells_of('(void)')
+print('name brighter:', {(c.fg, c.bold) for c in name} != {(c.fg, c.bold) for c in params[1:5]}, {c.bold for c in name})
+e.send('B', 'a', 'Z'); print('typed BaZ:', routine_items(), '|', frame_bottom())
+match = cells_of('foo_bar_baz')[8:]; print('  the match is colored as search matches:', {(c.fg, c.bg) for c in match})
+e.send('x'); print('typed x too:', routine_items(), '|', frame_bottom(), '| same size:', size == (box_rows(), len(frame_bottom())))
+e.send('enter'); print('  Enter with none left: list still open:', '╚' in ''.join(e.screen.display))
+e.send('bksp'); print('Backspace:', routine_items(), '|', frame_bottom())
+e.send('bksp', 'bksp', 'bksp'); print('all back:', len(routine_items()) == 5, '| bottom:', frame_bottom()[:3])
+e.send('_', 'd'); print('typed _d:', routine_items())
+e.send('enter'); print('  Enter goes to line', e.status().split('Line:')[1].split()[0])
+e.close()
+for theme in ('brief', 'dark', 'light', 'mono'):
+    for colors in ('16', '256'):
+        e = Ed(['--theme', theme, '--colors', colors, '--no-restore', 'f.c'], cwd=d, cols=100, rows=30)
+        e.send('cpgdn'); e.send(ctrl('g'))
+        name, text = cells_of('command_window')[0], cells_of('command_document(void) ->')[-1]
+        print('routine name', theme, colors + ':', name.fg, name.bg, 'bold' if name.bold else '', '| text:', text.fg, text.bg)
+        e.close()
 
 # Python strings: only the strings are colored as such, not the text between two of them. Each line is followed by a mask with "s"
 # under the characters of strings.

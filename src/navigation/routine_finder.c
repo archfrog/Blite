@@ -11,6 +11,7 @@
 #include "foundation/rune_list.h"
 #include "foundation/utf8.h"
 #include "highlighting/posix_regex.h"
+#include "routine_signature.h"
 
 #define MAX_DECLARATION_LENGTH 200
 
@@ -108,18 +109,31 @@ static bool is_blank(rune character)
     return character == ' ' || character == '\t' || character == 0xA0 || character == 0x3000;
 }
 
-/* The declaration: the line without indentation, tabs expanded, a trailing "{" removed; with its colors. */
-static void declaration(RoutineFinder *self, Document *document, int line, Routine *routine)
+/* Where a character of the line is in its declaration, whose tabs are expanded: [index] for the character at index. */
+static int position_in(const IntList *positions, int index, int length)
+{
+    return index < positions->length ? positions->data[index] : length;
+}
+
+/*
+ * The declaration: the line without indentation, tabs expanded, a trailing "{" removed, and laid out with the name first where it
+ * can be (routine_signature.h); with its colors, and where the name is in it. The name is [name_start, name_end) in the line.
+ */
+static void declaration(RoutineFinder *self, Document *document, int line, int name_start, int name_end,
+                        RoutineSignatureStyle style, Routine *routine)
 {
     const RuneList *text = document_line(document, line);
     unsigned char *line_colors = syntax_highlighter_colors_of_line(self->highlighter, document, line);
     RuneList characters;
     IntList colors;
+    IntList positions;
     runelist_init(&characters);
     intlist_init(&colors);
+    intlist_init(&positions);
     int column = 0;
     for (int i = 0; i < text->length; i++)
     {
+        intlist_add(&positions, characters.length);
         int color = line_colors != NULL ? line_colors[i] : 0;
         if (text->data[i] == '\t')
         {
@@ -158,18 +172,51 @@ static void declaration(RoutineFinder *self, Document *document, int line, Routi
     {
         end = start + MAX_DECLARATION_LENGTH;
     }
-    routine->declaration = utf8_from_code_points(characters.data + start, end - start);
-    routine->color_count = end - start;
-    routine->declaration_colors = mem_alloc((size_t)(routine->color_count > 0 ? routine->color_count : 1));
+    int length = end - start;
+    unsigned char *line_part_colors = mem_alloc((size_t)(length > 0 ? length : 1));
     for (int i = start; i < end; i++)
     {
-        routine->declaration_colors[i - start] = (unsigned char)colors.data[i];
+        line_part_colors[i - start] = (unsigned char)colors.data[i];
     }
+    RoutineDeclaration found;
+    found.text = characters.data + start;
+    found.colors = line_part_colors;
+    found.length = length;
+    found.name_start = position_in(&positions, name_start, characters.length) - start;
+    found.name_end = position_in(&positions, name_end, characters.length) - start;
+    found.name_start = found.name_start < 0 ? 0 : (found.name_start > length ? length : found.name_start);
+    found.name_end = found.name_end < found.name_start ? found.name_start : (found.name_end > length ? length : found.name_end);
+    RoutineSignature signature;
+    routine_signature_init(&signature);
+    if (routine_signature_arrange(&signature, &found, style))
+    {
+        routine->declaration = utf8_from_code_points(signature.text.data, signature.text.length);
+        routine->color_count = signature.colors.length;
+        routine->declaration_colors = mem_alloc((size_t)(routine->color_count > 0 ? routine->color_count : 1));
+        for (int i = 0; i < signature.colors.length; i++)
+        {
+            routine->declaration_colors[i] = (unsigned char)signature.colors.data[i];
+        }
+        routine->name_start = signature.name_start;
+        routine->name_length = signature.name_length;
+        free(line_part_colors);
+    }
+    else
+    {
+        routine->declaration = utf8_from_code_points(found.text, length);
+        routine->color_count = length;
+        routine->declaration_colors = line_part_colors;
+        routine->name_start = found.name_start;
+        routine->name_length = found.name_end - found.name_start;
+    }
+    routine_signature_free(&signature);
     runelist_free(&characters);
     intlist_free(&colors);
+    intlist_free(&positions);
 }
 
-static Routine *match_line(RoutineFinder *self, Document *document, int line, const PointerList *patterns)
+static Routine *match_line(RoutineFinder *self, Document *document, int line, const PointerList *patterns,
+                           RoutineSignatureStyle style)
 {
     const RuneList *text = document_line(document, line);
     for (int i = 0; i < patterns->length; i++)
@@ -201,7 +248,7 @@ static Routine *match_line(RoutineFinder *self, Document *document, int line, co
         routine->line = line;
         routine->index = index;
         routine->name = utf8_from_code_points(text->data + name_start, name_end - name_start);
-        declaration(self, document, line, routine);
+        declaration(self, document, line, name_start, name_end, style, routine);
         return routine;
     }
     return NULL;
@@ -224,6 +271,8 @@ void routine_finder_find(RoutineFinder *self, Document *document, PointerList *r
     {
         ptrlist_add(&patterns, main->data[i]);
     }
+    bool is_go = syntax != NULL && strcmp(syntax->name, "go") == 0;
+    RoutineSignatureStyle style = is_go ? ROUTINE_SIGNATURE_GO : ROUTINE_SIGNATURE_C_LIKE;
     for (int line = 0; line < document_line_count(document); line++)
     {
         if (starts_with_comment(document_line(document, line)) ||
@@ -231,7 +280,7 @@ void routine_finder_find(RoutineFinder *self, Document *document, PointerList *r
         {
             continue;
         }
-        Routine *routine = match_line(self, document, line, &patterns);
+        Routine *routine = match_line(self, document, line, &patterns, style);
         if (routine != NULL)
         {
             ptrlist_add(routines, routine);

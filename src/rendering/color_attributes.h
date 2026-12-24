@@ -26,7 +26,8 @@ enum
     COLOR_HELP_HEADING = 15, /* The help's headings and strong text, on the popup's background. */
     COLOR_HELP_CODE = 16,
     COLOR_HELP_LINK = 17,
-    COLOR_ATTRIBUTE_COUNT = 18,
+    COLOR_ROUTINE_NAME = 18, /* The names in the routine list (Ctrl+G): a little brighter than the text. */
+    COLOR_ATTRIBUTE_COUNT = 19,
 };
 
 #endif

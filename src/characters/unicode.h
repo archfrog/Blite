@@ -27,5 +27,7 @@ rune unicode_to_lower(rune code_point);
 rune unicode_to_upper(rune code_point);
 /* True if the UTF-8 `text` starts with `character`, ignoring case: a list's selection by first letter. */
 bool unicode_text_starts_with_ignoring_case(const char *text, rune character);
+/* Where `pattern` is first found in `text`, ignoring case; 0 for an empty pattern, -1 if it isn't there. */
+int unicode_find_ignoring_case(const rune *text, int length, const rune *pattern, int pattern_length);
 
 #endif

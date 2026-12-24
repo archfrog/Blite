@@ -70,7 +70,7 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `highlighting/` | `syntax_library` (reads nanorc files), `posix_regex` (nano's regex dialect), `syntax_highlighter`, `syntax_title`, `builtin_syntaxes`, `syntax_color_mapper`, `nano_color_names` |
 | `dialogs/` | `prompter`, `popup_list`, `completion_list`, `completion_popup`, `file_name_completer`, `help_browser` (Alt+H), `help_viewer` |
 | `help/` | The manual as the help shows it: `manual` (the pages of `manual/`, embedded in `manual_files.c` by `tools/gen_manual.py`), `markdown_page` and `markdown_inline` (GitHub Markdown), `styled_text`, `help_layout` (lines at a width) |
-| `navigation/` | `routine_finder`, `routine`, `routine_list_coloring` |
+| `navigation/` | `routine_finder`, `routine`, `routine_signature` (a declaration laid out name first), `routine_filter` (typing in the list), `routine_list_coloring` |
 | `sessions/` | `session` (the session in the project file `.blite.cfg`), `session_entry`, `session_layout_node` (the remembered window tree), `session_bookmark`, `recovery_store` (recovery files) and `recovered_text` |
 | `input/` | `input_queue`, `keystroke_recorder` |
 | `terminals/` | `terminal` (the interface), key events and `paste_batch` (pasted text from key presses); `unix/` (termios, poll, escape-sequence parser) and `windows/` (console API, key decoding) |

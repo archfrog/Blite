@@ -53,6 +53,7 @@ Blite also has features of its own:
 * Reloading files that other programs have changed
 * Recovery files: unsaved changes survive the terminal being closed or the system shutting down, crashes and power cuts
 * A popup for errors that put your text at risk, such as a save that fails, so that they are not missed
+* A routine list (Ctrl+G) with the names first and the type returned last, which typing narrows to the names you want
 * Copying to and pasting from the system's clipboard
 * Highlighting the line with the cursor
 * Showing tabs (if you want) and trailing whitespace, and removing it when saving if you want that
@@ -72,6 +73,8 @@ are the ones to know about:
   alone in other files.
 * In virtual space (past the end of a line, inside a tab, below the end of the file) the cursor keeps its insert or overstrike
   shape and stops blinking, the same on every system; BRIEF used shapes of their own there.
+* The routine list (Ctrl+G) shows each name with its parameters and, after ` -> `, the type it returns, and typing filters it by
+  the names; BRIEF listed the names alone.
 * In the buffer list, letters select a buffer by its name, so its commands are on Alt+E, Alt+D and Alt+W instead of E, D and W.
 * Backup files are off by default (`--backups` turns them on), and keep the whole name: `foo.c.bak`, so that `foo.c` and `foo.h`
   don't share one.

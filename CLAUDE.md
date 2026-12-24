@@ -270,6 +270,12 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   and the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
   and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
   taller than its text (at least 3 rows). A new popup must do the same, never take a fixed size.
+- **The routine list** (Ctrl+G; `navigation/routine_signature.h`, `routine_filter.h`): the line number first (a mental map of the
+  file), then the name, a little brighter (`COLOR_ROUTINE_NAME`), the parameters, and ` -> ` with the type returned, `void` too;
+  modifiers (`static`, `public`, `function`, ...) are left out. A line that can't be split cleanly is shown as it is, never guessed
+  at. Typing filters the list: the names holding the text anywhere, ignoring case (for now), never the parameters; the text is in
+  the bottom of the frame and marked as a search match; a text nothing holds empties the list, and Backspace brings the routines
+  back. All Mikael's choices; BRIEF listed only the names.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (Alt+D, Del or Minus, also held down) shows the next one in the list; deleting the last one leaves an empty
   buffer. Letters select a buffer by its name, so the commands are on Alt+E, Alt+D and Alt+W, not BRIEF's plain E, D and W.

@@ -42,6 +42,7 @@ void popup_list_free(PopupList *self)
         return;
     }
     free(self->title);
+    free(self->filter);
     free(self);
 }
 
@@ -50,6 +51,30 @@ void popup_list_set_title(PopupList *self, const char *title)
     char *copy = mem_strdup(title);
     free(self->title);
     self->title = copy;
+}
+
+void popup_list_set_filter(PopupList *self, const char *filter)
+{
+    char *copy = mem_strdup(filter);
+    free(self->filter);
+    self->filter = copy;
+}
+
+/* The text typed to filter the list, in the middle of the bottom of its frame. */
+static void draw_filter(Screen *screen, int x, int y, int width, const char *filter, unsigned char frame)
+{
+    if (filter[0] == '\0')
+    {
+        return;
+    }
+    StringBuilder label;
+    sb_init(&label);
+    sb_append_char(&label, ' ');
+    sb_append(&label, filter);
+    sb_append_char(&label, ' ');
+    int offset = (width - display_width_of_text(sb_text(&label))) / 2;
+    screen_text(screen, x + (offset < 1 ? 1 : offset), y, sb_text(&label), frame, width - 2);
+    sb_free(&label);
 }
 
 static int widest_item(const StringList *list)
@@ -142,6 +167,8 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
     Editor *editor = self->editor;
     Screen *screen = editor->screen;
     int top = 0;
+    int kept_width = 0; /* a filtered list's largest size so far */
+    int kept_rows = 1;
     popup_list_set_title(self, title);
     StringList list;
     strlist_init(&list);
@@ -149,16 +176,28 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
     {
         strlist_clear(&list);
         items(context, &list);
-        if (list.length == 0)
+        bool is_filtered = self->filter != NULL;
+        if (list.length == 0 && !is_filtered)
         {
             break;
         }
-        selection = clamp(selection, 0, list.length - 1);
+        selection = list.length > 0 ? clamp(selection, 0, list.length - 1) : 0;
         editor_renderer_draw_all(editor->renderer);
         int screen_w = screen_width(screen);
         int screen_h = screen_height(screen);
         int width = width_of(&list, self->title, screen_w);
-        int height = (list.length < screen_h - 6 ? list.length : screen_h - 6) + 2;
+        int wanted_rows = list.length;
+        if (is_filtered)
+        {
+            int filter_width = display_width_of_text(self->filter) + 6;
+            width = filter_width > width ? (filter_width < screen_w - 4 ? filter_width : screen_w - 4) : width;
+            width = kept_width > width ? kept_width : width;
+            width = width < screen_w - 4 ? width : screen_w - 4; /* the screen can have become smaller */
+            wanted_rows = kept_rows > wanted_rows ? kept_rows : wanted_rows;
+            kept_width = width;
+            kept_rows = wanted_rows;
+        }
+        int height = (wanted_rows < screen_h - 6 ? wanted_rows : screen_h - 6) + 2;
         if (height < 3 || width < 10)
         {
             break;
@@ -178,6 +217,10 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         unsigned char frame = coloring != NULL ? coloring->frame_attribute : COLOR_POPUP;
         popup_list_draw_frame(screen, x, y, width, height, self->title, fill, frame);
         draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
+        if (is_filtered)
+        {
+            draw_filter(screen, x, y + height - 1, width, self->filter, frame);
+        }
         screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
         screen_text(screen, 1, screen_h - 1, hint, COLOR_STATUS, screen_w - 2);
         screen_set_cursor_visible(screen, 0);
@@ -208,7 +251,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
                 selection = 0;
                 break;
             case KEY_END:
-                selection = list.length - 1;
+                selection = list.length > 0 ? list.length - 1 : 0;
                 break;
             case KEY_ESCAPE:
                 done = true;
@@ -233,4 +276,6 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
     strlist_free(&list);
     free(self->title);
     self->title = NULL;
+    free(self->filter);
+    self->filter = NULL;
 }
