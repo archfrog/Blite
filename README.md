@@ -29,7 +29,8 @@ Blite supports a growing number of features from BRIEF v3.1:
 * Remembering and playing back keystrokes, and repeating a command (Ctrl+R)
 * Insert and overstrike mode, automatic indentation, and tabs or spaces
 * Read-only buffers and backup files
-* A shell in the folder of the current file (Alt+Z), and running a command into a new buffer (F10 `run`)
+* A shell in the folder of the current file (Alt+Z)
+* Running a command into a new buffer (F10 `run`)
 * A small set of commands by name (F10)
 
 These features of BRIEF v3.1 are not supported:
@@ -46,18 +47,22 @@ Blite also has features of its own:
 
 * Syntax coloring for more than 120 languages and file types, with nano's syntax files or your own
   ([the list](manual/screen.md#syntax-coloring))
-* Color themes in 16 or 256 colors, and a vertical ruler
+* Color themes in 16 or 256 colors
+* A vertical ruler
 * UTF-8, with double-width and combining characters
 * LF, CRLF and CR line endings, kept as they are; even mixed line endings are supported, each line keeping its own
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
 * Reloading files that other programs have changed
 * Recovery files: unsaved changes survive the terminal being closed or the system shutting down, crashes and power cuts
 * A popup for errors that put your text at risk, such as a save that fails, so that they are not missed
-* A routine list (Ctrl+G) with the names first and the type returned last, which typing narrows to the names you want
+* A routine list (Ctrl+G) with the names first and the type returned last
+* Typing in the routine list to show only the names you want
 * Copying to and pasting from the system's clipboard
 * Highlighting the line with the cursor
-* Showing tabs (if you want) and trailing whitespace, and removing it when saving if you want that
-* Wildcards in file names, such as `src/**/*.c`
+* Showing tabs, if you want
+* Trailing whitespace shown, so that it is never missed
+* Optionally removing trailing whitespace when saving
+* Wildcards in file names, such as `src/**/*.c`, on the command line and in Alt+E
 
 Blite differs from BRIEF v3.1 on purpose in a few places, where we think another way works better. If you know BRIEF well, these
 are the ones to know about:
