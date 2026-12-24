@@ -105,3 +105,10 @@ cursor left: ↓ Search for: 67890123456789012345678901234567890123456789a (9, 5
 double width: ↓ Search for: 中文字中文字中文字中文字中文字中文字中文字.ab (9, 57)
 its start: ↓ Search for: 012345678901234567890123456789012345678901234 (9, 14)
 very long answer: xxxxxxxEND (9, 58)
+found: (1, 4)
+shown again: ↓ Search for: two
+Enter on it: (1, 4)
+emptied F5: 'UTF-8  LF  RW  Line: 1  Char: 5' (1, 4)
+emptied F6: 'UTF-8  LF  RW  Line: 1  Char: 5' one two two one
+replacement asked: Replacement:
+empty replacement: two | two one | Translation complete, 1 occurrence changed.

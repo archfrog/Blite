@@ -38,3 +38,15 @@ e.send('kp+'); e.wait_status('copied')
 e.send('f5'); e.wait_status('Search for'); e.send('ins'); e.type('END')
 e.wait_status('xxxEND', 10); print('very long answer:', e.status()[-10:], e.cursor())
 e.close()
+
+# An emptied question ends F5 and F6, as Esc does; Enter on the last pattern, which the question shows, uses it again; an empty
+# replacement deletes the matches.
+def message(): return re.sub(r'\s{3,}.*$', '', e.status().strip())
+open(d+'/m.txt','w').write('one two\ntwo one\n')
+e = Ed(['--no-backups', '--no-restore', 'm.txt'], cwd=d)
+e.send('f5'); e.type('two'); e.send('enter'); print('found:', e.cursor())
+e.send('f5'); print('shown again:', message()); e.send('enter'); print('Enter on it:', e.cursor())
+e.send('f5', *['bksp'] * 3, 'enter'); print('emptied F5:', repr(message()), e.cursor())
+e.send('f6', *['bksp'] * 3, 'enter'); print('emptied F6:', repr(message()), e.line(1), e.line(2))
+e.send('home', 'cpgup', 'f6'); e.type('one '); e.send('enter'); print('replacement asked:', message()); e.send('enter', 'g')
+print('empty replacement:', e.line(1), '|', e.line(2), '|', message()); e.close()

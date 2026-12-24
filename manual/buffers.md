@@ -25,6 +25,9 @@ At any question, Up brings back the earlier answers to that kind of question, th
 names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts
 while Blite runs.
 
+An empty answer ends the command, as Esc does, at every question but one: an empty replacement in F6 deletes what the pattern
+matches. Alt+O ends too when you leave the name as it is.
+
 ## The buffer list
 <!-- keys: M-b -->
 

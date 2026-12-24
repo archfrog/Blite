@@ -272,6 +272,9 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (Alt+D, Del or Minus, also held down) shows the next one in the list; deleting the last one leaves an empty
   buffer. Letters select a buffer by its name, so the commands are on Alt+E, Alt+D and Alt+W, not BRIEF's plain E, D and W.
+- **An empty answer ends the command, as Esc does** (Mikael's choice; BRIEF does so too, except that it says "No pattern
+  specified." for an emptied F5 or F6): at every question but F6's replacement, where empty deletes the matches. Alt+O with the
+  name left as it is ends the same way. A new question must do the same.
 - **Search and translate with a marked block** stay inside it; without a mark they use the whole buffer. They lock the block
   (`marked_block_lock`): both ends stay when the cursor moves, until Esc or the mark key removes it. Mikael chose this over
   BRIEF's way, knowing that a search can't extend a block anymore, so that mistakes don't cost the user the block.

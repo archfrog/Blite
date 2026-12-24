@@ -6,14 +6,16 @@
 F5, or Alt+S, asks for a pattern and searches forward from the cursor; Alt+F5 searches backward. Shift+F5 searches again, in the
 direction of the last search. The match is highlighted and the cursor goes to its start.
 
-At the question, Up brings back the earlier patterns; searching and translating share them.
+The question shows the last pattern, so Enter alone searches for it again; an emptied question ends the search, as Esc does. Up
+brings back the earlier patterns; searching and translating share them.
 
 ## Translating
 <!-- keys: F6 M-t M-F6 S-F6 -->
 
 F6, or Alt+T, asks for a pattern and a replacement, and then for each match: `Change [Yes|No|Global|One]?`. Yes changes it and goes
 on, No goes on without changing it, Global changes this one and all the others without asking, and One changes this one and
-stops. Alt+F6 translates backward, and Shift+F6 translates again.
+stops. Alt+F6 translates backward, and Shift+F6 translates again. As in searching, an emptied pattern ends the command, but an
+empty replacement is an answer: the matches are deleted.
 
 In the replacement, `\0` to `\9` stand for what the `{ }` groups of the pattern matched: see
 [Regular expressions](#regular-expressions).

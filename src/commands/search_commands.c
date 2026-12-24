@@ -196,19 +196,13 @@ static void ask_and_search(SearchCommands *self, bool backward)
     char *label = label_of(self, backward, " Search for");
     char *pattern = prompter_ask(self->editor->prompter, label, self->options.search_pattern, "search", NULL);
     free(label);
-    if (pattern == NULL)
+    if (pattern == NULL || pattern[0] == '\0') /* an emptied prompt ends the command, as Esc does */
     {
+        free(pattern);
         return;
     }
-    if (pattern[0] != '\0')
-    {
-        search_settings_set(&self->options.search_pattern, pattern);
-    }
+    search_settings_set(&self->options.search_pattern, pattern);
     free(pattern);
-    if (self->options.search_pattern[0] == '\0')
-    {
-        return;
-    }
     self->options.search_backward = backward;
     search(self, backward, false);
 }
@@ -258,19 +252,14 @@ static void ask_and_translate(SearchCommands *self, bool backward)
     char *label = label_of(self, backward, " Pattern");
     char *pattern = prompter_ask(self->editor->prompter, label, self->options.translate_pattern, "search", NULL);
     free(label);
-    if (pattern == NULL)
+    if (pattern == NULL || pattern[0] == '\0') /* an emptied prompt ends the command, as Esc does */
     {
+        free(pattern);
         return;
     }
-    if (pattern[0] != '\0')
-    {
-        search_settings_set(&self->options.translate_pattern, pattern);
-    }
+    search_settings_set(&self->options.translate_pattern, pattern);
     free(pattern);
-    if (self->options.translate_pattern[0] == '\0')
-    {
-        return;
-    }
+    /* An empty replacement is an answer: it deletes what the pattern matches. */
     char *replacement = prompter_ask(self->editor->prompter, "Replacement: ", self->options.replacement, "replace", NULL);
     if (replacement == NULL)
     {

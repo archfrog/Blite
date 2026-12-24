@@ -97,3 +97,11 @@ e = Ed(['--no-backups','ro.txt','rw.txt'], cwd=d); assert field() == 'RO', e.scr
 e.send(alt('n')); assert field() == 'RW', e.screen.display[-1]
 e.close(); os.chmod(d+'/ro.txt', 0o644)
 print("ok read-only buffers")
+
+# Alt+O: a new name changes the output file; the name the question shows, left as it is, ends the command without a message.
+def message(): return re.sub(r'\s{3,}.*$', '', e.status().strip())
+open(d + '/o.txt', 'w').write('text\n'); open(d + '/taken.txt', 'w').write('x\n')
+e = Ed(['--no-backups', '--no-restore', 'o.txt'], cwd=d)
+e.send(alt('o')); print('Alt+O asks:', message()); e.send('enter'); print('unchanged name:', repr(message()), title_of())
+e.send(alt('o'), *['bksp'] * 5); e.type('taken.txt'); e.send('enter'); print('a file that exists:', message())
+e.send(alt('o'), *['bksp'] * 5); e.type('new.txt'); e.send('enter'); print('new name:', message(), title_of()); e.close()

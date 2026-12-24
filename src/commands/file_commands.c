@@ -585,14 +585,19 @@ void files_change_output_file(void *context)
     }
     char *name = file_names_expand_home(answer);
     free(answer);
+    Document *other = document_list_find(editor->documents, name);
+    if (other == document) /* the name it has, as the prompt showed it: nothing to change */
+    {
+        free(name);
+        return;
+    }
     if (fs_file_exists(name))
     {
         status_bar_show_error(&editor->status, "File already exists.");
         free(name);
         return;
     }
-    Document *other = document_list_find(editor->documents, name);
-    if (other != NULL && other != document)
+    if (other != NULL)
     {
         status_bar_show_error(&editor->status, "That file is already in the buffer list.");
         free(name);

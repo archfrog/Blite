@@ -104,7 +104,7 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3814];
+    char part0[3999];
 } text2 =
 {
     "# Buffers and files\n"
@@ -133,6 +133,9 @@ static const struct
     "At any question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes forward again. File\n"
     "names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts\n"
     "while Blite runs.\n"
+    "\n"
+    "An empty answer ends the command, as Esc does, at every question but one: an empty replacement in F6 deletes what the pattern\n"
+    "matches. Alt+O ends too when you leave the name as it is.\n"
     "\n"
     "## The buffer list\n"
     "<!-- keys: M-b -->\n"
@@ -865,7 +868,7 @@ static const struct
 /* manual/search.md */
 static const struct
 {
-    char part0[2245];
+    char part0[2471];
 } text11 =
 {
     "# Search and translate\n"
@@ -876,14 +879,16 @@ static const struct
     "F5, or Alt+S, asks for a pattern and searches forward from the cursor; Alt+F5 searches backward. Shift+F5 searches again, in the\n"
     "direction of the last search. The match is highlighted and the cursor goes to its start.\n"
     "\n"
-    "At the question, Up brings back the earlier patterns; searching and translating share them.\n"
+    "The question shows the last pattern, so Enter alone searches for it again; an emptied question ends the search, as Esc does. Up\n"
+    "brings back the earlier patterns; searching and translating share them.\n"
     "\n"
     "## Translating\n"
     "<!-- keys: F6 M-t M-F6 S-F6 -->\n"
     "\n"
     "F6, or Alt+T, asks for a pattern and a replacement, and then for each match: `Change [Yes|No|Global|One]\?`. Yes changes it and goes\n"
     "on, No goes on without changing it, Global changes this one and all the others without asking, and One changes this one and\n"
-    "stops. Alt+F6 translates backward, and Shift+F6 translates again.\n"
+    "stops. Alt+F6 translates backward, and Shift+F6 translates again. As in searching, an emptied pattern ends the command, but an\n"
+    "empty replacement is an answer: the matches are deleted.\n"
     "\n"
     "In the replacement, `\\0` to `\\9` stand for what the `{ }` groups of the pattern matched: see\n"
     "[Regular expressions](#regular-expressions).\n"
