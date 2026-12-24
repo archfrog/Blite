@@ -237,7 +237,7 @@ for theme in ('brief', 'dark', 'light', 'mono'):
     for colors in ('16', '256'):
         e = Ed(['--theme', theme, '--colors', colors, '--no-restore', 'f.c'], cwd=d, cols=100, rows=30)
         e.send('cpgdn'); e.send(ctrl('g'))
-        name, text = cells_of('command_window')[0], cells_of('command_document(void) ->')[-1]
+        name, text = cells_of('command_window')[0], cells_of('command_document(void) →')[-1]
         print('routine name', theme, colors + ':', name.fg, name.bg, 'bold' if name.bold else '', '| text:', text.fg, text.bg)
         e.close()
 

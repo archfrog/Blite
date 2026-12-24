@@ -354,6 +354,15 @@ static void append(RoutineSignature *self, const RoutineDeclaration *declaration
     }
 }
 
+/* Adds " → " before the type returned: an arrow of Blite's own, not the "->" of C++, Rust or Python (Mikael's choice). */
+static void append_arrow(RoutineSignature *self)
+{
+    runelist_add(&self->text, ' ');
+    runelist_add(&self->text, 0x2192);
+    runelist_add(&self->text, ' ');
+    intlist_add_repeat(&self->colors, 0, 3);
+}
+
 /* Adds ASCII `text`, in the list's own color. */
 static void append_plain(RoutineSignature *self, const char *text)
 {
@@ -469,12 +478,12 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     }
     if (has_result_after)
     {
-        append_plain(self, " -> ");
+        append_arrow(self);
         append(self, declaration, result);
     }
     else if (prefix.word_count > 0)
     {
-        append_plain(self, " -> ");
+        append_arrow(self);
         for (int i = 0; i < prefix.word_count; i++)
         {
             if (i > 0)

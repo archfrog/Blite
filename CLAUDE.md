@@ -271,14 +271,14 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
   taller than its text (at least 3 rows). A new popup must do the same, never take a fixed size.
 - **The routine list** (Ctrl+G; `navigation/routine_signature.h`, `routine_filter.h`): the line number first (a mental map of the
-  file), then the name, a little brighter (`COLOR_ROUTINE_NAME`), the parameters, and ` -> ` with the type returned, `void` too;
-  then the modifiers (`static`, `public`, `async`, ...) in brackets in their order, quieter (`COLOR_TITLE`), with `proto` for a
-  prototype: `editor_free(Editor *self) -> void [static, proto]`; keywords that only say it is a routine (`function`, `def`, `fn`)
-  are left out. In C and C++ also typedefs, and prototypes in module scope (at the start of a line); never an enum's constants;
-  `#define`s and globals wait. A line that can't be split cleanly is shown as it is, never guessed at. Typing filters the list: the
-  names holding the text anywhere, ignoring case (for now), never the parameters; the text is in the bottom of the frame and marked
-  as a search match; a text nothing holds empties the list, and Backspace brings the routines back. All Mikael's choices; BRIEF
-  listed only the names.
+  file), then the name, a little brighter (`COLOR_ROUTINE_NAME`), the parameters, and `→` (not `->`, which is code in C++, Rust and
+  Python) with the type returned, `void` too; then the modifiers (`static`, `public`, `async`, ...) in brackets in their order,
+  quieter (`COLOR_TITLE`), with `proto` for a prototype: `editor_free(Editor *self) → void [static, proto]`; keywords that only say
+  it is a routine (`function`, `def`, `fn`) are left out. In C and C++ also typedefs, and prototypes in module scope (at the start
+  of a line); never an enum's constants; `#define`s and globals wait. A line that can't be split cleanly is shown as it is, never
+  guessed at. Typing filters the list: the names holding the text anywhere, ignoring case (for now), never the parameters; the text
+  is in the bottom of the frame and marked as a search match; a text nothing holds empties the list, and Backspace brings the
+  routines back. All Mikael's choices; BRIEF listed only the names.
 - **The buffer list** (Alt+B): number and name columns as wide as their widest entry (names capped at 40 columns). Deleting a
   buffer that is shown (Alt+D, Del or Minus, also held down) shows the next one in the list; deleting the last one leaves an empty
   buffer. Letters select a buffer by its name, so the commands are on Alt+E, Alt+D and Alt+W, not BRIEF's plain E, D and W.

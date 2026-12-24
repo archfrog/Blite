@@ -24,11 +24,11 @@ typedef struct RoutineDeclaration
     int name_end;
 } RoutineDeclaration;
 
-/* A declaration laid out for the routine list: "name(parameters) -> type". */
+/* A declaration laid out for the routine list: "name(parameters) → type". */
 typedef struct RoutineSignature
 {
     RuneList text;
-    IntList colors;  /* the syntax color of each character of text; 0 for what was added (" -> ") */
+    IntList colors;  /* the syntax color of each character of text; 0 for what was added (" → ") */
     int name_start;  /* where the name is in text */
     int name_length;
     int tags_start;  /* where the brackets with the modifiers start in text ("[static, proto]"); -1 if there are none */
@@ -37,10 +37,10 @@ typedef struct RoutineSignature
 void routine_signature_init(RoutineSignature *self);
 void routine_signature_free(RoutineSignature *self);
 /*
- * Lays out `declaration` with the name first, then the parameters and what follows them (`const`, `throws ...`), then " -> " and
+ * Lays out `declaration` with the name first, then the parameters and what follows them (`const`, `throws ...`), then " → " and
  * the type it returns, from before the name or from behind the parameters' ":" or "->", and last the modifiers (`static`,
  * `public`, `async`, ...) in brackets, in their order, with "proto" for a prototype's ";" (Mikael's choice: the names are found
- * without reading the whole line): "static int helper(int value);" becomes "helper(int value) -> int [static, proto]". Keywords
+ * without reading the whole line): "static int helper(int value);" becomes "helper(int value) → int [static, proto]". Keywords
  * that only say that this is a routine (`function`, `def`, `fn`, ...), attributes and a comment after the parameters are left
  * out. Returns false, and leaves `self` empty, when the declaration can't be split cleanly, so that it is shown as it is: no
  * parameter list after the name (classes, headings), a class or struct being declared, or a macro or a function pointer before

@@ -8,7 +8,7 @@ typedef struct Routine
     int index;               /* the character index of the name in its line */
     char *name;
     /*
-     * The declaration as shown in the list: "name(parameters) -> type" where it can be laid out so (routine_signature.h), else the
+     * The declaration as shown in the list: "name(parameters) → type" where it can be laid out so (routine_signature.h), else the
      * line itself, with its indentation and a "{" at its end removed, and tabs expanded.
      */
     char *declaration;

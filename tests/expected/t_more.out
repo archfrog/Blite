@@ -19,23 +19,23 @@ ruler+block: [('v', '00005f', 'afd7d7')] [(' ', '00005f', 'afd7d7')] [(' ', 'bcb
 exit True
 blite: --ruler must be a column from 1 to 9999, or off
 directives ok
-routines of l.c: ['  1  helper(int value, const char *name) -> int [static]', '  4  command_window(const Editor *editor) -> EditorWindow *', '  7  counter(struct list *items) -> unsigned long long', ' 10  finish(void) -> void [static]', ' 13  BLITE_API int exported(void)', ' 16  static void (*handler(int sig))(int)', ' 19  later(int x) -> std::vector<int>', ' 22  many(int a, …) -> int', ' 26  Stack::size() const -> size_t', ' 29  Stack::Stack(int n) : n_(n)', ' 32  name_of(int x) -> const char *', ' 35  plain(void) -> int', ' 38  other(void) -> int']
-routines of l.cs: [' 1  class C', ' 3  LoadAsync(string path) -> Task<int> [public, static, async]', ' 6  Get<T>(int id) where T : class -> T [public]', ' 9  C(int x) : base(x) [public]']
-routines of l.php: [' 2  class User', ' 3  find($id) -> ?User [public]', ' 5  make() [public, static]']
-routines of l.py: [' 1  first(x)', ' 3  second(a, b) -> int [async]', ' 5  class Foo(Base):']
-routines of l.go: [' 1  Name(x int) -> error', ' 3  func (r *T) Method() (int, error)', ' 5  main()']
+routines of l.c: ['  1  helper(int value, const char *name) → int [static]', '  4  command_window(const Editor *editor) → EditorWindow *', '  7  counter(struct list *items) → unsigned long long', ' 10  finish(void) → void [static]', ' 13  BLITE_API int exported(void)', ' 16  static void (*handler(int sig))(int)', ' 19  later(int x) → std::vector<int>', ' 22  many(int a, …) → int', ' 26  Stack::size() const → size_t', ' 29  Stack::Stack(int n) : n_(n)', ' 32  name_of(int x) → const char *', ' 35  plain(void) → int', ' 38  other(void) → int']
+routines of l.cs: [' 1  class C', ' 3  LoadAsync(string path) → Task<int> [public, static, async]', ' 6  Get<T>(int id) where T : class → T [public]', ' 9  C(int x) : base(x) [public]']
+routines of l.php: [' 2  class User', ' 3  find($id) → ?User [public]', ' 5  make() [public, static]']
+routines of l.py: [' 1  first(x)', ' 3  second(a, b) → int [async]', ' 5  class Foo(Base):']
+routines of l.go: [' 1  Name(x int) → error', ' 3  func (r *T) Method() (int, error)', ' 5  main()']
 routines of l.md: [' 1  # Title', ' 2  ## A heading (with parentheses)']
-routines of l.h: ['  1  typedef struct Editor Editor;', '  2  typedef int (*Handler)(int sig);', '  3  typedef char Name[32];', '  4  typedef struct { int x; } Point;', '  5  typedef enum Answer', ' 10  editor_new(void) -> Editor * [proto]', ' 11  editor_free(Editor *self) -> void [proto]', ' 12  name_of(int x) -> const char * [proto]', ' 13  body(void) -> void', ' 18  class Shape']
+routines of l.h: ['  1  typedef struct Editor Editor;', '  2  typedef int (*Handler)(int sig);', '  3  typedef char Name[32];', '  4  typedef struct { int x; } Point;', '  5  typedef enum Answer', ' 10  editor_new(void) → Editor * [proto]', ' 11  editor_free(Editor *self) → void [proto]', ' 12  name_of(int x) → const char * [proto]', ' 13  body(void) → void', ' 18  class Shape']
 name brighter: True {True}
-typed BaZ: [' 10  foo_bar_baz(void) -> int', ' 13  baz_init(void) -> int'] | ╚═══════════════ BaZ ════════════════╝
+typed BaZ: [' 10  foo_bar_baz(void) → int', ' 13  baz_init(void) → int'] | ╚═══════════════ BaZ ═══════════════╝
   the match is colored as search matches: {('000000', 'ffd700')}
-typed x too: [] | ╚═══════════════ BaZx ═══════════════╝ | same size: True
+typed x too: [] | ╚══════════════ BaZx ═══════════════╝ | same size: True
   Enter with none left: list still open: True
-Backspace: [' 10  foo_bar_baz(void) -> int', ' 13  baz_init(void) -> int'] | ╚═══════════════ BaZ ════════════════╝
+Backspace: [' 10  foo_bar_baz(void) → int', ' 13  baz_init(void) → int'] | ╚═══════════════ BaZ ═══════════════╝
 all back: True | bottom: ╚══
-typed _d: ['  4  command_document(void) -> int']
+typed _d: ['  4  command_document(void) → int']
   Enter goes to line 4
-modifiers: 4  helper(void) -> int [static] | in the line numbers' color: True
+modifiers: 4  helper(void) → int [static] | in the line numbers' color: True
 routine name brief 16: white blue bold | text: white blue
 routine name brief 256: ffffff 0000af bold | text: bcbcbc 0000af
 routine name dark 16: white black bold | text: white black

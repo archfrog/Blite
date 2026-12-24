@@ -60,18 +60,18 @@ cursor is in is selected, and Enter goes to the selected routine. Lines inside b
 passed over, as the syntax coloring sees them.
 
 Each routine is shown by its line number and its name first, a little brighter than the rest, so that the names can be read
-down the list. Then come the parameters, after ` -> ` the type it returns, and last, in brackets and quieter, words such as
+down the list. Then come the parameters, after `→` the type it returns, and last, in brackets and quieter, words such as
 `static`, `public` and `async`, in their order; `proto` there means a prototype. Words that only say that this is a routine
 (`function`, `def`, `fn`) are left out:
 
 | In the file | In the list |
 | :-- | :-- |
-| `static int helper(int value, const char *name)` | `helper(int value, const char *name) -> int [static]` |
-| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) -> EditorWindow *` |
-| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) -> Task<int> [public, static, async]` |
-| `public function find($id): ?User` | `find($id) -> ?User [public]` |
-| `void editor_free(Editor *self);` | `editor_free(Editor *self) -> void [proto]` |
-| `def second(a, b) -> int:` | `second(a, b) -> int` |
+| `static int helper(int value, const char *name)` | `helper(int value, const char *name) → int [static]` |
+| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) → EditorWindow *` |
+| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) → Task<int> [public, static, async]` |
+| `public function find($id): ?User` | `find($id) → ?User [public]` |
+| `void editor_free(Editor *self);` | `editor_free(Editor *self) → void [proto]` |
+| `def second(a, b) -> int:` | `second(a, b) → int` |
 
 In C and C++, prototypes (at the start of a line, outside of bodies) and typedefs are listed too. The constants of an `enum`
 are not, as they are its body.

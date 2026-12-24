@@ -273,8 +273,8 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3998];
-    char part1[1418];
+    char part0[3946];
+    char part1[1475];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -339,19 +339,19 @@ static const struct
     "passed over, as the syntax coloring sees them.\n"
     "\n"
     "Each routine is shown by its line number and its name first, a little brighter than the rest, so that the names can be read\n"
-    "down the list. Then come the parameters, after ` -> ` the type it returns, and last, in brackets and quieter, words such as\n"
+    "down the list. Then come the parameters, after `\342\206\222` the type it returns, and last, in brackets and quieter, words such as\n"
     "`static`, `public` and `async`, in their order; `proto` there means a prototype. Words that only say that this is a routine\n"
     "(`function`, `def`, `fn`) are left out:\n"
     "\n"
     "| In the file | In the list |\n"
     "| :-- | :-- |\n"
-    "| `static int helper(int value, const char *name)` | `helper(int value, const char *name) -> int [static]` |\n"
-    "| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) -> EditorWindow *` |\n"
-    "| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) -> Task<int> [public, static, async]` |\n"
-    "| `public function find($id): \?User` | `find($id) -> \?User [public]` |\n"
-    "| `void editor_free(Editor *self);` | `editor_free(Editor *self) -> void [proto]` |\n"
-    "| `def second(a, b) -> int:` | `second(a, b) -> int` |\n"
-    "\n",
+    "| `static int helper(int value, const char *name)` | `helper(int value, const char *name) \342\206\222 int [static]` |\n"
+    "| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) \342\206\222 EditorWindow *` |\n"
+    "| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) \342\206\222 Task<int> [public, static, async]` |\n"
+    "| `public function find($id): \?User` | `find($id) \342\206\222 \?User [public]` |\n"
+    "| `void editor_free(Editor *self);` | `editor_free(Editor *self) \342\206\222 void [proto]` |\n",
+    "| `def second(a, b) -> int:` | `second(a, b) \342\206\222 int` |\n"
+    "\n"
     "In C and C++, prototypes (at the start of a line, outside of bodies) and typedefs are listed too. The constants of an `enum`\n"
     "are not, as they are its body.\n"
     "\n"

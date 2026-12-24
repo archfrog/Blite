@@ -73,7 +73,7 @@ are the ones to know about:
   alone in other files.
 * In virtual space (past the end of a line, inside a tab, below the end of the file) the cursor keeps its insert or overstrike
   shape and stops blinking, the same on every system; BRIEF used shapes of their own there.
-* The routine list (Ctrl+G) shows each name with its parameters and, after ` -> `, the type it returns, and typing filters it by
+* The routine list (Ctrl+G) shows each name with its parameters and, after `→`, the type it returns, and typing filters it by
   the names; BRIEF listed the names alone.
 * In the buffer list, letters select a buffer by its name, so its commands are on Alt+E, Alt+D and Alt+W instead of E, D and W.
 * Backup files are off by default (`--backups` turns them on), and keep the whole name: `foo.c.bak`, so that `foo.c` and `foo.h`
