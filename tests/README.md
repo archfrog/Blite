@@ -50,7 +50,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_clipboard.py` | The shared clipboard, with stand-ins for wl-copy, wl-paste and xclip; the real one is never touched |
 | `t_complete.py` | Tab at the prompts: completing file names and F10 commands, and the list to choose from |
 | `t_line.py` | The highlight of the current line: where it is drawn, and what is drawn over it |
-| `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same |
+| `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same; Tab and Shift+Tab on a block |
 | `t_reform.py` | F10 `reform`: margins, lists, comments, Markdown, every kind of block, the cursor, undo, random text; F10 `wrap` while typing |
 | `t_sort.py` | F10 `sort`: the buffer and every kind of block, `nocase`, `reverse`, undo, bookmarks |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |

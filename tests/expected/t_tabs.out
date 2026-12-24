@@ -21,3 +21,4 @@ light 16 tab ('brightblack', 'white') text ('black', 'white') trailing ('black',
 mono 256 tab ('default', 'default') text ('default', 'default') trailing ('default', 'green') in comment True
 mono 16 tab ('default', 'default') text ('default', 'default') trailing ('default', 'green') in comment True
 ok visible tabs
+ok indenting a block

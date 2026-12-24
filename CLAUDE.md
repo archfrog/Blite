@@ -183,6 +183,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   and every run of punctuation (`->`, `]++;`) being one stop; Ctrl+Right stays on the last word of the file. It is BRIEF's rule
   for C files (`.c_next_word` in SEARCH.CB), checked against BRIEF 3.1 itself, and agrees with the example in its manual (page
   39). BRIEF used white space alone in other files; Blite has one rule for all files, as Mikael chose.
+- **Tab and Shift+Tab on a marked block** (`blocks_indent_block`) write each line's whole indentation anew, with tabs or (with
+  `--no-use-tabs`) spaces only, so a line never mixes the two, and they also move lines without indentation; empty lines stay
+  empty. BRIEF added a tab after the indentation there and moved only indented lines (HELP.TXT, `slide_in`). Mikael chose Blite's
+  way: "Blite does it better than BRIEF and BRIEF should never be the limit." Tested in `t_tabs`; the manual says so.
 - **Visible tabs** (`--show-tabs`, `show_tabs`, F10 `show_tabs`): `→` and then `·` up to the tab stop, in the theme's `COLOR_TAB`.
   Off by default. Spaces are never shown, so a dot always means a tab.
 - **The current line's highlight** (`--highlight-line`, `highlight_line`, F10 `highlight_line`): on by default,

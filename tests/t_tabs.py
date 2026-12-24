@@ -40,3 +40,15 @@ for theme in 'brief', 'dark', 'light', 'mono':
 # The ruler keeps the arrow or the dot.
 start('a.c', None, '--show-tabs', '--ruler', '2', '--colors', '256'); assert e.line(1).startswith('→·······') and color(1)[1] != color(2)[1] and color(1)[0] == color(2)[0]; e.close()
 print('ok visible tabs')
+# Tab and Shift+Tab on a marked block rewrite each line's whole indentation in the style use_tabs asks for, never a mixture of tabs
+# and spaces, and also shift lines without indentation (both unlike BRIEF, on purpose). Empty lines stay empty.
+block = '    a\n\tb\n \t c\n\nd\n'                       # spaces, a tab, both, an empty line, no indentation (tab width 4)
+def shifted(key, *args):
+    start('i.txt', block, '--tab-width', '4', *args); e.send(alt('l'), 'down', 'down', 'down', 'down', key, alt('l'), alt('w'))
+    e.wait_status('Write successful.'); e.close(); return open(d+'/i.txt', newline='').read()
+for key, use_tabs, expected in [('tab', '--use-tabs', '\t\ta\n\t\tb\n\t\tc\n\n\td\n'),
+                                ('tab', '--no-use-tabs', '        a\n        b\n        c\n\n    d\n'),
+                                ('stab', '--use-tabs', 'a\nb\n\tc\n\nd\n'),
+                                ('stab', '--no-use-tabs', 'a\nb\n    c\n\nd\n')]:
+    result = shifted(key, use_tabs); assert result == expected, (key, use_tabs, result)
+print('ok indenting a block')

@@ -32,7 +32,7 @@ static const struct
 /* manual/blocks.md */
 static const struct
 {
-    char part0[2872];
+    char part0[3222];
 } text1 =
 {
     "# Blocks and the scrap\n"
@@ -82,7 +82,10 @@ static const struct
     "## Indenting and columns\n"
     "\n"
     "With a marked block, Tab indents its lines by one tab stop and Shift+Tab outdents them, as long as auto-indent is on (it is by\n"
-    "default; F10 `autoindent`). In a column block, Space moves the block's text one column to the right, on all its lines.\n"
+    "default; F10 `autoindent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that\n"
+    "no line ends up with a mixture of the two; lines without indentation move too, and empty lines stay empty. Blite differs from\n"
+    "BRIEF here on purpose: BRIEF added a tab after whatever indentation a line had, and moved only lines that were indented. In a\n"
+    "column block, Space moves the block's text one column to the right, on all its lines.\n"
     "\n"
     "Del deletes the block, and Alt+W writes it to a file (not a column block). F10 `toupper`, `tolower` and `sort` work on the marked\n"
     "lines: see [Case and sorting](editing.md#case-and-sorting).\n"
