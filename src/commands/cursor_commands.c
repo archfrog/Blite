@@ -1,6 +1,6 @@
 #include "cursor_commands.h"
 
-#include <errno.h>
+#include <limits.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -325,16 +325,33 @@ void cursor_go_to_line_number(Editor *editor, const char *text)
     {
         return; /* An empty answer ends the command, as Esc does. */
     }
-    char *number_end;
-    errno = 0;
-    long number = strtol(digits, &number_end, 10);
-    bool is_too_large = errno == ERANGE && number > 0;
+    /*
+     * Read here rather than with strtol, whose report of a number too large for a long differs between C libraries (musl, in
+     * the static builds, differs from glibc): a number of any length is either a line or past the end.
+     */
+    const char *first_digit = *digits == '+' ? digits + 1 : digits;
+    const char *number_end = first_digit;
+    long number = 0;
+    bool is_too_large = false;
+    while (*number_end >= '0' && *number_end <= '9')
+    {
+        int digit = *number_end - '0';
+        if (is_too_large || number > (LONG_MAX - digit) / 10)
+        {
+            is_too_large = true;
+        }
+        else
+        {
+            number = number * 10 + digit;
+        }
+        number_end++;
+    }
     const char *end = number_end;
     while (*end == ' ' || *end == '\t')
     {
         end++;
     }
-    if (number_end == digits || *end != '\0' || number < 1)
+    if (number_end == first_digit || *end != '\0' || (!is_too_large && number < 1))
     {
         status_bar_show_error(&editor->status, "Invalid number specified.");
         return;
