@@ -16,9 +16,9 @@ End             5:1  modified False
 Ctrl+Left       2:1  modified False
 Backspace on the first line below: 2:4 modified False
 Backspace further down: 4:1 modified False
-PgDn 9:1 ''
-PgDn 9:1 ''
-PgDn 9:1 ''
+PgDn 9:1 'two'
+PgDn 9:1 'two'
+PgDn 9:1 'two'
 Ctrl+PgDn 2:4
 PgUp 1:4 'one'
 lines pasted: 5:1
@@ -35,3 +35,8 @@ strip on save: b'one\n' 3:1
 Alt+G far below the end: 2:1
 ok below end
 ok blocks below the end
+Down 40: ('two', '11:1')
+PgDn x4 in 30 lines: ('L30', '39:1')
+after splitting: 11:1 rows with the last line: [1, 13]
+Down 40 in the lower window: 11:1
+ok the limit below the end

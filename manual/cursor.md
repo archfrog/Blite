@@ -8,7 +8,9 @@ line and into the space a tab takes. This is BRIEF's *virtual space*: nothing ch
 filled with tabs and spaces (spaces only with `--no-use-tabs`). In virtual space the cursor stops blinking.
 
 Down goes on below the end of the file. The lines there are empty until you type, press Tab or paste there; then the lines up to
-the cursor are added too.
+the cursor are added too. The cursor goes at most a window's height less one below the last line, and the window never scrolls
+further than to have the last line on its top row, so the file's end is always in sight. (BRIEF used the screen's height in
+every window, and let PgDn scroll the file out of sight.)
 
 | Key | Once | Twice | Three times |
 | :-- | :-- | :-- | :-- |
@@ -20,7 +22,7 @@ the cursor are added too.
 
 | Key | Moves to |
 | :-- | :-- |
-| PgUp, PgDn | The page above or below; PgDn goes on a page below the end of the file |
+| PgUp, PgDn | The page above or below; PgDn goes on below the end of the file, keeping its last line in the window |
 | Ctrl+PgUp, Ctrl+PgDn | The start or the end of the buffer |
 
 ## The window

@@ -25,8 +25,7 @@ void editor_renderer_free(EditorRenderer *self)
 int editor_renderer_text_rows(const EditorRenderer *self, const EditorWindow *window)
 {
     (void)self;
-    int rows = window->height - EDITOR_WINDOW_TITLE_ROWS;
-    return rows < 1 ? 1 : rows;
+    return editor_window_text_rows(window);
 }
 
 void editor_renderer_render(EditorRenderer *self)

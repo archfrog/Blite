@@ -198,14 +198,9 @@ void cursor_page_down(void *context)
     Editor *editor = editor_of(context);
     EditorWindow *window = command_window(editor);
     int rows = command_text_rows(editor);
-    /* As in BRIEF, a page below the end of the document too, but no further once the window shows none of the text. */
-    if (window->top_line >= document_line_count(window->document))
-    {
-        return;
-    }
-    int last = editor_window_last_cursor_line(window);
-    window->top_line = minimum(window->top_line + rows, last);
-    window->cursor_line = minimum(window->cursor_line + rows, last);
+    /* As in BRIEF, the cursor goes on below the end of the document, but the window only until the last line is on its top row. */
+    window->top_line = minimum(window->top_line + rows, document_line_count(window->document) - 1);
+    window->cursor_line = minimum(window->cursor_line + rows, editor_window_last_cursor_line(window));
 }
 
 void cursor_page_up(void *context)

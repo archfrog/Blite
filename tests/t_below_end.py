@@ -40,7 +40,7 @@ start(); down(2); e.send('bksp'); print('Backspace on the first line below:', pl
 down(3); e.send('home', 'bksp'); print('Backspace further down:', place(), 'modified', modified()); assert not modified()
 e.close()
 
-# PgDn goes a page below the end once, and no further; Ctrl+PgDn goes to the real end.
+# PgDn goes below the end, but the last line stays on the window's top row (unlike BRIEF); Ctrl+PgDn goes to the real end.
 start(rows=10)
 for i in range(3):
     e.send('pgdn'); print('PgDn', place(), repr(e.line(1)))
@@ -78,7 +78,7 @@ print('other window after Alt+D in the first one:', place()); e.type('z'); print
 # Saving with strip_empty_lines removes the empty lines, and the cursor stays where it was, now below the end.
 start(b'one\n\n\n', args=['--strip-empty-lines']); e.send('cpgdn'); print('strip on save:', save(), place()); e.close()
 
-# The cursor can't go further below the end than the limit (EDITOR_WINDOW_LINES_BELOW_END), so line numbers can't overflow.
+# Alt+G to a line far below the end goes to the last line.
 start(); e.send(alt('g')); e.type('5000000'); e.send('enter'); print('Alt+G far below the end:', place()); e.close()
 print('ok below end')
 
@@ -109,3 +109,21 @@ assert 'Pattern not found in the block.' in e.status(), e.status()
 e.send('f6'); e.type('one'); e.send('enter'); e.type('x'); e.send('enter'); e.wait_status('Pattern not found in the block.')
 assert not modified(), e.text(); e.close()
 print('ok blocks below the end')
+
+# The cursor goes at most the window's height less one below the last line, so that the last line can still be on the window's top
+# row (BRIEF stopped there too, but used the screen's height in every window); nothing scrolls the last line out of the window.
+def top_and_place(): return e.line(1), place()
+start(rows=12); down(40); print('Down 40:', top_and_place()); assert top_and_place() == ('two', '11:1'), top_and_place()
+e.send('up'); assert top_and_place() == ('two', '10:1'), top_and_place()
+e.send('pgdn', 'pgdn'); assert top_and_place() == ('two', '11:1'), top_and_place(); e.close()
+start(b''.join(b'L%d\n' % i for i in range(1, 31)), rows=12); e.send('pgdn', 'pgdn', 'pgdn', 'pgdn')
+print('PgDn x4 in 30 lines:', top_and_place())
+assert top_and_place() == ('L30', '39:1'), top_and_place()
+e.send(ctrl('e'), ctrl('e')); assert e.line(1) == 'L30', e.text(); e.close()                  # Ctrl+E scrolls no further
+# Each window has its own limit; one that gets smaller brings its cursor back to it, with the last line still in it.
+start(rows=24); down(40); assert top_and_place() == ('two', '23:1'), top_and_place()
+e.send('f3', 'down'); rows = [i for i, l in enumerate(e.screen.display) if l.startswith('two')]
+print('after splitting:', place(), 'rows with the last line:', rows)
+assert len(rows) == 2 and int(place().split(':')[0]) < 23, e.text()
+e.send('f1', 'down'); down(40); print('Down 40 in the lower window:', place()); e.close()
+print('ok the limit below the end')

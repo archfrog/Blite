@@ -62,9 +62,15 @@ bool editor_window_cursor_in_virtual_space(const EditorWindow *self)
     return location.offset > 0 && line->data[location.index] == '\t'; /* In a wide character's second cell it is not. */
 }
 
+int editor_window_text_rows(const EditorWindow *self)
+{
+    int rows = self->height - EDITOR_WINDOW_TITLE_ROWS;
+    return rows < 1 ? 1 : rows;
+}
+
 int editor_window_last_cursor_line(const EditorWindow *self)
 {
-    return document_line_count(self->document) - 1 + EDITOR_WINDOW_LINES_BELOW_END;
+    return document_line_count(self->document) - 1 + editor_window_text_rows(self) - 1;
 }
 
 bool editor_window_contains(const EditorWindow *self, int x, int y)
@@ -111,6 +117,7 @@ void editor_window_clamp_to_document(EditorWindow *self)
 
 void editor_window_scroll_to_cursor(EditorWindow *self, int text_rows)
 {
+    editor_window_clamp_to_document(self);
     if (self->cursor_line < self->top_line)
     {
         if (self->top_line - self->cursor_line > text_rows)
@@ -132,6 +139,11 @@ void editor_window_scroll_to_cursor(EditorWindow *self, int text_rows)
         {
             self->top_line = self->cursor_line - text_rows + 1;
         }
+    }
+    int last_line = document_line_count(self->document) - 1;
+    if (self->top_line > last_line)
+    {
+        self->top_line = last_line; /* The last line stays in the window; the cursor is at most text_rows - 1 below it. */
     }
     if (self->top_line < 0)
     {

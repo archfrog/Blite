@@ -268,7 +268,7 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3245];
+    char part0[3558];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -281,7 +281,9 @@ static const struct
     "filled with tabs and spaces (spaces only with `--no-use-tabs`). In virtual space the cursor stops blinking.\n"
     "\n"
     "Down goes on below the end of the file. The lines there are empty until you type, press Tab or paste there; then the lines up to\n"
-    "the cursor are added too.\n"
+    "the cursor are added too. The cursor goes at most a window's height less one below the last line, and the window never scrolls\n"
+    "further than to have the last line on its top row, so the file's end is always in sight. (BRIEF used the screen's height in\n"
+    "every window, and let PgDn scroll the file out of sight.)\n"
     "\n"
     "| Key | Once | Twice | Three times |\n"
     "| :-- | :-- | :-- | :-- |\n"
@@ -293,7 +295,7 @@ static const struct
     "\n"
     "| Key | Moves to |\n"
     "| :-- | :-- |\n"
-    "| PgUp, PgDn | The page above or below; PgDn goes on a page below the end of the file |\n"
+    "| PgUp, PgDn | The page above or below; PgDn goes on below the end of the file, keeping its last line in the window |\n"
     "| Ctrl+PgUp, Ctrl+PgDn | The start or the end of the buffer |\n"
     "\n"
     "## The window\n"

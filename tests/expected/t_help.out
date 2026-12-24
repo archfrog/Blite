@@ -25,7 +25,7 @@
     status: ↑↓ choose   Enter show   Esc back to the help menu
 1 Esc in a page menu: 'Help Menu'
 1 Esc in the help menu: None 'int main(void)'
-2 first section: 'Characters and lines' 15 lines
+2 first section: 'Characters and lines' 19 lines
     The arrows move the cursor one character or one line. Up and Down keep
     the column, and the cursor moves freely past the end of a line and into
     the space a tab takes. This is BRIEF's virtual space: nothing changes
@@ -34,7 +34,11 @@
     blinking.
     Down goes on below the end of the file. The lines there are empty until
     you type, press Tab or paste there; then the lines up to the cursor are
-    added too.
+    added too. The cursor goes at most a window's height less one below the
+    last line, and the window never scrolls further than to have the last
+    line on its top row, so the file's end is always in sight. (BRIEF used
+    the screen's height in every window, and let PgDn scroll the file out of
+    sight.)
     Key   Once               Twice              Three times
     ─────────────────────────────────────────────────────────────
     Home  Start of the line  Top of the window  Top of the buffer
