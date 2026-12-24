@@ -180,7 +180,8 @@ layouts = {
            'unsigned long long counter(struct list *items)\n{\n}\nstatic void finish(void)\n{\n}\n'
            'BLITE_API int exported(void)\n{\n}\n'
            'static void (*handler(int sig))(int)\n{\n}\nauto later(int x) -> std::vector<int>\n{\n}\n'
-           'int many(int a,\n         int b)\n{\n}\nsize_t Stack::size() const\n{\n}\nStack::Stack(int n) : n_(n)\n{\n}\n',
+           'int many(int a,\n         int b)\n{\n}\nsize_t Stack::size() const\n{\n}\nStack::Stack(int n) : n_(n)\n{\n}\n'
+           'const char *name_of(int x)\n{\n}\nint plain(void) /* a comment */\n{\n}\nint other(void) // a comment\n{\n}\n',
     'l.cs': 'class C\n{\n    public static async Task<int> LoadAsync(string path)\n    {\n    }\n'
             '    public T Get<T>(int id) where T : class\n    {\n    }\n    public C(int x) : base(x)\n    {\n    }\n}\n',
     'l.php': '<?php\nclass User {\n    public function find($id): ?User {\n    }\n    public static function make() {\n    }\n}\n',

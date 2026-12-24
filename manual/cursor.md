@@ -72,7 +72,7 @@ down the list. Then come the parameters, and after ` -> ` the type it returns; w
 | `def second(a, b) -> int:` | `second(a, b) -> int` |
 
 Parameters that go on in the next line end in `…)`. A line that can't be split so is shown as it is: classes, headings, a macro
-before the name (`BLITE_API int f(void)`), a function pointer, a method in Go, a comment after the parameters.
+before the name (`BLITE_API int f(void)`), a function pointer, a method in Go. A comment after the parameters is left out.
 
 Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`
 among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a

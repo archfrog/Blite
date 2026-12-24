@@ -4,7 +4,7 @@
 /* src/highlighting/builtin_syntaxes.nanorc */
 static const struct
 {
-    char part0[3885];
+    char part0[3879];
     char part1[3976];
     char part2[3937];
     char part3[3900];
@@ -35,7 +35,7 @@ static const struct
     "syntax c \"\\.([ch](pp|xx)\?|C|cc|c\\+\\+|cu|H|hh|ii\?|ino|inl|tcc)$\"\n"
     "header \"-\\*-[[:blank:]]*([Mm]ode:[[:blank:]]*)\?[Cc](\\+\\+)\?[[:blank:]]*(;.*)\?-\\*-\"\n"
     "routine \"^[[:blank:]]*(\?:typedef[[:blank:]]+)\?(\?:class|struct|union|enum|namespace)[[:blank:]]+(\?P<name>[[:word:]]+)[[:blank:]]*(\?:[:{].*)\?$\"\n"
-    "routine \"^[[:blank:]]*(\?!(\?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|do|sizeof|typeof|nameof|var|let|const|static_assert|co_return|co_await)\\b)(\?:[[:word:]$.:<>,*&\?~]+(\?:\\[\\])\?[[:blank:]]+)+[*&]*(\?!(\?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|defined)\\b)(\?P<name>(\?:[[:word:]]+::)*~\?[[:word:]$]+)[[:blank:]]*(\?:<[^>()]*>)\?[[:blank:]]*\\((\?!.*;[[:blank:]]*$)\"\n"
+    "routine \"^[[:blank:]]*(\?!(\?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|do|sizeof|typeof|nameof|var|let|static_assert|co_return|co_await)\\b)(\?:[[:word:]$.:<>,*&\?~]+(\?:\\[\\])\?[[:blank:]]+)+[*&]*(\?!(\?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|defined)\\b)(\?P<name>(\?:[[:word:]]+::)*~\?[[:word:]$]+)[[:blank:]]*(\?:<[^>()]*>)\?[[:blank:]]*\\((\?!.*;[[:blank:]]*$)\"\n"
     "routine \"^(\?P<name>[[:word:]]+::~\?[[:word:]]+)[[:blank:]]*\\((\?!.*;[[:blank:]]*$)\"\n"
     "color brightgreen \"\\<(auto|bool|char|const|double|enum|extern|float|inline|int|long|register|restrict|short|signed|static|struct|typedef|union|unsigned|void|volatile|wchar_t|char8_t|char16_t|char32_t)\\>\"\n"
     "color brightgreen \"\\<([[:lower:]][[:lower:][:digit:]_]*_t|size_t|ssize_t|ptrdiff_t|FILE)\\>\"\n",

@@ -273,7 +273,7 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3976];
+    char part0[3988];
     char part1[1007];
 } text4 =
 {
@@ -351,7 +351,7 @@ static const struct
     "| `def second(a, b) -> int:` | `second(a, b) -> int` |\n"
     "\n"
     "Parameters that go on in the next line end in `\342\200\246)`. A line that can't be split so is shown as it is: classes, headings, a macro\n"
-    "before the name (`BLITE_API int f(void)`), a function pointer, a method in Go, a comment after the parameters.\n"
+    "before the name (`BLITE_API int f(void)`), a function pointer, a method in Go. A comment after the parameters is left out.\n"
     "\n",
     "Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`\n"
     "among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a\n"

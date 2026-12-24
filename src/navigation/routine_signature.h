@@ -41,7 +41,7 @@ void routine_signature_free(RoutineSignature *self);
  * `function`, ...) and attributes are left out (Mikael's choice: the names are found without reading the whole line):
  * "static int helper(int value)" becomes "helper(int value) -> int". Returns false, and leaves `self` empty, when the
  * declaration can't be split cleanly, so that it is shown as it is: no parameter list after the name (classes, headings), a
- * class or struct being declared, a macro or a function pointer before the name, or a comment after the parameters.
+ * class or struct being declared, or a macro or a function pointer before the name. A comment after the parameters is left out.
  */
 bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration *declaration, RoutineSignatureStyle style);
 

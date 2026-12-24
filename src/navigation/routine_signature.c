@@ -123,8 +123,8 @@ static bool range_starts_with(const RoutineDeclaration *declaration, TextRange r
     return true;
 }
 
-/* True if a comment starts in the range: what follows it can't be told from the declaration. */
-static bool range_has_comment(const RoutineDeclaration *declaration, TextRange range)
+/* Where a comment starts in the range ("//", a block comment, "#"), or the range's end: it isn't part of the declaration. */
+static int comment_start(const RoutineDeclaration *declaration, TextRange range)
 {
     for (int i = range.start; i < range.end; i++)
     {
@@ -132,10 +132,10 @@ static bool range_has_comment(const RoutineDeclaration *declaration, TextRange r
         rune next = i + 1 < range.end ? declaration->text[i + 1] : 0;
         if (character == '#' || (character == '/' && (next == '/' || next == '*')))
         {
-            return true;
+            return i;
         }
     }
-    return false;
+    return range.end;
 }
 
 /* Where a body on the same line starts after the parameters ("{ return 1; }", "=> x * 2"), or the range's end. */
@@ -391,10 +391,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
         return false;
     }
     TextRange after = trimmed(declaration, end_of_parameters, declaration->length);
-    if (range_has_comment(declaration, after))
-    {
-        return false;
-    }
+    after = trimmed(declaration, after.start, comment_start(declaration, after));
     after = trimmed(declaration, after.start, body_start(declaration, after));
     /* What follows the parameters: a type behind ":" or "->", and anything else, which stays after the parameters. */
     TextRange result = { 0, 0 };
