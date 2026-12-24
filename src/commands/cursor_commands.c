@@ -1,6 +1,8 @@
 #include "cursor_commands.h"
 
+#include <errno.h>
 #include <stdbool.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -305,20 +307,52 @@ void cursor_go_to_line(void *context)
     {
         return;
     }
-    char *end;
-    long number = strtol(answer, &end, 10);
+    cursor_go_to_line_number(editor, answer);
+    free(answer);
+}
+
+/* The longest number that a message repeats in full. */
+#define GO_TO_LINE_SHOWN_DIGITS 20
+
+void cursor_go_to_line_number(Editor *editor, const char *text)
+{
+    const char *digits = text;
+    while (*digits == ' ' || *digits == '\t')
+    {
+        digits++;
+    }
+    if (*digits == '\0')
+    {
+        return; /* An empty answer ends the command, as Esc does. */
+    }
+    char *number_end;
+    errno = 0;
+    long number = strtol(digits, &number_end, 10);
+    bool is_too_large = errno == ERANGE && number > 0;
+    const char *end = number_end;
     while (*end == ' ' || *end == '\t')
     {
         end++;
     }
-    bool valid = end != answer && *end == '\0' && number >= 1;
-    free(answer);
-    if (!valid)
+    if (number_end == digits || *end != '\0' || number < 1)
     {
+        status_bar_show_error(&editor->status, "Invalid number specified.");
         return;
     }
     EditorWindow *window = command_window(editor);
-    window->cursor_line = clamp((int)number - 1, 0, document_line_count(window->document) - 1);
+    int line_count = document_line_count(window->document);
+    if (!is_too_large && number <= line_count)
+    {
+        window->cursor_line = (int)number - 1;
+        return;
+    }
+    window->cursor_line = line_count - 1;
+    int length = (int)(number_end - digits);
+    char message[128];
+    snprintf(message, sizeof(message), "Line %.*s%s is past the end: moved to the last line, %d.",
+             length < GO_TO_LINE_SHOWN_DIGITS ? length : GO_TO_LINE_SHOWN_DIGITS, digits,
+             length > GO_TO_LINE_SHOWN_DIGITS ? "..." : "", line_count);
+    status_bar_show(&editor->status, message);
 }
 
 /* Moves to the bracket that bracket_matcher finds forward or backward, or says that there is none. */

@@ -52,7 +52,8 @@ passed over.
 ## Go to a line or a routine
 <!-- keys: M-g C-g -->
 
-Alt+G asks for a line number and goes there.
+Alt+G asks for a line number and goes there. A number past the end of the file goes to the last line, and the status line
+says so; an empty answer does nothing, as Esc.
 
 Ctrl+G lists the routines of the buffer: functions, methods, classes, headings in Markdown, targets in Makefiles. The one the
 cursor is in is selected. Enter goes to the selected routine, and typing a letter selects the next one whose name starts with it.

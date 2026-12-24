@@ -22,7 +22,7 @@ A command that takes `on` or `off`, such as `show_tabs`, toggles the setting wit
 | `del FILE` | Delete a file |
 | `edit_file FILE` | Open a file, as Alt+E |
 | `exit` | Leave Blite, as Alt+X |
-| `goto_line N` | Go to a line, as Alt+G |
+| `goto_line N` | Go to a line, as Alt+G; without N it asks for the number |
 | `highlight_line [on\|off]` | Highlight the line with the cursor |
 | `line_ending [lf\|crlf\|cr]` | Show or change the line endings |
 | `read_only [on\|off]` | Protect the buffer against changes |

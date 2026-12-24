@@ -78,8 +78,17 @@ print('other window after Alt+D in the first one:', place()); e.type('z'); print
 # Saving with strip_empty_lines removes the empty lines, and the cursor stays where it was, now below the end.
 start(b'one\n\n\n', args=['--strip-empty-lines']); e.send('cpgdn'); print('strip on save:', save(), place()); e.close()
 
-# Alt+G to a line far below the end goes to the last line.
-start(); e.send(alt('g')); e.type('5000000'); e.send('enter'); print('Alt+G far below the end:', place()); e.close()
+# Alt+G and F10 goto_line to a line past the end go to the last line and say so; what isn't a line number moves nothing and says
+# so, as in BRIEF (BRIEF itself went below the end, to its limit there, without a word).
+def go(keys, answer):
+    e.send('cpgup', *keys); e.type(answer); e.send('enter'); message = e.status().split('   ')[0].strip()
+    e.send('end'); return place(), message                                     # End shows the fields again, on the same line
+start(b''.join(b'L%d\n' % i for i in range(1, 201)))
+answers = ['2000', ' 200 ', '201', '5', '99999999999', '9' * 30, '0', '-3', 'abc', '12x', '  ', '']
+for keys, answer in [([alt('g')], answer) for answer in answers] + [(['f10'], 'goto_line ' + n) for n in ('2000', '7', 'x')]:
+    print('go to %r:' % answer, *go(keys, answer))
+e.send('cpgup', 'f10'); e.type('goto_line'); e.send('enter'); print('goto_line alone asks:', e.status().strip()[:12])
+e.type('9'); e.send('enter'); print('then:', place()); e.close()
 print('ok below end')
 
 # A line or column block that goes on below the end, as in BRIEF 3.1 (tried in it): its lines below the end are copied, cut and

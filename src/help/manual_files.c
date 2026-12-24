@@ -201,7 +201,7 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3426];
+    char part0[3460];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -228,7 +228,7 @@ static const struct
     "| `del FILE` | Delete a file |\n"
     "| `edit_file FILE` | Open a file, as Alt+E |\n"
     "| `exit` | Leave Blite, as Alt+X |\n"
-    "| `goto_line N` | Go to a line, as Alt+G |\n"
+    "| `goto_line N` | Go to a line, as Alt+G; without N it asks for the number |\n"
     "| `highlight_line [on\\|off]` | Highlight the line with the cursor |\n"
     "| `line_ending [lf\\|crlf\\|cr]` | Show or change the line endings |\n"
     "| `read_only [on\\|off]` | Protect the buffer against changes |\n"
@@ -268,7 +268,7 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3558];
+    char part0[3682];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -325,7 +325,8 @@ static const struct
     "## Go to a line or a routine\n"
     "<!-- keys: M-g C-g -->\n"
     "\n"
-    "Alt+G asks for a line number and goes there.\n"
+    "Alt+G asks for a line number and goes there. A number past the end of the file goes to the last line, and the status line\n"
+    "says so; an empty answer does nothing, as Esc.\n"
     "\n"
     "Ctrl+G lists the routines of the buffer: functions, methods, classes, headings in Markdown, targets in Makefiles. The one the\n"
     "cursor is in is selected. Enter goes to the selected routine, and typing a letter selects the next one whose name starts with it.\n"

@@ -12,6 +12,7 @@
 #include "characters/character_class.h"
 #include "command_group.h"
 #include "core/file_names.h"
+#include "cursor_commands.h"
 #include "dialogs/file_name_completer.h"
 #include "file_commands.h"
 #include "file_reloader.h"
@@ -574,11 +575,12 @@ static void set_auto_indent(Editor *editor, const char *argument)
 
 static void go_to_line(Editor *editor, const char *argument)
 {
-    int number;
-    if (parse_int(argument, &number))
+    if (argument[0] == '\0')
     {
-        command_window(editor)->cursor_line = clamp(number, 1, document_line_count(command_document(editor))) - 1;
+        cursor_go_to_line(editor->cursor); /* asks for the number, as Alt+G */
+        return;
     }
+    cursor_go_to_line_number(editor, argument);
 }
 
 static void edit_file(Editor *editor, const char *argument)

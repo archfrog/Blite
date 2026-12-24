@@ -43,6 +43,13 @@ void cursor_previous_word(void *context);
 void cursor_next_bracket(void *context);
 /* Alt+Left: as cursor_next_bracket, backward to the opening bracket. */
 void cursor_previous_bracket(void *context);
+/* Alt+G: asks for a line number and goes there (cursor_go_to_line_number). */
 void cursor_go_to_line(void *context);
+/*
+ * Goes to the line numbered `text` (from 1; blanks around the number are allowed). A line past the end of the document goes to the
+ * last line, and says so; anything that isn't a line number says "Invalid number specified.", as in BRIEF, and moves nothing. An
+ * empty (or blank) `text` does nothing, as Esc at the prompt.
+ */
+void cursor_go_to_line_number(Editor *editor, const char *text);
 
 #endif
