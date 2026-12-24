@@ -63,6 +63,11 @@ CI does it:
     ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan make test
     ls /tmp/asan.*       # nothing = no reports
 
+Also run them with the static musl build that the releases use (`make linux-x64`, zig): C libraries differ in edge cases
+(`strtol`'s overflow did once), and CI tests a release build only on ARM64, so a difference shows up there first:
+
+    make linux-x64 && tests/run_suites.sh $PWD/dist/blite-linux-x64
+
 `compile_flags.txt` gives clangd (the editor plugin) the Makefile's `CFLAGS`; keep the two in step.
 
 **Gotcha:** `make CFLAGS=...` on the command line replaces the Makefile's `CFLAGS += -std=c99 -Isrc ...` entirely and the build
