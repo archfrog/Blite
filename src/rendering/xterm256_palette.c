@@ -59,9 +59,7 @@ static int nearest_level(int value)
     for (int i = 1; i < 6; i++)
     {
         if (abs(value - cube_levels[i]) < abs(value - cube_levels[best]))
-        {
             best = i;
-        }
     }
     return best;
 }

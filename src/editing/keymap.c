@@ -23,9 +23,7 @@ Keymap *keymap_new(void)
 void keymap_free(Keymap *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     strmap_free(self->bindings);
     ptrlist_clear_with(&self->commands, free);
     ptrlist_free(&self->commands);

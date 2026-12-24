@@ -62,9 +62,7 @@ HelpViewer *help_viewer_new(Editor *editor)
 void help_viewer_free(HelpViewer *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     help_layout_free(&self->layout);
     free(self->message);
     free(self);
@@ -106,16 +104,12 @@ static void fit_height(HelpFrame *frame, int line_count, int screen_h)
 static void lay_out(HelpViewer *self, int width)
 {
     if (self->layout_width == width)
-    {
         return;
-    }
     const MarkdownPage *page = manual_page(self->manual, self->here.topic.page);
     help_layout_build(&self->layout, page, self->here.topic.first, self->here.topic.end, width, true);
     self->layout_width = width;
     if (self->here.link >= self->layout.link_count)
-    {
         self->here.link = -1;
-    }
 }
 
 static unsigned char attribute_of(TextStyle style)
@@ -138,22 +132,16 @@ static void draw_line(HelpViewer *self, Screen *screen, const HelpFrame *frame, 
 {
     int index = self->here.top + row;
     if (index >= self->layout.line_count)
-    {
         return;
-    }
     const HelpLine *line = &self->layout.lines[index];
     unsigned char *colors = mem_alloc((size_t)(line->text.length > 0 ? line->text.length : 1));
     for (int i = 0; i < line->text.length; i++)
-    {
         colors[i] = attribute_of((TextStyle)line->styles.data[i]);
-    }
     for (int p = 0; p < self->layout.piece_count; p++)
     {
         const HelpLinkPiece *piece = &self->layout.pieces[p];
         if (piece->line == index && piece->link == self->here.link)
-        {
             memset(colors + piece->start, COLOR_POPUP_SELECTION, (size_t)piece->length);
-        }
     }
     char *text = utf8_from_code_points(line->text.data, line->text.length);
     screen_colored_text(screen, frame->x + 2, frame->y + 1 + row, text, colors, line->text.length, COLOR_POPUP,
@@ -170,9 +158,7 @@ static void draw_keys(HelpViewer *self, Screen *screen, const HelpFrame *frame)
 {
     char *keys = manual_topic_keys(self->manual, self->here.topic);
     if (keys == NULL)
-    {
         return;
-    }
     int room = frame->width - 8; /* the corners, a space on each side, and the scroll arrow with its spaces */
     if (room < 1)
     {
@@ -206,24 +192,18 @@ static void draw(HelpViewer *self, const HelpFrame *frame)
     popup_list_draw_frame(screen, frame->x, frame->y, frame->width, frame->height, title, COLOR_POPUP, COLOR_POPUP);
     free(title);
     for (int row = 0; row < frame->rows; row++)
-    {
         draw_line(self, screen, frame, row);
-    }
     draw_keys(self, screen, frame);
     if (self->here.top > 0)
-    {
         screen_set(screen, frame->x + frame->width - 3, frame->y, 0x25B2, COLOR_POPUP); /* ▲ */
-    }
     if (self->here.top + frame->rows < self->layout.line_count)
-    {
         screen_set(screen, frame->x + frame->width - 3, frame->y + frame->height - 1, 0x25BC, COLOR_POPUP); /* ▼ */
-    }
     int screen_w = screen_width(screen);
     int screen_h = screen_height(screen);
     const char *status = self->message != NULL
-                             ? self->message
-                             : "\xE2\x86\x91\xE2\x86\x93 scroll  Tab link  Enter follow  Bksp back  Keypad \xE2\x88\x92 menu  "
-                               "Esc close";
+                         ? self->message
+                         : "\xE2\x86\x91\xE2\x86\x93 scroll  Tab link  Enter follow  Bksp back  Keypad \xE2\x88\x92 menu  "
+                         "Esc close";
     screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
     screen_text(screen, 1, screen_h - 1, status, COLOR_STATUS, screen_w - 2);
     screen_set_cursor_visible(screen, 0);
@@ -234,17 +214,11 @@ static void scroll_to_link(HelpViewer *self, int rows)
 {
     const HelpLinkPiece *piece = help_layout_first_piece(&self->layout, self->here.link);
     if (piece == NULL)
-    {
         return;
-    }
     if (piece->line < self->here.top)
-    {
         self->here.top = piece->line;
-    }
     else if (piece->line >= self->here.top + rows)
-    {
         self->here.top = piece->line - rows + 1;
-    }
 }
 
 /* Tab and Shift+Tab: the next or the previous link, or with none selected, the first or the last one that can be seen. */
@@ -396,9 +370,7 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
         }
         input_event_dispose(&input);
         if (is_done)
-        {
             break;
-        }
     }
     self->manual = NULL;
     return result;

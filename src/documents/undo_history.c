@@ -37,9 +37,7 @@ static void free_step(void *step)
 void undo_history_free(UndoHistory *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_clear_with(&self->undo_steps, free_step);
     ptrlist_clear_with(&self->redo_steps, free_step);
     ptrlist_free(&self->undo_steps);
@@ -73,22 +71,16 @@ static void drop_steps_when_full(UndoHistory *self)
 {
     PointerList *steps = &self->undo_steps;
     if (steps->length <= MAX_STEPS)
-    {
         return;
-    }
     int kept = 0;
     int latest = steps->length - STEPS_DROPPED_WHEN_FULL;
     for (int i = 0; i < steps->length; i++)
     {
         UndoStep *step = steps->data[i];
         if (i >= latest || undo_step_changes_text(step))
-        {
             steps->data[kept++] = step;
-        }
         else
-        {
             undo_step_free(step);
-        }
     }
     steps->length = kept;
     while (steps->length > MAX_STEPS - STEPS_DROPPED_WHEN_FULL)
@@ -120,16 +112,12 @@ static void join_older_moves(UndoHistory *self)
     PointerList *steps = &self->undo_steps;
     int first = steps->length - MOVES_IN_A_ROW;
     if (first < 0)
-    {
         return;
-    }
     for (int i = first; i < steps->length; i++)
     {
         const UndoStep *step = steps->data[i];
         if (step->is_joined || !undo_step_is_move(step))
-        {
             return;
-        }
     }
     UndoStep *joined = steps->data[first];
     joined->is_joined = true;
@@ -147,9 +135,7 @@ void undo_history_record_view(UndoHistory *self, int command_sequence, const Vie
     if (step == NULL)
     {
         if (view_state_equals(before, after))
-        {
             return;
-        }
         step = undo_step_new(self->current_state_id, command_sequence, before);
         ptrlist_add(&self->undo_steps, step);
     }
@@ -173,9 +159,7 @@ const UndoStep *undo_history_next_redo(const UndoHistory *self)
 UndoStep *undo_history_take_undo(UndoHistory *self)
 {
     if (self->undo_steps.length == 0)
-    {
         return NULL;
-    }
     UndoStep *step = ptrlist_remove_at(&self->undo_steps, self->undo_steps.length - 1);
     ptrlist_add(&self->redo_steps, step);
     UndoStep *previous = ptrlist_last(&self->undo_steps);
@@ -186,9 +170,7 @@ UndoStep *undo_history_take_undo(UndoHistory *self)
 UndoStep *undo_history_take_redo(UndoHistory *self)
 {
     if (self->redo_steps.length == 0)
-    {
         return NULL;
-    }
     UndoStep *step = ptrlist_remove_at(&self->redo_steps, self->redo_steps.length - 1);
     ptrlist_add(&self->undo_steps, step);
     self->current_state_id = step->id;

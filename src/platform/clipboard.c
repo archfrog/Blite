@@ -24,9 +24,7 @@ static bool open_clipboard(void)
     for (int i = 0; i < OPEN_ATTEMPTS; i++)
     {
         if (OpenClipboard(NULL))
-        {
             return true;
-        }
         Sleep(OPEN_INTERVAL_MS);
     }
     return false;
@@ -40,9 +38,7 @@ static HGLOBAL to_clipboard_memory(const char *text, size_t length)
     for (size_t i = 0; i < length; i++)
     {
         if (text[i] == '\n' && (i == 0 || text[i - 1] != '\r'))
-        {
             sb_append_char(&windows_text, '\r');
-        }
         sb_append_char(&windows_text, text[i]);
     }
     const char *source = sb_text(&windows_text);
@@ -67,9 +63,7 @@ bool clipboard_write(const char *text, size_t length)
 {
     HGLOBAL memory = to_clipboard_memory(text, length);
     if (memory == NULL)
-    {
         return false;
-    }
     bool is_written = false;
     if (open_clipboard())
     {
@@ -77,18 +71,14 @@ bool clipboard_write(const char *text, size_t length)
         CloseClipboard();
     }
     if (!is_written)
-    {
         GlobalFree(memory); /* Otherwise it belongs to the clipboard now. */
-    }
     return is_written;
 }
 
 char *clipboard_read(void)
 {
     if (!IsClipboardFormatAvailable(CF_UNICODETEXT) || !open_clipboard())
-    {
         return NULL;
-    }
     char *result = NULL;
     HGLOBAL memory = GetClipboardData(CF_UNICODETEXT);
     const wchar_t *text = memory != NULL ? GlobalLock(memory) : NULL;
@@ -122,8 +112,9 @@ typedef struct ClipboardProgram
 static const ClipboardProgram programs[] =
 {
     { "WAYLAND_DISPLAY", { "wl-copy", "--type", "text/plain", NULL }, { "wl-paste", "--no-newline", "--type", "text", NULL } },
-    { "DISPLAY", { "xclip", "-selection", "clipboard", NULL },
-      { "xclip", "-selection", "clipboard", "-o", "-t", "UTF8_STRING", NULL } },
+    {   "DISPLAY", { "xclip", "-selection", "clipboard", NULL },
+        { "xclip", "-selection", "clipboard", "-o", "-t", "UTF8_STRING", NULL }
+    },
 };
 
 static bool is_usable(const ClipboardProgram *program)
@@ -137,9 +128,7 @@ bool clipboard_write(const char *text, size_t length)
     for (size_t i = 0; i < sizeof programs / sizeof programs[0]; i++)
     {
         if (is_usable(&programs[i]) && helper_program_run(programs[i].copy, text, length, NULL, WRITE_TIMEOUT_MS))
-        {
             return true;
-        }
     }
     return false;
 }
@@ -151,9 +140,7 @@ char *clipboard_read(void)
         StringBuilder text;
         sb_init(&text);
         if (is_usable(&programs[i]) && helper_program_run(programs[i].paste, "", 0, &text, READ_TIMEOUT_MS))
-        {
             return sb_take(&text);
-        }
         sb_free(&text);
     }
     return NULL;

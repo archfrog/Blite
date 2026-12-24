@@ -69,9 +69,7 @@ static DWORD parent_of(HANDLE snapshot, DWORD process)
     for (BOOL found = Process32FirstW(snapshot, &entry); found; found = Process32NextW(snapshot, &entry))
     {
         if (entry.th32ProcessID == process)
-        {
             return entry.th32ParentProcessID;
-        }
     }
     return 0;
 }
@@ -83,9 +81,7 @@ static bool start_time_of(HANDLE process, ULARGE_INTEGER *time)
     FILETIME kernel;
     FILETIME user;
     if (!GetProcessTimes(process, &created, &exited, &kernel, &user))
-    {
         return false;
-    }
     time->LowPart = created.dwLowDateTime;
     time->HighPart = created.dwHighDateTime;
     return true;
@@ -99,9 +95,7 @@ static bool is_shell(const wchar_t *path)
     for (size_t i = 0; i < sizeof shells / sizeof shells[0]; i++)
     {
         if (_wcsicmp(name, shells[i]) == 0)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -115,9 +109,7 @@ static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, bool *is_pare
     *is_parent = false;
     HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process);
     if (handle == NULL)
-    {
         return NULL;
-    }
     char *result = NULL;
     ULARGE_INTEGER time;
     if (start_time_of(handle, &time) && time.QuadPart <= started->QuadPart)
@@ -127,9 +119,7 @@ static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, bool *is_pare
         wchar_t path[MAX_PATH * 4];
         DWORD length = sizeof path / sizeof path[0];
         if (QueryFullProcessImageNameW(handle, 0, path, &length) && is_shell(path))
-        {
             result = narrow(path);
-        }
     }
     CloseHandle(handle);
     return result;
@@ -149,9 +139,7 @@ char *process_user_shell(void)
         {
             process = parent_of(snapshot, process);
             if (process == 0)
-            {
                 break;
-            }
             result = shell_path_of(process, &started, &is_parent);
         }
         CloseHandle(snapshot);
@@ -193,9 +181,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     process_leave_interrupts_to_child(true);
     BOOL started = CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, start_folder, &startup, &process);
     if (!started && start_folder != NULL)
-    {
         started = CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &startup, &process);
-    }
     free(command);
     free(start_folder);
     if (!started)
@@ -219,9 +205,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     if (child == 0)
     {
         if (folder != NULL)
-        {
             enter_folder(folder);
-        }
         execl(shell, shell, (char *)NULL);
         fprintf(stderr, "blite: cannot start %s: %s\n", shell, strerror(errno));
         _exit(127);
@@ -230,9 +214,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     while (waitpid(child, &status, 0) < 0)
     {
         if (errno != EINTR)
-        {
             break;
-        }
     }
     return 0;
 #endif
@@ -252,17 +234,13 @@ bool process_is_running(unsigned long id)
 #ifdef _WIN32
     HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)id);
     if (process == NULL)
-    {
         return GetLastError() == ERROR_ACCESS_DENIED; /* It exists, but belongs to somebody else. */
-    }
     bool running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
     CloseHandle(process);
     return running;
 #else
     if (id == 0 || id > (unsigned long)0x7fffffff)
-    {
         return false; /* 0 would ask about the process group, and a pid_t can't be larger */
-    }
     return kill((pid_t)id, 0) == 0 || errno == EPERM;
 #endif
 }

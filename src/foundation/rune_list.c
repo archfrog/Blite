@@ -41,9 +41,7 @@ void runelist_add(RuneList *self, rune value)
 void runelist_add_range(RuneList *self, const rune *values, int count)
 {
     if (count <= 0)
-    {
         return;
-    }
     runelist_reserve(self, self->length + count);
     memcpy(self->data + self->length, values, sizeof(rune) * (size_t)count);
     self->length += count;
@@ -53,17 +51,13 @@ void runelist_add_repeat(RuneList *self, rune value, int count)
 {
     runelist_reserve(self, self->length + count);
     for (int i = 0; i < count; i++)
-    {
         self->data[self->length++] = value;
-    }
 }
 
 void runelist_insert_range(RuneList *self, int index, const rune *values, int count)
 {
     if (count <= 0)
-    {
         return;
-    }
     runelist_reserve(self, self->length + count);
     memmove(self->data + index + count, self->data + index, sizeof(rune) * (size_t)(self->length - index));
     memcpy(self->data + index, values, sizeof(rune) * (size_t)count);
@@ -73,9 +67,7 @@ void runelist_insert_range(RuneList *self, int index, const rune *values, int co
 void runelist_remove_range(RuneList *self, int index, int count)
 {
     if (count <= 0)
-    {
         return;
-    }
     memmove(self->data + index, self->data + index + count, sizeof(rune) * (size_t)(self->length - index - count));
     self->length -= count;
 }
@@ -84,9 +76,7 @@ void runelist_set_length(RuneList *self, int length)
 {
     runelist_reserve(self, length);
     for (int i = self->length; i < length; i++)
-    {
         self->data[i] = 0;
-    }
     self->length = length;
 }
 
@@ -100,9 +90,7 @@ rune *runelist_take(RuneList *self)
 {
     rune *data = self->data;
     if (data == NULL)
-    {
         data = mem_alloc(sizeof(rune));
-    }
     runelist_init(self);
     return data;
 }

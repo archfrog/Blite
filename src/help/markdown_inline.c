@@ -33,9 +33,7 @@ static int run_length(const InlineReader *self, int at, rune c)
 {
     int end = at;
     while (end < self->length && self->text[end] == c)
-    {
         end++;
-    }
     return end - at;
 }
 
@@ -46,9 +44,7 @@ static void add(InlineReader *self, rune c, TextStyle style)
     if (is_space(c))
     {
         if (out->text.length == 0 || out->text.data[out->text.length - 1] == ' ')
-        {
             return;
-        }
         c = ' ';
     }
     styled_text_add(out, c, style);
@@ -64,9 +60,7 @@ static int code_span_end(const InlineReader *self, int at, int end)
         {
             int run = run_length(self, i, '`');
             if (run == ticks)
-            {
                 return i;
-            }
             i += run;
         }
         else
@@ -127,9 +121,7 @@ static int emphasis_end(const InlineReader *self, int at, int width, int end)
         bool is_after_text = i > at + width && !is_space(self->text[i - 1]);
         bool is_word_end = c != '_' || i + run >= end || !is_alphanumeric(self->text[i + run]);
         if (run == width && is_after_text && is_word_end)
-        {
             return i;
-        }
         i += run;
     }
     return -1;
@@ -150,9 +142,7 @@ static int bracket_end(const InlineReader *self, int at, int end)
         {
             int close = code_span_end(self, i, end);
             if (close >= 0)
-            {
                 i = close + run_length(self, close, '`') - 1;
-            }
         }
         else if (c == '[')
         {
@@ -174,17 +164,11 @@ static int parenthesis_end(const InlineReader *self, int at, int end)
     {
         rune c = self->text[i];
         if (c == '(')
-        {
             depth++;
-        }
         else if (c == ')' && --depth == 0)
-        {
             return i;
-        }
         else if (c == '\n')
-        {
             return -1;
-        }
     }
     return -1;
 }
@@ -193,14 +177,10 @@ static int parenthesis_end(const InlineReader *self, int at, int end)
 static char *link_target(const InlineReader *self, int from, int to)
 {
     while (from < to && is_space(self->text[from]))
-    {
         from++;
-    }
     int end = from;
     while (end < to && !is_space(self->text[end]))
-    {
         end++;
-    }
     int start = from;
     if (end > start && self->text[start] == '<' && self->text[end - 1] == '>')
     {
@@ -214,15 +194,11 @@ static bool starts_with(const InlineReader *self, int at, int end, const char *a
 {
     int length = (int)strlen(ascii);
     if (end - at < length)
-    {
         return false;
-    }
     for (int i = 0; i < length; i++)
     {
         if (self->text[at + i] != (rune)(unsigned char)ascii[i])
-        {
             return false;
-        }
     }
     return true;
 }
@@ -253,14 +229,10 @@ static int read_link(InlineReader *self, int at, int to, TextStyle style)
     int open = is_image ? at + 1 : at;
     int close = bracket_end(self, open, to);
     if (close < 0 || close + 1 >= to || self->text[close + 1] != '(')
-    {
         return -1;
-    }
     int target_end = parenthesis_end(self, close + 1, to);
     if (target_end < 0)
-    {
         return -1;
-    }
     if (is_image)
     {
         read_range(self, open + 1, close, TEXT_EMPHASIS);
@@ -285,32 +257,22 @@ static int read_angle(InlineReader *self, int at, int to)
         for (int i = at + 4; i + 2 < to; i++)
         {
             if (self->text[i] == '-' && self->text[i + 1] == '-' && self->text[i + 2] == '>')
-            {
                 return i + 3;
-            }
         }
         return -1;
     }
     bool is_url = starts_with(self, at + 1, to, "https://") || starts_with(self, at + 1, to, "http://") ||
                   starts_with(self, at + 1, to, "mailto:");
     if (!is_url)
-    {
         return -1;
-    }
     int end = at + 1;
     while (end < to && self->text[end] != '>' && !is_space(self->text[end]))
-    {
         end++;
-    }
     if (end >= to || self->text[end] != '>')
-    {
         return -1;
-    }
     int start = self->out->text.length;
     for (int i = at + 1; i < end; i++)
-    {
         add(self, self->text[i], TEXT_LINK);
-    }
     char *target = utf8_from_code_points(self->text + at + 1, end - at - 1);
     styled_text_add_link(self->out, start, target);
     free(target);
@@ -351,9 +313,7 @@ static void read_range(InlineReader *self, int from, int to, TextStyle style)
             {
                 int ticks = run_length(self, i, '`');
                 for (int k = 0; k < ticks; k++)
-                {
                     add(self, '`', style);
-                }
                 next = i + ticks;
             }
         }
@@ -373,9 +333,7 @@ static void read_range(InlineReader *self, int from, int to, TextStyle style)
             else
             {
                 for (int k = 0; k < run; k++)
-                {
                     add(self, c, style);
-                }
                 next = i + run;
             }
         }
@@ -415,9 +373,7 @@ void markdown_inline_parse(const char *text, StyledText *out)
     {
         StyledLink *link = &out->links[i];
         if (link->start + link->length > out->text.length)
-        {
             link->length = out->text.length - link->start;
-        }
     }
     free(reader.text);
 }

@@ -23,9 +23,7 @@ Prompter *prompter_new(Editor *editor)
 void prompter_free(Prompter *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     prompt_history_free(&self->history);
     free(self);
 }
@@ -34,9 +32,7 @@ static int width_of(const rune *text, int start, int end)
 {
     int width = 0;
     for (int i = start; i < end; i++)
-    {
         width += display_width_of(text[i]);
-    }
     return width;
 }
 
@@ -49,9 +45,7 @@ void prompter_draw_prompt_line(Prompter *self, const char *label, const rune *an
     int label_width = screen_text(screen, 0, y, label, COLOR_STATUS, width);
     int available = width - label_width - 1;
     if (available < 1)
-    {
         available = 1;
-    }
     int start = 0;
     int width_before_cursor = width_of(answer, 0, cursor);
     while (start < cursor && width_before_cursor >= available)
@@ -72,14 +66,10 @@ static void insert_quoted_key(Prompter *self, PromptAnswer *answer)
 {
     InputEvent quoted = input_queue_next(&self->editor->input);
     while (quoted.kind == INPUT_REDRAW)
-    {
         quoted = input_queue_next(&self->editor->input);
-    }
     rune character = quoted.key == KEY_TAB ? '\t' : quoted.character;
     if (input_event_is_key(&quoted) && character != 0)
-    {
         prompt_answer_insert(answer, &character, 1);
-    }
     prompt_answer_keep_editing(answer);
     input_event_dispose(&quoted);
 }
@@ -110,9 +100,7 @@ static CompletionOutcome complete_answer(Prompter *self, const char *label, cons
         outcome.answers_question = choice.answers_question;
     }
     if (completed != NULL)
-    {
         prompt_answer_replace(answer, completed);
-    }
     prompt_answer_keep_editing(answer);
     free(completed);
     completion_list_free(&list);
@@ -149,9 +137,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
         InputEvent input = input_queue_next(&editor->input);
         note = "";
         if (input.kind == INPUT_REDRAW)
-        {
             continue;
-        }
         if (input.kind == INPUT_PASTE)
         {
             const char *text = input.pasted_text;
@@ -224,9 +210,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                 break;
         }
         if (handled)
-        {
             continue;
-        }
         char name[48];
         input_event_name(&input, name, sizeof(name));
         if (strcmp(name, "M-q") == 0)
@@ -256,20 +240,14 @@ rune prompter_ask_letter(Prompter *self, const char *question, const char *allow
             continue;
         }
         if (input.key == KEY_ESCAPE)
-        {
             return 0;
-        }
         if (input.key == KEY_ENTER && strchr(allowed, 'n') != NULL)
-        {
             return 'n';
-        }
         if (input_event_is_plain_character(&input) && input.character < 0x10000)
         {
             rune letter = unicode_to_lower(input.character);
             if (letter < 0x80 && letter != 0 && strchr(allowed, letter) != NULL)
-            {
                 return letter;
-            }
         }
     }
 }

@@ -36,9 +36,7 @@ static rune peek(const RegexParser *self, int offset)
 {
     int index = self->position + offset;
     if (index < self->length)
-    {
         return self->pattern[index];
-    }
     return -1;
 }
 
@@ -50,13 +48,9 @@ static bool is_hex(rune c)
 static int hex_value(rune c)
 {
     if (c >= '0' && c <= '9')
-    {
         return c - '0';
-    }
     if (c >= 'a' && c <= 'f')
-    {
         return c - 'a' + 10;
-    }
     return c - 'A' + 10;
 }
 
@@ -72,9 +66,7 @@ static rune read_hex(RegexParser *self, int count, int flexible)
         digits++;
     }
     if (digits == 0 || (!flexible && digits < count))
-    {
         return -1;
-    }
     return value;
 }
 
@@ -97,24 +89,18 @@ static RegexNode *assert_node(RegexAssertion assertion)
 static bool read_category(RegexParser *self, char *name, size_t size)
 {
     if (peek(self, 0) != '{')
-    {
         return false;
-    }
     self->position++;
     size_t used = 0;
     while (!at_end(self) && peek(self, 0) != '}')
     {
         if (used + 1 < size)
-        {
             name[used++] = (char)peek(self, 0);
-        }
         self->position++;
     }
     name[used] = '\0';
     if (at_end(self))
-    {
         return false;
-    }
     self->position++;
     return unicode_in_category('a', name) >= 0;
 }
@@ -143,9 +129,7 @@ static rune parse_simple_escape(RegexParser *self, rune c, CharSet *classes, int
             return 0x07;
         case 'b':
             if (in_set)
-            {
                 return 0x08;
-            }
             break;
         case '0':
             return 0;
@@ -157,13 +141,9 @@ static rune parse_simple_escape(RegexParser *self, rune c, CharSet *classes, int
                 self->position++;
                 value = read_hex(self, 6, 1);
                 if (peek(self, 0) != '}')
-                {
                     value = -1;
-                }
                 else
-                {
                     self->position++;
-                }
             }
             else
             {
@@ -197,13 +177,9 @@ static rune parse_simple_escape(RegexParser *self, rune c, CharSet *classes, int
             {
                 CharClassKind kind = CHAR_CLASS_DIGIT;
                 if (c == 'w' || c == 'W')
-                {
                     kind = CHAR_CLASS_WORD;
-                }
                 else if (c == 's' || c == 'S')
-                {
                     kind = CHAR_CLASS_SPACE;
-                }
                 char_set_add_class(classes, kind, NULL, c == 'D' || c == 'W' || c == 'S');
             }
             return -1;
@@ -218,9 +194,7 @@ static rune parse_simple_escape(RegexParser *self, rune c, CharSet *classes, int
                 return 0;
             }
             if (classes != NULL)
-            {
                 char_set_add_class(classes, CHAR_CLASS_CATEGORY, name, c == 'P');
-            }
             return -1;
         }
         default:
@@ -256,9 +230,7 @@ static RegexNode *parse_set(RegexParser *self)
         rune c = peek(self, 0);
         self->position++;
         if (c == ']' && !first)
-        {
             break;
-        }
         first = false;
         rune low;
         if (c == '\\')
@@ -272,9 +244,7 @@ static RegexNode *parse_set(RegexParser *self)
             self->position++;
             low = parse_simple_escape(self, escaped, node->set, 1);
             if (low < 0)
-            {
                 continue;
-            }
         }
         else
         {
@@ -309,9 +279,7 @@ static RegexNode *parse_set(RegexParser *self)
         }
     }
     if (negate)
-    {
         char_set_negate(node->set);
-    }
     return node;
 }
 
@@ -320,9 +288,7 @@ static int find_group_by_name(RegexParser *self, const char *name)
     for (int i = 0; i < self->result->names.length; i++)
     {
         if (strcmp(self->result->names.data[i], name) == 0)
-        {
             return i + 1;
-        }
     }
     return -1;
 }
@@ -335,23 +301,17 @@ static bool read_name(RegexParser *self, int terminator, char *name, size_t size
     {
         rune c = peek(self, 0);
         if (!(c == '_' || (c >= '0' && c <= '9') || unicode_is_letter(c)))
-        {
             return false;
-        }
         if (used + 4 < size)
         {
             if (c < 0x80)
-            {
                 name[used++] = (char)c;
-            }
         }
         self->position++;
     }
     name[used] = '\0';
     if (at_end(self) || used == 0)
-    {
         return false;
-    }
     self->position++;
     return true;
 }
@@ -457,9 +417,7 @@ static bool parse_options(RegexParser *self, bool *scoped, bool *new_ignore_case
         position++;
     }
     if (!any || position >= self->length)
-    {
         return false;
-    }
     *scoped = self->pattern[position] == ':';
     *new_ignore_case = value;
     self->position = position + 1;
@@ -481,9 +439,7 @@ static RegexNode *parse_group(RegexParser *self)
         else if (c == '#')
         {
             while (!at_end(self) && peek(self, 0) != ')')
-            {
                 self->position++;
-            }
             self->position++;
             node->kind = NODE_EMPTY;
             return node;
@@ -504,9 +460,7 @@ static RegexNode *parse_group(RegexParser *self)
         else if (c == '<' || c == '\'' || (c == 'P' && peek(self, 1) == '<'))
         {
             if (c == 'P')
-            {
                 self->position++;
-            }
             int terminator = peek(self, 0) == '\'' ? '\'' : '>';
             self->position++;
             char name[64];
@@ -543,13 +497,9 @@ static RegexNode *parse_group(RegexParser *self)
     }
     regex_node_add_child(node, parse_alternation(self));
     if (peek(self, 0) != ')')
-    {
         fail(self, "missing )");
-    }
     else
-    {
         self->position++;
-    }
     self->ignore_case = saved_ignore_case;
     return node;
 }
@@ -600,9 +550,7 @@ static bool parse_braces(RegexParser *self, int *min, int *max)
         digits++;
     }
     if (digits == 0 || position >= self->length)
-    {
         return false;
-    }
     int high = low;
     if (self->pattern[position] == ',')
     {
@@ -619,9 +567,7 @@ static bool parse_braces(RegexParser *self, int *min, int *max)
         }
     }
     if (position >= self->length || self->pattern[position] != '}')
-    {
         return false;
-    }
     self->position = position + 1;
     *min = low;
     *max = high;
@@ -657,9 +603,7 @@ static RegexNode *parse_quantified(RegexParser *self)
         else if (c == '{' && parse_braces(self, &min, &max))
         {
             if (max != REPEAT_UNLIMITED && max < min)
-            {
                 fail(self, "bad {n,m}");
-            }
         }
         else
         {
@@ -668,9 +612,7 @@ static RegexNode *parse_quantified(RegexParser *self)
         if (atom->kind == NODE_ASSERT || atom->kind == NODE_LOOK || atom->kind == NODE_EMPTY)
         {
             if (atom->kind == NODE_EMPTY)
-            {
                 fail(self, "nothing to repeat");
-            }
         }
         RegexNode *repeat = regex_node_new(NODE_REPEAT);
         repeat->min = min;
@@ -694,9 +636,7 @@ static RegexNode *parse_concatenation(RegexParser *self)
 {
     RegexNode *node = regex_node_new(NODE_CONCAT);
     while (!self->failed && !at_end(self) && peek(self, 0) != '|' && peek(self, 0) != ')')
-    {
         regex_node_add_child(node, parse_quantified(self));
-    }
     return node;
 }
 
@@ -704,9 +644,7 @@ static RegexNode *parse_alternation(RegexParser *self)
 {
     RegexNode *first = parse_concatenation(self);
     if (peek(self, 0) != '|')
-    {
         return first;
-    }
     RegexNode *node = regex_node_new(NODE_ALTERNATION);
     regex_node_add_child(node, first);
     while (!self->failed && peek(self, 0) == '|')
@@ -731,9 +669,7 @@ void regex_parse(const rune *pattern, int length, bool ignore_case, RegexParseRe
     strlist_init(&result->names);
     RegexNode *root = parse_alternation(&parser);
     if (!parser.failed && !at_end(&parser))
-    {
         fail(&parser, "unmatched )");
-    }
     if (parser.failed)
     {
         regex_node_free(root);

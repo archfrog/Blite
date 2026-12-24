@@ -35,9 +35,7 @@ static bool is_modifier_key(WORD virtual_key)
     for (size_t i = 0; i < sizeof(codes) / sizeof(codes[0]); i++)
     {
         if (codes[i] == virtual_key)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -76,9 +74,7 @@ static bool decode_modified_key(const KEY_EVENT_RECORD *record, int modifiers, I
 static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *event)
 {
     if (unit == 0)
-    {
         return false;
-    }
     if (unit >= 0xD800 && unit <= 0xDBFF)
     {
         self->pending_high_surrogate = unit;
@@ -91,9 +87,7 @@ static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *ev
         self->pending_high_surrogate = 0;
     }
     if (character < 32)
-    {
         return false;
-    }
     *event = input_event_character(character, MODIFIER_NONE);
     return true;
 }
@@ -111,22 +105,14 @@ bool console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD 
     }
     int modifiers = MODIFIER_NONE;
     if ((state & SHIFT_PRESSED) != 0)
-    {
         modifiers |= MODIFIER_SHIFT;
-    }
     if (ctrl)
-    {
         modifiers |= MODIFIER_CTRL;
-    }
     if (alt)
-    {
         modifiers |= MODIFIER_ALT;
-    }
     WORD virtual_key = record->wVirtualKeyCode;
     if (is_modifier_key(virtual_key))
-    {
         return false;
-    }
     KeyCode special;
     if (special_key(virtual_key, &special))
     {
@@ -139,9 +125,7 @@ bool console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD 
         return true;
     }
     if (alt || ctrl)
-    {
         return decode_modified_key(record, modifiers & ~MODIFIER_SHIFT, event);
-    }
     return decode_character(self, record->uChar.UnicodeChar, event);
 }
 

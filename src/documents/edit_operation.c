@@ -9,9 +9,7 @@ static LineEnding *copy_endings(const LineEnding *endings, int count)
 {
     LineEnding *copy = mem_alloc(sizeof(LineEnding) * (size_t)(count > 0 ? count : 1));
     if (count > 0)
-    {
         memcpy(copy, endings, sizeof(LineEnding) * (size_t)count);
-    }
     return copy;
 }
 
@@ -46,9 +44,7 @@ EditOperation *edit_operation_new_line_endings(int first_line, const LineEnding 
 void edit_operation_free(EditOperation *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->text);
     free(self->endings);
     free(self->new_endings);
@@ -58,8 +54,6 @@ void edit_operation_free(EditOperation *self)
 TextPosition edit_operation_end(const EditOperation *self)
 {
     if (self->kind == EDIT_LINE_ENDINGS)
-    {
         return self->position;
-    }
     return text_position_after_insertion(self->position, self->text, self->length);
 }

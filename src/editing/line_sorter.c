@@ -17,9 +17,7 @@ void line_sorter_init(LineSorter *self, SortOrder order)
 void line_sorter_free(LineSorter *self)
 {
     for (int i = 0; i < self->length; i++)
-    {
         runelist_free(&self->lines[i].text);
-    }
     free(self->lines);
     self->lines = NULL;
     self->length = 0;
@@ -44,9 +42,7 @@ void line_sorter_add(LineSorter *self, const RuneList *text, int key_start, int 
     for (int i = key_start; i < key_end; i++)
     {
         if (text->data[i] > 127)
-        {
             self->has_non_ascii_keys = true;
-        }
     }
 }
 
@@ -64,9 +60,7 @@ static int compare_keys(const SortLine *a, const SortLine *b)
             second = unicode_to_lower(second);
         }
         if (first != second)
-        {
             return first < second ? -1 : 1;
-        }
         i++;
         j++;
     }
@@ -81,16 +75,12 @@ static int compare_lines(const void *a, const void *b)
     const SortLine *second = b;
     int result = compare_keys(first, second);
     if (result != 0)
-    {
         return first->order->is_reversed ? -result : result;
-    }
     return first->position < second->position ? -1 : first->position > second->position;
 }
 
 void line_sorter_sort(LineSorter *self)
 {
     if (self->length > 1)
-    {
         qsort(self->lines, (size_t)self->length, sizeof(SortLine), compare_lines);
-    }
 }

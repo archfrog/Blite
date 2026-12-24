@@ -75,9 +75,7 @@ static void write_utf8(WindowsConsole *self, const char *text, size_t length)
 {
     int wide_length = MultiByteToWideChar(CP_UTF8, 0, text, (int)length, NULL, 0);
     if (wide_length <= 0)
-    {
         return;
-    }
     WCHAR *wide = mem_alloc(sizeof(WCHAR) * (size_t)wide_length);
     MultiByteToWideChar(CP_UTF8, 0, text, (int)length, wide, wide_length);
     int offset = 0;
@@ -89,14 +87,10 @@ static void write_utf8(WindowsConsole *self, const char *text, size_t length)
         {
             count = 8192;
             if (wide[offset + count - 1] >= 0xD800 && wide[offset + count - 1] <= 0xDBFF)
-            {
                 count--; /* Don't split a surrogate pair. */
-            }
         }
         if (!WriteConsoleW(self->output, wide + offset, (DWORD)count, &written, NULL) || written == 0)
-        {
             break;
-        }
         offset += (int)written;
     }
     free(wide);
@@ -119,9 +113,7 @@ static bool apply_editor_modes(WindowsConsole *self)
     SetConsoleMode(self->input, input_mode);
     DWORD output_mode = ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     if (SetConsoleMode(self->output, output_mode | DISABLE_NEWLINE_AUTO_RETURN))
-    {
         return true;
-    }
     return SetConsoleMode(self->output, output_mode) != 0;
 }
 
@@ -184,9 +176,7 @@ static void console_resume(Terminal *base)
     enter_screen(self);
     write_cursor_color(self);
     if (self->has_cursor_shape)
-    {
         console_set_cursor_shape(base, self->cursor_shape); /* The new alternate screen starts with the console's own cursor. */
-    }
 }
 
 static TerminalSize console_get_size(Terminal *base)
@@ -197,9 +187,7 @@ static TerminalSize console_get_size(Terminal *base)
     size.height = 25;
     CONSOLE_SCREEN_BUFFER_INFO info;
     if (!GetConsoleScreenBufferInfo(self->output, &info))
-    {
         return size;
-    }
     int width = info.srWindow.Right - info.srWindow.Left + 1;
     int height = info.srWindow.Bottom - info.srWindow.Top + 1;
     if (width > 0 && height > 0)
@@ -237,17 +225,11 @@ static void console_set_cursor_shape(Terminal *base, CursorShape shape)
     self->has_cursor_shape = true;
     const char *sequence;
     if (shape.overstrike)
-    {
         sequence = shape.in_virtual_space ? "\x1b[2 q" : "\x1b[1 q";
-    }
     else if (self->in_windows_terminal)
-    {
         sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
-    }
     else
-    {
         sequence = "\x1b[0 q";
-    }
     write_utf8(self, sequence, strlen(sequence));
     const char *blinking = shape.in_virtual_space ? "\x1b[?12l" : "\x1b[?12h";
     write_utf8(self, blinking, strlen(blinking));
@@ -273,9 +255,7 @@ static void emit_batch(WindowsConsole *self, InputEvent *batch, int count)
         return;
     }
     for (int i = 0; i < count; i++)
-    {
         queue_event(self, batch[i]);
-    }
 }
 
 static void read_records(WindowsConsole *self)
@@ -283,9 +263,7 @@ static void read_records(WindowsConsole *self)
     INPUT_RECORD records[RECORDS_PER_READ];
     DWORD count = 0;
     if (!ReadConsoleInputW(self->input, records, RECORDS_PER_READ, &count))
-    {
         return;
-    }
     InputEvent *batch = NULL;
     int batch_count = 0;
     int batch_capacity = 0;
@@ -299,15 +277,11 @@ static void read_records(WindowsConsole *self)
         if (records[i].EventType == FOCUS_EVENT)
         {
             if (records[i].Event.FocusEvent.bSetFocus)
-            {
                 queue_event(self, input_event_focus());
-            }
             continue;
         }
         if (records[i].EventType != KEY_EVENT)
-        {
             continue;
-        }
         const KEY_EVENT_RECORD *record = &records[i].Event.KeyEvent;
         InputEvent decoded;
         int repeat = 1;
@@ -315,20 +289,14 @@ static void read_records(WindowsConsole *self)
         {
             /* Alt+numpad composition delivers its character when Alt is released. */
             if (record->wVirtualKeyCode == 0x12 && record->uChar.UnicodeChar != 0)
-            {
                 decoded = input_event_character(record->uChar.UnicodeChar, MODIFIER_NONE);
-            }
             else
-            {
                 continue;
-            }
         }
         else
         {
             if (!console_key_decoder_decode(&self->decoder, record, &decoded))
-            {
                 continue;
-            }
             repeat = record->wRepeatCount > 1 ? record->wRepeatCount : 1;
         }
         for (int k = 0; k < repeat; k++)
@@ -348,9 +316,7 @@ static void read_records(WindowsConsole *self)
 static bool take_event(WindowsConsole *self, InputEvent *event)
 {
     if (self->event_count == 0)
-    {
         return false;
-    }
     *event = self->events[0];
     memmove(self->events, self->events + 1, sizeof(InputEvent) * (size_t)(self->event_count - 1));
     self->event_count--;
@@ -364,17 +330,13 @@ static bool console_read_event(Terminal *base, int timeout_ms, InputEvent *event
     for (;;)
     {
         if (take_event(self, event))
-        {
             return true;
-        }
         DWORD wait = INFINITE;
         if (timeout_ms >= 0)
         {
             long long left = deadline - clock_milliseconds();
             if (left <= 0)
-            {
                 return false;
-            }
             wait = (DWORD)left;
         }
         void *handles[2 + FILE_WATCHER_MAX_HANDLES];
@@ -424,9 +386,7 @@ static void console_destroy(Terminal *base)
 {
     WindowsConsole *self = (WindowsConsole *)base;
     for (int i = 0; i < self->event_count; i++)
-    {
         input_event_dispose(&self->events[i]);
-    }
     free(self->events);
     free(self->shell);
     free(self);
@@ -480,9 +440,7 @@ Terminal *windows_console_open(const char **error)
     {
         stop_event = CreateEventW(NULL, TRUE, FALSE, NULL); /* Manual reset: every later wait sees it too. */
         if (stop_event != NULL)
-        {
             SetConsoleCtrlHandler(on_console_control, TRUE);
-        }
     }
     enter_screen(self);
     write_cursor_color(self);

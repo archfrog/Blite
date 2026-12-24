@@ -93,9 +93,7 @@ static int count_characters(const RuneList *line, int start, int end)
 {
     int count = 0;
     for (int i = start; i < end; i++)
-    {
         count += !line_start_is_blank(line->data[i]);
-    }
     return count;
 }
 
@@ -106,9 +104,7 @@ static TextPlace place_of(const Document *document, const ReformedList *list, Te
     {
         const Paragraph *paragraph = &list->data[i].paragraph;
         if (position.line < paragraph->first_line || position.line > paragraph->last_line)
-        {
             continue;
-        }
         place.paragraph = i;
         for (int line = paragraph->first_line; line <= position.line; line++)
         {
@@ -136,18 +132,12 @@ static TextPosition position_in(const Reformed *reformed, const TextPlace *place
         for (int i = start; i < text->length; i++)
         {
             if (line_start_is_blank(text->data[i]))
-            {
                 continue;
-            }
             if (count == place->count && !place->is_after)
-            {
                 return text_position(line, i);
-            }
             count++;
             if (count == place->count && place->is_after)
-            {
                 return text_position(line, i + 1);
-            }
         }
     }
     return text_position(lines->length - 1, lines->data[lines->length - 1].length);
@@ -167,9 +157,7 @@ static TextPosition position_of(const ReformedList *list, const TextPlace *place
             return position;
         }
         if (paragraph->first_line > place->position.line)
-        {
             break;
-        }
         added += list->data[i].lines.length - (paragraph->last_line - paragraph->first_line + 1);
     }
     return text_position(place->position.line + added, place->position.index);
@@ -278,9 +266,7 @@ static void restore_view(EditorWindow *window, const ReformedList *list, const K
             /* The lines of the block: only its lower end moves. */
             mark->locked_end.line += added;
             if (mark->line > view->cursor_position.line)
-            {
                 mark->line += added;
-            }
         }
     }
     if (is_moved)
@@ -290,13 +276,9 @@ static void restore_view(EditorWindow *window, const ReformedList *list, const K
     }
     CursorPosition position = view->cursor_position;
     if (has_whole_lines && !view->mark.is_locked)
-    {
         position.line += position.line >= view->mark.line ? added : 0;
-    }
     else
-    {
         position.line = view->is_cursor_below_end ? position.line + added : cursor.line;
-    }
     editor_window_move_cursor(window, position);
 }
 
@@ -325,13 +307,9 @@ static int replace_paragraphs(EditorWindow *window, const ReformedList *list)
     int old_line_count = document_line_count(document);
     int changed = 0;
     for (int i = list->length - 1; i >= 0; i--)
-    {
         changed += replace_lines(document, &list->data[i]); /* From the last one, so that the line numbers stay right. */
-    }
     if (changed > 0)
-    {
         restore_view(window, list, &view, document_line_count(document) - old_line_count);
-    }
     return changed;
 }
 
@@ -344,9 +322,7 @@ int paragraphs_margin(const Editor *editor)
 void paragraphs_reform(Editor *editor, int margin)
 {
     if (!command_can_change(editor))
-    {
         return;
-    }
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
     ReformedList list = { NULL, 0, 0 };
@@ -354,9 +330,7 @@ void paragraphs_reform(Editor *editor, int margin)
     if (marked_block_of(window, &block))
     {
         if (!block.is_below_end) /* A block below the end of the document has no paragraphs. */
-        {
             read_paragraphs(document, marked_block_first_line(&block), last_line_of(&block), -1, margin, &list);
-        }
     }
     else if (!editor_window_is_below_end(window))
     {
@@ -376,21 +350,15 @@ void paragraphs_wrap(Editor *editor)
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
     if (!document_wraps(document) || document_is_read_only(document) || editor_window_is_below_end(window))
-    {
         return;
-    }
     int margin = document_wrap_margin(document) > 0 ? document_wrap_margin(document) : paragraphs_margin(editor);
     int line = window->cursor_line;
     const RuneList *text = document_line(document, line);
     int end = text->length;
     while (end > 0 && line_start_is_blank(text->data[end - 1]))
-    {
         end--;
-    }
     if (document_column_of(document, line, end) <= margin)
-    {
         return;
-    }
     ReformedList list = { NULL, 0, 0 };
     read_paragraphs(document, 0, 0, line, margin, &list);
     replace_paragraphs(window, &list);

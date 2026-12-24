@@ -21,13 +21,9 @@ void regex_node_add_child(RegexNode *self, RegexNode *child)
 void regex_node_free(RegexNode *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     for (int i = 0; i < self->child_count; i++)
-    {
         regex_node_free(self->children[i]);
-    }
     free(self->children);
     char_set_free(self->set);
     free(self);

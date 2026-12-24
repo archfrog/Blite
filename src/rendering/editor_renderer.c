@@ -71,9 +71,7 @@ static void draw_separators(EditorRenderer *self)
     {
         Separator *separator = separators.data[i];
         for (int k = 0; k < separator->height; k++)
-        {
             screen_set(editor->screen, separator->x, separator->y + k, 0x2502, COLOR_SEPARATOR); /* │ */
-        }
     }
     ptrlist_clear_with(&separators, free_separator);
     ptrlist_free(&separators);
@@ -88,17 +86,11 @@ void editor_renderer_draw_all(EditorRenderer *self)
     PointerList shown;
     ptrlist_init(&shown);
     if (windows->is_zoomed)
-    {
         ptrlist_add(&shown, windows->current);
-    }
     else
-    {
         window_manager_list_windows(windows, &shown);
-    }
     for (int i = 0; i < shown.length; i++)
-    {
         window_painter_paint_text(editor, shown.data[i], shown.data[i] == windows->current);
-    }
     if (has_borders(self, terminal_get_size(editor->terminal)))
     {
         window_borders_draw(editor->screen, &shown, windows->current);
@@ -106,18 +98,12 @@ void editor_renderer_draw_all(EditorRenderer *self)
     else
     {
         for (int i = 0; i < shown.length; i++)
-        {
             window_painter_paint_title_line(editor, shown.data[i], shown.data[i] == windows->current);
-        }
         if (!windows->is_zoomed)
-        {
             draw_separators(self);
-        }
     }
     for (int i = 0; i < shown.length; i++)
-    {
         window_painter_paint_title(editor, shown.data[i], shown.data[i] == windows->current);
-    }
     ptrlist_free(&shown);
     EditorWindow *current = windows->current;
     status_bar_draw(&editor->status, editor->screen, current, syntax_highlighter_name_for(editor->highlighter, current->document),
@@ -130,11 +116,7 @@ void editor_renderer_update_layout(EditorRenderer *self)
     TerminalSize size = terminal_get_size(editor->terminal);
     screen_resize(editor->screen, size.width, size.height);
     if (has_borders(self, size))
-    {
         window_manager_layout(editor->windows, 1, 0, size.width - 2, size.height - 2);
-    }
     else
-    {
         window_manager_layout(editor->windows, 0, 0, size.width, size.height - 1);
-    }
 }

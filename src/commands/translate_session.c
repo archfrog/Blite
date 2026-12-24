@@ -48,9 +48,7 @@ static void limit_to_block(TranslateSession *self, int line)
 static bool next_line_of_columns(TranslateSession *self)
 {
     if (self->lines_left == 0)
-    {
         return false;
-    }
     self->lines_left--;
     limit_to_block(self, self->backward ? self->line - 1 : document_line_count(self->document) - self->lines_below);
     return true;
@@ -59,35 +57,27 @@ static bool next_line_of_columns(TranslateSession *self)
 static SearchMatch *find_next(TranslateSession *self)
 {
     if (self->has_bounds && self->block.is_below_end)
-    {
         return NULL; /* The block is below the end of the document: there is no text in it. */
-    }
     DocumentSearcher *searcher = self->editor->searcher;
     for (;;)
     {
         SearchMatch *match = document_searcher_find(searcher, self->document, self->pattern, self->position, self->backward,
                                                     self->has_bounds ? &self->bounds : NULL);
         if (match != NULL || document_searcher_timed_out(searcher) || !next_line_of_columns(self))
-        {
             return match;
-        }
     }
 }
 
 static void limit_to_marked_block(TranslateSession *self)
 {
     if (!marked_block_of(self->window, &self->block))
-    {
         return;
-    }
     marked_block_lock(self->window);
     self->has_bounds = true;
     int first = marked_block_first_line(&self->block);
     int last = marked_block_last_line(&self->block);
     if (self->block.kind == MARK_COLUMN)
-    {
         self->lines_left = last - first;
-    }
     limit_to_block(self, self->backward ? last : first);
 }
 
@@ -111,9 +101,7 @@ static bool skip_match(TranslateSession *self, const SearchMatch *match)
     {
         self->position = text_position(match->start.line + 1, 0);
         if (self->position.line >= document_line_count(self->document))
-        {
             return false;
-        }
     }
     return true;
 }
@@ -135,19 +123,13 @@ static bool replace(TranslateSession *self, const SearchMatch *match)
     document_insert(self->document, match->start, replacement.data, replacement.length);
     self->changes++;
     if (self->has_bounds)
-    {
         self->bounds.end += replacement.length - old_length;
-    }
     TextPosition end = text_position_after_insertion(match->start, replacement.data, replacement.length);
     self->has_cursor_after_last_change = true;
     if (cursor_index >= 0)
-    {
         self->cursor_after_last_change = text_position_after_insertion(match->start, replacement.data, cursor_index);
-    }
     else
-    {
         self->cursor_after_last_change = end;
-    }
     bool replacement_empty = replacement.length == 0;
     runelist_free(&replacement);
     if (self->backward)
@@ -164,9 +146,7 @@ static bool replace(TranslateSession *self, const SearchMatch *match)
         {
             self->position = text_position(self->position.line + 1, 0);
             if (self->position.line >= document_line_count(self->document))
-            {
                 return false;
-            }
         }
     }
     return true;
@@ -226,9 +206,7 @@ void translate_session_run(Editor *editor, const CompiledPattern *pattern, const
     {
         SearchMatch *match = find_next(&session);
         if (match == NULL)
-        {
             break;
-        }
         session.found_any = true;
         editor_window_move_to(session.window, match->cursor);
         int answer = session.replace_all ? 'y' : ask(&session, match);
@@ -245,9 +223,7 @@ void translate_session_run(Editor *editor, const CompiledPattern *pattern, const
         else
         {
             if (answer == 'g')
-            {
                 session.replace_all = true;
-            }
             keep_going = replace(&session, match);
             if (keep_going && answer == 'o')
             {
@@ -257,9 +233,7 @@ void translate_session_run(Editor *editor, const CompiledPattern *pattern, const
         }
         search_match_free(match);
         if (!keep_going)
-        {
             break;
-        }
     }
     finish(&session);
 }

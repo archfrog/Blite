@@ -36,8 +36,8 @@ jobs:
         run: make test
       - name: Regex engine against .NET results
         run: tests/regex/run.sh .
-      - name: Brace style
-        run: make style
+      - name: Code layout (astyle) and braces
+        run: sudo apt-get install -y astyle && astyle --version && make style
       - name: The embedded syntax files are up to date
         run: make generate && git diff --exit-code
       - name: Show test differences

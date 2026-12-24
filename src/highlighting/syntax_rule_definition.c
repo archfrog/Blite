@@ -28,9 +28,7 @@ SyntaxRuleDefinition *syntax_rule_definition_multi(SyntaxColor color, bool ignor
 void syntax_rule_definition_free(SyntaxRuleDefinition *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->pattern);
     free(self->start_pattern);
     free(self->end_pattern);

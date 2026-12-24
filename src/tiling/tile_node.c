@@ -30,9 +30,7 @@ TileNode *tile_node_new_split(bool side_by_side, double ratio, TileNode *first, 
 void tile_node_free(TileNode *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     tile_node_free(self->first);
     tile_node_free(self->second);
     free(self);
@@ -57,26 +55,18 @@ static int round_away(double value)
 int tile_node_minimum_width(const TileNode *self)
 {
     if (tile_node_is_leaf(self))
-    {
         return MINIMUM_WINDOW_WIDTH;
-    }
     if (self->side_by_side)
-    {
         return tile_node_minimum_width(self->first) + 1 + tile_node_minimum_width(self->second);
-    }
     return maximum(tile_node_minimum_width(self->first), tile_node_minimum_width(self->second));
 }
 
 int tile_node_minimum_height(const TileNode *self)
 {
     if (tile_node_is_leaf(self))
-    {
         return MINIMUM_WINDOW_HEIGHT;
-    }
     if (!self->side_by_side)
-    {
         return tile_node_minimum_height(self->first) + tile_node_minimum_height(self->second);
-    }
     return maximum(tile_node_minimum_height(self->first), tile_node_minimum_height(self->second));
 }
 
@@ -138,9 +128,7 @@ void tile_node_collect_windows(const TileNode *self, PointerList *windows)
 void tile_node_collect_separators(const TileNode *self, PointerList *separators)
 {
     if (tile_node_is_leaf(self))
-    {
         return;
-    }
     if (self->side_by_side)
     {
         Separator *separator = mem_alloc(sizeof(Separator));
@@ -161,18 +149,14 @@ void tile_node_move_border(TileNode *self, int delta)
         int first_width = clamp(self->first->width + delta, tile_node_minimum_width(self->first),
                                 available - tile_node_minimum_width(self->second));
         if (available > 0)
-        {
             self->ratio = (double)first_width / available;
-        }
     }
     else
     {
         int first_height = clamp(self->first->height + delta, tile_node_minimum_height(self->first),
                                  self->height - tile_node_minimum_height(self->second));
         if (self->height > 0)
-        {
             self->ratio = (double)first_height / self->height;
-        }
     }
     tile_node_layout(self, self->x, self->y, self->width, self->height);
 }
@@ -210,12 +194,8 @@ TileNode *tile_node_sibling(const TileNode *self)
 void tile_node_replace_child(TileNode *self, TileNode *child, TileNode *replacement)
 {
     if (self->first == child)
-    {
         self->first = replacement;
-    }
     else
-    {
         self->second = replacement;
-    }
     replacement->parent = self;
 }

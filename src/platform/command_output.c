@@ -71,9 +71,7 @@ static wchar_t *command_line_of(const char *command)
     wchar_t shell[MAX_PATH];
     DWORD length = GetEnvironmentVariableW(L"COMSPEC", shell, MAX_PATH);
     if (length == 0 || length >= MAX_PATH)
-    {
         wcscpy(shell, L"cmd.exe");
-    }
     wchar_t *wide_command = wide(command);
     size_t size = wcslen(shell) + wcslen(wide_command) + 32;
     wchar_t *line = mem_alloc(sizeof(wchar_t) * size);
@@ -87,9 +85,7 @@ static bool is_network_folder(void)
 {
     DWORD size = GetCurrentDirectoryW(0, NULL);
     if (size == 0)
-    {
         return false;
-    }
     wchar_t *folder = mem_alloc(sizeof(wchar_t) * size);
     DWORD length = GetCurrentDirectoryW(size, folder);
     bool is_network = length >= 2 && length < size && folder[0] == L'\\' && folder[1] == L'\\';
@@ -102,14 +98,10 @@ static void convert_to_utf8(CommandOutput *self)
 {
     UINT code_page = GetConsoleOutputCP();
     if (self->text.length == 0 || code_page == CP_UTF8 || utf8_is_valid(self->text.data, self->text.length))
-    {
         return;
-    }
     int wide_length = MultiByteToWideChar(code_page, 0, self->text.data, (int)self->text.length, NULL, 0);
     if (wide_length <= 0)
-    {
         return;
-    }
     wchar_t *wide_text = mem_alloc(sizeof(wchar_t) * (size_t)wide_length);
     MultiByteToWideChar(code_page, 0, self->text.data, (int)self->text.length, wide_text, wide_length);
     int length = WideCharToMultiByte(CP_UTF8, 0, wide_text, wide_length, NULL, 0, NULL, NULL);
@@ -192,13 +184,9 @@ static void write_to_terminal(const char *data, size_t length)
     {
         ssize_t written = write(STDOUT_FILENO, data, length);
         if (written < 0 && errno == EINTR)
-        {
             continue;
-        }
         if (written <= 0)
-        {
             return;
-        }
         data += written;
         length -= (size_t)written;
     }
@@ -208,13 +196,9 @@ static void write_to_terminal(const char *data, size_t length)
 static void become_shell(const char *command, int output)
 {
     if (dup2(output, STDOUT_FILENO) < 0 || dup2(output, STDERR_FILENO) < 0)
-    {
         _exit(127);
-    }
     for (int file = STDERR_FILENO + 1; file < MAX_INHERITED_FILES; file++)
-    {
         close(file);
-    }
     /* Blite ignores these while the command runs; the command gets them as usual. Ctrl+Z stays ignored: see below. */
     signal(SIGINT, SIG_DFL);
     signal(SIGQUIT, SIG_DFL);
@@ -267,13 +251,9 @@ void command_output_run(CommandOutput *self, const char *command)
         {
             ssize_t count = read(ends[0], buffer, READ_SIZE);
             if (count < 0 && errno == EINTR)
-            {
                 continue;
-            }
             if (count <= 0)
-            {
                 break;
-            }
             write_to_terminal(buffer, (size_t)count);
             keep(self, buffer, (size_t)count);
         }

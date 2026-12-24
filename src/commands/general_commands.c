@@ -71,9 +71,7 @@ static char *shell_folder(const Editor *editor)
 {
     const char *path = document_full_path(editor_current_window(editor)->document);
     if (path[0] == '\0')
-    {
         return NULL;
-    }
     char *folder = fs_folder_of(path);
     if (!fs_directory_exists(folder))
     {
@@ -120,9 +118,7 @@ static Document *earlier_run_buffer(const Editor *editor)
         Document *document = document_list_get(editor->documents, i);
         if (document_full_path(document)[0] == '\0' && document_access(document) == DOCUMENT_READ_ONLY &&
             !document_is_modified(document) && strncmp(document_label(document), RUN_LABEL_START, strlen(RUN_LABEL_START)) == 0)
-        {
             return document;
-        }
     }
     return NULL;
 }
@@ -132,9 +128,7 @@ static void show_output(Editor *editor, const char *command, const CommandOutput
 {
     Document *document = earlier_run_buffer(editor);
     if (document == NULL)
-    {
         document = document_list_create_empty(editor->documents);
-    }
     document_set_text(document, output->text.data, output->text.length);
     StringBuilder label;
     sb_init(&label);
@@ -158,40 +152,24 @@ static void show_run_result(Editor *editor, const CommandOutput *output)
     StringBuilder message;
     sb_init(&message);
     if (output->end == COMMAND_NOT_STARTED)
-    {
         sb_append_format(&message, "Run: %s.", output->error);
-    }
     else if (output->end == COMMAND_STOPPED)
-    {
         sb_append(&message, "The command was stopped");
-    }
     else
-    {
         sb_append_format(&message, "Exit status %d", output->exit_status);
-    }
     if (output->end != COMMAND_NOT_STARTED)
     {
         if (output->text.length == 0)
-        {
             sb_append(&message, ", and there is no output.");
-        }
         else if (output->is_cut)
-        {
             sb_append_format(&message, "; only the first %d MB of the output are kept.", COMMAND_OUTPUT_MAX_BYTES / (1024 * 1024));
-        }
         else
-        {
             sb_append(&message, ".");
-        }
     }
     if (output->end == COMMAND_EXITED && output->exit_status == 0)
-    {
         status_bar_show(&editor->status, sb_text(&message));
-    }
     else
-    {
         status_bar_show_error(&editor->status, sb_text(&message));
-    }
     sb_free(&message);
 }
 
@@ -216,9 +194,7 @@ void general_run(Editor *editor, const char *command)
     screen_invalidate(editor->screen);
     file_reloader_check_all(editor->reloader); /* The command may have changed open files. */
     if (output.end != COMMAND_NOT_STARTED && output.text.length > 0)
-    {
         show_output(editor, command, &output);
-    }
     show_run_result(editor, &output);
     command_output_free(&output);
 }

@@ -40,9 +40,7 @@ static ConfigFile *read_global_file(void)
 {
     char *folder = user_folder_path();
     if (folder == NULL)
-    {
         return NULL;
-    }
     char *path = fs_join(folder, CONFIG_FILE_GLOBAL_NAME);
     ConfigFile *global = config_file_read(path);
     free(path);
@@ -89,9 +87,7 @@ static int check_manual(void)
     editor_key_names(&keys);
     manual_check_keys(manual, &keys, &problems);
     for (int i = 0; i < problems.length; i++)
-    {
         print_line(stdout, problems.data[i]);
-    }
     printf("%d problem%s\n", problems.length, problems.length == 1 ? "" : "s");
     int result = problems.length == 0 ? 0 : 1;
     strlist_free(&keys);
@@ -136,16 +132,14 @@ int main(int argc, char **argv)
             break;
         case START_SHOW_VERSION:
             print_line(stdout, "Blite " EDITOR_VERSION "\n"
-                               "Copyright (C) 2026 Mikael Egevig.  License GPLv3+: GNU GPL version 3 or later.\n"
-                               "This is free software, with no warranty.  Syntax files by others: see LICENSE-SYNTAXES.md.\n"
-                               "Home page: " EDITOR_HOME_PAGE);
+                       "Copyright (C) 2026 Mikael Egevig.  License GPLv3+: GNU GPL version 3 or later.\n"
+                       "This is free software, with no warranty.  Syntax files by others: see LICENSE-SYNTAXES.md.\n"
+                       "Home page: " EDITOR_HOME_PAGE);
             break;
         case START_CHECK_SYNTAX:
         {
             for (int i = 0; i < command_line.messages.length; i++)
-            {
                 fprintf(stderr, "blite: %s\n", command_line.messages.data[i]);
-            }
             SyntaxLibrary *library = syntax_library_load(command_line.settings.syntax_folder);
             result = syntax_library_check(library, stdout);
             syntax_library_free(library);

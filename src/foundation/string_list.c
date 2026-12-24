@@ -15,9 +15,7 @@ void strlist_init(StringList *self)
 void strlist_clear(StringList *self)
 {
     for (int i = 0; i < self->length; i++)
-    {
         free(self->data[i]);
-    }
     self->length = 0;
 }
 
@@ -68,9 +66,7 @@ int strlist_index_of(const StringList *self, const char *text)
     for (int i = 0; i < self->length; i++)
     {
         if (strcmp(self->data[i], text) == 0)
-        {
             return i;
-        }
     }
     return -1;
 }

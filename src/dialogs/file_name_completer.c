@@ -17,9 +17,7 @@ static bool is_excluded(const char *name)
 {
     const char *dot = strrchr(name, '.');
     if (dot == NULL)
-    {
         return false;
-    }
     for (size_t i = 0; i < sizeof(excluded_extensions) / sizeof(excluded_extensions[0]); i++)
     {
         const char *extension = excluded_extensions[i];
@@ -30,14 +28,10 @@ static bool is_excluded(const char *name)
             for (size_t k = 0; k < length; k++)
             {
                 if (tolower((unsigned char)dot[k]) != extension[k])
-                {
                     same = false;
-                }
             }
             if (same)
-            {
                 return true;
-            }
         }
     }
     return false;
@@ -54,16 +48,12 @@ static void add_entries(const char *folder, const char *partial, bool are_folder
         const char *name = entries.data[i];
         if (!completion_list_matches(name, partial, fs_ignores_case()) || (name[0] == '.' && partial[0] != '.') ||
             (!are_folders && is_excluded(name)))
-        {
             continue;
-        }
         StringBuilder entry;
         sb_init(&entry);
         sb_append(&entry, name);
         if (are_folders)
-        {
             sb_append_char(&entry, fs_separator());
-        }
         strlist_add_owned(names, sb_take(&entry));
     }
     strlist_free(&entries);
@@ -75,9 +65,7 @@ static size_t length_of_folder(const char *path)
     for (size_t i = 0; path[i] != '\0'; i++)
     {
         if (fs_is_separator(path[i]))
-        {
             length = i + 1;
-        }
     }
     return length;
 }
@@ -99,14 +87,10 @@ static void complete(const char *answer, int only_folders, CompletionList *list)
     strlist_init(&names);
     add_entries(folder, partial, true, &names);
     if (!only_folders)
-    {
         add_entries(folder, partial, false, &names);
-    }
     strlist_sort(&names, strlist_compare_ordinal);
     for (int i = 0; i < names.length; i++)
-    {
         completion_list_add(list, partial, names.data[i], "");
-    }
     strlist_free(&names);
     free(folder);
     free(typed_folder);

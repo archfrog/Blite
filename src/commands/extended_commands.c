@@ -49,18 +49,12 @@ static void split_words(const char *line, StringList *words)
     while (*p != '\0')
     {
         while (*p == ' ')
-        {
             p++;
-        }
         const char *end = p;
         while (*end != '\0' && *end != ' ')
-        {
             end++;
-        }
         if (end > p)
-        {
             strlist_add_owned(words, mem_strndup(p, (size_t)(end - p)));
-        }
         p = end;
     }
 }
@@ -83,9 +77,7 @@ static bool is_on_word(const char *argument)
 {
     char lowered[8];
     if (!lowercase_word(argument, lowered, sizeof(lowered)))
-    {
         return false;
-    }
     return strcmp(lowered, "on") == 0 || strcmp(lowered, "y") == 0 || strcmp(lowered, "yes") == 0 || strcmp(lowered, "1") == 0;
 }
 
@@ -94,9 +86,7 @@ static bool is_off_word(const char *argument)
 {
     char lowered[8];
     if (!lowercase_word(argument, lowered, sizeof(lowered)))
-    {
         return false;
-    }
     return strcmp(lowered, "off") == 0 || strcmp(lowered, "n") == 0 || strcmp(lowered, "no") == 0 || strcmp(lowered, "0") == 0;
 }
 
@@ -104,13 +94,9 @@ static bool is_off_word(const char *argument)
 static bool on_off(const char *argument, bool current)
 {
     if (is_on_word(argument))
-    {
         return true;
-    }
     if (is_off_word(argument))
-    {
         return false;
-    }
     return !current;
 }
 
@@ -120,9 +106,7 @@ static bool parse_int(const char *text, int *value)
     errno = 0;
     long parsed = strtol(text, &end, 10);
     if (text[0] == '\0' || *end != '\0' || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
-    {
         return false;
-    }
     *value = (int)parsed;
     return true;
 }
@@ -134,9 +118,7 @@ static void set_tabs(Editor *editor, const char *argument)
     {
         asked = prompter_ask(editor->prompter, "Enter tab stop (return terminates): ", "", "tabs", NULL);
         if (asked == NULL)
-        {
             return;
-        }
         argument = asked;
     }
     StringList words;
@@ -149,9 +131,7 @@ static void set_tabs(Editor *editor, const char *argument)
     {
         int stop;
         if (parse_int(words.data[i], &stop) && stop > 0)
-        {
             intlist_add(&stops, stop);
-        }
     }
     strlist_free(&words);
     if (stops.length == 0)
@@ -177,9 +157,7 @@ static void go_to_other_end(EditorWindow *window)
 {
     MarkedBlock block;
     if (!marked_block_of(window, &block))
-    {
         return;
-    }
     if (block.kind == MARK_COLUMN)
     {
         bool is_at_start = window->cursor_line == block.start.line && window->cursor_column == block.first_column;
@@ -235,9 +213,7 @@ static void change_directory(Editor *editor, const char *argument)
 static void delete_file(Editor *editor, const char *argument)
 {
     if (argument[0] == '\0')
-    {
         return;
-    }
     char *path = file_names_expand_home(argument);
     bool failed = fs_delete_file(path) != 0;
     free(path);
@@ -263,9 +239,7 @@ static void set_read_only(Editor *editor, const char *argument)
         return;
     }
     if (read_only != document_is_read_only(document))
-    {
         document_set_access(document, read_only ? DOCUMENT_READ_ONLY : DOCUMENT_READ_WRITE);
-    }
     status_bar_show(&editor->status, read_only ? "Buffer is read-only." : "Buffer can be changed.");
 }
 
@@ -276,9 +250,7 @@ static void set_line_ending(Editor *editor, const char *argument)
     if (argument[0] != '\0')
     {
         if (!command_can_change(editor))
-        {
             return;
-        }
         LineEnding line_ending;
         if (!line_ending_parse(argument, &line_ending))
         {
@@ -299,7 +271,7 @@ static void set_syntax(Editor *editor, const char *argument)
     if (argument[0] == '\0' || strcmp(argument, "on") == 0 || strcmp(argument, "off") == 0)
     {
         syntax_highlighter_set_enabled(highlighter, strcmp(argument, "on") == 0 ||
-                                                    (argument[0] == '\0' && !syntax_highlighter_enabled(highlighter)));
+                                       (argument[0] == '\0' && !syntax_highlighter_enabled(highlighter)));
     }
     else
     {
@@ -381,17 +353,11 @@ static void set_highlight_line(Editor *editor, const char *argument)
 {
     editor->settings->highlight_line = on_off(argument, editor->settings->highlight_line);
     if (!editor->settings->highlight_line)
-    {
         status_bar_show(&editor->status, "The current line is not highlighted.");
-    }
     else if (editor->color_depth == COLOR_DEPTH_16 || theme_uses_terminal_colors(editor->theme))
-    {
         status_bar_show(&editor->status, "Needs 256 colors, and a theme other than mono.");
-    }
     else
-    {
         status_bar_show(&editor->status, "The current line is highlighted.");
-    }
 }
 
 static void set_ruler(Editor *editor, const char *argument)
@@ -436,17 +402,11 @@ static void sort_lines(Editor *editor, const char *argument)
     for (int i = 0; i < words.length; i++)
     {
         if (strcmp(words.data[i], "nocase") == 0)
-        {
             order.ignore_case = true;
-        }
         else if (strcmp(words.data[i], "reverse") == 0)
-        {
             order.is_reversed = true;
-        }
         else
-        {
             is_valid = false;
-        }
     }
     strlist_free(&words);
     if (!is_valid)
@@ -504,21 +464,13 @@ static void set_wrap(Editor *editor, const char *argument)
     StringBuilder message;
     sb_init(&message);
     if (!wraps)
-    {
         sb_append(&message, "Typing doesn't wrap the lines.");
-    }
     else if (margin > 0)
-    {
         sb_append_format(&message, "Typing wraps the lines at column %d.", margin);
-    }
     else if (editor->settings->ruler_column > 1)
-    {
         sb_append(&message, "Typing wraps the lines before the ruler.");
-    }
     else
-    {
         sb_append_format(&message, "Typing wraps the lines at column %d (there is no ruler).", paragraphs_margin(editor));
-    }
     status_bar_show(&editor->status, sb_text(&message));
     sb_free(&message);
 }
@@ -535,7 +487,7 @@ static void set_auto_reload(Editor *editor, const char *argument)
 {
     editor->settings->auto_reload = on_off(argument, editor->settings->auto_reload);
     status_bar_show(&editor->status, editor->settings->auto_reload ? "Files changed by other programs are reloaded."
-                                                                   : "Files changed by other programs are not reloaded.");
+                    : "Files changed by other programs are not reloaded.");
     file_reloader_check_watched(editor->reloader); /* What has changed while it was off; a message replaces the one above. */
 }
 
@@ -548,16 +500,16 @@ static void set_strip_trailing(Editor *editor, const char *argument)
 {
     editor->settings->strip_trailing = on_off(argument, editor->settings->strip_trailing);
     status_bar_show(&editor->status, editor->settings->strip_trailing
-                                         ? "Saving removes trailing spaces and tabs (not in Markdown, diff or patch files)."
-                                         : "Saving keeps trailing spaces and tabs.");
+                    ? "Saving removes trailing spaces and tabs (not in Markdown, diff or patch files)."
+                    : "Saving keeps trailing spaces and tabs.");
 }
 
 static void set_strip_empty_lines(Editor *editor, const char *argument)
 {
     editor->settings->strip_empty_lines = on_off(argument, editor->settings->strip_empty_lines);
     status_bar_show(&editor->status, editor->settings->strip_empty_lines
-                                         ? "Saving removes empty lines at the end of the file (not in diff or patch files)."
-                                         : "Saving keeps empty lines at the end of the file.");
+                    ? "Saving removes empty lines at the end of the file (not in diff or patch files)."
+                    : "Saving keeps empty lines at the end of the file.");
 }
 
 static void set_show_tabs(Editor *editor, const char *argument)
@@ -585,13 +537,9 @@ static void go_to_line(Editor *editor, const char *argument)
 static void edit_file(Editor *editor, const char *argument)
 {
     if (argument[0] == '\0')
-    {
         files_edit_file(editor->files);
-    }
     else
-    {
         files_edit(editor->files, argument);
-    }
 }
 
 static void run_command(Editor *editor, const char *argument)
@@ -743,9 +691,7 @@ static const ExtendedCommand *find_command(const char *name)
     for (size_t i = 0; i < COMMAND_COUNT; i++)
     {
         if (strcmp(commands[i].name, name) == 0)
-        {
             return &commands[i];
-        }
     }
     return NULL;
 }
@@ -778,9 +724,7 @@ static void complete_value(const CommandValue *values, const char *argument, Com
     for (const CommandValue *value = values; value->name != NULL; value++)
     {
         if (strlist_index_of(&used, value->name) < 0 && (used.length == 0 || values == sort_values))
-        {
             completion_list_add(list, argument + list->start, value->name, value->note);
-        }
     }
     strlist_free(&used);
 }
@@ -802,13 +746,9 @@ static void complete_command(void *context, const char *answer, CompletionList *
     const ExtendedCommand *command = find_command(name);
     free(name);
     if (command != NULL && command->values != NULL)
-    {
         complete_value(command->values, answer + argument, list);
-    }
     else if (command != NULL && command->complete != NULL)
-    {
         command->complete(editor, answer + argument, list);
-    }
     list->start += argument;
 }
 
@@ -834,9 +774,7 @@ void extended_execute(void *context)
     Completer completer = { editor, complete_command, false, false }; /* A command runs only on Enter. */
     char *line = prompter_ask(editor->prompter, "Command: ", "", "command", &completer);
     if (line == NULL)
-    {
         return;
-    }
     StringList words;
     strlist_init(&words);
     split_words(line, &words);
@@ -848,9 +786,7 @@ void extended_execute(void *context)
         for (int i = 1; i < words.length; i++)
         {
             if (i > 1)
-            {
                 sb_append_char(&argument, ' ');
-            }
             sb_append(&argument, words.data[i]);
         }
         run(editor, words.data[0], sb_text(&argument));

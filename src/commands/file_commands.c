@@ -36,9 +36,7 @@ FileCommands *file_commands_new(Editor *editor)
 void file_commands_free(FileCommands *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_free(&self->buffer_order);
     list_filter_free(&self->buffer_filter);
     free(self->searched_text);
@@ -76,19 +74,13 @@ static char *ask_file_name(FileCommands *self, const char *label, const char *de
     const Completer *completer = question == FILE_TO_READ ? &files_to_read : &files_to_write;
     char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", completer);
     if (answer == NULL)
-    {
         return NULL;
-    }
     char *start = answer;
     while (*start == ' ' || *start == '\t')
-    {
         start++;
-    }
     size_t length = strlen(start);
     while (length > 0 && (start[length - 1] == ' ' || start[length - 1] == '\t'))
-    {
         length--;
-    }
     char *trimmed = length > 0 ? mem_strndup(start, length) : NULL;
     free(answer);
     return trimmed;
@@ -99,9 +91,7 @@ static void join_messages(const StringList *messages, StringBuilder *output)
     for (int i = 0; i < messages->length; i++)
     {
         if (i > 0)
-        {
             sb_append(output, "  ");
-        }
         sb_append(output, messages->data[i]);
     }
 }
@@ -116,9 +106,7 @@ void files_edit(FileCommands *self, const char *file_name)
     ptrlist_init(&opened);
     ptrlist_init(&open_before);
     for (int i = 0; i < document_list_count(editor->documents); i++)
-    {
         ptrlist_add(&open_before, document_list_get(editor->documents, i));
-    }
     char *error = NULL;
     if (!document_list_open_matching(editor->documents, file_name, &opened, &messages, &error))
     {
@@ -153,9 +141,7 @@ void files_edit(FileCommands *self, const char *file_name)
         for (int i = opened.length - 1; i >= 0; i--)
         {
             if (ptrlist_index_of(&open_before, opened.data[i]) < 0)
-            {
                 files_offer_recovery(self, opened.data[i]); /* the first one last, so that it ends up shown */
-            }
         }
     }
     strlist_free(&messages);
@@ -213,19 +199,13 @@ void files_display_file_name(void *context)
         sb_append(&text, document_display_name(document));
     }
     if (document_is_modified(document))
-    {
         sb_append_char(&text, '*');
-    }
     sb_append_format(&text, "  (%d lines, %s, %s", document_line_count(document),
                      document_line_ending_name(document), document_is_latin1(document) ? "Latin-1" : "UTF-8");
     if (document_has_byte_order_mark(document))
-    {
         sb_append(&text, ", BOM");
-    }
     if (document_is_read_only(document))
-    {
         sb_append(&text, document_access(document) == DOCUMENT_READ_ONLY_DISK ? ", read-only on disk" : ", read-only");
-    }
     sb_append_format(&text, ", syntax: %s)", syntax_highlighter_name_for(editor->highlighter, document));
     status_bar_show(&editor->status, sb_text(&text));
     sb_free(&text);
@@ -251,9 +231,7 @@ static void clamp_windows_of(Editor *editor, const Document *document)
     {
         EditorWindow *window = windows.data[i];
         if (window->document == document)
-        {
             editor_window_clamp_to_document(window);
-        }
     }
     ptrlist_free(&windows);
 }
@@ -278,13 +256,9 @@ static int ask_about(FileCommands *self, const RecoveredText *found, const char 
     StringBuilder question;
     sb_init(&question);
     if (name != NULL)
-    {
         sb_append_format(&question, "%s has unsaved changes from %s. Restore them [ynd]? ", name, when);
-    }
     else
-    {
         sb_append_format(&question, "A buffer without a file had unsaved text at %s. Restore it [ynd]? ", when);
-    }
     rune answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "ynd");
     sb_free(&question);
     return answer == 'y' || answer == 'd' ? answer : 'n';
@@ -305,22 +279,16 @@ static void show_restored(Editor *editor, const RecoveredText *found)
 static void delete_recovery_file(Editor *editor, const RecoveredText *found)
 {
     if (recovery_store_delete(found) != 0)
-    {
         status_bar_show_error(&editor->status, "The recovery file could not be deleted.");
-    }
     else
-    {
         status_bar_show(&editor->status, "Recovery file deleted.");
-    }
 }
 
 void files_offer_recovery(FileCommands *self, Document *document)
 {
     Editor *editor = self->editor;
     if (document_file_name(document)[0] == '\0')
-    {
         return;
-    }
     PointerList found;
     ptrlist_init(&found);
     recovery_store_find(editor->recovery, document_disk_path(document), &found);
@@ -402,18 +370,12 @@ void files_offer_all_recovery(FileCommands *self)
     PointerList documents; /* A copy: restoring text without a file can add buffers. */
     ptrlist_init(&documents);
     for (int i = 0; i < document_list_count(editor->documents); i++)
-    {
         ptrlist_add(&documents, document_list_get(editor->documents, i));
-    }
     for (int i = 0; i < documents.length; i++)
-    {
         files_offer_recovery(self, documents.data[i]);
-    }
     ptrlist_free(&documents);
     if (command_document(editor) != shown && ptrlist_index_of(&editor->documents->documents, shown) >= 0)
-    {
         editor_window_show(command_window(editor), shown); /* back to the buffer the start showed */
-    }
     offer_unnamed_recovery(self);
 }
 
@@ -425,17 +387,11 @@ static void strip_before_saving(Editor *editor, Document *document)
 {
     const EditorSettings *settings = editor->settings;
     if ((!settings->strip_trailing && !settings->strip_empty_lines) || document_kind_is_patch(document))
-    {
         return;
-    }
     if (settings->strip_trailing && !document_kind_is_markdown(document))
-    {
         document_strip_trailing_whitespace(document);
-    }
     if (settings->strip_empty_lines && document_strip_empty_last_lines(document) > 0)
-    {
         clamp_windows_of(editor, document);
-    }
 }
 
 /*
@@ -456,9 +412,7 @@ static bool ready_for_encoding(Editor *editor, Document *document)
 {
     int line = document_first_line_beyond_latin1(document);
     if (line < 0)
-    {
         return true;
-    }
     char what[40];
     snprintf(what, sizeof(what), "Line %d", line + 1);
     if (!agree_to_utf8(editor, what, "Save"))
@@ -507,9 +461,7 @@ bool files_save(FileCommands *self, Document *document)
     {
         char *name = ask_file_name(self, "Write as: ", "", FILE_TO_WRITE);
         if (name == NULL)
-        {
             return false;
-        }
         char *expanded = file_names_expand_home(name);
         document_rename(document, expanded);
         free(expanded);
@@ -520,14 +472,10 @@ bool files_save(FileCommands *self, Document *document)
     {
         ReloadResult reloaded = file_reloader_check_before_saving(editor->reloader, document);
         if (reloaded == RELOAD_DONE || reloaded == RELOAD_CANCELED)
-        {
             return false;
-        }
     }
     if (!ready_for_encoding(editor, document))
-    {
         return false;
-    }
     strip_before_saving(editor, document);
     char *error = NULL;
     while (document_save(document, editor->settings->create_backups, &error) != 0)
@@ -536,9 +484,7 @@ bool files_save(FileCommands *self, Document *document)
         free(error);
         error = NULL;
         if (!has_new_name)
-        {
             return false;
-        }
     }
     recovery_store_forget(editor->recovery, document);
     return true;
@@ -556,18 +502,14 @@ static void write_marked_block(FileCommands *self)
     }
     char *name = ask_file_name(self, "Write marked area as: ", "", FILE_TO_WRITE);
     if (name == NULL)
-    {
         return;
-    }
     BlockLines block;
     blocks_lines_of_block(editor->blocks, &block);
     bool final_line_ending = block.ends_with_line_ending || block.lines.length > 0;
     /* Each line is written with the line ending of the line it comes from. */
     LineEnding *endings = mem_alloc(sizeof(LineEnding) * (size_t)(block.lines.length > 0 ? block.lines.length : 1));
     for (int i = 0; i < block.lines.length; i++)
-    {
         endings[i] = document_line_ending_of(document, block.first_line + i);
-    }
     StringBuilder data;
     sb_init(&data);
     if (!document_encode(document, block.lines.data, block.lines.length, endings, final_line_ending, &data))
@@ -614,9 +556,7 @@ void files_write(void *context)
         return;
     }
     if (files_save(self, document))
-    {
         status_bar_show(&self->editor->status, "Write successful.");
-    }
 }
 
 /*
@@ -629,9 +569,7 @@ static OutputFileAnswer change_output_file(FileCommands *self, Document *documen
     Editor *editor = self->editor;
     char *answer = ask_file_name(self, "Enter new output file name: ", document_file_name(document), FILE_TO_WRITE);
     if (answer == NULL)
-    {
         return OUTPUT_FILE_CANCELED;
-    }
     char *name = file_names_expand_home(answer);
     free(answer);
     Document *other = document_list_find(editor->documents, name);
@@ -707,9 +645,7 @@ static bool read_text(FileCommands *self, const char *name, RuneList *text)
     for (int i = 0; i < decoded.length; i++) /* CR LF, LF and CR all end a line, as when a file is opened */
     {
         if (decoded.code_points[i] == '\r' && i + 1 < decoded.length && decoded.code_points[i + 1] == '\n')
-        {
             continue;
-        }
         runelist_add(text, decoded.code_points[i] == '\r' ? '\n' : decoded.code_points[i]);
     }
     free(decoded.code_points);
@@ -719,16 +655,12 @@ static bool read_text(FileCommands *self, const char *name, RuneList *text)
 void files_read_file(void *context)
 {
     if (!command_can_change(((FileCommands *)context)->editor))
-    {
         return;
-    }
     FileCommands *self = context;
     Editor *editor = self->editor;
     char *answer = ask_file_name(self, "File to read: ", "", FILE_TO_READ);
     if (answer == NULL)
-    {
         return;
-    }
     char *name = file_names_expand_home(answer);
     free(answer);
     RuneList text;
@@ -747,18 +679,12 @@ void files_read_file(void *context)
 static bool confirm_delete(FileCommands *self, Document *document)
 {
     if (!document_is_modified(document))
-    {
         return true;
-    }
     rune answer = prompter_ask_letter(self->editor->prompter, "This buffer has not been saved.  Delete [ynw]? ", "ynw");
     if (answer == 'y')
-    {
         return true;
-    }
     if (answer == 'w')
-    {
         return files_save(self, document);
-    }
     return false;
 }
 
@@ -766,9 +692,7 @@ static bool confirm_delete(FileCommands *self, Document *document)
 static bool has_only_an_empty_buffer(const Editor *editor)
 {
     if (document_list_count(editor->documents) > 1)
-    {
         return false;
-    }
     const Document *only = document_list_get(editor->documents, 0);
     return document_file_name(only)[0] == '\0' && !document_is_modified(only);
 }
@@ -785,9 +709,7 @@ static void remove_document(FileCommands *self, Document *document, Document *ne
     window_manager_replace_document(editor->windows, document, replacement);
     bookmark_table_remove_document(&editor->bookmarks, document);
     if (editor->has_highlight && editor->highlight.document == document)
-    {
         editor_clear_highlight(editor);
-    }
     recovery_store_forget(editor->recovery, document); /* The user chose to lose the changes. */
     document_free(document);
 }
@@ -803,9 +725,7 @@ void files_delete_current_buffer(void *context)
     }
     Document *document = command_document(editor);
     if (!confirm_delete(self, document))
-    {
         return;
-    }
     remove_document(self, document, document_list_neighbor(editor->documents, document, 1));
     status_bar_show(&editor->status, "Buffer deleted.");
 }
@@ -839,9 +759,7 @@ static int buffer_list_name_width(const PointerList *documents)
     {
         int width = display_width_of_text(list_name_of(documents->data[i]));
         if (width > widest)
-        {
             widest = width;
-        }
     }
     return widest < BUFFER_LIST_MAX_NAME_WIDTH ? widest : BUFFER_LIST_MAX_NAME_WIDTH;
 }
@@ -881,9 +799,7 @@ static void order_and_filter_buffers(FileCommands *self)
 static Document *shown_buffer(const FileCommands *self, int selection)
 {
     if (selection < 0 || selection >= list_filter_count(&self->buffer_filter))
-    {
         return NULL;
-    }
     return self->buffer_order.data[list_filter_item(&self->buffer_filter, selection)];
 }
 
@@ -957,9 +873,7 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
         return popup_list_filter_changed(editor->popup, &self->buffer_filter, selected);
     }
     if (document == NULL)
-    {
         return popup_response(false, selection); /* no buffer is left to act on: Backspace or Esc */
-    }
     Document *next = self->buffer_order.data[(selected + 1) % self->buffer_order.length];
     char name[48];
     input_event_name(input, name, sizeof(name));
@@ -972,17 +886,13 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     {
         /* The selection stays on its row, where the next buffer moves up, so holding the key deletes one after the other. */
         if (!has_only_an_empty_buffer(editor) && confirm_delete(self, document))
-        {
             remove_document(self, document, next);
-        }
         return popup_response(false, selection);
     }
     if (strcmp(name, "M-w") == 0)
     {
         if (files_save(self, document))
-        {
             status_bar_show(&editor->status, "Write successful.");
-        }
     }
     return popup_response(false, selection);
 }
@@ -1011,9 +921,7 @@ bool files_save_all(FileCommands *self)
     document_list_modified(self->editor->documents, &modified);
     bool ok = true;
     for (int i = 0; i < modified.length && ok; i++)
-    {
         ok = files_save(self, modified.data[i]);
-    }
     ptrlist_free(&modified);
     return ok;
 }
@@ -1031,20 +939,14 @@ void files_exit(void *context)
     {
         char question[96];
         if (count == 1)
-        {
             snprintf(question, sizeof(question), "1 buffer has not been saved. Exit [ynw]? ");
-        }
         else
-        {
             snprintf(question, sizeof(question), "%d buffers have not been saved. Exit [ynw]? ", count);
-        }
         rune answer = prompter_ask_letter(editor->prompter, question, "ynw");
         if (answer == 'w')
         {
             if (!files_save_all(self))
-            {
                 return;
-            }
         }
         else if (answer != 'y')
         {
@@ -1058,7 +960,5 @@ void files_write_all_and_exit(void *context)
 {
     FileCommands *self = context;
     if (files_save_all(self))
-    {
         editor_request_quit(self->editor);
-    }
 }

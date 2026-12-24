@@ -50,13 +50,9 @@ static void free_entry(RecoveryEntry *entry)
 void recovery_store_free(RecoveryStore *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     for (int i = 0; i < self->entries.length; i++)
-    {
         free_entry(self->entries.data[i]);
-    }
     ptrlist_free(&self->entries);
     free(self->folder);
     free(self);
@@ -67,9 +63,7 @@ static int entry_index(const RecoveryStore *self, const Document *document)
     for (int i = 0; i < self->entries.length; i++)
     {
         if (((RecoveryEntry *)self->entries.data[i])->document == document)
-        {
             return i;
-        }
     }
     return -1;
 }
@@ -91,7 +85,7 @@ static char *new_recovery_path(RecoveryStore *self, const Document *document)
     for (const char *c = name; *c != '\0' && length < NAME_PART_LIMIT; c++)
     {
         bool plain = (*c >= 'a' && *c <= 'z') || (*c >= 'A' && *c <= 'Z') || (*c >= '0' && *c <= '9') || *c == '.' || *c == '_' ||
-                    *c == '-';
+                     *c == '-';
         part[length++] = plain ? *c : '_';
     }
     part[length] = '\0';
@@ -104,9 +98,7 @@ static char *new_recovery_path(RecoveryStore *self, const Document *document)
 static int write_entry(RecoveryStore *self, RecoveryEntry *entry, const Document *document)
 {
     if (fs_create_private_folder(self->folder) != 0)
-    {
         return -1;
-    }
     StringBuilder data;
     sb_init(&data);
     sb_append(&data, RECOVERY_FIRST_LINE);
@@ -135,9 +127,7 @@ static bool has_moved(const RecoveryEntry *entry, const Document *document)
 int recovery_store_update(RecoveryStore *self, const PointerList *documents)
 {
     if (self->folder == NULL)
-    {
         return 0;
-    }
     int failures = 0;
     for (int i = 0; i < documents->length; i++)
     {
@@ -146,9 +136,7 @@ int recovery_store_update(RecoveryStore *self, const PointerList *documents)
         if (!document_is_modified(document))
         {
             if (index >= 0)
-            {
                 remove_entry_at(self, index);
-            }
             continue;
         }
         if (index >= 0 && has_moved(self->entries.data[index], document))
@@ -168,9 +156,7 @@ int recovery_store_update(RecoveryStore *self, const PointerList *documents)
         }
         RecoveryEntry *entry = self->entries.data[index];
         if (entry->version == document_version(document))
-        {
             continue;
-        }
         if (write_entry(self, entry, document) == 0)
         {
             entry->version = document_version(document);
@@ -184,9 +170,7 @@ int recovery_store_update(RecoveryStore *self, const PointerList *documents)
     for (int i = self->entries.length - 1; i >= 0; i--)
     {
         if (ptrlist_index_of(documents, ((RecoveryEntry *)self->entries.data[i])->document) < 0)
-        {
             remove_entry_at(self, i);
-        }
     }
     return failures;
 }
@@ -194,27 +178,21 @@ int recovery_store_update(RecoveryStore *self, const PointerList *documents)
 bool recovery_store_is_behind(const RecoveryStore *self, const PointerList *documents)
 {
     if (self->folder == NULL)
-    {
         return false;
-    }
     for (int i = 0; i < documents->length; i++)
     {
         const Document *document = documents->data[i];
         int index = entry_index(self, document);
         const RecoveryEntry *entry = index >= 0 ? self->entries.data[index] : NULL;
         if (document_is_modified(document) ?
-                entry == NULL || entry->version != document_version(document) || has_moved(entry, document) :
-                entry != NULL)
-        {
+            entry == NULL || entry->version != document_version(document) || has_moved(entry, document) :
+            entry != NULL)
             return true;
-        }
     }
     for (int i = 0; i < self->entries.length; i++)
     {
         if (ptrlist_index_of(documents, ((RecoveryEntry *)self->entries.data[i])->document) < 0)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -223,17 +201,13 @@ void recovery_store_forget(RecoveryStore *self, const Document *document)
 {
     int index = entry_index(self, document);
     if (index >= 0)
-    {
         remove_entry_at(self, index);
-    }
 }
 
 void recovery_store_forget_all(RecoveryStore *self)
 {
     while (self->entries.length > 0)
-    {
         remove_entry_at(self, self->entries.length - 1);
-    }
 }
 
 /* The value of `key` in the header (which ends at `end`), malloc'd; NULL if it is not there. */
@@ -244,9 +218,7 @@ static char *header_value(const char *header, const char *end, const char *key)
     {
         const char *line_end = memchr(line, '\n', (size_t)(end - line));
         if (line_end == NULL)
-        {
             line_end = end;
-        }
         if ((size_t)(line_end - line) >= key_length + 3 && memcmp(line, key, key_length) == 0 &&
             memcmp(line + key_length, " = ", 3) == 0)
         {
@@ -318,27 +290,21 @@ static bool is_recovery_file_name(const char *name)
 static bool same_file(const char *recorded, const char *file_path)
 {
     if (recorded[0] == '\0' || file_path[0] == '\0')
-    {
         return recorded[0] == '\0' && file_path[0] == '\0';
-    }
     return file_names_same_path(recorded, file_path);
 }
 
 void recovery_store_find(const RecoveryStore *self, const char *file_path, PointerList *found)
 {
     if (self->folder == NULL)
-    {
         return;
-    }
     StringList names;
     strlist_init(&names);
     fs_list_directory(self->folder, false, &names);
     for (int i = 0; i < names.length; i++)
     {
         if (!is_recovery_file_name(names.data[i]))
-        {
             continue;
-        }
         char *path = fs_join(self->folder, names.data[i]);
         RecoveredText *recovered = read_recovery_file(path);
         free(path);
@@ -349,9 +315,7 @@ void recovery_store_find(const RecoveryStore *self, const char *file_path, Point
         }
         int at = 0;
         while (at < found->length && ((RecoveredText *)found->data[at])->saved >= recovered->saved)
-        {
             at++;
-        }
         ptrlist_insert(found, at, recovered);
     }
     strlist_free(&names);

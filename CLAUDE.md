@@ -42,7 +42,8 @@ Please always adhere to these wishes by Mikael:
 
     make -j$(nproc)      # ./blite (gcc or clang; about 590 KB, 540 KB stripped); plain -j has no limit, so don't use it
     make test            # regression tests (needs Python 3 + pyte, see below)
-    make style           # brace-style check of src/
+    make style           # layout (astyle, .astylerc) and braces (tests/extra/cstyle.py) of src/
+    make format          # let astyle fix the layout; braces are yours to fix
     make expected        # record new expected test output (only for intended changes)
     tests/regex/run.sh . # regex engine against .NET's results (164,229 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
@@ -121,8 +122,11 @@ These are Mikael's rules; follow them exactly.
   with `x_init`/`x_free`.
 - **Interfaces** are structs of function pointers: `Terminal` + `TerminalOperations`, `DocumentHost`, `PopupColoring`. Callbacks
   take a `void *context`.
-- **Every `if`, `else`, `for`, `while` and `do` body goes on its own lines, inside braces**, even a single statement. Allman braces
-  (`{` on its own line) for functions and statements. `make style` checks this.
+- **Braces only where a body needs them** (Mikael's choice): an `if`, `else`, `for` or `while` body that is a single
+  statement on one line has none, on its own line below the header; every other body has them, a single statement over several
+  lines too. In an `if`/`else` chain, when one branch needs braces, every branch has them. `do` and `switch` always have braces.
+  Allman braces (`{` on its own line) for functions and statements. The layout follows astyle with `.astylerc`; `make style`
+  checks both (astyle can't check the braces, so `tests/extra/cstyle.py` does), and `make format` fixes the layout.
 - **No tuples in spirit**: don't return several values through ad-hoc out-parameters when a small named struct says what they are.
 - **Maximum line width is 131 characters**, in code, comments and docs (not 78, 79 or 80): don't wrap earlier than that.
 - Comments are `/* ... */` only, never `//`. Headers say what a function does and who owns what it returns; don't narrate the

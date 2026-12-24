@@ -80,18 +80,14 @@ static bool parent_of(const char *folder, ParentFolder *parent)
         sb_init(&full);
         sb_append(&full, current);
         if (full.length == 0 || !fs_is_separator(full.data[full.length - 1]))
-        {
             sb_append_char(&full, fs_separator());
-        }
         free(current);
         bool found = parent_of(sb_text(&full), parent);
         sb_free(&full);
         return found;
     }
     if (fs_is_root(folder))
-    {
         return false;
-    }
     if (file_names_starts_with_home(folder))
     {
         char *expanded = file_names_expand_home(folder);
@@ -102,9 +98,7 @@ static bool parent_of(const char *folder, ParentFolder *parent)
     size_t end = length - 1; /* the separator after the last name */
     size_t begin = end;
     while (begin > 0 && !fs_is_separator(folder[begin - 1]))
-    {
         begin--;
-    }
     size_t name_length = end - begin;
     if (name_length == 2 && strncmp(folder + begin, "..", 2) == 0)
     {
@@ -138,16 +132,12 @@ static char *current_folder(const CompletionPopup *self)
 static bool shows_parent(const CompletionPopup *self)
 {
     if (!self->completer->lists_folders || self->typed.length != self->list.start)
-    {
         return false;
-    }
     char *folder = current_folder(self);
     ParentFolder parent;
     bool found = parent_of(folder, &parent);
     if (found)
-    {
         parent_folder_free(&parent);
-    }
     free(folder);
     return found;
 }
@@ -239,17 +229,13 @@ static int go_up(CompletionPopup *self)
     bool found = parent_of(folder, &parent);
     free(folder);
     if (!found)
-    {
         return -1;
-    }
     open_folder(self, parent.folder);
     int selection = 0;
     for (int i = 0; parent.child != NULL && i < self->list.names.length; i++)
     {
         if (strcmp(self->list.names.data[i], parent.child) == 0)
-        {
             selection = i + (shows_parent(self) ? 1 : 0);
-        }
     }
     parent_folder_free(&parent);
     return selection;
@@ -275,9 +261,7 @@ static bool delete_character(CompletionPopup *self)
     size_t length = self->typed.length;
     size_t limit = self->completer->lists_folders ? self->list.start : self->minimum_length;
     if (length <= limit)
-    {
         return false;
-    }
     do
     {
         length--;
@@ -300,13 +284,9 @@ static void update_title(CompletionPopup *self)
 static KeyCode key_of(const CompletionPopup *self, const InputEvent *input)
 {
     if (self->completer->lists_folders && input->key == KEY_LEFT)
-    {
         return KEY_BACKSPACE;
-    }
     if (self->completer->lists_folders && input->key == KEY_RIGHT)
-    {
         return KEY_ENTER;
-    }
     return input->key;
 }
 
@@ -367,9 +347,7 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
         is_changed = type_character(self, input->character);
     }
     if (!is_changed)
-    {
         return popup_response(false, selection);
-    }
     update_title(self);
     return popup_response_other_items(0);
 }
@@ -390,9 +368,9 @@ CompletionChoice completion_popup_choose(Editor *editor, const char *label, cons
         self.minimum_length = self.list.start;
         char *title = title_of(&self);
         const char *hint = completer->lists_folders
-                               ? "\xE2\x86\x91\xE2\x86\x93 select  \xE2\x86\x92/Enter open or choose  "
-                                 "\xE2\x86\x90/Backspace up  letters filter  Esc back"
-                               : "\xE2\x86\x91\xE2\x86\x93 select  Enter choose  letters: only names starting with them  Esc back";
+                           ? "\xE2\x86\x91\xE2\x86\x93 select  \xE2\x86\x92/Enter open or choose  "
+                           "\xE2\x86\x90/Backspace up  letters filter  Esc back"
+                           : "\xE2\x86\x91\xE2\x86\x93 select  Enter choose  letters: only names starting with them  Esc back";
         popup_list_show(editor->popup, title, add_items, shows_parent(&self) ? 1 : 0, hint, handle_key, &self, NULL);
         free(title);
     }

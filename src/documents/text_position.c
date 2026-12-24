@@ -21,21 +21,15 @@ TextPosition text_position_after_insertion(TextPosition start, const rune *text,
         }
     }
     if (newlines == 0)
-    {
         return text_position(start.line, start.index + length);
-    }
     return text_position(start.line + newlines, length - last_newline - 1);
 }
 
 int text_position_compare(TextPosition a, TextPosition b)
 {
     if (a.line != b.line)
-    {
         return a.line < b.line ? -1 : 1;
-    }
     if (a.index != b.index)
-    {
         return a.index < b.index ? -1 : 1;
-    }
     return 0;
 }

@@ -10,22 +10,16 @@ static bool ends_with_ignoring_case(const char *text, const char *suffix)
     size_t text_length = strlen(text);
     size_t suffix_length = strlen(suffix);
     if (suffix_length > text_length)
-    {
         return false;
-    }
     const char *tail = text + text_length - suffix_length;
     for (size_t i = 0; i < suffix_length; i++)
     {
         char a = tail[i];
         char b = suffix[i];
         if (a >= 'A' && a <= 'Z')
-        {
             a = (char)(a - 'A' + 'a');
-        }
         if (a != b)
-        {
             return false;
-        }
     }
     return true;
 }
@@ -42,16 +36,12 @@ static bool is_of_kind(Document *document, const FileKind *kind)
     for (int i = 0; syntax != NULL && kind->syntaxes[i] != NULL; i++)
     {
         if (strcmp(syntax->name, kind->syntaxes[i]) == 0)
-        {
             return true;
-        }
     }
     for (int i = 0; kind->extensions[i] != NULL; i++)
     {
         if (ends_with_ignoring_case(document_file_name(document), kind->extensions[i]))
-        {
             return true;
-        }
     }
     return false;
 }

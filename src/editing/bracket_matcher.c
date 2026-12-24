@@ -88,9 +88,7 @@ static void line_brackets_read(LineBrackets *self, const RuneList *text, int lin
 static bool counts(LineBrackets *self, const RuneList *lines, TextPosition at)
 {
     if (self->line != at.line)
-    {
         line_brackets_read(self, &lines[at.line], at.line);
-    }
     return self->counts[at.index];
 }
 
@@ -102,9 +100,7 @@ static bool advance(const RuneList *lines, int line_count, int step, TextPositio
     {
         at->line += step;
         if (at->line < 0 || at->line >= line_count)
-        {
             return false;
-        }
         at->index = step > 0 ? 0 : lines[at->line].length - 1;
     }
     return true;
@@ -117,31 +113,23 @@ static bool advance(const RuneList *lines, int line_count, int step, TextPositio
 static bool search(const RuneList *lines, int line_count, TextPosition from, int step, TextPosition *found)
 {
     if (from.line < 0 || from.line >= line_count || from.index < 0)
-    {
         return false;
-    }
     LineBrackets brackets = { -1, NULL, 0 };
     const RuneList *first = &lines[from.line];
     bool is_on_start = from.index < first->length && starts_pair(first->data[from.index], step) && counts(&brackets, lines, from);
     RuneList pending;
     runelist_init(&pending);
     if (is_on_start)
-    {
         runelist_add(&pending, first->data[from.index]);
-    }
     if (step < 0 && from.index > first->length)
-    {
         from.index = first->length; /* From virtual space past the end of the line: the line's last character comes first. */
-    }
     bool is_found = false;
     TextPosition at = from;
     while (!is_found && advance(lines, line_count, step, &at))
     {
         rune c = lines[at.line].data[at.index];
         if (!(starts_pair(c, step) || ends_pair(c, step)) || !counts(&brackets, lines, at))
-        {
             continue;
-        }
         if (starts_pair(c, step))
         {
             runelist_add(&pending, c);
@@ -154,9 +142,7 @@ static bool search(const RuneList *lines, int line_count, TextPosition from, int
         }
         int partner = pending.length - 1;
         while (partner >= 0 && pending.data[partner] != partner_of(c))
-        {
             partner--;
-        }
         if (partner >= 0)
         {
             pending.length = partner;
@@ -167,9 +153,7 @@ static bool search(const RuneList *lines, int line_count, TextPosition from, int
     runelist_free(&pending);
     free(brackets.counts);
     if (is_found)
-    {
         *found = at;
-    }
     return is_found;
 }
 

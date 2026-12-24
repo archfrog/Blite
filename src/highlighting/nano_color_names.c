@@ -28,9 +28,7 @@ static const Shade shades[] =
 int nano_color_basic_index(const char *name)
 {
     if (strcmp(name, "grey") == 0 || strcmp(name, "gray") == 0)
-    {
         return 8;
-    }
     int offset = 0;
     if (strncmp(name, "bright", 6) == 0)
     {
@@ -45,9 +43,7 @@ int nano_color_basic_index(const char *name)
     for (int i = 0; i < 8; i++)
     {
         if (strcmp(basic_names[i], name) == 0)
-        {
             return i + offset;
-        }
     }
     return -1;
 }
@@ -55,26 +51,18 @@ int nano_color_basic_index(const char *name)
 const char *nano_color_basic_name(int index)
 {
     if (index >= 8)
-    {
         return bright_names[index - 8];
-    }
     return basic_names[index];
 }
 
 static int hex_digit(char c)
 {
     if (c >= '0' && c <= '9')
-    {
         return c - '0';
-    }
     if (c >= 'a' && c <= 'f')
-    {
         return c - 'a' + 10;
-    }
     if (c >= 'A' && c <= 'F')
-    {
         return c - 'A' + 10;
-    }
     return -1;
 }
 
@@ -83,9 +71,7 @@ int nano_color_palette_index(const char *name)
     for (size_t i = 0; i < sizeof(shades) / sizeof(shades[0]); i++)
     {
         if (strcmp(shades[i].name, name) == 0)
-        {
             return shades[i].index;
-        }
     }
     if (strlen(name) == 4 && name[0] == '#')
     {
@@ -93,9 +79,7 @@ int nano_color_palette_index(const char *name)
         int green = hex_digit(name[2]);
         int blue = hex_digit(name[3]);
         if (red >= 0 && green >= 0 && blue >= 0)
-        {
             return xterm256_from_hex_digits(red, green, blue);
-        }
     }
     return -1;
 }

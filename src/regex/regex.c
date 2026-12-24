@@ -52,22 +52,14 @@ static rune analyze_first(const Regex *self, int *anchored)
     *anchored = 0;
     int pc = 1; /* after SAVE 0 */
     while (pc < program->length && program->code[pc].op == OP_SAVE)
-    {
         pc++;
-    }
     if (pc >= program->length)
-    {
         return -1;
-    }
     const Instruction *instruction = &program->code[pc];
     if (instruction->op == OP_ASSERT && instruction->a == ASSERT_SEARCH_START)
-    {
         *anchored = 1;
-    }
     if (instruction->op == OP_CHAR && !instruction->flag)
-    {
         return instruction->a;
-    }
     return -1;
 }
 
@@ -81,9 +73,7 @@ Regex *regex_compile(const char *pattern, int options, const char **error)
     if (parsed.root == NULL)
     {
         if (error != NULL)
-        {
             *error = "invalid pattern";
-        }
         strlist_free(&parsed.names);
         return NULL;
     }
@@ -95,9 +85,7 @@ Regex *regex_compile(const char *pattern, int options, const char **error)
     if (!regex_program_compile(&self->program, self->root, self->group_count))
     {
         if (error != NULL)
-        {
             *error = "pattern too large";
-        }
         regex_free(self);
         return NULL;
     }
@@ -108,9 +96,7 @@ Regex *regex_compile(const char *pattern, int options, const char **error)
 void regex_free(Regex *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     regex_program_free(&self->program);
     regex_node_free(self->root);
     strlist_free(&self->names);
@@ -127,9 +113,7 @@ int regex_group_number(const Regex *self, const char *name)
     for (int i = 0; i < self->names.length; i++)
     {
         if (strcmp(self->names.data[i], name) == 0)
-        {
             return i + 1;
-        }
     }
     return -1;
 }
@@ -141,9 +125,7 @@ void regex_match_init(RegexMatch *self, const Regex *regex)
     self->group_count = regex->group_count + 1;
     self->spans = mem_alloc(sizeof(int) * 2 * (size_t)self->group_count);
     for (int i = 0; i < 2 * self->group_count; i++)
-    {
         self->spans[i] = -1;
-    }
 }
 
 void regex_match_free(RegexMatch *self)
@@ -155,18 +137,14 @@ void regex_match_free(RegexMatch *self)
 int regex_match_start(const RegexMatch *self, int group)
 {
     if (group < 0 || group >= self->group_count)
-    {
         return -1;
-    }
     return self->spans[2 * group];
 }
 
 int regex_match_end(const RegexMatch *self, int group)
 {
     if (group < 0 || group >= self->group_count)
-    {
         return -1;
-    }
     return self->spans[2 * group + 1];
 }
 
@@ -193,9 +171,7 @@ static void push(Machine *machine, bool is_restore, int a, int b)
 static bool same_character(rune a, rune b, bool ignore_case)
 {
     if (a == b)
-    {
         return true;
-    }
     return ignore_case && unicode_to_lower(a) == unicode_to_lower(b);
 }
 
@@ -213,13 +189,9 @@ static bool check_assertion(const Machine *machine, int assertion, int position)
             return position == machine->begin || (multiline && machine->text[position - 1] == '\n');
         case ASSERT_LINE_END:
             if (position == machine->end)
-            {
                 return true;
-            }
             if (multiline)
-            {
                 return machine->text[position] == '\n';
-            }
             return position == machine->end - 1 && machine->text[position] == '\n';
         case ASSERT_TEXT_START:
             return position == machine->begin;
@@ -251,9 +223,7 @@ static bool look_around(Machine *machine, const Instruction *instruction, int po
     if (behind)
     {
         for (int start = position; start >= machine->begin && !found && !machine->timed_out; start--)
-        {
             found = execute(machine, instruction->a, start, position);
-        }
     }
     else
     {
@@ -264,9 +234,7 @@ static bool look_around(Machine *machine, const Instruction *instruction, int po
         for (int i = 0; i < slot_count; i++)
         {
             if (machine->slots[i] != saved[i])
-            {
                 push(machine, true, i, saved[i]);
-            }
         }
     }
     else
@@ -275,9 +243,7 @@ static bool look_around(Machine *machine, const Instruction *instruction, int po
     }
     free(saved);
     if (machine->timed_out)
-    {
         return false;
-    }
     return negate ? !found : found;
 }
 
@@ -286,20 +252,14 @@ static bool backreference(Machine *machine, const Instruction *instruction, int 
     int start = machine->slots[2 * instruction->a];
     int end = machine->slots[2 * instruction->a + 1];
     if (instruction->a >= machine->regex->group_count + 1 || start < 0 || end < 0)
-    {
         return false;
-    }
     int length = end - start;
     if (*position + length > machine->end)
-    {
         return false;
-    }
     for (int i = 0; i < length; i++)
     {
         if (!same_character(machine->text[start + i], machine->text[*position + i], instruction->flag))
-        {
             return false;
-        }
     }
     *position += length;
     return true;
@@ -389,9 +349,7 @@ static bool execute(Machine *machine, int pc, int position, int required_end)
                 break;
         }
         if (ok)
-        {
             continue;
-        }
         if (machine->timed_out)
         {
             machine->stack_length = base;
@@ -400,9 +358,7 @@ static bool execute(Machine *machine, int pc, int position, int required_end)
         for (;;)
         {
             if (machine->stack_length <= base)
-            {
                 return false;
-            }
             BacktrackEntry entry = machine->stack[--machine->stack_length];
             if (entry.is_restore)
             {
@@ -435,13 +391,9 @@ bool regex_search(const Regex *self, const rune *text, int begin, int end, int s
     for (int position = start; position <= last && position >= begin; position++)
     {
         if (self->first_character >= 0 && (position >= end || text[position] != self->first_character))
-        {
             continue;
-        }
         for (int i = 0; i < slot_count; i++)
-        {
             machine.slots[i] = -1;
-        }
         if (execute(&machine, 0, position, -1))
         {
             match->success = true;

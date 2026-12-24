@@ -39,9 +39,7 @@ static char *with_plain_line_endings(const char *text)
         {
             sb_append_char(&plain, '\n');
             if (p[1] == '\n')
-            {
                 p++;
-            }
         }
         else
         {
@@ -57,9 +55,7 @@ static char *read_clipboard(SharedClipboard *self)
     self->last_look = clock_milliseconds();
     self->has_looked = true;
     if (text == NULL)
-    {
         return NULL;
-    }
     char *plain = with_plain_line_endings(text);
     free(text);
     return plain;
@@ -83,9 +79,7 @@ static void append_base64(StringBuilder *output, const char *text, size_t length
 static void ask_terminal(const SharedClipboard *self, const char *text, size_t length)
 {
     if (self->terminal->needs_bright_cursor_cell || length > MAX_SEQUENCE_LENGTH / 4 * 3)
-    {
         return; /* The Linux console has no clipboard. */
-    }
     StringBuilder sequence;
     sb_init(&sequence);
     sb_append(&sequence, "\x1b]52;c;");
@@ -118,9 +112,7 @@ void shared_clipboard_put(SharedClipboard *self, const Scrap *scrap)
 Scrap *shared_clipboard_take_newer(SharedClipboard *self)
 {
     if (self->has_looked && clock_milliseconds() - self->last_look < LOOK_INTERVAL_MS)
-    {
         return NULL;
-    }
     char *text = read_clipboard(self);
     if (text == NULL || text[0] == '\0' || (self->known_text != NULL && strcmp(text, self->known_text) == 0))
     {

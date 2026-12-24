@@ -78,9 +78,7 @@ static bool parse_int(const char *text, int *value)
     errno = 0;
     long parsed = strtol(text, &end, 10);
     if (text[0] == '\0' || *end != '\0' || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
-    {
         return false;
-    }
     *value = (int)parsed;
     return true;
 }
@@ -208,9 +206,7 @@ static const ValueOption *find_value_option(const char *argument)
     for (size_t i = 0; i < sizeof value_options / sizeof value_options[0]; i++)
     {
         if (strlen(value_options[i].name) == length && strncmp(argument, value_options[i].name, length) == 0)
-        {
             return &value_options[i];
-        }
     }
     return NULL;
 }
@@ -239,9 +235,7 @@ static bool parse_switch(EditorSettings *settings, const char *argument)
         { "restore", &settings->use_session },
     };
     if (strncmp(argument, "--", 2) != 0)
-    {
         return false;
-    }
     const char *name = argument + 2;
     bool value = true;
     if (strncmp(name, "no-", 3) == 0)
@@ -310,9 +304,7 @@ static bool parse_argument(CommandLine *self, const char *argument)
         return true;
     }
     if (parse_switch(&self->settings, strcmp(argument, "-n") == 0 ? "--no-restore" : argument))
-    {
         return true;
-    }
     report_error(self, "unknown option %s (see blite --help)", argument);
     return false;
 }
@@ -326,18 +318,14 @@ static bool parse_arguments(CommandLine *self, const StringList *arguments)
         if (strcmp(argument, "--") == 0)
         {
             for (int j = i + 1; j < arguments->length; j++)
-            {
                 strlist_add(&self->files, arguments->data[j]);
-            }
             return true;
         }
         const ValueOption *option = find_value_option(argument);
         if (option == NULL)
         {
             if (!parse_argument(self, argument))
-            {
                 return false;
-            }
             continue;
         }
         const char *equals = strchr(argument, '=');
@@ -347,13 +335,9 @@ static bool parse_arguments(CommandLine *self, const StringList *arguments)
             return false;
         }
         if (equals == NULL)
-        {
             i++;
-        }
         if (!option->set(self, equals != NULL ? equals + 1 : arguments->data[i]))
-        {
             return false;
-        }
     }
     return true;
 }
@@ -363,25 +347,17 @@ static void read_flags(StringList *flags)
 {
     const char *text = getenv(COMMAND_LINE_FLAGS_VARIABLE);
     if (text == NULL)
-    {
         return;
-    }
     const char *p = text;
     while (*p != '\0')
     {
         while (*p == ' ')
-        {
             p++;
-        }
         const char *end = p;
         while (*end != '\0' && *end != ' ')
-        {
             end++;
-        }
         if (end > p)
-        {
             strlist_add_owned(flags, mem_strndup(p, (size_t)(end - p)));
-        }
         p = end;
     }
 }
@@ -425,25 +401,15 @@ static void read_startup(CommandLine *self, const KeyValueSection *section, Stri
         StringBuilder problem;
         sb_init(&problem);
         if (strcmp(key, "open") != 0)
-        {
             sb_append_format(&problem, "unknown [startup] key %s", key);
-        }
         else if (!file_names_starts_with_home(path) && !fs_is_rooted(path))
-        {
             sb_append_format(&problem, "[startup] file %s must start with ~/ or be a full path", path);
-        }
         else
-        {
             strlist_add(&self->startup, path);
-        }
         if (problem.length > 0)
-        {
             strlist_add_owned(problems, sb_take(&problem));
-        }
         else
-        {
             sb_free(&problem);
-        }
     }
 }
 
@@ -480,13 +446,9 @@ static void apply_config_file(CommandLine *self, const ConfigFile *file, const c
         else if (strcmp(section->name, "startup") == 0)
         {
             if (is_global)
-            {
                 read_startup(self, section, &problems);
-            }
             else
-            {
                 strlist_add(&problems, "[startup] is only read from the global blite.cfg");
-            }
         }
     }
     if (problems.length > 0)
@@ -518,17 +480,11 @@ void command_line_parse(CommandLine *self, const StringList *arguments, const Co
     self->new_session = false;
     self->error_message[0] = '\0';
     if (!parse_flags(self))
-    {
         return;
-    }
     if (global != NULL)
-    {
         apply_config_file(self, global, config_file_path(global), true);
-    }
     if (project != NULL)
-    {
         apply_config_file(self, project, CONFIG_FILE_PROJECT_NAME, false);
-    }
     parse_arguments(self, arguments);
 }
 

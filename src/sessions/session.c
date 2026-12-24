@@ -56,16 +56,12 @@ static char *full_path_of(const Session *self, const char *stored_path)
 static char *stored_path_of(const Session *self, const char *full_path)
 {
     if (!fs_is_inside(self->folder, full_path))
-    {
         return file_names_to_portable(full_path);
-    }
     char *relative = fs_relative_path(self->folder, full_path);
     for (char *p = relative; *p != '\0'; p++)
     {
         if (*p == fs_separator())
-        {
             *p = '/';
-        }
     }
     return relative;
 }
@@ -80,9 +76,7 @@ static bool is_session_section(const char *name)
     for (size_t i = 0; i < sizeof names / sizeof names[0]; i++)
     {
         if (strcmp(name, names[i]) == 0)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -110,9 +104,7 @@ static bool read_position(const KeyValueSection *section, const char *key, int m
 {
     int number = 1;
     if (key_value_section_get_int(section, key, 1, maximum, &number) == KEY_VALUE_INVALID)
-    {
         return false;
-    }
     *value = number - 1;
     return true;
 }
@@ -131,9 +123,7 @@ static char *read_path(const Session *self, const KeyValueSection *section, cons
 {
     const char *stored = key_value_section_get(section, key);
     if (stored == NULL || stored[0] == '\0')
-    {
         return NULL;
-    }
     char *full_path = full_path_of(self, stored);
     if (!is_in_folder_tree(self, full_path))
     {
@@ -178,18 +168,14 @@ static bool read_wrap(const KeyValueSection *section, SessionEntry *entry)
     entry->wrap_margin = 0;
     const char *value = key_value_section_get(section, "wrap");
     if (value == NULL)
-    {
         return true;
-    }
     if (strcmp(value, "ruler") == 0)
     {
         entry->wraps = true;
         return true;
     }
     if (key_value_section_get_int(section, "wrap", 1, MAX_COLUMN, &entry->wrap_margin) != KEY_VALUE_VALID)
-    {
         return false;
-    }
     entry->wraps = true;
     return true;
 }
@@ -204,14 +190,10 @@ static bool read_buffer(Session *self, const KeyValueSection *section)
     if (!read_position(section, "line", MAX_LINE, &entry.line) || !read_position(section, "column", MAX_COLUMN, &entry.column) ||
         !read_position(section, "top", MAX_LINE, &entry.top_line) || !read_access(section, &entry.access) ||
         !read_wrap(section, &entry))
-    {
         return false;
-    }
     entry.full_path = read_path(self, section, "path");
     if (entry.full_path == NULL)
-    {
         return false;
-    }
     session_entry_list_add(&self->buffers, &entry);
     free(entry.full_path);
     return true;
@@ -224,14 +206,10 @@ static bool read_bookmark(Session *self, const KeyValueSection *section)
     int column;
     if (key_value_section_get_int(section, "number", 1, BOOKMARK_COUNT, &number) != KEY_VALUE_VALID ||
         !read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column))
-    {
         return false;
-    }
     char *path = read_path(self, section, "path");
     if (path == NULL)
-    {
         return false;
-    }
     SessionBookmark *bookmark = &self->bookmarks[number - 1];
     free(bookmark->full_path);
     bookmark->full_path = path;
@@ -244,26 +222,20 @@ static bool read_bookmark(Session *self, const KeyValueSection *section)
 static bool parse_ratio(const char *text, double *ratio)
 {
     if (text == NULL || text[0] != '0' || text[1] != '.')
-    {
         return false;
-    }
     long numerator = 0;
     long denominator = 1;
     int digits = 0;
     for (const char *p = text + 2; *p != '\0'; p++)
     {
         if (*p < '0' || *p > '9' || digits == 9)
-        {
             return false;
-        }
         numerator = numerator * 10 + (*p - '0');
         denominator *= 10;
         digits++;
     }
     if (digits == 0 || numerator == 0)
-    {
         return false;
-    }
     *ratio = (double)numerator / (double)denominator;
     return true;
 }
@@ -277,18 +249,12 @@ static SessionLayoutNode *read_split(const Session *self, const KeyValueSection 
     const char *direction = key_value_section_get(section, "direction");
     double ratio = 0.5;
     if (direction == NULL || (strcmp(direction, "side-by-side") != 0 && strcmp(direction, "stacked") != 0))
-    {
         return NULL;
-    }
     if (key_value_section_get(section, "ratio") != NULL && !parse_ratio(key_value_section_get(section, "ratio"), &ratio))
-    {
         return NULL;
-    }
     SessionLayoutNode *first = read_layout_node(self, sections, count, index, depth + 1);
     if (first == NULL)
-    {
         return NULL;
-    }
     SessionLayoutNode *second = read_layout_node(self, sections, count, index, depth + 1);
     if (second == NULL)
     {
@@ -308,9 +274,7 @@ static SessionLayoutNode *read_window(const Session *self, const KeyValueSection
     if (!read_position(section, "line", MAX_LINE, &line) || !read_position(section, "column", MAX_COLUMN, &column) ||
         !read_position(section, "top", MAX_LINE, &top_line) || !read_position(section, "left", MAX_COLUMN, &left_column) ||
         key_value_section_get_yes_no(section, "current", &is_current) == KEY_VALUE_INVALID)
-    {
         return NULL;
-    }
     char *path = read_path(self, section, "path");
     SessionLayoutNode *node = session_layout_node_new_window(path != NULL ? path : "", line, column, top_line, left_column,
                                                              is_current);
@@ -323,14 +287,10 @@ static SessionLayoutNode *read_layout_node(const Session *self, const KeyValueSe
                                            int depth)
 {
     if (*index >= count || depth > MAX_LAYOUT_DEPTH)
-    {
         return NULL;
-    }
     const KeyValueSection *section = sections[(*index)++];
     if (strcmp(section->name, "split") == 0)
-    {
         return read_split(self, section, sections, count, index, depth);
-    }
     return read_window(self, section);
 }
 
@@ -338,9 +298,7 @@ static SessionLayoutNode *read_layout_node(const Session *self, const KeyValueSe
 static SessionLayoutNode *read_layout(const Session *self, const KeyValueSection *const *sections, int count)
 {
     if (count == 0)
-    {
         return NULL;
-    }
     int index = 0;
     SessionLayoutNode *root = read_layout_node(self, sections, count, &index, 0);
     if (root != NULL && index != count)
@@ -363,7 +321,7 @@ static const KeyValueSection *current_format_section(const KeyValueFile *file)
         {
             int version;
             bool is_current = key_value_section_get_int(section, "version", 1, INT_MAX, &version) == KEY_VALUE_VALID &&
-                             version == SESSION_FORMAT_VERSION;
+                              version == SESSION_FORMAT_VERSION;
             return is_current ? section : NULL;
         }
     }
@@ -374,9 +332,7 @@ static void read_file(Session *self, const KeyValueFile *file)
 {
     const KeyValueSection *first = current_format_section(file);
     if (first == NULL)
-    {
         return; /* No session yet (a new, empty file), or one from another version: it is replaced at exit. */
-    }
     char *current = read_path(self, first, "current");
     if (current != NULL)
     {
@@ -385,9 +341,7 @@ static void read_file(Session *self, const KeyValueFile *file)
     }
     bool is_zoomed;
     if (key_value_section_get_yes_no(first, "zoomed", &is_zoomed) == KEY_VALUE_VALID)
-    {
         self->is_zoomed = is_zoomed;
-    }
     int count = key_value_file_section_count(file);
     const KeyValueSection **layout_sections = mem_alloc(sizeof(KeyValueSection *) * (size_t)count);
     int layout_count = 0;
@@ -395,17 +349,11 @@ static void read_file(Session *self, const KeyValueFile *file)
     {
         const KeyValueSection *section = key_value_file_section(file, i);
         if (strcmp(section->name, "buffer") == 0)
-        {
             read_buffer(self, section);
-        }
         else if (strcmp(section->name, "bookmark") == 0)
-        {
             read_bookmark(self, section);
-        }
         else if (strcmp(section->name, "split") == 0 || strcmp(section->name, "window") == 0)
-        {
             layout_sections[layout_count++] = section;
-        }
         /* Other sections (settings, or from a later Blite) are not the session's; session_save keeps them. */
     }
     self->layout = read_layout(self, layout_sections, layout_count);
@@ -415,9 +363,7 @@ static void read_file(Session *self, const KeyValueFile *file)
 Session *session_new(const ConfigFile *project)
 {
     if (project == NULL || config_file_problem(project) != NULL)
-    {
         return NULL; /* no project, or a file that could not be read and so must never be written */
-    }
     Session *self = mem_zalloc(sizeof(Session));
     self->folder = mem_strdup(config_file_folder(project));
     self->path = mem_strdup(config_file_path(project));
@@ -430,9 +376,7 @@ Session *session_new(const ConfigFile *project)
 void session_free(Session *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->folder);
     free(self->path);
     free(self->current_path);
@@ -465,9 +409,7 @@ bool session_is_zoomed(const Session *self)
 const SessionBookmark *session_bookmark(const Session *self, int number)
 {
     if (number < 1 || number > BOOKMARK_COUNT || self->bookmarks[number - 1].full_path == NULL)
-    {
         return NULL;
-    }
     return &self->bookmarks[number - 1];
 }
 
@@ -506,18 +448,15 @@ void session_update(Session *self, const PointerList *documents, const Document 
     {
         Document *document = documents->data[i];
         if (!is_remembered(self, document))
-        {
             continue;
-        }
         const char *path = document_full_path(document);
         CursorPosition cursor = document_saved_cursor(document);
         SessionEntry entry = { (char *)path, cursor.line, cursor.column, document_saved_top_line(document),
-                               document_access(document), document_wraps(document), document_wrap_margin(document) };
+                               document_access(document), document_wraps(document), document_wrap_margin(document)
+                             };
         session_entry_list_add(&self->buffers, &entry);
         if (document == current || (current_path[0] == '\0' && file_names_same_path(path, self->current_path)))
-        {
             current_path = path;
-        }
     }
     char *new_current_path = mem_strdup(current_path);
     free(self->current_path);
@@ -563,17 +502,11 @@ static void write_buffer(const Session *self, KeyValueWriter *writer, const Sess
     write_position(writer, "column", entry->column);
     write_position(writer, "top", entry->top_line);
     if (entry->access != DOCUMENT_READ_WRITE)
-    {
         key_value_writer_word(writer, "read-only", entry->access == DOCUMENT_READ_ONLY_DISK ? "disk" : "true");
-    }
     if (entry->wraps && entry->wrap_margin > 0)
-    {
         key_value_writer_int(writer, "wrap", entry->wrap_margin);
-    }
     else if (entry->wraps)
-    {
         key_value_writer_word(writer, "wrap", "ruler");
-    }
 }
 
 /* "0." and RATIO_DECIMALS digits, independent of the C locale. */
@@ -581,13 +514,9 @@ static void write_ratio(KeyValueWriter *writer, double ratio)
 {
     long scaled = (long)(ratio * RATIO_SCALE + 0.5);
     if (scaled < 1)
-    {
         scaled = 1;
-    }
     if (scaled > RATIO_SCALE - 1)
-    {
         scaled = RATIO_SCALE - 1;
-    }
     char text[16];
     snprintf(text, sizeof(text), "0.%0*ld", RATIO_DECIMALS, scaled);
     key_value_writer_word(writer, "ratio", text);
@@ -606,17 +535,13 @@ static void write_layout(const Session *self, KeyValueWriter *writer, const Sess
     }
     key_value_writer_section(writer, "window");
     if (node->full_path[0] != '\0')
-    {
         write_path(self, writer, "path", node->full_path);
-    }
     write_position(writer, "line", node->line);
     write_position(writer, "column", node->column);
     write_position(writer, "top", node->top_line);
     write_position(writer, "left", node->left_column);
     if (node->is_current)
-    {
         key_value_writer_yes_no(writer, "current", 1);
-    }
 }
 
 /*
@@ -637,9 +562,7 @@ static void write_kept_text(KeyValueWriter *writer, const KeyValueFile *file, co
     {
         const KeyValueSection *section = key_value_file_section(file, i);
         if (!is_session_section(section->name))
-        {
             key_value_writer_block(writer, text + section->text_start, section->text_end - section->text_start);
-        }
     }
 }
 
@@ -648,21 +571,13 @@ static void write_session(const Session *self, KeyValueWriter *writer)
     key_value_writer_section(writer, "session");
     key_value_writer_int(writer, "version", SESSION_FORMAT_VERSION);
     if (self->current_path[0] != '\0')
-    {
         write_path(self, writer, "current", self->current_path);
-    }
     if (self->is_zoomed)
-    {
         key_value_writer_yes_no(writer, "zoomed", 1);
-    }
     for (int i = 0; i < self->buffers.length; i++)
-    {
         write_buffer(self, writer, &self->buffers.data[i]);
-    }
     if (self->layout != NULL)
-    {
         write_layout(self, writer, self->layout);
-    }
     for (int number = 1; number <= BOOKMARK_COUNT; number++)
     {
         const SessionBookmark *bookmark = session_bookmark(self, number);
@@ -689,9 +604,7 @@ int session_save(const Session *self, char **error)
 {
     *error = NULL;
     if (!fs_file_exists(self->path))
-    {
         return 0; /* Deleted while Blite ran: a session is only kept on request. */
-    }
     size_t length;
     char *text = fs_read_all(self->path, &length);
     if (text == NULL)

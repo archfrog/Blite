@@ -26,21 +26,15 @@ LineEnding line_ending_detect(const char *data, size_t length, LineEnding fallba
         {
             lf_count++;
             if (i > 0 && data[i - 1] == '\r')
-            {
                 crlf_count++;
-            }
         }
     }
     size_t lone_lf_count = lf_count - crlf_count;
     size_t lone_cr_count = cr_count - crlf_count;
     if (crlf_count == 0 && lone_lf_count == 0 && lone_cr_count == 0)
-    {
         return fallback;
-    }
     if (lone_lf_count >= crlf_count && lone_lf_count >= lone_cr_count)
-    {
         return LINE_ENDING_LF;
-    }
     return crlf_count >= lone_cr_count ? LINE_ENDING_CRLF : LINE_ENDING_CR;
 }
 
@@ -77,13 +71,9 @@ static bool is_name(const char *text, const char *name)
     {
         char c = *text;
         if (c >= 'a' && c <= 'z')
-        {
             c = (char)(c - 'a' + 'A');
-        }
         if (c != *name)
-        {
             return false;
-        }
         text++;
         name++;
     }

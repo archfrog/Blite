@@ -26,9 +26,7 @@ static size_t root_length(const char *pattern)
 {
 #ifdef _WIN32
     if (pattern[0] != '\0' && pattern[1] == ':')
-    {
         return is_separator(pattern[2]) ? 3 : 2;
-    }
     if (is_separator(pattern[0]) && is_separator(pattern[1]))
     {
         /* \\server\share\ */
@@ -37,35 +35,27 @@ static size_t root_length(const char *pattern)
         while (pattern[i] != '\0' && parts < 2)
         {
             if (is_separator(pattern[i]))
-            {
                 parts++;
-            }
             i++;
         }
         return i;
     }
 #endif
     if (is_separator(pattern[0]))
-    {
         return 1;
-    }
     return 0;
 }
 
 static char *join(const char *folder, const char *name)
 {
     if (folder[0] == '\0')
-    {
         return mem_strdup(name);
-    }
     char last = folder[strlen(folder) - 1];
     StringBuilder result;
     sb_init(&result);
     sb_append(&result, folder);
     if (last != '/' && last != fs_separator())
-    {
         sb_append_char(&result, fs_separator());
-    }
     sb_append(&result, name);
     return sb_take(&result);
 }
@@ -83,9 +73,7 @@ static int compare_names(const void *a, const void *b)
 static void sort_names(StringList *names)
 {
     if (names->length > 1)
-    {
         qsort(names->data, (size_t)names->length, sizeof(char *), compare_names);
-    }
 }
 
 static void names_in(const char *folder, bool folders_wanted, StringList *names)
@@ -115,9 +103,7 @@ static size_t append_character_set(const char *segment, size_t start, StringBuil
     {
         char c = segment[i];
         if (c == '\\' || c == '[' || c == ']' || c == '^')
-        {
             sb_append_char(regex, '\\');
-        }
         sb_append_char(regex, c);
     }
     sb_append_char(regex, ']');
@@ -130,9 +116,7 @@ static Regex *segment_regex(const char *segment)
     sb_init(&regex);
     sb_append_char(&regex, '^');
     if (segment[0] != '.')
-    {
         sb_append(&regex, "(?!\\.)"); /* Hidden names only match patterns that start with ".". */
-    }
     size_t i = 0;
     size_t length = strlen(segment);
     while (i < length)
@@ -168,9 +152,7 @@ static Regex *segment_regex(const char *segment)
 static bool name_matches(const Regex *matcher, const char *name)
 {
     if (matcher == NULL)
-    {
         return false;
-    }
     int length;
     rune *code_points = utf8_code_points(name, &length);
     RegexMatch match;
@@ -191,13 +173,9 @@ static void entries_in(const StringList *folders, const char *segment, bool want
             char *candidate = join(folder, segment);
             bool exists = want_folders ? fs_directory_exists(listing_path(candidate)) : fs_file_exists(candidate);
             if (exists)
-            {
                 strlist_add_owned(result, candidate);
-            }
             else
-            {
                 free(candidate);
-            }
             continue;
         }
         Regex *matcher = segment_regex(segment);
@@ -207,9 +185,7 @@ static void entries_in(const StringList *folders, const char *segment, bool want
         for (int i = 0; i < names.length; i++)
         {
             if (name_matches(matcher, names.data[i]))
-            {
                 strlist_add_owned(result, join(folder, names.data[i]));
-            }
         }
         strlist_free(&names);
         regex_free(matcher);
@@ -221,9 +197,7 @@ static void with_all_subfolders(const StringList *folders, StringList *result)
     StringList pending;
     strlist_init(&pending);
     for (int i = 0; i < folders->length; i++)
-    {
         strlist_add(&pending, folders->data[i]);
-    }
     int next = 0;
     while (next < pending.length)
     {
@@ -235,9 +209,7 @@ static void with_all_subfolders(const StringList *folders, StringList *result)
         for (int i = 0; i < names.length; i++)
         {
             if (names.data[i][0] != '.')
-            {
                 strlist_add_owned(&pending, join(folder, names.data[i]));
-            }
         }
         strlist_free(&names);
     }
@@ -256,18 +228,12 @@ void wildcards_expand(const char *pattern, StringList *files)
     while (*p != '\0')
     {
         while (*p != '\0' && is_separator(*p))
-        {
             p++;
-        }
         const char *end = p;
         while (*end != '\0' && !is_separator(*end))
-        {
             end++;
-        }
         if (end > p)
-        {
             strlist_add_owned(&segments, mem_strndup(p, (size_t)(end - p)));
-        }
         p = end;
     }
     StringList found;
@@ -306,9 +272,7 @@ void wildcards_expand(const char *pattern, StringList *files)
     }
     sort_names(&found);
     for (int i = 0; i < found.length; i++)
-    {
         strlist_add(files, found.data[i]);
-    }
     strlist_free(&found);
     strlist_free(&segments);
     strlist_free(&folders);

@@ -26,9 +26,7 @@ bool list_filter_handle_key(ListFilter *self, const InputEvent *input)
     if (input->key == KEY_BACKSPACE)
     {
         if (self->typed.length == 0)
-        {
             return false;
-        }
         runelist_set_length(&self->typed, self->typed.length - 1);
         return true;
     }
@@ -74,9 +72,7 @@ bool list_filter_typed_holds(const ListFilter *self, rune character)
     for (int i = 0; i < self->typed.length; i++)
     {
         if (self->typed.data[i] == character)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -106,9 +102,7 @@ int list_filter_index_of(const ListFilter *self, int item)
     for (int i = 0; i < self->shown.length; i++)
     {
         if (self->shown.data[i] == item)
-        {
             return i;
-        }
     }
     return -1;
 }
@@ -117,14 +111,10 @@ void list_filter_mark_match(const ListFilter *self, int index, unsigned char *co
 {
     int start = list_filter_match_start(self, index);
     if (start < 0)
-    {
         return;
-    }
     for (int i = offset + start; i < offset + start + self->typed.length && i < count; i++)
     {
         if (i >= 0)
-        {
             colors[i] = COLOR_SEARCH_MATCH;
-        }
     }
 }

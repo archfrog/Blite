@@ -80,9 +80,7 @@ const char *syntax_highlighter_name_for(const SyntaxHighlighter *self, Document 
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
     if (syntax == NULL || !self->enabled)
-    {
         return "none";
-    }
     return syntax->name;
 }
 
@@ -98,9 +96,7 @@ static unsigned char add_color(SyntaxHighlighter *self, const SyntaxColor *color
     unsigned char attribute = screen_add_attribute(self->screen, sequence);
     free(sequence);
     if (attribute != COLOR_TEXT && syntax_color_has_background(color))
-    {
         self->has_background[attribute] = true;
-    }
     return attribute;
 }
 
@@ -130,9 +126,7 @@ static PointerList *compile_rules(SyntaxHighlighter *self, SyntaxDefinition *syn
         {
             Regex *pattern = posix_regex_compile(definition->pattern, definition->ignore_case);
             if (pattern != NULL)
-            {
                 ptrlist_add(rules, syntax_rule_single(attribute, pattern));
-            }
         }
     }
     return rules;
@@ -141,22 +135,16 @@ static PointerList *compile_rules(SyntaxHighlighter *self, SyntaxDefinition *syn
 static PointerList *rules_of(SyntaxHighlighter *self, SyntaxDefinition *syntax)
 {
     if (syntax->compiled_rules == NULL)
-    {
         syntax->compiled_rules = compile_rules(self, syntax);
-    }
     return syntax->compiled_rules;
 }
 
 static void paint(unsigned char *colors, int length, int start, int end, unsigned char attribute)
 {
     if (colors == NULL)
-    {
         return;
-    }
     for (int i = start; i < end && i < length; i++)
-    {
         colors[i] = attribute;
-    }
 }
 
 static PaintSpan span_of(const RegexMatch *match, int paint_group)
@@ -199,7 +187,7 @@ static int find_end(const SyntaxRule *rule, const rune *text, int length, int fr
  * *timed_out is set if a pattern gave up.
  */
 static bool apply_multi_line_rule(const SyntaxRule *rule, const rune *text, int length, int inside,
-                                 unsigned char *colors, bool *timed_out)
+                                  unsigned char *colors, bool *timed_out)
 {
     int position = 0;
     if (inside)
@@ -230,9 +218,7 @@ static bool apply_multi_line_rule(const SyntaxRule *rule, const rune *text, int 
         }
         PaintSpan start = span_of(&match, rule->start_paint_group);
         if (start.start < 0)
-        {
             break;
-        }
         int end = find_end(rule, text, length, start.end);
         if (end == -2)
         {
@@ -261,9 +247,7 @@ static void apply_single_line_rule(const SyntaxRule *rule, const rune *text, int
     {
         PaintSpan span = span_of(&match, rule->paint_group);
         if (span.start >= 0)
-        {
             paint(colors, length, span.start, span.end, rule->attribute);
-        }
         int start = regex_match_start(&match, 0);
         int end = regex_match_end(&match, 0);
         position = end > start ? end : start + 1;
@@ -277,19 +261,13 @@ static uint64_t state_after_line(const PointerList *rules, const rune *text, int
     {
         const SyntaxRule *rule = rules->data[i];
         if (!syntax_rule_is_multi_line(rule))
-        {
             continue;
-        }
         bool timed_out = false;
         bool inside = apply_multi_line_rule(rule, text, length, (state & syntax_rule_state_mask(rule)) != 0, NULL, &timed_out);
         if (inside && !timed_out)
-        {
             state |= syntax_rule_state_mask(rule);
-        }
         else
-        {
             state &= ~syntax_rule_state_mask(rule);
-        }
     }
     return state;
 }
@@ -299,9 +277,7 @@ static uint64_t state_at_line(Document *document, const PointerList *rules, int 
     HighlightState *states = document_highlight(document);
     highlight_state_validate(states);
     if (states->count == 0)
-    {
         highlight_state_add(states, 0);
-    }
     while (states->count <= line)
     {
         int previous = states->count - 1;
@@ -328,9 +304,7 @@ static int trailing_whitespace_start(const RuneList *text)
 {
     int start = text->length;
     while (start > 0 && (text->data[start - 1] == ' ' || text->data[start - 1] == '\t'))
-    {
         start--;
-    }
     return start;
 }
 
@@ -339,9 +313,7 @@ static void paint_trailing_whitespace(SyntaxHighlighter *self, const RuneList *t
 {
     int start = trailing_whitespace_start(text);
     if (start < text->length)
-    {
         paint(colors, text->length, start, text->length, trailing_whitespace_attribute(self));
-    }
 }
 
 unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Document *document, int line)
@@ -352,9 +324,7 @@ unsigned char *syntax_highlighter_colors_of_line(SyntaxHighlighter *self, Docume
     {
         /* Trailing whitespace is shown also without syntax coloring. */
         if (trailing_whitespace_start(text) == text->length)
-        {
             return NULL;
-        }
         unsigned char *colors = mem_zalloc((size_t)text->length);
         paint_trailing_whitespace(self, text, colors);
         return colors;
@@ -388,9 +358,7 @@ bool syntax_highlighter_starts_inside_construct(SyntaxHighlighter *self, Documen
 {
     SyntaxDefinition *syntax = document_highlight(document)->syntax;
     if (syntax == NULL || !self->enabled)
-    {
         return false;
-    }
     PointerList *rules = rules_of(self, syntax);
     return state_at_line(document, rules, line) != 0;
 }

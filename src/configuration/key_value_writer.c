@@ -20,9 +20,7 @@ void key_value_writer_comment(KeyValueWriter *self, const char *text)
 void key_value_writer_section(KeyValueWriter *self, const char *name)
 {
     if (self->text.length > 0)
-    {
         sb_append_char(&self->text, '\n');
-    }
     sb_append_format(&self->text, "[%s]\n", name);
 }
 
@@ -34,26 +32,18 @@ static bool is_blank_byte(char c)
 bool key_value_writer_block(KeyValueWriter *self, const char *text, size_t length)
 {
     while (length > 0 && is_blank_byte(text[length - 1]))
-    {
         length--;
-    }
     if (length == 0)
-    {
         return false;
-    }
     if (self->text.length > 0)
-    {
         sb_append_char(&self->text, '\n');
-    }
     for (size_t i = 0; i < length; i++)
     {
         if (text[i] == '\r')
         {
             sb_append_char(&self->text, '\n');
             if (i + 1 < length && text[i + 1] == '\n')
-            {
                 i++;
-            }
         }
         else
         {
@@ -89,13 +79,9 @@ void key_value_writer_string(KeyValueWriter *self, const char *key, const char *
                 break;
             default:
                 if (*p < 0x20 || *p == 0x7F)
-                {
                     sb_append_format(text, "\\x%02X", (unsigned int)*p);
-                }
                 else
-                {
                     sb_append_char(text, (char)*p);
-                }
                 break;
         }
     }

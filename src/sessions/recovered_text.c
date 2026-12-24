@@ -19,9 +19,7 @@ RecoveredText *recovered_text_new(char *recovery_path, char *file_path, long lon
 void recovered_text_free(RecoveredText *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->recovery_path);
     free(self->file_path);
     free(self->data);
@@ -33,11 +31,7 @@ void recovered_text_time(const RecoveredText *self, char *buffer, size_t size)
     time_t when = (time_t)self->saved;
     struct tm *local = localtime(&when);
     if (size == 0)
-    {
         return;
-    }
     if (local == NULL || strftime(buffer, size, "%Y-%m-%d %H:%M", local) == 0)
-    {
         buffer[0] = '\0';
-    }
 }

@@ -48,9 +48,7 @@ void syntax_definition_forget_compiled_rules(SyntaxDefinition *self)
 void syntax_definition_free(SyntaxDefinition *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     syntax_definition_forget_compiled_rules(self);
     PointerList *pattern_lists[] =
     {

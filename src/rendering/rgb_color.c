@@ -15,9 +15,7 @@ static double linear(int component)
 {
     double value = component / 255.0;
     if (value <= 0.03928)
-    {
         return value / 12.92;
-    }
     return pow((value + 0.055) / 1.055, 2.4);
 }
 
@@ -36,9 +34,7 @@ double rgb_contrast(RgbColor a, RgbColor b)
     double x = rgb_luminance(a) + 0.05;
     double y = rgb_luminance(b) + 0.05;
     if (x > y)
-    {
         return x / y;
-    }
     return y / x;
 }
 

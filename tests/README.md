@@ -15,7 +15,7 @@ Python 3 and pyte, in a virtual environment in the repository's `.venv`, made wi
 Then, from the top of the repository:
 
     make test          # build ./blite and run the regression suites
-    make style         # check the brace style of the C source
+    make style         # check the C source's layout (astyle) and braces
 
 Every test chooses the editor through the `BL_BIN` environment variable (default: `blite` from PATH). Test files are written under
 `/tmp`.
@@ -67,7 +67,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `extra/cellcmp.py` | One screen with a theme and color depth, dumped cell by cell |
 | `extra/sesscmp.py` | Wildcard opening, a session save, and restoring it |
 | `extra/bench.py` | Start-up time, memory, and an 18 MB / 200,000-line file |
-| `extra/cstyle.py [src]` | Checks that every `if`/`else`/loop body is on its own lines in braces |
+| `extra/cstyle.py [src]` | Checks the braces: none around a single statement on one line, on every other body, and on every branch of an `if`/`else` chain where one branch needs them (`make style`, after astyle has checked the layout) |
 
 ## Examples
 

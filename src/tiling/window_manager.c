@@ -28,16 +28,12 @@ WindowManager *window_manager_new_from_tree(TileNode *root, EditorWindow *curren
 void window_manager_free(WindowManager *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     PointerList windows;
     ptrlist_init(&windows);
     window_manager_list_windows(self, &windows);
     for (int i = 0; i < windows.length; i++)
-    {
         editor_window_free(windows.data[i]);
-    }
     ptrlist_free(&windows);
     tile_node_free(self->root);
     free(self);
@@ -83,9 +79,7 @@ EditorWindow *window_manager_window_at(const WindowManager *self, int x, int y)
     {
         EditorWindow *window = windows.data[i];
         if (editor_window_contains(window, x, y))
-        {
             found = window;
-        }
     }
     ptrlist_free(&windows);
     return found;
@@ -120,27 +114,19 @@ TileNode *window_manager_split_at_edge(const WindowManager *self, const EditorWi
         {
             case DIRECTION_UP:
                 if (!parent->side_by_side && !child_is_first)
-                {
                     return parent;
-                }
                 break;
             case DIRECTION_DOWN:
                 if (!parent->side_by_side && child_is_first)
-                {
                     return parent;
-                }
                 break;
             case DIRECTION_LEFT:
                 if (parent->side_by_side && !child_is_first)
-                {
                     return parent;
-                }
                 break;
             case DIRECTION_RIGHT:
                 if (parent->side_by_side && child_is_first)
-                {
                     return parent;
-                }
                 break;
         }
         child = parent;
@@ -152,9 +138,7 @@ TileNode *window_manager_split_at_edge(const WindowManager *self, const EditorWi
 bool window_manager_can_split(const WindowManager *self, Direction side)
 {
     if (side == DIRECTION_LEFT || side == DIRECTION_RIGHT)
-    {
         return self->current->width >= 2 * MINIMUM_WINDOW_WIDTH + 1;
-    }
     return self->current->height >= 2 * MINIMUM_WINDOW_HEIGHT;
 }
 
@@ -175,9 +159,7 @@ void window_manager_remove(WindowManager *self, EditorWindow *window)
     TileNode *leaf = window->node;
     TileNode *parent = leaf->parent;
     if (parent == NULL)
-    {
         return;
-    }
     editor_window_remember_position(window);
     TileNode *sibling = tile_node_sibling(leaf);
     TileNode *grandparent = parent->parent;
@@ -195,9 +177,7 @@ void window_manager_remove(WindowManager *self, EditorWindow *window)
     tile_node_free(parent);
     tile_node_free(leaf);
     if (self->current == window)
-    {
         self->current = NULL;
-    }
     editor_window_free(window);
 }
 
@@ -210,9 +190,7 @@ void window_manager_replace_document(WindowManager *self, Document *document, Do
     {
         EditorWindow *window = windows.data[i];
         if (window->document == document)
-        {
             editor_window_show(window, replacement);
-        }
     }
     ptrlist_free(&windows);
 }

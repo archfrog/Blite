@@ -50,15 +50,11 @@ TextPosition editor_window_cursor_in_text(const EditorWindow *self)
 bool editor_window_cursor_in_virtual_space(const EditorWindow *self)
 {
     if (editor_window_is_below_end(self))
-    {
         return true;
-    }
     ColumnLocation location = document_locate(self->document, self->cursor_line, self->cursor_column);
     const RuneList *line = document_line(self->document, self->cursor_line);
     if (location.index >= line->length)
-    {
         return location.offset > 0; /* The end of the line itself, where Enter splits it, is not virtual. */
-    }
     return location.offset > 0 && line->data[location.index] == '\t'; /* In a wide character's second cell it is not. */
 }
 
@@ -98,21 +94,13 @@ void editor_window_move_cursor(EditorWindow *self, CursorPosition position)
 void editor_window_clamp_to_document(EditorWindow *self)
 {
     if (self->cursor_line > editor_window_last_cursor_line(self))
-    {
         self->cursor_line = editor_window_last_cursor_line(self);
-    }
     if (self->cursor_line < 0)
-    {
         self->cursor_line = 0;
-    }
     if (self->cursor_column < 0)
-    {
         self->cursor_column = 0;
-    }
     if (self->top_line < 0)
-    {
         self->top_line = 0;
-    }
 }
 
 void editor_window_scroll_to_cursor(EditorWindow *self, int text_rows)
@@ -121,42 +109,26 @@ void editor_window_scroll_to_cursor(EditorWindow *self, int text_rows)
     if (self->cursor_line < self->top_line)
     {
         if (self->top_line - self->cursor_line > text_rows)
-        {
             self->top_line = self->cursor_line - text_rows / 2;
-        }
         else
-        {
             self->top_line = self->cursor_line;
-        }
     }
     else if (self->cursor_line >= self->top_line + text_rows)
     {
         if (self->cursor_line - (self->top_line + text_rows) >= text_rows)
-        {
             self->top_line = self->cursor_line - text_rows / 2;
-        }
         else
-        {
             self->top_line = self->cursor_line - text_rows + 1;
-        }
     }
     int last_line = document_line_count(self->document) - 1;
     if (self->top_line > last_line)
-    {
         self->top_line = last_line; /* The last line stays in the window; the cursor is at most text_rows - 1 below it. */
-    }
     if (self->top_line < 0)
-    {
         self->top_line = 0;
-    }
     if (self->cursor_column < self->left_column)
-    {
         self->left_column = self->cursor_column;
-    }
     else if (self->cursor_column >= self->left_column + self->width)
-    {
         self->left_column = self->cursor_column - self->width + 1;
-    }
 }
 
 void editor_window_remember_position(EditorWindow *self)

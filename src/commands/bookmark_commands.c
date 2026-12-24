@@ -59,9 +59,7 @@ void bookmarks_drop(BookmarkCommands *self, int number)
 static EditorWindow *find_window_showing(Editor *editor, const Bookmark *bookmark)
 {
     if (editor->windows->is_zoomed)
-    {
         return NULL;
-    }
     EditorWindow *found = NULL;
     PointerList windows;
     ptrlist_init(&windows);
@@ -70,9 +68,7 @@ static EditorWindow *find_window_showing(Editor *editor, const Bookmark *bookmar
     {
         EditorWindow *window = windows.data[i];
         if (window->document == bookmark->document)
-        {
             found = window;
-        }
     }
     ptrlist_free(&windows);
     return found;
@@ -90,15 +86,11 @@ void bookmarks_jump(void *context)
     char *end;
     long parsed = strtol(answer, &end, 10);
     while (*end == ' ' || *end == '\t')
-    {
         end++;
-    }
     int number = end != answer && *end == '\0' ? (int)parsed : -1;
     free(answer);
     if (number == 0)
-    {
         number = BOOKMARK_COUNT;
-    }
     Bookmark *bookmark = bookmark_table_get(&editor->bookmarks, number);
     if (bookmark == NULL)
     {
@@ -114,13 +106,9 @@ void bookmarks_jump(void *context)
     {
         EditorWindow *showing = find_window_showing(editor, bookmark);
         if (showing != NULL)
-        {
             editor->windows->current = showing;
-        }
         else
-        {
             editor_window_show(command_window(editor), bookmark->document);
-        }
     }
     EditorWindow *window = command_window(editor);
     window->cursor_line = bookmark->line;

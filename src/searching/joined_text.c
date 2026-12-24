@@ -20,9 +20,7 @@ JoinedText *joined_text_new(Document *document)
         const RuneList *line = document_line(document, i);
         runelist_add_range(&text, line->data, line->length);
         if (i < self->line_count - 1)
-        {
             runelist_add(&text, '\n');
-        }
     }
     self->length = text.length;
     self->text = runelist_take(&text);
@@ -32,9 +30,7 @@ JoinedText *joined_text_new(Document *document)
 void joined_text_free(JoinedText *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->text);
     free(self->line_starts);
     free(self);
@@ -48,9 +44,7 @@ int joined_text_line_start(const JoinedText *self, int line)
 int joined_text_line_end(const JoinedText *self, int line)
 {
     if (line + 1 < self->line_count)
-    {
         return self->line_starts[line + 1] - 1;
-    }
     return self->length;
 }
 
@@ -62,13 +56,9 @@ int joined_text_line_at(const JoinedText *self, int offset)
     {
         int middle = (low + high + 1) / 2;
         if (self->line_starts[middle] <= offset)
-        {
             low = middle;
-        }
         else
-        {
             high = middle - 1;
-        }
     }
     return low;
 }

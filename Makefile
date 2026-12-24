@@ -93,8 +93,17 @@ test: blite
 expected: blite
 	tests/run_suites.sh --record $(CURDIR)/blite
 
+# The C layout: astyle with .astylerc (make format applies it), and the braces, which astyle can't check (tests/extra/cstyle.py).
+ASTYLE = astyle --options=.astylerc --recursive --exclude=characters/unicode_tables.c --exclude=highlighting/builtin_syntaxes.c \
+	--exclude=help/manual_files.c 'src/*.c' 'src/*.h'
+
 style:
+	@changed=$$($(ASTYLE) --dry-run | grep '^Formatted'); \
+	if [ -n "$$changed" ]; then echo "$$changed"; echo "astyle would change these files: make format"; exit 1; fi
 	python3 tests/extra/cstyle.py src
+
+format:
+	$(ASTYLE) --quiet
 
 generate:
 	python3 tools/gen_builtin.py
@@ -107,4 +116,4 @@ unicode:
 clean:
 	rm -rf build blite dist
 
-.PHONY: windows windows-tests linux-x64 linux-arm64 release install test expected style generate unicode clean
+.PHONY: windows windows-tests linux-x64 linux-arm64 release install test expected style format generate unicode clean

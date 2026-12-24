@@ -18,9 +18,7 @@ struct ConfigFile
 ConfigFile *config_file_read(const char *path)
 {
     if (!fs_file_exists(path))
-    {
         return NULL;
-    }
     ConfigFile *self = mem_zalloc(sizeof(ConfigFile));
     self->path = fs_full_path(path);
     self->folder = fs_directory_name(self->path);
@@ -56,9 +54,7 @@ ConfigFile *config_file_find_project(const char *folder)
         char *parent = fs_parent_folder(candidate);
         free(candidate);
         if (parent == NULL)
-        {
             return NULL; /* searched up to the root */
-        }
         candidate = parent;
     }
 }
@@ -74,9 +70,7 @@ int config_file_create_project(const char *folder)
 void config_file_free(ConfigFile *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->folder);
     free(self->path);
     free(self->problem);

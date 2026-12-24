@@ -36,9 +36,7 @@ const char *key_value_section_get(const KeyValueSection *self, const char *key)
     for (int i = self->keys.length - 1; i >= 0; i--)
     {
         if (strcmp(self->keys.data[i], key) == 0)
-        {
             return self->values.data[i];
-        }
     }
     return NULL;
 }
@@ -47,22 +45,16 @@ KeyValueResult key_value_section_get_int(const KeyValueSection *self, const char
 {
     const char *text = key_value_section_get(self, key);
     if (text == NULL)
-    {
         return KEY_VALUE_MISSING;
-    }
     /* Only plain digits with an optional minus: strtol alone would also accept leading spaces and a plus sign. */
     const char *digits = text[0] == '-' ? text + 1 : text;
     if (digits[0] < '0' || digits[0] > '9')
-    {
         return KEY_VALUE_INVALID;
-    }
     char *end;
     errno = 0;
     long parsed = strtol(text, &end, 10);
     if (*end != '\0' || errno == ERANGE || parsed < minimum || parsed > maximum)
-    {
         return KEY_VALUE_INVALID;
-    }
     *value = (int)parsed;
     return KEY_VALUE_VALID;
 }
@@ -71,9 +63,7 @@ KeyValueResult key_value_section_get_yes_no(const KeyValueSection *self, const c
 {
     const char *text = key_value_section_get(self, key);
     if (text == NULL)
-    {
         return KEY_VALUE_MISSING;
-    }
     if (strcmp(text, "yes") == 0)
     {
         *value = true;

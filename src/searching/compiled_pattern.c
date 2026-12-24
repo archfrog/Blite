@@ -40,9 +40,7 @@ CompiledPattern *compiled_pattern_compile(const char *pattern, const SearchSetti
     }
     int options = REGEX_MULTILINE;
     if (!settings->case_sensitive)
-    {
         options |= REGEX_IGNORE_CASE;
-    }
     self->regex = regex_compile(regex, options, error);
     free(regex);
     if (self->regex == NULL)
@@ -57,9 +55,7 @@ CompiledPattern *compiled_pattern_compile(const char *pattern, const SearchSetti
 void compiled_pattern_free(CompiledPattern *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     regex_free(self->regex);
     intlist_free(&self->groups);
     free(self);

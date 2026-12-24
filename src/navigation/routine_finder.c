@@ -41,9 +41,7 @@ static void add_general_pattern(RoutineFinder *self, const char *pattern)
 {
     Regex *regex = posix_regex_compile(pattern, false);
     if (regex != NULL)
-    {
         ptrlist_add(&self->general_patterns, regex);
-    }
 }
 
 RoutineFinder *routine_finder_new(SyntaxHighlighter *highlighter)
@@ -65,9 +63,7 @@ static void free_regex(void *regex)
 void routine_finder_free(RoutineFinder *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_clear_with(&self->general_patterns, free_regex);
     ptrlist_free(&self->general_patterns);
     free(self);
@@ -77,29 +73,21 @@ static bool starts_with_comment(const RuneList *text)
 {
     int start = 0;
     while (start < text->length && unicode_is_white_space(text->data[start]))
-    {
         start++;
-    }
     for (size_t i = 0; i < sizeof(comment_starts) / sizeof(comment_starts[0]); i++)
     {
         const char *prefix = comment_starts[i];
         int length = (int)strlen(prefix);
         if (text->length - start < length)
-        {
             continue;
-        }
         bool same = true;
         for (int k = 0; k < length; k++)
         {
             if (text->data[start + k] != prefix[k])
-            {
                 same = false;
-            }
         }
         if (same)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -153,31 +141,21 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
     int start = 0;
     int end = characters.length;
     while (start < end && is_blank(characters.data[start]))
-    {
         start++;
-    }
     while (end > start && is_blank(characters.data[end - 1]))
-    {
         end--;
-    }
     if (end > start && characters.data[end - 1] == '{')
     {
         end--;
         while (end > start && is_blank(characters.data[end - 1]))
-        {
             end--;
-        }
     }
     if (end - start > MAX_DECLARATION_LENGTH)
-    {
         end = start + MAX_DECLARATION_LENGTH;
-    }
     int length = end - start;
     unsigned char *line_part_colors = mem_alloc((size_t)(length > 0 ? length : 1));
     for (int i = start; i < end; i++)
-    {
         line_part_colors[i - start] = (unsigned char)colors.data[i];
-    }
     RoutineDeclaration found;
     found.text = characters.data + start;
     found.colors = line_part_colors;
@@ -195,9 +173,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
         routine->color_count = signature.colors.length;
         routine->declaration_colors = mem_alloc((size_t)(routine->color_count > 0 ? routine->color_count : 1));
         for (int i = 0; i < signature.colors.length; i++)
-        {
             routine->declaration_colors[i] = (unsigned char)signature.colors.data[i];
-        }
         routine->name_start = signature.name_start;
         routine->name_length = signature.name_length;
         routine->name = utf8_from_code_points(signature.text.data + signature.name_start, signature.name_length);
@@ -242,13 +218,9 @@ static Routine *match_line(RoutineFinder *self, Document *document, int line, co
         int index = name_start;
         regex_match_free(&match);
         while (name_start < name_end && unicode_is_white_space(text->data[name_start]))
-        {
             name_start++;
-        }
         while (name_end > name_start && unicode_is_white_space(text->data[name_end - 1]))
-        {
             name_end--;
-        }
         Routine *routine = mem_zalloc(sizeof(Routine));
         routine->line = line;
         routine->index = index;
@@ -267,29 +239,21 @@ void routine_finder_find(RoutineFinder *self, Document *document, PointerList *r
     if (syntax != NULL)
     {
         for (int i = 0; i < syntax->extra_routine_patterns.length; i++)
-        {
             ptrlist_add(&patterns, syntax->extra_routine_patterns.data[i]);
-        }
     }
     const PointerList *main = syntax != NULL && syntax->routine_patterns.length > 0 ? &syntax->routine_patterns : &self->general_patterns;
     for (int i = 0; i < main->length; i++)
-    {
         ptrlist_add(&patterns, main->data[i]);
-    }
     bool is_go = syntax != NULL && strcmp(syntax->name, "go") == 0;
     RoutineSignatureStyle style = is_go ? ROUTINE_SIGNATURE_GO : ROUTINE_SIGNATURE_C_LIKE;
     for (int line = 0; line < document_line_count(document); line++)
     {
         if (starts_with_comment(document_line(document, line)) ||
             syntax_highlighter_starts_inside_construct(self->highlighter, document, line))
-        {
             continue;
-        }
         Routine *routine = match_line(self, document, line, &patterns, style);
         if (routine != NULL)
-        {
             ptrlist_add(routines, routine);
-        }
     }
     ptrlist_free(&patterns);
 }

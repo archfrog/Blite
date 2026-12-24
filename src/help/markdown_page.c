@@ -76,9 +76,7 @@ static MarkdownBlock *add_block(PageReader *self, MarkdownBlockKind kind, int le
 static void finish_open_block(PageReader *self)
 {
     if (self->open_block < 0)
-    {
         return;
-    }
     markdown_inline_parse(sb_text(&self->open_text), &self->page->blocks[self->open_block].text);
     sb_clear(&self->open_text);
     self->open_block = -1;
@@ -95,18 +93,14 @@ static int indentation_of(const char *line)
 {
     int column = 0;
     for (; *line == ' ' || *line == '\t'; line++)
-    {
         column = *line == '\t' ? column + 4 - column % 4 : column + 1;
-    }
     return column;
 }
 
 static const char *skip_blanks(const char *text)
 {
     while (*text == ' ' || *text == '\t')
-    {
         text++;
-    }
     return text;
 }
 
@@ -114,9 +108,7 @@ static const char *skip_blanks(const char *text)
 static void close_items(PageReader *self, int indentation)
 {
     while (self->item_count > 0 && indentation < self->items[self->item_count - 1].content_column)
-    {
         self->item_count--;
-    }
 }
 
 static bool is_fence(const char *content)
@@ -129,9 +121,7 @@ static int heading_level(const char *content)
 {
     int level = 0;
     while (content[level] == '#')
-    {
         level++;
-    }
     bool is_heading = level >= 1 && level <= 6 && (content[level] == ' ' || content[level] == '\t' || content[level] == '\0');
     return is_heading ? level : 0;
 }
@@ -141,20 +131,14 @@ static bool is_rule(const char *content)
 {
     char sign = *content;
     if (sign != '-' && sign != '*' && sign != '_')
-    {
         return false;
-    }
     int count = 0;
     for (const char *c = content; *c != '\0'; c++)
     {
         if (*c == sign)
-        {
             count++;
-        }
         else if (*c != ' ' && *c != '\t')
-        {
             return false;
-        }
     }
     return count >= 3;
 }
@@ -176,9 +160,7 @@ static ListMarker list_marker(const char *content)
     }
     int digits = 0;
     while (digits < 9 && content[digits] >= '0' && content[digits] <= '9')
-    {
         digits++;
-    }
     if (digits > 0 && (content[digits] == '.' || content[digits] == ')') &&
         (content[digits + 1] == ' ' || content[digits + 1] == '\0'))
     {
@@ -192,20 +174,14 @@ static bool is_delimiter_row(const char *line)
 {
     const char *content = skip_blanks(line);
     if (*content != '|' && *content != ':' && *content != '-')
-    {
         return false;
-    }
     bool has_dash = false;
     for (const char *c = content; *c != '\0'; c++)
     {
         if (*c == '-')
-        {
             has_dash = true;
-        }
         else if (*c != '|' && *c != ':' && *c != ' ' && *c != '\t')
-        {
             return false;
-        }
     }
     return has_dash;
 }
@@ -227,9 +203,7 @@ static void table_cells(const char *line, StringList *cells)
 {
     const char *c = skip_blanks(line);
     if (*c == '|')
-    {
         c++;
-    }
     StringBuilder cell;
     sb_init(&cell);
     bool is_in_code = false;
@@ -244,9 +218,7 @@ static void table_cells(const char *line, StringList *cells)
             continue;
         }
         if (*c == '`')
-        {
             is_in_code = !is_in_code;
-        }
         if (*c == '|' && !is_in_code)
         {
             strlist_add(cells, sb_text(&cell));
@@ -258,9 +230,7 @@ static void table_cells(const char *line, StringList *cells)
         has_cell = has_cell || (*c != ' ' && *c != '\t');
     }
     if (has_cell)
-    {
         strlist_add(cells, sb_text(&cell));
-    }
     sb_free(&cell);
 }
 
@@ -279,9 +249,7 @@ static void read_table(PageReader *self)
     {
         const char *content = skip_blanks(self->lines[line]);
         if (*content != '|')
-        {
             break;
-        }
         StringList cells;
         strlist_init(&cells);
         table_cells(content, &cells);
@@ -308,9 +276,7 @@ static void read_table(PageReader *self)
         self->at = line;
     }
     if (self->at < delimiter_line)
-    {
         self->at = delimiter_line; /* a table of a header alone: past its delimiter row */
-    }
     strlist_free(&header);
 }
 
@@ -323,13 +289,9 @@ static char *anchor_of(MarkdownPage *self, const StyledText *heading)
     {
         rune c = heading->text.data[i];
         if (c == ' ')
-        {
             sb_append_char(&anchor, '-');
-        }
         else if (c == '-' || c == '_' || unicode_is_letter(c) || unicode_is_digit(c) || unicode_is_mark(c))
-        {
             sb_append_code_point(&anchor, unicode_to_lower(c));
-        }
     }
     char *base = sb_take(&anchor);
     char *unique = mem_strdup(base);
@@ -352,9 +314,7 @@ static void read_heading(PageReader *self, const char *content, int level)
     const char *start = skip_blanks(content + level);
     size_t length = strlen(start);
     while (length > 0 && (start[length - 1] == '#' || start[length - 1] == ' '))
-    {
         length--; /* closing #s: "## Title ##" */
-    }
     char *text = mem_strndup(start, length);
     markdown_inline_parse(text, &block->text);
     free(text);
@@ -394,9 +354,7 @@ static void read_comment(PageReader *self, const char *content)
         else
         {
             for (char *key = strtok(body + (words - body) + 5, " \t"); key != NULL; key = strtok(NULL, " \t"))
-            {
                 strlist_add(&heading->keys, key);
-            }
         }
     }
     free(body);
@@ -413,14 +371,10 @@ static void read_code(PageReader *self, const char *content, int indentation)
         const char *line = self->lines[self->at];
         const char *code = skip_blanks(line);
         if (code[0] == fence && code[1] == fence && code[2] == fence)
-        {
             return;
-        }
         int skipped = 0;
         while (skipped < indentation && line[skipped] == ' ')
-        {
             skipped++;
-        }
         strlist_add(&block->code, line + skipped);
     }
     problem(self, first_line, "a code block that doesn't end");
@@ -435,9 +389,7 @@ static void read_list_item(PageReader *self, const char *content, int indentatio
     const char *text = content + marker.length;
     int spaces = 0;
     while (text[spaces] == ' ')
-    {
         spaces++;
-    }
     int content_column = indentation + marker.length + (spaces >= 1 && spaces <= 4 ? spaces : 1);
     self->item_count = depth;
     self->items[self->item_count].marker_column = indentation;
@@ -460,9 +412,7 @@ static void read_line(PageReader *self)
     if (self->open_block >= 0 && !self->follows_blank && !interrupts_paragraph(self, content))
     {
         if (*content == '>')
-        {
             problem(self, self->at + 1, "block quotes (>) are not shown as such");
-        }
         sb_append_char(&self->open_text, ' ');
         sb_append(&self->open_text, content);
         return;
@@ -500,9 +450,7 @@ static void read_line(PageReader *self)
     else
     {
         if (*content == '>')
-        {
             problem(self, self->at + 1, "block quotes (>) are not shown as such");
-        }
         close_items(self, indentation);
         MarkdownBlock *block = add_block(self, MARKDOWN_PARAGRAPH, self->item_count);
         open_block(self, block, content);
@@ -521,9 +469,7 @@ static char **split_lines(const char *text, int *count)
         size_t length = strcspn(start, "\n");
         const char *next = start[length] == '\n' ? start + length + 1 : start + length;
         while (length > 0 && (start[length - 1] == '\r' || start[length - 1] == ' ' || start[length - 1] == '\t'))
-        {
             length--;
-        }
         if (*count == capacity)
         {
             capacity *= 2;
@@ -548,15 +494,11 @@ MarkdownPage *markdown_page_new(const char *name, const char *text)
     reader.open_block = -1;
     sb_init(&reader.open_text);
     for (reader.at = 0; reader.at < reader.line_count; reader.at++)
-    {
         read_line(&reader);
-    }
     finish_open_block(&reader);
     sb_free(&reader.open_text);
     for (int i = 0; i < reader.line_count; i++)
-    {
         free(reader.lines[i]);
-    }
     free(reader.lines);
     return self;
 }
@@ -569,22 +511,16 @@ static void block_free(MarkdownBlock *block)
     strlist_free(&block->code);
     strlist_free(&block->keys);
     for (int i = 0; i < block->rows * block->columns; i++)
-    {
         styled_text_free(&block->cells[i]);
-    }
     free(block->cells);
 }
 
 void markdown_page_free(MarkdownPage *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     for (int i = 0; i < self->block_count; i++)
-    {
         block_free(&self->blocks[i]);
-    }
     free(self->blocks);
     free(self->name);
     strlist_free(&self->problems);
@@ -612,9 +548,7 @@ int markdown_page_find_anchor(const MarkdownPage *self, const char *anchor)
     for (int i = 0; i < self->block_count; i++)
     {
         if (self->blocks[i].kind == MARKDOWN_HEADING && strcmp(self->blocks[i].anchor, anchor) == 0)
-        {
             return i;
-        }
     }
     return -1;
 }

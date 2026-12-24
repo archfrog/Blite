@@ -7,9 +7,7 @@ static void copy_lower(char *target, size_t size, const char *source, size_t len
 {
     size_t used = 0;
     for (size_t i = 0; i < length && used + 1 < size; i++)
-    {
         target[used++] = (char)tolower((unsigned char)source[i]);
-    }
     target[used] = '\0';
 }
 

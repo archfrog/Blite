@@ -61,9 +61,7 @@ static void append_field(StringBuilder *output, const char *text)
 static void append_syntax(StringBuilder *output, const char *syntax_name)
 {
     if (strcmp(syntax_name, "none") == 0 || strcmp(syntax_name, "default") == 0)
-    {
         return;
-    }
     char *title = syntax_title(syntax_name);
     append_field(output, title);
     free(title);
@@ -72,9 +70,7 @@ static void append_syntax(StringBuilder *output, const char *syntax_name)
 static const char *encoding_name(const Document *document)
 {
     if (document_is_latin1(document))
-    {
         return "Latin-1";
-    }
     return document_has_byte_order_mark(document) ? "UTF-8 BOM" : "UTF-8";
 }
 
@@ -86,9 +82,7 @@ static void append_block_size(const EditorWindow *window, StringBuilder *output)
 {
     MarkedBlock block;
     if (!marked_block_of(window, &block))
-    {
         return;
-    }
     if (block.kind == MARK_COLUMN)
     {
         sb_append_format(output, "Size: %d x %d  ", marked_block_line_count(&block), block.last_column - block.first_column + 1);
@@ -103,13 +97,9 @@ static void append_fields(const EditorWindow *window, const char *syntax_name, b
 {
     const Document *document = window->document;
     if (!insert_mode)
-    {
         append_field(output, "Ovr");
-    }
     if (recorder->is_recording)
-    {
         append_field(output, recorder->is_paused ? "Paused" : "Rec");
-    }
     append_syntax(output, syntax_name);
     append_field(output, encoding_name(document));
     append_field(output, document_line_ending_name(document)); /* MIXED when the lines have several kinds */
@@ -137,14 +127,10 @@ void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *
         right_width = display_width_of_text(sb_text(&right));
     }
     if (right_width < width)
-    {
         screen_text(screen, width - right_width, y, sb_text(&right), COLOR_STATUS, right_width);
-    }
     sb_free(&right);
     if (!status_bar_has_message(self))
-    {
         return;
-    }
     unsigned char attribute = self->is_error ? COLOR_ERROR : COLOR_STATUS;
     StringBuilder text;
     sb_init(&text);

@@ -51,9 +51,7 @@ char *file_names_from_portable(const char *path)
         rest = path + 1;
     }
     for (const char *p = rest; *p != '\0'; p++)
-    {
         sb_append_char(&native, *p == '/' ? fs_separator() : *p);
-    }
     return sb_take(&native);
 }
 
@@ -89,9 +87,7 @@ char *file_names_to_portable(const char *full_path)
     for (char *c = portable; *c != '\0'; c++)
     {
         if (*c == '\\' && fs_separator() == '\\')
-        {
             *c = '/';
-        }
     }
     return portable;
 }
@@ -99,9 +95,7 @@ char *file_names_to_portable(const char *full_path)
 static int fold(int c)
 {
     if (fs_ignores_case() && c >= 'a' && c <= 'z')
-    {
         return c - 32;
-    }
     return c;
 }
 
@@ -161,24 +155,16 @@ static char *end_of(const char *text, int max_width)
 char *file_names_shorten(const char *path, int max_width)
 {
     if (max_width < 1)
-    {
         return mem_strdup("");
-    }
     if (display_width_of_text(path) <= max_width)
-    {
         return mem_strdup(path);
-    }
     size_t length = strlen(path);
     /* The head that is kept: the root and the first folder with its separator ("/home/", "C:\", "\\server\"). */
     size_t head = 0;
     while (head < length && fs_is_separator(path[head]))
-    {
         head++;
-    }
     while (head < length && !fs_is_separator(path[head]))
-    {
         head++;
-    }
     if (head < length)
     {
         head++;
@@ -189,9 +175,7 @@ char *file_names_shorten(const char *path, int max_width)
             {
                 char *result = elided(path, head, path + i, max_width);
                 if (result != NULL)
-                {
                     return result;
-                }
             }
         }
     }
@@ -200,9 +184,7 @@ char *file_names_shorten(const char *path, int max_width)
     {
         char *result = elided(path, 0, name - 1, max_width);
         if (result != NULL)
-        {
             return result;
-        }
     }
     return end_of(name, max_width);
 }

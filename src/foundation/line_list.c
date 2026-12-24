@@ -14,9 +14,7 @@ void linelist_init(LineList *self)
 void linelist_clear(LineList *self)
 {
     for (int i = 0; i < self->length; i++)
-    {
         runelist_free(&self->data[i]);
-    }
     self->length = 0;
 }
 
@@ -69,7 +67,5 @@ void linelist_split(LineList *self, const rune *text, int length)
 void linelist_copy(LineList *self, const LineList *source)
 {
     for (int i = 0; i < source->length; i++)
-    {
         linelist_add(self, source->data[i].data, source->data[i].length);
-    }
 }

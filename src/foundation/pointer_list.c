@@ -58,9 +58,7 @@ int ptrlist_remove(PointerList *self, const void *item)
 {
     int index = ptrlist_index_of(self, item);
     if (index >= 0)
-    {
         ptrlist_remove_at(self, index);
-    }
     return index;
 }
 
@@ -69,9 +67,7 @@ int ptrlist_index_of(const PointerList *self, const void *item)
     for (int i = 0; i < self->length; i++)
     {
         if (self->data[i] == item)
-        {
             return i;
-        }
     }
     return -1;
 }
@@ -79,26 +75,20 @@ int ptrlist_index_of(const PointerList *self, const void *item)
 void *ptrlist_get(const PointerList *self, int index)
 {
     if (index < 0 || index >= self->length)
-    {
         return NULL;
-    }
     return self->data[index];
 }
 
 void *ptrlist_last(const PointerList *self)
 {
     if (self->length == 0)
-    {
         return NULL;
-    }
     return self->data[self->length - 1];
 }
 
 void ptrlist_clear_with(PointerList *self, void (*destroy)(void *item))
 {
     for (int i = 0; i < self->length; i++)
-    {
         destroy(self->data[i]);
-    }
     self->length = 0;
 }

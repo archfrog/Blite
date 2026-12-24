@@ -67,9 +67,7 @@ static const char *character_class(const char *name)
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i += 2)
     {
         if (strcmp(names[i], name) == 0)
-        {
             return names[i + 1];
-        }
     }
     return "";
 }
@@ -79,9 +77,7 @@ static void append_escaped(StringBuilder *output, const char *text, size_t lengt
     for (size_t i = 0; i < length; i++)
     {
         if (strchr("\\*+?|{[()^$.# ", text[i]) != NULL)
-        {
             sb_append_char(output, '\\');
-        }
         sb_append_char(output, text[i]);
     }
 }
@@ -142,9 +138,7 @@ static size_t convert_bracket(const char *pattern, size_t start, StringBuilder *
             }
         }
         if (c == '\\' || c == '[' || c == '^')
-        {
             sb_append_char(&set, '\\');
-        }
         sb_append_char(&set, c);
         i++;
     }

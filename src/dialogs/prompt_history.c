@@ -40,7 +40,5 @@ void prompt_history_add(PromptHistory *self, const char *kind, const char *answe
 {
     StringList *list = prompt_history_for(self, kind);
     if (answer[0] != '\0' && (list->length == 0 || strcmp(list->data[list->length - 1], answer) != 0))
-    {
         strlist_add(list, answer);
-    }
 }

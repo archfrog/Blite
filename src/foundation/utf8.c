@@ -14,9 +14,7 @@ int utf8_encode(rune code_point, char *buffer)
 {
     unsigned int c = (unsigned int)code_point;
     if (!is_valid_scalar(code_point))
-    {
         c = UTF8_REPLACEMENT;
-    }
     if (c < 0x80)
     {
         buffer[0] = (char)c;
@@ -46,9 +44,7 @@ int utf8_decode(const char *text, size_t length, rune *code_point, int *complete
 {
     const unsigned char *bytes = (const unsigned char *)text;
     if (complete != NULL)
-    {
         *complete = 1;
-    }
     unsigned char first = bytes[0];
     if (first < 0x80)
     {
@@ -86,9 +82,7 @@ int utf8_decode(const char *text, size_t length, rune *code_point, int *complete
         if ((size_t)i >= length)
         {
             if (complete != NULL)
-            {
                 *complete = 0;
-            }
             *code_point = UTF8_REPLACEMENT;
             return 1;
         }
@@ -121,9 +115,7 @@ bool utf8_is_valid(const char *text, size_t length)
             const unsigned char *bytes = (const unsigned char *)text + position;
             bool encoded_replacement = length - position >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBF && bytes[2] == 0xBD;
             if (!encoded_replacement)
-            {
                 return false;
-            }
         }
         position += (size_t)used;
     }
@@ -165,9 +157,7 @@ int utf8_length(const char *text)
     for (const unsigned char *p = (const unsigned char *)text; *p != 0; p++)
     {
         if ((*p & 0xC0) != 0x80)
-        {
             count++;
-        }
     }
     return count;
 }

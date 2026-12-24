@@ -74,9 +74,7 @@ void cursor_up(void *context)
 {
     EditorWindow *window = command_window(editor_of(context));
     if (window->cursor_line > 0)
-    {
         window->cursor_line--;
-    }
 }
 
 void cursor_down(void *context)
@@ -85,18 +83,14 @@ void cursor_down(void *context)
     EditorWindow *window = command_window(editor);
     /* As in BRIEF, also below the end of the document: the lines there are empty until something is typed on them. */
     if (window->cursor_line < editor_window_last_cursor_line(window))
-    {
         window->cursor_line++;
-    }
 }
 
 void cursor_left(void *context)
 {
     EditorWindow *window = command_window(editor_of(context));
     if (window->cursor_column == 0)
-    {
         return;
-    }
     const RuneList *line = editor_window_current_line(window);
     int index = document_locate(window->document, window->cursor_line, window->cursor_column - 1).index;
     if (index < line->length && line->data[index] != '\t' && display_width_of(line->data[index]) == 2)
@@ -146,13 +140,9 @@ void cursor_end(void *context)
     EditorWindow *window = command_window(self->editor);
     self->end_presses = strcmp(self->editor->last_command, "End") == 0 ? self->end_presses + 1 : 1;
     if (self->end_presses == 2)
-    {
         cursor_end_of_window(context);
-    }
     else if (self->end_presses >= 3)
-    {
         window->cursor_line = document_line_count(window->document) - 1;
-    }
     window->cursor_column = document_line_width(window->document, window->cursor_line);
 }
 
@@ -222,9 +212,7 @@ void cursor_scroll_buffer_down(void *context)
     {
         window->top_line--;
         if (window->cursor_line >= window->top_line + command_text_rows(editor))
-        {
             window->cursor_line = window->top_line + command_text_rows(editor) - 1;
-        }
     }
 }
 
@@ -235,9 +223,7 @@ void cursor_scroll_buffer_up(void *context)
     {
         window->top_line++;
         if (window->cursor_line < window->top_line)
-        {
             window->cursor_line = window->top_line;
-        }
     }
 }
 
@@ -267,9 +253,7 @@ void cursor_next_word(void *context)
     Document *document = window->document;
     int last_line = document_line_count(document) - 1;
     if (window->cursor_line > last_line)
-    {
         return; /* Below the end there are no more words. */
-    }
     int line = window->cursor_line;
     int index = word_stops_next(document_line(document, line), document_locate(document, line, window->cursor_column).index);
     while (index >= document_line(document, line)->length && line < last_line)
@@ -278,9 +262,7 @@ void cursor_next_word(void *context)
         index = word_stops_first(document_line(document, line), 0);
     }
     if (index >= document_line(document, line)->length)
-    {
         return; /* As in BRIEF, the cursor stays when no word follows it, also on the last word of the last line. */
-    }
     editor_window_move_to_index(window, line, index);
 }
 
@@ -304,9 +286,7 @@ void cursor_go_to_line(void *context)
     Editor *editor = editor_of(context);
     char *answer = prompter_ask(editor->prompter, "Go to line: ", "", "line", NULL);
     if (answer == NULL)
-    {
         return;
-    }
     cursor_go_to_line_number(editor, answer);
     free(answer);
 }
@@ -318,13 +298,9 @@ void cursor_go_to_line_number(Editor *editor, const char *text)
 {
     const char *digits = text;
     while (*digits == ' ' || *digits == '\t')
-    {
         digits++;
-    }
     if (*digits == '\0')
-    {
         return; /* An empty answer ends the command, as Esc does. */
-    }
     /*
      * Read here rather than with strtol, whose report of a number too large for a long differs between C libraries (musl, in
      * the static builds, differs from glibc): a number of any length is either a line or past the end.
@@ -337,20 +313,14 @@ void cursor_go_to_line_number(Editor *editor, const char *text)
     {
         int digit = *number_end - '0';
         if (is_too_large || number > (LONG_MAX - digit) / 10)
-        {
             is_too_large = true;
-        }
         else
-        {
             number = number * 10 + digit;
-        }
         number_end++;
     }
     const char *end = number_end;
     while (*end == ' ' || *end == '\t')
-    {
         end++;
-    }
     if (number_end == first_digit || *end != '\0' || (!is_too_large && number < 1))
     {
         status_bar_show_error(&editor->status, "Invalid number specified.");
@@ -380,7 +350,7 @@ static void go_to_bracket(Editor *editor, bool is_forward)
     TextPosition from = editor_window_cursor_in_text(window);
     TextPosition found;
     bool is_found = is_forward ? bracket_matcher_forward(document_lines(document), document_line_count(document), from, &found)
-                               : bracket_matcher_backward(document_lines(document), document_line_count(document), from, &found);
+                    : bracket_matcher_backward(document_lines(document), document_line_count(document), from, &found);
     if (!is_found)
     {
         const RuneList *line = document_line(document, from.line);

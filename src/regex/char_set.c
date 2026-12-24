@@ -30,9 +30,7 @@ CharSet *char_set_new(void)
 void char_set_free(CharSet *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->ranges);
     free(self->classes);
     free(self);
@@ -103,16 +101,12 @@ static bool contains_exactly(const CharSet *self, rune code_point)
     for (int i = 0; i < self->range_count; i++)
     {
         if (code_point >= self->ranges[2 * i] && code_point <= self->ranges[2 * i + 1])
-        {
             return true;
-        }
     }
     for (int i = 0; i < self->class_count; i++)
     {
         if (class_contains(&self->classes[i], code_point))
-        {
             return true;
-        }
     }
     return false;
 }

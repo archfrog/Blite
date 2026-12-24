@@ -35,13 +35,9 @@ static const int wide_ends[] =
 static bool is_zero_width(rune code_point)
 {
     if (code_point == 0x200B || code_point == 0x200C || code_point == 0x200D || code_point == 0x2060 || code_point == 0xFEFF)
-    {
         return true;
-    }
     if ((code_point >= 0xFE00 && code_point <= 0xFE0F) || (code_point >= 0x1160 && code_point <= 0x11FF))
-    {
         return true;
-    }
     return unicode_is_mark(code_point);
 }
 
@@ -53,17 +49,11 @@ static bool is_wide(rune code_point)
     {
         int middle = (low + high) / 2;
         if (code_point < wide_starts[middle])
-        {
             high = middle - 1;
-        }
         else if (code_point > wide_ends[middle])
-        {
             low = middle + 1;
-        }
         else
-        {
             return true;
-        }
     }
     return false;
 }
@@ -71,30 +61,20 @@ static bool is_wide(rune code_point)
 int display_width_of(rune code_point)
 {
     if (code_point < 0x300 || !unicode_is_valid(code_point))
-    {
         return 1;
-    }
     if (is_zero_width(code_point))
-    {
         return 0;
-    }
     if (code_point < 0x1100)
-    {
         return 1;
-    }
     if (is_wide(code_point))
-    {
         return 2;
-    }
     return 1;
 }
 
 int display_width_at(rune code_point, int column, int tab_width)
 {
     if (code_point == '\t')
-    {
         return tab_width - column % tab_width;
-    }
     return display_width_of(code_point);
 }
 
@@ -116,23 +96,17 @@ int display_width_of_line(const rune *line, int length, int tab_width)
 {
     int column = 0;
     for (int i = 0; i < length; i++)
-    {
         column += display_width_at(line[i], column, tab_width);
-    }
     return column;
 }
 
 int display_width_column_of(const rune *line, int length, int index, int tab_width)
 {
     if (index > length)
-    {
         index = length;
-    }
     int column = 0;
     for (int i = 0; i < index; i++)
-    {
         column += display_width_at(line[i], column, tab_width);
-    }
     return column;
 }
 
@@ -144,9 +118,7 @@ ColumnLocation display_width_locate(const rune *line, int length, int column, in
     {
         int width = display_width_at(line[i], start, tab_width);
         if (width == 0)
-        {
             continue;
-        }
         if (column < start + width)
         {
             location.index = i;
@@ -164,9 +136,7 @@ int display_width_index_at(const rune *line, int length, int column, int tab_wid
 {
     int index = display_width_locate(line, length, column, tab_width).index;
     if (index > length)
-    {
         return length;
-    }
     return index;
 }
 
@@ -174,8 +144,6 @@ int display_width_cluster_end(const rune *line, int length, int index)
 {
     int end = index + 1;
     while (end < length && line[end] != '\t' && display_width_of(line[end]) == 0)
-    {
         end++;
-    }
     return end;
 }

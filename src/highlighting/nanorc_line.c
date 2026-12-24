@@ -22,13 +22,9 @@ void nanorc_line_split(const char *line, StringList *words)
     while (i < length)
     {
         while (i < length && is_blank(line[i]))
-        {
             i++;
-        }
         if (i >= length)
-        {
             break;
-        }
         StringBuilder word;
         sb_init(&word);
         while (i < length && !is_blank(line[i]))

@@ -57,23 +57,15 @@ void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
     {
         case KEY_LEFT:
             if (input->modifiers != MODIFIER_NONE)
-            {
                 return;
-            }
             if (self->cursor > 0)
-            {
                 self->cursor--;
-            }
             break;
         case KEY_RIGHT:
             if (input->modifiers != MODIFIER_NONE)
-            {
                 return;
-            }
             if (self->cursor < self->text.length)
-            {
                 self->cursor++;
-            }
             break;
         case KEY_HOME:
             self->cursor = 0;
@@ -90,9 +82,7 @@ void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
             break;
         case KEY_DELETE:
             if (self->cursor < self->text.length)
-            {
                 runelist_remove_range(&self->text, self->cursor, 1);
-            }
             break;
         case KEY_CHARACTER:
         {
@@ -104,9 +94,7 @@ void prompt_answer_edit(PromptAnswer *self, const InputEvent *input)
                 break;
             }
             if (input_event_has_ctrl(input) || input_event_has_alt(input))
-            {
                 return;
-            }
             prompt_answer_type(self, &input->character, 1);
             return;
         }

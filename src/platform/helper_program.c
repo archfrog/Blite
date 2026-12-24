@@ -38,9 +38,7 @@ static bool open_pipe(Pipe *self)
 {
     int ends[2];
     if (pipe(ends) != 0)
-    {
         return false;
-    }
     self->read_end = ends[0];
     self->write_end = ends[1];
     return true;
@@ -58,13 +56,9 @@ static void become(const char *const arguments[], const Pipe *input, const Pipe 
     int nothing = open("/dev/null", O_RDWR);
     if (nothing < 0 || dup2(input->read_end, STDIN_FILENO) < 0 ||
         dup2(output->write_end >= 0 ? output->write_end : nothing, STDOUT_FILENO) < 0 || dup2(nothing, STDERR_FILENO) < 0)
-    {
         _exit(127);
-    }
     for (int file = STDERR_FILENO + 1; file < MAX_INHERITED_FILES; file++)
-    {
         close(file);
-    }
     setsid();
     signal(SIGPIPE, SIG_DFL);
     execvp(arguments[0], (char *const *)arguments);
@@ -84,51 +78,33 @@ static bool transfer(Pipe *input, const char *text, size_t length, Pipe *output,
     for (;;)
     {
         if (sent == length)
-        {
             close_end(&input->write_end);
-        }
         if (input->write_end < 0 && output->read_end < 0)
-        {
             return true;
-        }
         struct pollfd files[2] = { { input->write_end, POLLOUT, 0 }, { output->read_end, POLLIN, 0 } };
         int ready = poll(files, 2, remaining(deadline));
         if (ready < 0 && errno == EINTR)
-        {
             continue;
-        }
         if (ready <= 0)
-        {
             return false;
-        }
         if (files[0].revents != 0)
         {
             ssize_t count = write(input->write_end, text + sent, length - sent);
             if (count > 0)
-            {
                 sent += (size_t)count;
-            }
             else if (count < 0 && errno != EINTR && errno != EAGAIN)
-            {
                 return false;
-            }
         }
         if (files[1].revents != 0)
         {
             char buffer[4096];
             ssize_t count = read(output->read_end, buffer, sizeof buffer);
             if (count > 0)
-            {
                 sb_append_n(received, buffer, (size_t)count);
-            }
             else if (count == 0)
-            {
                 close_end(&output->read_end);
-            }
             else if (errno != EINTR && errno != EAGAIN)
-            {
                 return false;
-            }
         }
     }
 }
@@ -141,17 +117,11 @@ static bool wait_for(pid_t child, bool is_failed, long long deadline)
     {
         pid_t ended = waitpid(child, &status, WNOHANG);
         if (ended == child)
-        {
             return !is_failed && WIFEXITED(status) && WEXITSTATUS(status) == 0;
-        }
         if (ended < 0 && errno != EINTR)
-        {
             return false;
-        }
         if (is_failed || remaining(deadline) == 0)
-        {
             break;
-        }
         clock_sleep(POLL_INTERVAL_MS);
     }
     kill(child, SIGKILL);
@@ -172,9 +142,7 @@ bool helper_program_run(const char *const arguments[], const char *input, size_t
     }
     pid_t child = fork();
     if (child == 0)
-    {
         become(arguments, &to_child, &from_child);
-    }
     close_end(&to_child.read_end);
     close_end(&from_child.write_end);
     bool is_successful = false;

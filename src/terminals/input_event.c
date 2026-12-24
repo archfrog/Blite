@@ -57,9 +57,7 @@ InputEvent input_event_clone(const InputEvent *self)
 {
     InputEvent copy = *self;
     if (self->pasted_text != NULL)
-    {
         copy.pasted_text = mem_strdup(self->pasted_text);
-    }
     return copy;
 }
 

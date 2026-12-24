@@ -33,38 +33,26 @@ static void wrap(const char *text, int width, StringList *lines)
     for (;;)
     {
         while (start < count && characters[start] == ' ')
-        {
             start++;
-        }
         if (start >= count)
-        {
             break;
-        }
         int end = start;
         int used = 0;
         int last_space = -1;
         while (end < count && used + display_width_of(characters[end]) <= width)
         {
             if (characters[end] == ' ')
-            {
                 last_space = end;
-            }
             used += display_width_of(characters[end]);
             end++;
         }
         if (end < count && characters[end] != ' ' && last_space > start)
-        {
             end = last_space; /* the word that doesn't fit begins the next line */
-        }
         if (end == start)
-        {
             end = start + 1; /* a character wider than the line */
-        }
         int length = end;
         while (length > start && characters[length - 1] == ' ')
-        {
             length--;
-        }
         strlist_add_owned(lines, utf8_from_code_points(characters + start, length - start));
         start = end;
     }
@@ -111,9 +99,7 @@ static void draw(Editor *editor, const char *message, const char *keys)
     {
         popup_list_draw_frame(screen, box.x, box.y, box.width, box.height, "Error", COLOR_POPUP, COLOR_ERROR);
         for (int i = 0; i < box.shown_lines; i++)
-        {
             screen_text(screen, box.x + 2, box.y + 2 + i, lines->data[i], COLOR_POPUP, box.width - 4);
-        }
         int keys_width = display_width_of_text(keys) + 2;
         int room = box.width - 2;
         if (keys_width <= room)
@@ -147,9 +133,7 @@ ErrorPopupAnswer error_popup_show(Editor *editor, const char *message, const cha
             break;
         }
         if (is_key && key == KEY_ESCAPE)
-        {
             break;
-        }
     }
     return answer;
 }

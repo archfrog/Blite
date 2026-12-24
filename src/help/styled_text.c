@@ -17,9 +17,7 @@ void styled_text_init(StyledText *self)
 void styled_text_free(StyledText *self)
 {
     for (int i = 0; i < self->link_count; i++)
-    {
         free(self->links[i].target);
-    }
     free(self->links);
     runelist_free(&self->text);
     intlist_free(&self->styles);

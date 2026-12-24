@@ -26,9 +26,7 @@ static void free_document(void *document)
 void document_list_free(DocumentList *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_clear_with(&self->documents, free_document);
     ptrlist_free(&self->documents);
     free(self);
@@ -83,9 +81,7 @@ Document *document_list_find(const DocumentList *self, const char *file_name)
         Document *document = self->documents.data[i];
         const char *full = document_full_path(document);
         if (full[0] != '\0' && file_names_same_path(full, path))
-        {
             found = document;
-        }
     }
     free(path);
     return found;
@@ -95,9 +91,7 @@ Document *document_list_find(const DocumentList *self, const char *file_name)
 static void note_line_endings(const Document *document, const char *file_name, StringList *messages)
 {
     if (!document_has_mixed_line_endings(document))
-    {
         return;
-    }
     StringBuilder message;
     sb_init(&message);
     sb_append_format(&message, "Mixed line endings in %s:", file_name);
@@ -120,9 +114,7 @@ Document *document_list_open(DocumentList *self, const char *file_name, bool *ne
     *new_file = false;
     Document *open = document_list_find(self, file_name);
     if (open != NULL)
-    {
         return open;
-    }
     Document *document = new_document(self);
     const char *reason = NULL;
     if (document_load(document, file_name, &reason) != 0)
@@ -157,9 +149,7 @@ bool document_list_open_matching(DocumentList *self, const char *specification, 
         }
         ptrlist_add(opened, document);
         if (new_file)
-        {
             strlist_add_owned(messages, document_list_new_file_message(name));
-        }
         free(name);
         return true;
     }
@@ -210,9 +200,7 @@ void document_list_in_list_order(const DocumentList *self, Document *first, Poin
     for (int i = 0; i < self->documents.length; i++)
     {
         if (self->documents.data[i] != first)
-        {
             ptrlist_add(ordered, self->documents.data[i]);
-        }
     }
 }
 
@@ -222,8 +210,6 @@ void document_list_modified(const DocumentList *self, PointerList *modified)
     {
         Document *document = self->documents.data[i];
         if (document_is_modified(document))
-        {
             ptrlist_add(modified, document);
-        }
     }
 }

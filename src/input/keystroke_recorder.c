@@ -14,9 +14,7 @@ void event_list_init(EventList *self)
 void event_list_free(EventList *self)
 {
     for (int i = 0; i < self->length; i++)
-    {
         input_event_dispose(&self->data[i]);
-    }
     free(self->data);
     event_list_init(self);
 }
@@ -69,9 +67,7 @@ void keystroke_recorder_toggle_pause(KeystrokeRecorder *self)
 void keystroke_recorder_record(KeystrokeRecorder *self, const InputEvent *event)
 {
     if (self->is_recording && !self->is_paused && event->kind != INPUT_REDRAW)
-    {
         event_list_add(&self->recording, event);
-    }
 }
 
 void keystroke_recorder_drop_last(KeystrokeRecorder *self)

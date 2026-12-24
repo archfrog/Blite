@@ -31,9 +31,7 @@ SyntaxRule *syntax_rule_multi(unsigned char attribute, Regex *start, Regex *end,
 void syntax_rule_free(SyntaxRule *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     regex_free(self->pattern);
     regex_free(self->start);
     regex_free(self->end);

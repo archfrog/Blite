@@ -54,9 +54,7 @@ static BorderBox box_of(const EditorWindow *window)
 static void add_arms(BorderGrid *grid, int x, int y, int arms)
 {
     if (x >= 0 && x < grid->width && y >= 0 && y < grid->height)
-    {
         grid->arms[y * grid->width + x] |= (unsigned char)arms;
-    }
 }
 
 static int arms_at(const BorderGrid *grid, int x, int y)
@@ -110,18 +108,14 @@ void window_borders_draw(Screen *screen, const PointerList *windows, const Edito
     grid.height = screen_height(screen);
     grid.arms = mem_zalloc((size_t)grid.width * (size_t)grid.height);
     for (int i = 0; i < windows->length; i++)
-    {
         add_box(&grid, box_of(windows->data[i]));
-    }
     for (int y = 0; y < grid.height; y++)
     {
         for (int x = 0; x < grid.width; x++)
         {
             int arms = arms_at(&grid, x, y);
             if (arms != 0)
-            {
                 screen_set(screen, x, y, single_lines[arms], COLOR_TITLE);
-            }
         }
     }
     draw_current_box(screen, &grid, box_of(current));

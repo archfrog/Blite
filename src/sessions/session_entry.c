@@ -14,9 +14,7 @@ void session_entry_list_init(SessionEntryList *self)
 void session_entry_list_clear(SessionEntryList *self)
 {
     for (int i = 0; i < self->length; i++)
-    {
         free(self->data[i].full_path);
-    }
     self->length = 0;
 }
 

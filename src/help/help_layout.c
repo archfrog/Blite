@@ -28,9 +28,7 @@ static void clear(HelpLayout *self)
         intlist_free(&self->lines[i].styles);
     }
     for (int i = 0; i < self->link_count; i++)
-    {
         free(self->links[i]);
-    }
     self->line_count = 0;
     self->piece_count = 0;
     self->link_count = 0;
@@ -68,9 +66,7 @@ static void put(HelpLayout *self, int line, rune c, TextStyle style)
 static void put_spaces(HelpLayout *self, int line, int count)
 {
     for (int i = 0; i < count; i++)
-    {
         put(self, line, ' ', TEXT_PLAIN);
-    }
 }
 
 static int line_width(const HelpLayout *self, int line)
@@ -107,18 +103,14 @@ static void add_piece(HelpLayout *self, int line, int start, int length, int lin
 static void separate(HelpLayout *self)
 {
     if (self->line_count > 0 && self->lines[self->line_count - 1].text.length > 0)
-    {
         add_line(self);
-    }
 }
 
 static TextStyle style_of(const StyledText *text, int index, int emphasis)
 {
     TextStyle style = (TextStyle)text->styles.data[index];
     if (emphasis >= 0 && (style == TEXT_PLAIN || style == TEXT_EMPHASIS))
-    {
         return (TextStyle)emphasis;
-    }
     return style;
 }
 
@@ -141,18 +133,12 @@ static void add_links(HelpLayout *self, const StyledText *text, const Placement 
         {
             Placement at = placements[k];
             if (at.line < 0)
-            {
                 continue;
-            }
             HelpLinkPiece *last = self->piece_count > first_piece ? &self->pieces[self->piece_count - 1] : NULL;
             if (last != NULL && last->line == at.line && last->start + last->length == at.index)
-            {
                 last->length++;
-            }
             else
-            {
                 add_piece(self, at.line, at.index, 1, number);
-            }
         }
     }
 }
@@ -174,9 +160,7 @@ static void wrap(HelpLayout *self, const StyledText *text, int indent, int width
         int length;
         rune *runes = utf8_code_points(marker, &length);
         for (int i = 0; i < length; i++)
-        {
             put(self, line, runes[i], TEXT_PLAIN);
-        }
         free(runes);
         column = line_width(self, line);
     }
@@ -240,9 +224,7 @@ static void underline(HelpLayout *self, int width)
 {
     int line = add_line(self);
     for (int i = 0; i < width; i++)
-    {
         put(self, line, 0x2500, TEXT_STRONG); /* ─ */
-    }
 }
 
 static void lay_out_heading(HelpLayout *self, const MarkdownBlock *block, int width)
@@ -283,9 +265,7 @@ static void lay_out_code(HelpLayout *self, const MarkdownBlock *block, int inden
             if (c == '\t')
             {
                 for (int s = 0; s < character_width; s++)
-                {
                     put(self, line, ' ', TEXT_CODE);
-                }
             }
             else
             {
@@ -321,13 +301,9 @@ static int *column_widths(const MarkdownBlock *block, int available)
     {
         int widest = 0;
         for (int column = 1; column < block->columns; column++)
-        {
             widest = widths[column] > widths[widest] ? column : widest;
-        }
         if (widths[widest] <= NARROWEST_COLUMN)
-        {
             break;
-        }
         widths[widest]--;
         total--;
     }
@@ -357,9 +333,7 @@ static void lay_out_row(HelpLayout *self, const MarkdownBlock *block, int row, c
         const HelpLayout *cell = &cells[column];
         int first_link = self->link_count;
         for (int link = 0; link < cell->link_count; link++)
-        {
             add_link(self, cell->links[link]);
-        }
         for (int k = 0; k < height; k++)
         {
             int line = first_line + k;
@@ -373,9 +347,7 @@ static void lay_out_row(HelpLayout *self, const MarkdownBlock *block, int row, c
             {
                 const HelpLinkPiece *piece = &cell->pieces[p];
                 if (piece->line == k)
-                {
                     add_piece(self, line, start + piece->start, piece->length, first_link + piece->link);
-                }
             }
             if (column + 1 < block->columns)
             {
@@ -385,24 +357,18 @@ static void lay_out_row(HelpLayout *self, const MarkdownBlock *block, int row, c
         }
     }
     for (int column = 0; column < block->columns; column++)
-    {
         help_layout_free(&cells[column]);
-    }
     free(cells);
 }
 
 static void lay_out_table(HelpLayout *self, const MarkdownBlock *block, int indent, int width)
 {
     if (block->columns == 0)
-    {
         return;
-    }
     int *widths = column_widths(block, width - indent);
     int total = COLUMN_GAP * (block->columns - 1);
     for (int column = 0; column < block->columns; column++)
-    {
         total += widths[column];
-    }
     for (int row = 0; row < block->rows; row++)
     {
         lay_out_row(self, block, row, widths, indent);
@@ -411,9 +377,7 @@ static void lay_out_table(HelpLayout *self, const MarkdownBlock *block, int inde
             int line = add_line(self);
             put_spaces(self, line, indent);
             for (int i = 0; i < total; i++)
-            {
                 put(self, line, 0x2500, TEXT_PLAIN); /* ─ */
-            }
         }
     }
     free(widths);
@@ -424,9 +388,7 @@ static int compare_pieces(const void *a, const void *b)
     const HelpLinkPiece *first = a;
     const HelpLinkPiece *second = b;
     if (first->line != second->line)
-    {
         return first->line < second->line ? -1 : 1;
-    }
     return first->start < second->start ? -1 : (first->start > second->start ? 1 : 0);
 }
 
@@ -441,14 +403,10 @@ void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, in
     {
         const MarkdownBlock *block = markdown_page_block(page, i);
         if (i == first && skips_first_heading && block->kind == MARKDOWN_HEADING)
-        {
             continue;
-        }
         bool is_tight_item = block->kind == MARKDOWN_LIST_ITEM && !block->follows_blank && previous != MARKDOWN_HEADING;
         if (!is_tight_item)
-        {
             separate(self);
-        }
         int level = block->level < MAX_DEPTH ? block->level : MAX_DEPTH - 1;
         int indent = block->kind == MARKDOWN_HEADING || level == 0 ? 0 : content_indent[level - 1];
         indent = indent < width - 10 ? indent : width - 10;
@@ -486,9 +444,7 @@ void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, in
         intlist_free(&self->lines[self->line_count].styles);
     }
     if (self->piece_count > 1)
-    {
         qsort(self->pieces, (size_t)self->piece_count, sizeof(HelpLinkPiece), compare_pieces);
-    }
 }
 
 const HelpLinkPiece *help_layout_first_piece(const HelpLayout *self, int link)
@@ -496,9 +452,7 @@ const HelpLinkPiece *help_layout_first_piece(const HelpLayout *self, int link)
     for (int i = 0; i < self->piece_count; i++)
     {
         if (self->pieces[i].link == link)
-        {
             return &self->pieces[i];
-        }
     }
     return NULL;
 }

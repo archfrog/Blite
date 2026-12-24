@@ -5,9 +5,7 @@
 void search_match_free(SearchMatch *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     linelist_free(&self->group_texts);
     intlist_free(&self->group_found);
     free(self);

@@ -46,9 +46,7 @@ HelpBrowser *help_browser_new(Editor *editor)
 void help_browser_free(HelpBrowser *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     manual_free(self->manual);
     help_viewer_free(self->viewer);
     free(self);
@@ -89,9 +87,7 @@ static int entry_starting_with(const HelpMenu *menu, rune letter, int selection)
         rune first;
         utf8_decode(label, strlen(label), &first, NULL);
         if (unicode_to_lower(first) == wanted)
-        {
             return index;
-        }
     }
     return selection;
 }
@@ -105,13 +101,9 @@ static PopupResponse menu_key(void *context, const InputEvent *input, int select
         return popup_response(true, selection);
     }
     if (input->key == KEY_KEYPAD_MINUS)
-    {
         return popup_response(true, selection);
-    }
     if (input->key == KEY_CHARACTER && input->modifiers == MODIFIER_NONE)
-    {
         return popup_response(false, entry_starting_with(menu, input->character, selection));
-    }
     return popup_response(false, selection);
 }
 
@@ -158,9 +150,7 @@ static HelpViewerExit open_page(HelpBrowser *self, int page)
         selection = chosen;
         result = help_viewer_show(self->viewer, self->manual, manual_section(self->manual, page, sections.data[chosen]));
         if (result == HELP_VIEWER_CLOSE)
-        {
             break;
-        }
     }
     free(page_title);
     strlist_free(&menu.labels);
@@ -200,9 +190,7 @@ static HelpViewerExit key_specific_help(HelpBrowser *self)
         input_event_name(&input, name, sizeof(name));
         input_event_dispose(&input);
         if (strcmp(name, "Esc") == 0)
-        {
             break;
-        }
         HelpTopic topic;
         if (manual_find_key(self->manual, name, &topic))
         {
@@ -224,9 +212,7 @@ static HelpViewerExit key_specific_help(HelpBrowser *self)
 void help_browser_show(HelpBrowser *self)
 {
     if (self->manual == NULL)
-    {
         self->manual = manual_new();
-    }
     HelpMenu menu;
     strlist_init(&menu.labels);
     IntList pages;
@@ -251,16 +237,12 @@ void help_browser_show(HelpBrowser *self)
     {
         int chosen = run_menu(self, "Help Menu", &menu, selection, "\xE2\x86\x91\xE2\x86\x93 choose   Enter open   Esc close");
         if (chosen < 0)
-        {
             break;
-        }
         selection = chosen;
         int page = pages.data[chosen];
         HelpViewerExit result = page == KEY_SPECIFIC_HELP ? key_specific_help(self) : open_page(self, page);
         if (result == HELP_VIEWER_CLOSE)
-        {
             break;
-        }
     }
     intlist_free(&pages);
     strlist_free(&menu.labels);

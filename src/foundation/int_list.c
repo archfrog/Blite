@@ -41,9 +41,7 @@ void intlist_add(IntList *self, int value)
 void intlist_add_range(IntList *self, const int *values, int count)
 {
     if (count <= 0)
-    {
         return;
-    }
     intlist_reserve(self, self->length + count);
     memcpy(self->data + self->length, values, sizeof(int) * (size_t)count);
     self->length += count;
@@ -53,17 +51,13 @@ void intlist_add_repeat(IntList *self, int value, int count)
 {
     intlist_reserve(self, self->length + count);
     for (int i = 0; i < count; i++)
-    {
         self->data[self->length++] = value;
-    }
 }
 
 void intlist_insert_range(IntList *self, int index, const int *values, int count)
 {
     if (count <= 0)
-    {
         return;
-    }
     intlist_reserve(self, self->length + count);
     memmove(self->data + index + count, self->data + index, sizeof(int) * (size_t)(self->length - index));
     memcpy(self->data + index, values, sizeof(int) * (size_t)count);
@@ -73,9 +67,7 @@ void intlist_insert_range(IntList *self, int index, const int *values, int count
 void intlist_remove_range(IntList *self, int index, int count)
 {
     if (count <= 0)
-    {
         return;
-    }
     memmove(self->data + index, self->data + index + count, sizeof(int) * (size_t)(self->length - index - count));
     self->length -= count;
 }
@@ -84,9 +76,7 @@ void intlist_set_length(IntList *self, int length)
 {
     intlist_reserve(self, length);
     for (int i = self->length; i < length; i++)
-    {
         self->data[i] = 0;
-    }
     self->length = length;
 }
 
@@ -100,9 +90,7 @@ int *intlist_take(IntList *self)
 {
     int *data = self->data;
     if (data == NULL)
-    {
         data = mem_alloc(sizeof(int));
-    }
     intlist_init(self);
     return data;
 }

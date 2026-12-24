@@ -32,16 +32,17 @@ files.
 
     make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
     make expected    # record the tests' new expected output after an intended change
-    make style       # every if/else/loop body on its own lines, in braces
+    make style       # the layout (astyle, with .astylerc) and the braces; needs astyle
+    make format      # astyle fixes the layout
     make generate    # after changing a .nanorc file or manual/ (embeds them), or the number of tests (README.md gives it)
 
 `tests/README.md` describes the tests, including a check of the regex engine against 161,000 results from .NET's regex engine.
 GitHub Actions builds all four targets and runs the tests on every push; pushing a tag such as `v1.6.1` builds the release
 archives and puts them in a draft release on GitHub, to be tried and then published by hand.
 
-The rules for the code are in [CLAUDE.md](CLAUDE.md), which the AI that writes Blite follows too: C99, one "class" per
-`.c`/`.h` pair, `self` for the instance, braces around every body, `/* */` comments, lines of at most 131 characters, and US
-English. Before a change is done, `make` must give no warnings, and `make test` and `make style` must pass. Some files are
+The rules for the code are in [CLAUDE.md](CLAUDE.md), which the AI that writes Blite follows too: C99, one "class" per `.c`/`.h`
+pair, `self` for the instance, braces only around bodies of more than one line, `/* */` comments, lines of at most 131 characters,
+and US English. Before a change is done, `make` must give no warnings, and `make test` and `make style` must pass. Some files are
 generated: `make generate` after changing a `.nanorc` file, `manual/` or the number of tests, and `make unicode` for the Unicode
 tables.
 
@@ -79,8 +80,9 @@ defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `
 | `foundation/` | `string_builder`, `rune`, `rune_list`, `int_list`, `pointer_list`, `string_list`, `string_map`, `line_list`, `utf8`, `memory` |
 | `platform/` | `file_system`, `process`, `helper_program`, `clipboard`, `file_watcher`, `clock`, `arguments` (POSIX and Windows) |
 
-Conventions: C99, `-Wall -Wextra -pedantic` with no warnings, no global state outside the editor, and every `if`/`else`/loop body
-on its own lines in braces. `tools/gen_builtin.py` turns the `.nanorc` files into C.
+Conventions: C99, `-Wall -Wextra -pedantic` with no warnings, no global state outside the editor, and braces only around a body of
+more than one line (and on every branch of an `if`/`else` chain where one needs them). `tools/gen_builtin.py` turns the `.nanorc`
+files into C.
 
 ## History
 

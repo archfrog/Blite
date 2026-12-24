@@ -32,17 +32,13 @@ void highlight_state_attach(HighlightState *self, struct SyntaxDefinition *synta
 void highlight_state_invalidate_from(HighlightState *self, int line)
 {
     if (line < self->first_changed_line)
-    {
         self->first_changed_line = line;
-    }
 }
 
 void highlight_state_validate(HighlightState *self)
 {
     if (self->first_changed_line < self->count)
-    {
         self->count = self->first_changed_line + 1;
-    }
     self->first_changed_line = CLEAN;
 }
 

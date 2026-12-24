@@ -38,9 +38,7 @@ PopupList *popup_list_new(Editor *editor)
 void popup_list_free(PopupList *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->title);
     free(self->filter);
     free(self);
@@ -73,9 +71,7 @@ PopupResponse popup_list_filter_changed(PopupList *self, const ListFilter *filte
 static void draw_filter(Screen *screen, int x, int y, int width, const char *filter, unsigned char frame)
 {
     if (filter[0] == '\0')
-    {
         return;
-    }
     StringBuilder label;
     sb_init(&label);
     sb_append_char(&label, ' ');
@@ -93,9 +89,7 @@ static int widest_item(const StringList *list)
     {
         int width = display_width_of_text(list->data[i]);
         if (width > widest)
-        {
             widest = width;
-        }
     }
     return widest;
 }
@@ -130,9 +124,7 @@ void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, 
                            unsigned char frame)
 {
     for (int row = 0; row < height; row++)
-    {
         screen_fill(screen, x, y + row, width, ' ', fill);
-    }
     screen_set(screen, x, y, 0x2554, frame);                          /* ╔ */
     screen_set(screen, x + width - 1, y, 0x2557, frame);              /* ╗ */
     screen_set(screen, x, y + height - 1, 0x255A, frame);             /* ╚ */
@@ -187,9 +179,7 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         items(context, &list);
         bool is_filtered = self->filter != NULL;
         if (list.length == 0 && !is_filtered)
-        {
             break;
-        }
         selection = list.length > 0 ? clamp(selection, 0, list.length - 1) : 0;
         editor_renderer_draw_all(editor->renderer);
         int screen_w = screen_width(screen);
@@ -208,28 +198,20 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         }
         int height = (wanted_rows < screen_h - 6 ? wanted_rows : screen_h - 6) + 2;
         if (height < 3 || width < 10)
-        {
             break;
-        }
         int x = (screen_w - width) / 2;
         int y = (screen_h - 1 - height) / 2;
         int rows = height - 2;
         if (selection < top)
-        {
             top = selection;
-        }
         if (selection >= top + rows)
-        {
             top = selection - rows + 1;
-        }
         unsigned char fill = coloring != NULL ? coloring->background_attribute : COLOR_POPUP;
         unsigned char frame = coloring != NULL ? coloring->frame_attribute : COLOR_POPUP;
         popup_list_draw_frame(screen, x, y, width, height, self->title, fill, frame);
         draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
         if (is_filtered)
-        {
             draw_filter(screen, x, y + height - 1, width, self->filter, frame);
-        }
         screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
         screen_text(screen, 1, screen_h - 1, hint, COLOR_STATUS, screen_w - 2);
         screen_set_cursor_visible(screen, 0);
@@ -271,16 +253,12 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
                 selection = response.selection;
                 done = response.close;
                 if (response.shows_other_items)
-                {
                     top = 0;
-                }
                 break;
             }
         }
         if (done)
-        {
             break;
-        }
     }
     strlist_free(&list);
     free(self->title);

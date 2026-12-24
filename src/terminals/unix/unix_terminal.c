@@ -69,26 +69,18 @@ static void write_all(const char *text, size_t length)
     {
         ssize_t written = write(STDOUT_FILENO, text + offset, length - offset);
         if (written > 0)
-        {
             offset += (size_t)written;
-        }
         else if (written < 0 && errno == EINTR)
-        {
             continue;
-        }
         else
-        {
             return;
-        }
     }
 }
 
 static void write_cursor_color(UnixTerminal *self)
 {
     if (self->is_linux_console)
-    {
         return;
-    }
     StringBuilder sequence;
     sb_init(&sequence);
     sb_append(&sequence, "\x1b]12;");
@@ -176,25 +168,17 @@ static void unix_set_cursor_shape(Terminal *base, CursorShape shape)
          * (+64).
          */
         if (shape.in_virtual_space)
-        {
             sequence = shape.overstrike ? "\x1b[?118;0;112c" : "\x1b[?115;0;112c";
-        }
         else
-        {
             sequence = shape.overstrike ? "\x1b[?6c" : "\x1b[?3c";
-        }
     }
     else
     {
         /* Block / underline, blinking or steady (in virtual space); the terminal decides the underline's thickness. */
         if (shape.overstrike)
-        {
             sequence = shape.in_virtual_space ? "\x1b[2 q" : "\x1b[1 q";
-        }
         else
-        {
             sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
-        }
     }
     write_all(sequence, strlen(sequence));
 }
@@ -219,9 +203,7 @@ static bool drain_signal_pipe(void)
     while ((count = read(signal_pipe[0], drain, sizeof(drain))) > 0)
     {
         if (memchr(drain, 's', (size_t)count) != NULL)
-        {
             stop = true;
-        }
     }
     return stop;
 }
@@ -241,13 +223,9 @@ typedef enum FillResult
 static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *watcher)
 {
     if (self->buffer_start < self->buffer_end)
-    {
         return FILL_BYTES;
-    }
     if (self->must_stop)
-    {
         return FILL_STOP;
-    }
     long long deadline = clock_milliseconds() + timeout_ms;
     for (;;)
     {
@@ -273,9 +251,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
         if (ready < 0)
         {
             if (errno == EINTR)
-            {
                 continue;
-            }
             clock_sleep(100); /* The terminal has probably gone away. */
             return FILL_TIMEOUT;
         }
@@ -289,9 +265,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
             return FILL_TIMEOUT;
         }
         if ((descriptors[2].revents & POLLIN) != 0)
-        {
             file_watcher_read(watcher);
-        }
         if ((descriptors[1].revents & POLLIN) != 0)
         {
             if (drain_signal_pipe())
@@ -311,9 +285,7 @@ static FillResult fill_buffer(UnixTerminal *self, int timeout_ms, FileWatcher *w
                 return FILL_BYTES;
             }
             if (count < 0 && (errno == EINTR || errno == EAGAIN))
-            {
                 continue;
-            }
             self->must_stop = true; /* The end of the input, or an error: the terminal is gone. */
             return FILL_STOP;
         }
@@ -331,9 +303,7 @@ static bool next_byte(void *context, int timeout_ms, unsigned char *byte)
         return false;
     }
     if (result != FILL_BYTES)
-    {
         return false;
-    }
     *byte = self->buffer[self->buffer_start++];
     return true;
 }
@@ -341,9 +311,7 @@ static bool next_byte(void *context, int timeout_ms, unsigned char *byte)
 static bool take_event(UnixTerminal *self, InputEvent *event)
 {
     if (self->event_count == 0)
-    {
         return false;
-    }
     *event = self->events[0];
     memmove(self->events, self->events + 1, sizeof(InputEvent) * (size_t)(self->event_count - 1));
     self->event_count--;
@@ -357,9 +325,7 @@ static bool unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
     for (;;)
     {
         if (take_event(self, event))
-        {
             return true;
-        }
         int wait = timeout_ms;
         if (timeout_ms >= 0)
         {
@@ -368,9 +334,7 @@ static bool unix_read_event(Terminal *base, int timeout_ms, InputEvent *event)
         }
         FillResult result = fill_buffer(self, wait, base->watcher);
         if (result == FILL_TIMEOUT)
-        {
             return false;
-        }
         if (result == FILL_RESIZED)
         {
             *event = input_event_redraw();
@@ -395,9 +359,7 @@ static void unix_destroy(Terminal *base)
 {
     UnixTerminal *self = (UnixTerminal *)base;
     for (int i = 0; i < self->event_count; i++)
-    {
         input_event_dispose(&self->events[i]);
-    }
     free(self->events);
     free(self->shell);
     free(self);

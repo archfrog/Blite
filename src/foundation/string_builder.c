@@ -25,23 +25,17 @@ void sb_clear(StringBuilder *self)
 {
     self->length = 0;
     if (self->data != NULL)
-    {
         self->data[0] = '\0';
-    }
 }
 
 static void reserve(StringBuilder *self, size_t extra)
 {
     size_t needed = self->length + extra + 1;
     if (needed <= self->capacity)
-    {
         return;
-    }
     size_t capacity = self->capacity < 32 ? 32 : self->capacity;
     while (capacity < needed)
-    {
         capacity *= 2;
-    }
     self->data = mem_realloc(self->data, capacity);
     self->capacity = capacity;
 }
@@ -69,9 +63,7 @@ void sb_append_char(StringBuilder *self, char character)
 void sb_append_repeat(StringBuilder *self, char character, int count)
 {
     for (int i = 0; i < count; i++)
-    {
         sb_append_char(self, character);
-    }
 }
 
 void sb_append_code_point(StringBuilder *self, rune code_point)
@@ -84,9 +76,7 @@ void sb_append_code_point(StringBuilder *self, rune code_point)
 void sb_append_code_points(StringBuilder *self, const rune *code_points, int count)
 {
     for (int i = 0; i < count; i++)
-    {
         sb_append_code_point(self, code_points[i]);
-    }
 }
 
 void sb_append_int(StringBuilder *self, long value)
@@ -123,9 +113,7 @@ void sb_truncate(StringBuilder *self, size_t length)
 const char *sb_text(const StringBuilder *self)
 {
     if (self->data == NULL)
-    {
         return "";
-    }
     return self->data;
 }
 
@@ -133,9 +121,7 @@ char *sb_take(StringBuilder *self)
 {
     char *text = self->data;
     if (text == NULL)
-    {
         text = mem_strdup("");
-    }
     sb_init(self);
     return text;
 }

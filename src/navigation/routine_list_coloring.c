@@ -8,7 +8,7 @@
 #include "routine.h"
 
 void routine_list_coloring_init(RoutineListColoring *self, const PointerList *routines, const ListFilter *filter,
-                                 int prefix_length)
+                                int prefix_length)
 {
     self->routines = routines;
     self->filter = filter;
@@ -27,9 +27,7 @@ void routine_list_coloring_free(RoutineListColoring *self)
 static void paint(unsigned char *colors, int size, int start, int length, unsigned char attribute)
 {
     for (int i = start < 0 ? 0 : start; i < start + length && i < size; i++)
-    {
         colors[i] = attribute;
-    }
 }
 
 static void colors_of(void *context, int index, const unsigned char **colors, int *count)
@@ -50,14 +48,10 @@ static void colors_of(void *context, int index, const unsigned char **colors, in
     }
     memset(self->buffer, COLOR_TITLE, (size_t)self->prefix_length);
     if (routine->color_count > 0)
-    {
         memcpy(self->buffer + self->prefix_length, routine->declaration_colors, (size_t)routine->color_count);
-    }
     paint(self->buffer, size, self->prefix_length + routine->name_start, routine->name_length, COLOR_ROUTINE_NAME);
     if (routine->tags_start >= 0)
-    {
         paint(self->buffer, size, self->prefix_length + routine->tags_start, size, COLOR_TITLE);
-    }
     list_filter_mark_match(self->filter, index, self->buffer, size, self->prefix_length + routine->name_start);
     *colors = self->buffer;
     *count = size;

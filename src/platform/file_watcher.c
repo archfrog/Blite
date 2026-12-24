@@ -65,14 +65,12 @@ static void note_change(FileWatcher *self)
 static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 {
     if (self->folder_count >= FILE_WATCHER_MAX_HANDLES)
-    {
         return false;
-    }
     int length = MultiByteToWideChar(CP_UTF8, 0, folder->path, -1, NULL, 0);
     wchar_t *path = mem_zalloc(sizeof(wchar_t) * (size_t)(length > 0 ? length : 1));
     MultiByteToWideChar(CP_UTF8, 0, folder->path, -1, path, length);
     folder->handle = FindFirstChangeNotificationW(path, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE |
-                                                               FILE_NOTIFY_CHANGE_LAST_WRITE);
+                                                  FILE_NOTIFY_CHANGE_LAST_WRITE);
     free(path);
     return folder->handle != INVALID_HANDLE_VALUE;
 }
@@ -86,9 +84,7 @@ static void stop_watching(FileWatcher *self, WatchedFolder *folder)
 int file_watcher_handles(const FileWatcher *self, void **handles)
 {
     for (int i = 0; i < self->folder_count; i++)
-    {
         handles[i] = self->folders[i].handle;
-    }
     return self->folder_count;
 }
 
@@ -112,11 +108,9 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 {
 #ifdef __linux__
     if (self->inotify < 0)
-    {
         return false;
-    }
     folder->descriptor = inotify_add_watch(self->inotify, folder->path, IN_MODIFY | IN_CLOSE_WRITE | IN_CREATE | IN_DELETE |
-                                                                        IN_MOVED_FROM | IN_MOVED_TO | IN_ONLYDIR);
+                                           IN_MOVED_FROM | IN_MOVED_TO | IN_ONLYDIR);
     return folder->descriptor >= 0;
 #else
     (void)self;
@@ -150,9 +144,7 @@ static bool is_watched(const FileWatcher *self, int descriptor, const char *name
         for (int k = 0; folder->descriptor == descriptor && k < folder->names.length; k++)
         {
             if (strcmp(folder->names.data[k], name) == 0)
-            {
                 return true;
-            }
         }
     }
     return false;
@@ -163,9 +155,7 @@ static bool has_descriptor(const FileWatcher *self, int descriptor)
     for (int i = 0; i < self->folder_count; i++)
     {
         if (self->folders[i].descriptor == descriptor)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -235,17 +225,13 @@ static void forget_folders(FileWatcher *self)
 void file_watcher_free(FileWatcher *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     forget_folders(self);
     free(self->folders);
     strlist_free(&self->paths);
 #ifdef __linux__
     if (self->inotify >= 0)
-    {
         close(self->inotify);
-    }
 #endif
     free(self);
 }
@@ -283,15 +269,11 @@ static void watch_file(FileWatcher *self, const char *path)
 static bool is_same_list(const StringList *a, const StringList *b)
 {
     if (a->length != b->length)
-    {
         return false;
-    }
     for (int i = 0; i < a->length; i++)
     {
         if (strcmp(a->data[i], b->data[i]) != 0)
-        {
             return false;
-        }
     }
     return true;
 }
@@ -299,9 +281,7 @@ static bool is_same_list(const StringList *a, const StringList *b)
 void file_watcher_watch(FileWatcher *self, const StringList *paths)
 {
     if (!self->must_watch_again && is_same_list(&self->paths, paths))
-    {
         return;
-    }
     self->must_watch_again = false;
     forget_folders(self);
     StringList copy;
@@ -331,18 +311,12 @@ void file_watcher_start_over(FileWatcher *self)
 int file_watcher_due_in(const FileWatcher *self)
 {
     if (!self->has_changes)
-    {
         return -1;
-    }
     long long due = self->last_change + PAUSE_MS;
     if (due > self->first_change + LIMIT_MS)
-    {
         due = self->first_change + LIMIT_MS;
-    }
     if (due < self->rest_until)
-    {
         due = self->rest_until;
-    }
     long long left = due - clock_milliseconds();
     return left > 0 ? (int)left : 0;
 }

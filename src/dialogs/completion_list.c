@@ -42,9 +42,7 @@ bool completion_list_matches(const char *name, const char *prefix, bool ignores_
     for (size_t i = 0; prefix[i] != '\0'; i++)
     {
         if (name[i] == '\0' || !is_same(name[i], prefix[i], ignores_case))
-        {
             return false;
-        }
     }
     return true;
 }
@@ -70,9 +68,7 @@ static char *replace_name(const CompletionList *self, const char *answer, const 
 char *completion_list_common_answer(const CompletionList *self, const char *answer)
 {
     if (self->names.length == 0)
-    {
         return replace_name(self, answer, answer + self->start, strlen(answer + self->start));
-    }
     const char *first = self->names.data[0];
     size_t common = strlen(first);
     for (int i = 1; i < self->names.length; i++)
@@ -80,16 +76,12 @@ char *completion_list_common_answer(const CompletionList *self, const char *answ
         const char *name = self->names.data[i];
         size_t length = 0;
         while (length < common && name[length] != '\0' && is_same(first[length], name[length], self->ignores_case))
-        {
             length++;
-        }
         common = length;
     }
     /* Do not cut a UTF-8 character in half. */
     while (common > 0 && (first[common] & 0xC0) == 0x80)
-    {
         common--;
-    }
     return replace_name(self, answer, first, common);
 }
 

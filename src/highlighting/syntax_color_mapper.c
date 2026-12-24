@@ -40,9 +40,7 @@ static const char *basic_background_code(const char *name)
     for (size_t i = 0; i < sizeof(basic_backgrounds) / sizeof(basic_backgrounds[0]); i++)
     {
         if (strcmp(basic_backgrounds[i].name, name) == 0)
-        {
             return basic_backgrounds[i].code;
-        }
     }
     return NULL;
 }
@@ -51,14 +49,10 @@ static const char *basic_background_code(const char *name)
 static const char *to_basic_name(const char *name)
 {
     if (name[0] != '#')
-    {
         return name;
-    }
     int index = nano_color_palette_index(name);
     if (index < 0)
-    {
         return name;
-    }
     return nano_color_basic_name(xterm256_nearest_basic(xterm256_to_rgb(index)));
 }
 
@@ -72,17 +66,13 @@ static void basic_colors(const SyntaxColorMapper *self, const SyntaxColor *color
     {
         const char *code = theme_basic_foreground_code(self->theme, to_basic_name(color->foreground));
         if (code != NULL)
-        {
             foreground = code;
-        }
     }
     if (is_given(color->background))
     {
         const char *code = basic_background_code(to_basic_name(color->background));
         if (code != NULL)
-        {
             background = code;
-        }
     }
     sb_append_format(output, "0;%s;%s", foreground, background);
 }
@@ -141,9 +131,7 @@ static int to_palette_index(const SyntaxColorMapper *self, const char *name, boo
     if (basic >= 0)
     {
         if (is_background)
-        {
             return themes_standard_shades[basic];
-        }
         return self->theme->background.basic_shades[basic];
     }
     return nano_color_palette_index(name);
@@ -154,17 +142,13 @@ int syntax_color_mapper_readable(int foreground, int background, double minimum_
     RgbColor text = xterm256_to_rgb(foreground);
     RgbColor paper = xterm256_to_rgb(background);
     if (rgb_contrast(text, paper) >= minimum_contrast)
-    {
         return foreground;
-    }
     RgbColor target = rgb_is_dark(paper) ? rgb_color(255, 255, 255) : rgb_color(0, 0, 0);
     for (int step = 1; step <= 10; step++)
     {
         int candidate = xterm256_nearest(rgb_mix(text, target, step / 10.0));
         if (rgb_contrast(xterm256_to_rgb(candidate), paper) >= minimum_contrast)
-        {
             return candidate;
-        }
     }
     return rgb_is_dark(paper) ? 231 : 16;
 }
@@ -177,17 +161,13 @@ static void theme_colors(const SyntaxColorMapper *self, const SyntaxColor *color
     {
         int index = to_palette_index(self, color->background, true);
         if (index >= 0)
-        {
             background = index;
-        }
     }
     if (is_given(color->foreground))
     {
         int index = to_palette_index(self, color->foreground, false);
         if (index >= 0)
-        {
             foreground = index;
-        }
     }
     foreground = syntax_color_mapper_readable(foreground, background, self->theme->background.minimum_contrast);
     sb_append_format(output, "0;38;5;%d;48;5;%d", foreground, background);
@@ -199,25 +179,15 @@ char *syntax_color_mapper_sequence(const SyntaxColorMapper *self, const SyntaxCo
     sb_init(&output);
     sb_append(&output, "\x1b[");
     if (self->depth == COLOR_DEPTH_16)
-    {
         basic_colors(self, color, &output);
-    }
     else if (theme_uses_terminal_colors(self->theme))
-    {
         terminal_colors(self, color, &output);
-    }
     else
-    {
         theme_colors(self, color, &output);
-    }
     if (color->bold)
-    {
         sb_append(&output, ";1");
-    }
     if (color->italic)
-    {
         sb_append(&output, ";3");
-    }
     sb_append_char(&output, 'm');
     return sb_take(&output);
 }

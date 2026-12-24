@@ -34,17 +34,11 @@ static bool is_key_character(char c)
 static int hex_digit_value(char c)
 {
     if (c >= '0' && c <= '9')
-    {
         return c - '0';
-    }
     if (c >= 'a' && c <= 'f')
-    {
         return c - 'a' + 10;
-    }
     if (c >= 'A' && c <= 'F')
-    {
         return c - 'A' + 10;
-    }
     return -1;
 }
 
@@ -52,22 +46,16 @@ static int hex_digit_value(char c)
 static void trim(const char **start, const char **end)
 {
     while (*start < *end && is_blank(**start))
-    {
         (*start)++;
-    }
     while (*end > *start && is_blank((*end)[-1]))
-    {
         (*end)--;
-    }
 }
 
 /* True if nothing but blanks and perhaps a comment is left from `p` on. */
 static bool is_rest_ignored(const char *p, const char *end)
 {
     while (p < end && is_blank(*p))
-    {
         p++;
-    }
     return p == end || is_comment_start(*p);
 }
 
@@ -77,9 +65,7 @@ static const char *find_comment(const char *start, const char *end)
     for (const char *p = start; p < end; p++)
     {
         if (is_comment_start(*p) && (p == start || is_blank(p[-1])))
-        {
             return p;
-        }
     }
     return end;
 }
@@ -95,18 +81,14 @@ static bool parse_quoted(const char *p, const char *end, StringBuilder *value)
     {
         char c = *p++;
         if (c == '\0')
-        {
             return false;
-        }
         if (c != '\\')
         {
             sb_append_char(value, c);
             continue;
         }
         if (p >= end)
-        {
             return false;
-        }
         char escape = *p++;
         switch (escape)
         {
@@ -128,9 +110,7 @@ static bool parse_quoted(const char *p, const char *end, StringBuilder *value)
                 int high = p < end ? hex_digit_value(p[0]) : -1;
                 int low = p + 1 < end ? hex_digit_value(p[1]) : -1;
                 if (high < 0 || low < 0 || (high == 0 && low == 0))
-                {
                     return false;
-                }
                 sb_append_char(value, (char)(high * 16 + low));
                 p += 2;
                 break;
@@ -140,9 +120,7 @@ static bool parse_quoted(const char *p, const char *end, StringBuilder *value)
         }
     }
     if (p >= end)
-    {
         return false;
-    }
     return is_rest_ignored(p + 1, end);
 }
 
@@ -163,22 +141,16 @@ static bool parse_section_line(KeyValueFile *self, const char *start, const char
 {
     const char *bracket = memchr(start, ']', (size_t)(end - start));
     if (bracket == NULL || !is_rest_ignored(bracket + 1, end))
-    {
         return false;
-    }
     const char *name_start = start + 1;
     const char *name_end = bracket;
     trim(&name_start, &name_end);
     if (name_start == name_end)
-    {
         return false;
-    }
     for (const char *p = name_start; p < name_end; p++)
     {
         if (!is_key_character(*p))
-        {
             return false;
-        }
     }
     char *name = mem_strndup(name_start, (size_t)(name_end - name_start));
     add_section(self, name, line_number);
@@ -190,27 +162,19 @@ static bool parse_section_line(KeyValueFile *self, const char *start, const char
 static bool parse_value_line(KeyValueFile *self, const char *start, const char *end)
 {
     if (self->length == 0)
-    {
         return false;
-    }
     const char *equals = memchr(start, '=', (size_t)(end - start));
     if (equals == NULL)
-    {
         return false;
-    }
     const char *key_start = start;
     const char *key_end = equals;
     trim(&key_start, &key_end);
     if (key_start == key_end)
-    {
         return false;
-    }
     for (const char *p = key_start; p < key_end; p++)
     {
         if (!is_key_character(*p))
-        {
             return false;
-        }
     }
     const char *value_start = equals + 1;
     const char *value_end = end;
@@ -243,14 +207,10 @@ static void parse_line(KeyValueFile *self, const char *start, const char *end, i
 {
     trim(&start, &end);
     if (start == end || *start == '#' || *start == ';')
-    {
         return;
-    }
     int parsed = *start == '[' ? parse_section_line(self, start, end, line_number) : parse_value_line(self, start, end);
     if (!parsed)
-    {
         self->skipped_lines++;
-    }
 }
 
 KeyValueFile *key_value_file_parse(const char *text, size_t length)
@@ -261,9 +221,7 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
     for (size_t i = 0; i <= length; i++)
     {
         if (i < length && text[i] != '\n' && text[i] != '\r')
-        {
             continue;
-        }
         int count_before = self->length;
         parse_line(self, text + start, text + i, line_number);
         if (self->length > count_before)
@@ -271,21 +229,15 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
             /* A new section starts on this line, and the previous one ends where it starts. */
             self->sections[self->length - 1].text_start = start;
             if (self->length > 1)
-            {
                 self->sections[self->length - 2].text_end = start;
-            }
         }
         line_number++;
         if (i + 1 < length && text[i] == '\r' && text[i + 1] == '\n')
-        {
             i++;
-        }
         start = i + 1;
     }
     if (self->length > 0)
-    {
         self->sections[self->length - 1].text_end = length;
-    }
     self->text_length = length;
     return self;
 }
@@ -293,13 +245,9 @@ KeyValueFile *key_value_file_parse(const char *text, size_t length)
 void key_value_file_free(KeyValueFile *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     for (int i = 0; i < self->length; i++)
-    {
         key_value_section_free(&self->sections[i]);
-    }
     free(self->sections);
     free(self);
 }

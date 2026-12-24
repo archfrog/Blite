@@ -111,37 +111,25 @@ static void column_slice(const RuneList *line, int first, int last, int tab_widt
         if (width == 0)
         {
             if (column - 1 >= first && column - 1 <= last && slice.length > 0)
-            {
                 runelist_add(&slice, character);
-            }
             continue;
         }
         for (int k = 0; k < width; k++)
         {
             int cell = column + k;
             if (cell < first || cell > last)
-            {
                 continue;
-            }
             if (character == '\t')
-            {
                 runelist_add(&slice, ' ');
-            }
             else if (k == 0)
-            {
                 runelist_add(&slice, character);
-            }
         }
         column += width;
         if (column > last)
-        {
             break;
-        }
     }
     while (display_width_of_line(slice.data, slice.length, tab_width) < last - first + 1)
-    {
         runelist_add(&slice, ' ');
-    }
     linelist_add_moved(lines, &slice);
 }
 
@@ -169,18 +157,12 @@ static Scrap *scrap_of(BlockCommands *self, const MarkedBlock *block)
             /* document_line gives an empty line below the end. */
             const RuneList *text = document_line(document, line);
             if (block->kind == MARK_LINE)
-            {
                 linelist_add(&lines, text->data, text->length);
-            }
             else
-            {
                 column_slice(text, block->first_column, block->last_column, document_tab_width(document), &lines);
-            }
         }
         if (block->kind == MARK_LINE)
-        {
             return scrap_of_lines(&lines);
-        }
         return scrap_of_columns(&lines, block->last_column - block->first_column + 1);
     }
     RuneList text;
@@ -211,9 +193,7 @@ void blocks_copy(void *context)
 void blocks_cut(void *context)
 {
     if (!command_can_change(((BlockCommands *)context)->editor))
-    {
         return;
-    }
     BlockCommands *self = context;
     Editor *editor = self->editor;
     Document *document = command_document(editor);
@@ -255,13 +235,9 @@ static void delete_columns(Document *document, int line, int first, int last)
     int start = document_index_at(document, line, first);
     int end = document_index_at(document, line, last + 1);
     while (end < text->length && text->data[end] != '\t' && display_width_of(text->data[end]) == 0)
-    {
         end++; /* Keep combining marks with their character. */
-    }
     if (start < end)
-    {
         document_delete_range(document, line, start, line, end, NULL);
-    }
 }
 
 void blocks_delete_block(BlockCommands *self)
@@ -269,9 +245,7 @@ void blocks_delete_block(BlockCommands *self)
     EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     if (document_mark(document) == NULL)
-    {
         return;
-    }
     MarkedBlock block = current_block(self);
     if (block.is_below_end)
     {
@@ -288,9 +262,7 @@ void blocks_delete_block(BlockCommands *self)
     else if (block.kind == MARK_COLUMN)
     {
         for (int line = marked_block_first_line(&block); line <= marked_block_last_line(&block); line++)
-        {
             delete_columns(document, line, block.first_column, block.last_column);
-        }
         window->cursor_line = marked_block_first_line(&block);
         window->cursor_column = block.first_column;
     }
@@ -331,13 +303,9 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
             /* Beyond the end of the line: trailing spaces are not needed. */
             int length = piece->length;
             while (length > 0 && piece->data[length - 1] == ' ')
-            {
                 length--;
-            }
             if (length == 0)
-            {
                 continue;
-            }
             document_pad_to(document, line, column);
             document_insert_at(document, line, document_line(document, line)->length, piece->data, length);
             continue;
@@ -355,9 +323,7 @@ static void paste_columns(Editor *editor, const Scrap *scrap)
 void blocks_paste(void *context)
 {
     if (!command_can_change(((BlockCommands *)context)->editor))
-    {
         return;
-    }
     BlockCommands *self = context;
     Editor *editor = self->editor;
     editor_refresh_scrap(editor);
@@ -416,24 +382,18 @@ static int last_whole_line(const MarkedBlock *block)
 {
     int last = marked_block_last_line(block);
     if (marked_block_is_character_block(block) && block->end.index == 0 && last > marked_block_first_line(block))
-    {
         last--; /* The block ends at the start of a line: that line is not included. */
-    }
     return last;
 }
 
 void blocks_indent_block(BlockCommands *self, int direction)
 {
     if (!command_can_change(self->editor))
-    {
         return;
-    }
     Document *document = command_document(self->editor);
     MarkedBlock block = current_block(self);
     if (block.is_below_end)
-    {
         return;
-    }
     int first = marked_block_first_line(&block);
     int last = last_whole_line(&block);
     int tab = document_tab_width(document);
@@ -441,9 +401,7 @@ void blocks_indent_block(BlockCommands *self, int direction)
     {
         const RuneList *text = document_line(document, line);
         if (text->length == 0)
-        {
             continue;
-        }
         int blanks = character_leading_blanks(text->data, text->length);
         int indent = display_width_column_of(text->data, text->length, blanks, tab);
         int target;
@@ -454,9 +412,7 @@ void blocks_indent_block(BlockCommands *self, int direction)
         else
         {
             if (indent == 0)
-            {
                 continue;
-            }
             target = (indent - 1) / tab * tab;
         }
         document_delete_range(document, line, 0, line, blanks, NULL);
@@ -477,16 +433,12 @@ bool blocks_is_column_block(const BlockCommands *self)
 void blocks_insert_space_in_columns(BlockCommands *self)
 {
     if (!command_can_change(self->editor))
-    {
         return;
-    }
     EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     MarkedBlock block = current_block(self);
     if (block.is_below_end)
-    {
         return;
-    }
     int first = marked_block_first_line(&block);
     int last = marked_block_last_line(&block);
     bool changed = false;
@@ -501,14 +453,10 @@ void blocks_insert_space_in_columns(BlockCommands *self)
         }
     }
     if (!changed)
-    {
         return;
-    }
     document_move_mark_columns(document, 1);
     if (window->cursor_line >= first && window->cursor_line <= last && window->cursor_column >= block.first_column)
-    {
         window->cursor_column++;
-    }
 }
 
 /* The lines to sort, and the columns to sort them by. */
@@ -528,9 +476,7 @@ static SortRange sort_range_of(BlockCommands *self)
     if (document_mark(document) == NULL)
     {
         while (range.last_line > 0 && document_line(document, range.last_line)->length == 0)
-        {
             range.last_line--; /* Empty lines at the end of the file stay there, instead of coming first. */
-        }
         return range;
     }
     MarkedBlock block = current_block(self);
@@ -560,9 +506,7 @@ static void add_line_to_sort(LineSorter *sorter, const Document *document, int l
 void blocks_sort(BlockCommands *self, SortOrder order)
 {
     if (!command_can_change(self->editor))
-    {
         return;
-    }
     EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     StatusBar *status = &self->editor->status;
@@ -576,9 +520,7 @@ void blocks_sort(BlockCommands *self, SortOrder order)
     LineSorter sorter;
     line_sorter_init(&sorter, order);
     for (int line = range.first_line; line <= range.last_line; line++)
-    {
         add_line_to_sort(&sorter, document, line, &range);
-    }
     line_sorter_sort(&sorter);
     bool changed = false;
     for (int i = 0; i < sorter.length; i++)
@@ -614,13 +556,9 @@ static void change_case_of_range(Document *document, int line, int start, int en
 {
     const RuneList *text = document_line(document, line);
     if (end > text->length)
-    {
         end = text->length;
-    }
     if (start >= end)
-    {
         return;
-    }
     RuneList converted;
     runelist_init(&converted);
     bool changed = false;
@@ -629,9 +567,7 @@ static void change_case_of_range(Document *document, int line, int start, int en
         rune c = text->data[i];
         rune mapped = to_upper ? unicode_to_upper(c) : unicode_to_lower(c);
         if (mapped != c)
-        {
             changed = true;
-        }
         runelist_add(&converted, mapped);
     }
     if (changed)
@@ -645,9 +581,7 @@ static void change_case_of_range(Document *document, int line, int start, int en
 void blocks_change_case(BlockCommands *self, int to_upper)
 {
     if (!command_can_change(self->editor))
-    {
         return;
-    }
     EditorWindow *window = command_window(self->editor);
     Document *document = window->document;
     if (document_mark(document) == NULL)
@@ -657,9 +591,7 @@ void blocks_change_case(BlockCommands *self, int to_upper)
     }
     MarkedBlock block = current_block(self);
     if (block.is_below_end)
-    {
         return;
-    }
     for (int line = marked_block_first_line(&block); line <= marked_block_last_line(&block) && line < document_line_count(document); line++)
     {
         if (block.kind == MARK_LINE)

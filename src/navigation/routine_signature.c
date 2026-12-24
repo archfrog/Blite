@@ -60,13 +60,9 @@ static bool is_blank(rune character)
 static TextRange trimmed(const RoutineDeclaration *declaration, int start, int end)
 {
     while (start < end && is_blank(declaration->text[start]))
-    {
         start++;
-    }
     while (end > start && is_blank(declaration->text[end - 1]))
-    {
         end--;
-    }
     TextRange range = { start, end };
     return range;
 }
@@ -76,15 +72,11 @@ static bool range_is(const RoutineDeclaration *declaration, TextRange range, con
 {
     int length = (int)strlen(word);
     if (range.end - range.start != length)
-    {
         return false;
-    }
     for (int i = 0; i < length; i++)
     {
         if (declaration->text[range.start + i] != (unsigned char)word[i])
-        {
             return false;
-        }
     }
     return true;
 }
@@ -94,9 +86,7 @@ static bool range_is_one_of(const RoutineDeclaration *declaration, TextRange ran
     for (int i = 0; i < count; i++)
     {
         if (range_is(declaration, range, words[i]))
-        {
             return true;
-        }
     }
     return false;
 }
@@ -106,9 +96,7 @@ static bool range_contains(const RoutineDeclaration *declaration, TextRange rang
     for (int i = range.start; i < range.end; i++)
     {
         if (declaration->text[i] == character)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -117,15 +105,11 @@ static bool range_starts_with(const RoutineDeclaration *declaration, TextRange r
 {
     int length = (int)strlen(text);
     if (range.end - range.start < length)
-    {
         return false;
-    }
     for (int i = 0; i < length; i++)
     {
         if (declaration->text[range.start + i] != (unsigned char)text[i])
-        {
             return false;
-        }
     }
     return true;
 }
@@ -138,9 +122,7 @@ static int comment_start(const RoutineDeclaration *declaration, TextRange range)
         rune character = declaration->text[i];
         rune next = i + 1 < range.end ? declaration->text[i + 1] : 0;
         if (character == '#' || (character == '/' && (next == '/' || next == '*')))
-        {
             return i;
-        }
     }
     return range.end;
 }
@@ -153,17 +135,11 @@ static int body_start(const RoutineDeclaration *declaration, TextRange range)
     {
         rune character = declaration->text[i];
         if (character == '<' || character == '(' || character == '[')
-        {
             depth++;
-        }
         else if ((character == '>' || character == ')' || character == ']') && depth > 0)
-        {
             depth--;
-        }
         else if (depth == 0 && (character == '{' || (character == '=' && i + 1 < range.end && declaration->text[i + 1] == '>')))
-        {
             return i;
-        }
     }
     return range.end;
 }
@@ -172,9 +148,7 @@ static int body_start(const RoutineDeclaration *declaration, TextRange range)
 static TextRange without_pointer_signs(const RoutineDeclaration *declaration, TextRange word)
 {
     while (word.end > word.start && (declaration->text[word.end - 1] == '*' || declaration->text[word.end - 1] == '&'))
-    {
         word.end--;
-    }
     return word;
 }
 
@@ -204,17 +178,11 @@ static PrefixType prefix_type_of(const RoutineDeclaration *declaration)
         {
             rune character = declaration->text[position];
             if (character == '(' || character == ')')
-            {
                 return type;
-            }
             if (character == '<' || character == '[')
-            {
                 depth++;
-            }
             else if ((character == '>' || character == ']') && depth > 0)
-            {
                 depth--;
-            }
             position++;
         }
         TextRange word = { start, position };
@@ -222,54 +190,34 @@ static PrefixType prefix_type_of(const RoutineDeclaration *declaration)
         rune first = declaration->text[start];
         TextRange bare = without_pointer_signs(declaration, word);
         if (first == '<')
-        {
             return type;
-        }
         if (first == '[' || first == '@' || first == '"' ||
             range_is_one_of(declaration, bare, routine_keywords, COUNT_OF(routine_keywords)))
-        {
             continue; /* attributes, extern's "C" and the keywords */
-        }
         if (range_is_one_of(declaration, bare, modifier_words, COUNT_OF(modifier_words)))
         {
             if (type.modifier_count == MAX_PREFIX_WORDS)
-            {
                 return type;
-            }
             type.modifiers[type.modifier_count++] = bare;
             continue;
         }
         if (type.word_count == MAX_PREFIX_WORDS)
-        {
             return type;
-        }
         type.words[type.word_count++] = word;
         if (bare.end == bare.start || range_is_one_of(declaration, bare, qualifier_words, COUNT_OF(qualifier_words)))
-        {
             continue;
-        }
         if (range_is_one_of(declaration, bare, builtin_type_words, COUNT_OF(builtin_type_words)))
-        {
             builtin_names++;
-        }
         else
-        {
             other_names++;
-        }
     }
     if (last_word.end > last_word.start &&
         range_is_one_of(declaration, last_word, type_declaring_words, COUNT_OF(type_declaring_words)))
-    {
         return type;
-    }
     if (other_names > 1 || (other_names == 1 && builtin_names > 0))
-    {
         return type;
-    }
     if (other_names == 0 && builtin_names == 0)
-    {
         type.word_count = 0; /* only "*": a JavaScript generator's, not a type */
-    }
     type.is_auto = type.word_count == 1 && range_is(declaration, type.words[0], "auto");
     type.is_understood = true;
     return type;
@@ -283,34 +231,24 @@ static int parameters_end(const RoutineDeclaration *declaration, bool *is_unfini
 {
     int position = declaration->name_end;
     while (position < declaration->length && is_blank(declaration->text[position]))
-    {
         position++;
-    }
     if (position < declaration->length && declaration->text[position] == '<')
     {
         int depth = 0;
         do
         {
             if (declaration->text[position] == '<')
-            {
                 depth++;
-            }
             else if (declaration->text[position] == '>')
-            {
                 depth--;
-            }
             position++;
         }
         while (depth > 0 && position < declaration->length);
         while (position < declaration->length && is_blank(declaration->text[position]))
-        {
             position++;
-        }
     }
     if (position >= declaration->length || declaration->text[position] != '(')
-    {
         return -1;
-    }
     int depth = 0;
     bool in_string = false;
     *is_unfinished = false;
@@ -320,13 +258,9 @@ static int parameters_end(const RoutineDeclaration *declaration, bool *is_unfini
         if (in_string)
         {
             if (character == '\\')
-            {
                 position++;
-            }
             else if (character == '"')
-            {
                 in_string = false;
-            }
         }
         else if (character == '"')
         {
@@ -397,34 +331,24 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     self->tags_start = -1;
     if (declaration->name_start < 0 || declaration->name_end <= declaration->name_start ||
         declaration->name_end > declaration->length)
-    {
         return false;
-    }
     TextRange name = { declaration->name_start, declaration->name_end };
     if (range_is_one_of(declaration, name, builtin_type_words, COUNT_OF(builtin_type_words)) ||
         range_is_one_of(declaration, name, qualifier_words, COUNT_OF(qualifier_words)))
-    {
         return false; /* "void (*handler(int))(int)": the name is further on */
-    }
     bool is_unfinished = false;
     int end_of_parameters = parameters_end(declaration, &is_unfinished);
     if (end_of_parameters < 0)
-    {
         return false;
-    }
     PrefixType prefix = prefix_type_of(declaration);
     if (!prefix.is_understood)
-    {
         return false;
-    }
     TextRange after = trimmed(declaration, end_of_parameters, declaration->length);
     after = trimmed(declaration, after.start, comment_start(declaration, after));
     after = trimmed(declaration, after.start, body_start(declaration, after));
     bool is_prototype = after.end > after.start && declaration->text[after.end - 1] == ';';
     if (is_prototype)
-    {
         after = trimmed(declaration, after.start, after.end - 1); /* "proto" says it, at the end */
-    }
     /* What follows the parameters: a type behind ":" or "->", and anything else, which stays after the parameters. */
     TextRange result = { 0, 0 };
     TextRange rest = after;
@@ -437,9 +361,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     {
         result = trimmed(declaration, after.start + 2, after.end);
         if (result.end > result.start && declaration->text[result.end - 1] == ':')
-        {
             result = trimmed(declaration, result.start, result.end - 1); /* Python's "-> int:" */
-        }
         rest.end = rest.start;
     }
     else if (range_starts_with(declaration, after, ":") && !range_starts_with(declaration, after, "::"))
@@ -454,9 +376,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     }
     bool has_result_after = result.end > result.start;
     if (has_result_after && prefix.word_count > 0 && !prefix.is_auto)
-    {
         return false;
-    }
     append(self, declaration, name);
     TextRange parameters = trimmed(declaration, declaration->name_end, end_of_parameters);
     parameters.start = declaration->name_end;
@@ -464,9 +384,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     if (is_unfinished)
     {
         if (self->text.data[self->text.length - 1] != '(')
-        {
             append_plain(self, " ");
-        }
         runelist_add(&self->text, 0x2026); /* "…)": the parameters go on in the next lines */
         intlist_add(&self->colors, 0);
         append_plain(self, ")");
@@ -487,9 +405,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
         for (int i = 0; i < prefix.word_count; i++)
         {
             if (i > 0)
-            {
                 append_plain(self, " ");
-            }
             append(self, declaration, prefix.words[i]);
         }
     }
@@ -500,9 +416,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
         for (int i = 0; i < prefix.modifier_count; i++)
         {
             if (i > 0)
-            {
                 append_plain(self, ", ");
-            }
             append(self, declaration, prefix.modifiers[i]);
         }
         append_plain(self, is_prototype ? (prefix.modifier_count > 0 ? ", proto]" : "proto]") : "]");

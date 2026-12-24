@@ -77,21 +77,13 @@ static void read_yes_no(const KeyValueSection *section, const char *key, bool *v
 {
     const char *text = key_value_section_get(section, key);
     if (text == NULL)
-    {
         return;
-    }
     if (strcmp(text, "yes") == 0 || strcmp(text, "on") == 0)
-    {
         *value = true;
-    }
     else if (strcmp(text, "no") == 0 || strcmp(text, "off") == 0)
-    {
         *value = false;
-    }
     else
-    {
         report(problems, key, "yes or no");
-    }
 }
 
 static bool is_known_key(const char *key)
@@ -99,9 +91,7 @@ static bool is_known_key(const char *key)
     for (size_t i = 0; i < sizeof setting_keys / sizeof setting_keys[0]; i++)
     {
         if (strcmp(key, setting_keys[i]) == 0)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -110,9 +100,7 @@ static void read_ruler(EditorSettings *self, const KeyValueSection *section, Str
 {
     const char *text = key_value_section_get(section, "ruler");
     if (text == NULL)
-    {
         return;
-    }
     if (strcmp(text, "off") == 0)
     {
         self->ruler_column = 0;
@@ -133,9 +121,7 @@ static void read_autosave(EditorSettings *self, const KeyValueSection *section, 
 {
     const char *text = key_value_section_get(section, "autosave");
     if (text == NULL)
-    {
         return;
-    }
     if (strcmp(text, "off") == 0 || strcmp(text, "no") == 0)
     {
         self->autosave_seconds = 0;
@@ -156,15 +142,13 @@ static void read_theme(EditorSettings *self, const KeyValueSection *section, Str
 {
     const char *name = key_value_section_get(section, "theme");
     if (name == NULL)
-    {
         return;
-    }
     const Theme *theme = themes_find(name);
     if (theme == NULL)
     {
         StringBuilder expected;
         sb_init(&expected);
-                themes_names(&expected);
+        themes_names(&expected);
         report(problems, "theme", sb_text(&expected));
         sb_free(&expected);
         return;
@@ -176,9 +160,7 @@ static void read_line_ending(EditorSettings *self, const KeyValueSection *sectio
 {
     const char *text = key_value_section_get(section, "line_ending");
     if (text == NULL)
-    {
         return;
-    }
     LineEnding line_ending;
     if (!line_ending_parse(text, &line_ending))
     {
@@ -192,9 +174,7 @@ static void read_colors(EditorSettings *self, const KeyValueSection *section, St
 {
     const char *text = key_value_section_get(section, "colors");
     if (text == NULL)
-    {
         return;
-    }
     ColorDepth depth;
     if (!color_depth_parse(text, &depth))
     {
@@ -209,9 +189,7 @@ static void read_syntax_folder(EditorSettings *self, const KeyValueSection *sect
 {
     const char *text = key_value_section_get(section, "syntax_folder");
     if (text == NULL)
-    {
         return;
-    }
     if (!is_global)
     {
         strlist_add(problems, "syntax_folder is only read from the global blite.cfg");
@@ -220,9 +198,7 @@ static void read_syntax_folder(EditorSettings *self, const KeyValueSection *sect
     char *path = file_names_from_portable(text);
     bool is_unambiguous = file_names_starts_with_home(text) || fs_is_rooted(path) || strcmp(text, "off") == 0;
     if (!is_unambiguous || !editor_settings_set_syntax_folder(self, path))
-    {
         report(problems, "syntax_folder", "off or an existing folder that starts with ~/ or is a full path");
-    }
     free(path);
 }
 
@@ -234,9 +210,7 @@ static void copy_with_current_names(KeyValueSection *copy, const KeyValueSection
     {
         char *key = mem_strdup(section->keys.data[i]);
         for (char *p = key; *p != '\0'; p++)
-        {
             *p = *p == '-' ? '_' : *p;
-        }
         key_value_section_add(copy, key, section->values.data[i]);
         free(key);
     }

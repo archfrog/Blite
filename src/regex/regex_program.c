@@ -33,9 +33,7 @@ static bool compile_repeat(RegexProgram *self, const RegexNode *node)
     for (int i = 0; i < node->min; i++)
     {
         if (!compile_node(self, body))
-        {
             return false;
-        }
     }
     if (node->max == REPEAT_UNLIMITED)
     {
@@ -43,9 +41,7 @@ static bool compile_repeat(RegexProgram *self, const RegexNode *node)
         int loop = emit(self, OP_SPLIT, 0, 0);
         int body_start = emit(self, OP_MARK, reg, 0);
         if (!compile_node(self, body))
-        {
             return false;
-        }
         emit(self, OP_CHECK, reg, 0);
         emit(self, OP_JUMP, loop, 0);
         int after = self->length;
@@ -101,9 +97,7 @@ static bool compile_alternation(RegexProgram *self, const RegexNode *node)
     for (int i = 0; i < node->child_count; i++)
     {
         if (jumps[i] >= 0)
-        {
             self->code[jumps[i]].a = self->length;
-        }
     }
     free(jumps);
     return true;
@@ -140,26 +134,18 @@ static bool compile_node(RegexProgram *self, const RegexNode *node)
             for (int i = 0; i < node->child_count; i++)
             {
                 if (!compile_node(self, node->children[i]))
-                {
                     return false;
-                }
             }
             return true;
         case NODE_ALTERNATION:
             return compile_alternation(self, node);
         case NODE_GROUP:
             if (node->value >= 0)
-            {
                 emit(self, OP_SAVE, 2 * node->value, 0);
-            }
             if (!compile_node(self, node->children[0]))
-            {
                 return false;
-            }
             if (node->value >= 0)
-            {
                 emit(self, OP_SAVE, 2 * node->value + 1, 0);
-            }
             return true;
         case NODE_REPEAT:
             return compile_repeat(self, node);
@@ -172,9 +158,7 @@ static bool compile_node(RegexProgram *self, const RegexNode *node)
             self->code[at].a = at + 1;
             self->code[at].flag = (node->behind ? 1 : 0) | (node->negate ? 2 : 0);
             if (!compile_node(self, node->children[0]))
-            {
                 return false;
-            }
             emit(self, OP_MATCH, 0, 0);
             self->code[at].b = self->length;
             return true;
@@ -195,9 +179,7 @@ bool regex_program_compile(RegexProgram *self, const RegexNode *root, int group_
     self->slot_count = 2 * (group_count + 1);
     emit(self, OP_SAVE, 0, 0);
     if (!compile_node(self, root))
-    {
         return false;
-    }
     emit(self, OP_SAVE, 1, 0);
     emit(self, OP_MATCH, 0, 0);
     return true;

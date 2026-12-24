@@ -138,9 +138,7 @@ Document *document_new(DocumentHost *host, int tab_width, bool use_tabs, LineEnd
 void document_free(Document *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     remove_lines(self, 0, self->line_count);
     free(self->lines);
     free(self->endings);
@@ -161,9 +159,7 @@ int document_line_count(const Document *self)
 const RuneList *document_line(const Document *self, int index)
 {
     if (index >= self->line_count)
-    {
         return &self->no_line;
-    }
     return &self->lines[index];
 }
 
@@ -190,9 +186,7 @@ const char *document_disk_path(const Document *self)
 const char *document_display_name(const Document *self)
 {
     if (self->file_name[0] != '\0')
-    {
         return self->file_name;
-    }
     return self->label[0] != '\0' ? self->label : "[No file]";
 }
 
@@ -232,9 +226,7 @@ int document_line_ending_count(const Document *self, LineEnding line_ending)
 {
     int count = self->ending_counts[line_ending];
     if (!writes_last_ending(self) && self->endings[self->line_count - 1] == line_ending)
-    {
         count--;
-    }
     return count;
 }
 
@@ -244,9 +236,7 @@ bool document_has_mixed_line_endings(const Document *self)
     for (int kind = 0; kind < LINE_ENDING_KINDS; kind++)
     {
         if (document_line_ending_count(self, (LineEnding)kind) > 0)
-        {
             kinds++;
-        }
     }
     return kinds > 1;
 }
@@ -257,9 +247,7 @@ LineEnding document_line_ending(const Document *self)
     {
         int count = document_line_ending_count(self, (LineEnding)kind);
         if (count > 0 && count == self->line_count - (writes_last_ending(self) ? 0 : 1))
-        {
             return (LineEnding)kind; /* all the endings that are written */
-        }
     }
     return self->line_ending;
 }
@@ -400,9 +388,7 @@ void document_record_view(Document *self, const ViewState *before, const ViewSta
 void document_move_mark_columns(Document *self, int columns)
 {
     if (self->has_mark)
-    {
         mark_move_columns(&self->mark, columns);
-    }
 }
 
 CursorPosition document_saved_cursor(const Document *self)
@@ -480,9 +466,7 @@ static int line_breaks_in(const rune *text, int length)
     for (int i = 0; i < length; i++)
     {
         if (text[i] == '\n')
-        {
             count++;
-        }
     }
     return count;
 }
@@ -497,9 +481,7 @@ static void insert_without_undo(Document *self, TextPosition at, const rune *tex
     mark_adjust_for_insertion(&self->mark, at, text_position_after_insertion(at, text, length));
     int newlines = line_breaks_in(text, length);
     if (endings != NULL)
-    {
         set_ending(self, at.line, endings[0]);
-    }
     if (newlines == 0)
     {
         runelist_insert_range(&self->lines[at.line], at.index, text, length);
@@ -509,9 +491,7 @@ static void insert_without_undo(Document *self, TextPosition at, const rune *tex
     LineEnding own = self->endings[at.line];
     insert_empty_lines(self, at.line + 1, newlines, own);
     for (int i = 1; endings != NULL && i <= newlines; i++)
-    {
         set_ending(self, at.line + i, endings[i]);
-    }
     RuneList *first = &self->lines[at.line];
     RuneList *last = &self->lines[at.line + newlines];
     /* The tail of the original line moves to the end of the last new line. */
@@ -525,13 +505,9 @@ static void insert_without_undo(Document *self, TextPosition at, const rune *tex
         {
             RuneList *target = &self->lines[line];
             if (line == at.line + newlines)
-            {
                 runelist_insert_range(target, 0, text + start, i - start);
-            }
             else
-            {
                 runelist_add_range(target, text + start, i - start);
-            }
             line++;
             start = i + 1;
         }
@@ -569,17 +545,11 @@ static void delete_without_undo(Document *self, TextPosition start, TextPosition
 {
     touch(self, start.line);
     if (self->has_mark && !mark_adjust_for_deletion(&self->mark, start, end))
-    {
         document_clear_mark(self);
-    }
     if (removed != NULL)
-    {
         document_text_between(self, start, end, removed);
-    }
     if (removed_endings != NULL)
-    {
         memcpy(removed_endings, self->endings + start.line, sizeof(LineEnding) * (size_t)(end.line - start.line + 1));
-    }
     RuneList *first = &self->lines[start.line];
     if (start.line == end.line)
     {
@@ -589,9 +559,7 @@ static void delete_without_undo(Document *self, TextPosition start, TextPosition
     const RuneList *last = &self->lines[end.line];
     bool removes_last_lines = end.line == self->line_count - 1 && end.index == last->length && start.index == first->length;
     if (!removes_last_lines)
-    {
         set_ending(self, start.line, self->endings[end.line]);
-    }
     runelist_set_length(first, start.index);
     runelist_add_range(first, last->data + end.index, last->length - end.index);
     remove_lines(self, start.line + 1, end.line - start.line);
@@ -603,9 +571,7 @@ static void apply_endings(Document *self, int first, const LineEnding *endings, 
 {
     touch(self, first);
     for (int i = 0; i < count; i++)
-    {
         set_ending(self, first + i, endings[i]);
-    }
     self->line_ending = line_ending;
 }
 
@@ -619,23 +585,15 @@ static void change_endings(Document *self, const LineEnding *wanted, LineEnding 
 {
     int first = 0;
     while (first < self->line_count && self->endings[first] == wanted[first])
-    {
         first++;
-    }
     if (first == self->line_count && line_ending == self->line_ending)
-    {
         return;
-    }
     int last = self->line_count - 1;
     while (last > first && self->endings[last] == wanted[last])
-    {
         last--;
-    }
     int count = first < self->line_count ? last - first + 1 : 0;
     if (first == self->line_count)
-    {
         first = 0;
-    }
     ViewState before = view_before_change(self);
     EditOperation *operation = edit_operation_new_line_endings(first, self->endings + first, wanted + first, count,
                                                                self->line_ending, line_ending);
@@ -647,9 +605,7 @@ void document_set_line_ending(Document *self, LineEnding line_ending)
 {
     LineEnding *wanted = mem_alloc(sizeof(LineEnding) * (size_t)self->line_count);
     for (int i = 0; i < self->line_count; i++)
-    {
         wanted[i] = line_ending;
-    }
     change_endings(self, wanted, line_ending);
     free(wanted);
 }
@@ -659,9 +615,7 @@ static void insert_below_end(Document *self, TextPosition at, const rune *text, 
 void document_insert(Document *self, TextPosition at, const rune *text, int length)
 {
     if (length == 0)
-    {
         return;
-    }
     if (at.line >= self->line_count)
     {
         insert_below_end(self, at, text, length);
@@ -683,9 +637,7 @@ static void insert_below_end(Document *self, TextPosition at, const rune *text, 
 {
     int added_lines = at.line - self->line_count + 1;
     if (text[length - 1] == '\n')
-    {
         length--;
-    }
     RuneList moved;
     runelist_init(&moved);
     runelist_add_repeat(&moved, '\n', added_lines);
@@ -704,13 +656,9 @@ void document_delete(Document *self, TextPosition start, TextPosition end, RuneL
 {
     int last = self->line_count - 1;
     if (end.line > last)
-    {
         end = text_position(last, self->lines[last].length); /* The lines below the end are empty: nothing to delete there. */
-    }
     if (start.line > end.line || (start.line == end.line && start.index >= end.index))
-    {
         return;
-    }
     ViewState before = view_before_change(self); /* The change may move the mark. */
     RuneList text;
     runelist_init(&text);
@@ -718,9 +666,7 @@ void document_delete(Document *self, TextPosition start, TextPosition end, RuneL
     LineEnding *endings = mem_alloc(sizeof(LineEnding) * (size_t)line_count);
     delete_without_undo(self, start, end, &text, endings);
     if (removed != NULL)
-    {
         runelist_add_range(removed, text.data, text.length);
-    }
     EditOperation *operation = edit_operation_new(EDIT_DELETION, start, text.data, text.length, endings, line_count);
     free(endings);
     runelist_free(&text);
@@ -741,9 +687,7 @@ int document_strip_trailing_whitespace(Document *self)
         const RuneList *text = document_line(self, line);
         int end = text->length;
         while (end > 0 && (text->data[end - 1] == ' ' || text->data[end - 1] == '\t'))
-        {
             end--;
-        }
         if (end < text->length)
         {
             document_delete_range(self, line, end, line, text->length, NULL);
@@ -758,17 +702,11 @@ int document_strip_empty_last_lines(Document *self)
     int last = document_line_count(self) - 1;
     int kept = last;
     while (kept > 0 && document_line(self, kept)->length == 0)
-    {
         kept--;
-    }
     if (self->missing_final_newline && kept < last)
-    {
         kept++; /* An empty last line without an ending of its own is what gives the line before it one. */
-    }
     if (kept < last)
-    {
         document_delete_range(self, kept, document_line(self, kept)->length, last, 0, NULL);
-    }
     return last - kept;
 }
 
@@ -819,9 +757,7 @@ bool document_redo(Document *self, CursorPosition *cursor_after)
     UndoStep *step = undo_history_take_redo(self->history);
     *cursor_after = cursor_position(0, 0);
     if (step == NULL)
-    {
         return false;
-    }
     TextPosition last_change = text_position(0, 0);
     for (int i = 0; i < step->operations.length; i++)
     {
@@ -867,9 +803,7 @@ void document_whitespace_between(const Document *self, int from_column, int to_c
         {
             int next_stop = (column / self->tab_width + 1) * self->tab_width;
             if (next_stop > to_column)
-            {
                 break;
-            }
             runelist_add(whitespace, '\t');
             column = next_stop;
         }
@@ -911,9 +845,7 @@ int document_prepare_insert(Document *self, int line, int column)
     if (location.index >= document_line(self, line)->length)
     {
         if (location.offset > 0)
-        {
             document_pad_to(self, line, column);
-        }
         return document_line(self, line)->length;
     }
     if (location.offset > 0 && self->lines[line].data[location.index] == '\t')
@@ -929,9 +861,7 @@ void document_split_tab_at(Document *self, int line, int column)
     ColumnLocation location = document_locate(self, line, column);
     if (location.index < document_line(self, line)->length && location.offset > 0 &&
         self->lines[line].data[location.index] == '\t')
-    {
         document_expand_tab(self, line, location.index);
-    }
 }
 
 /* ---- files ---- */
@@ -941,9 +871,7 @@ static unsigned long long hash_of(const char *data, size_t length)
 {
     unsigned long long hash = 14695981039346656037ULL;
     for (size_t i = 0; i < length; i++)
-    {
         hash = (hash ^ (unsigned char)data[i]) * 1099511628211ULL;
-    }
     return hash;
 }
 
@@ -1012,13 +940,9 @@ static void decode_file_text(const char *data, size_t length, LineEnding line_en
     split_lines(text, &decoded);
     LineList *lines = &text->lines;
     if (lines->length > 1 && lines->data[lines->length - 1].length == 0)
-    {
         runelist_free(&lines->data[--lines->length]);
-    }
     else if (decoded.length > 0)
-    {
         text->missing_final_newline = true;
-    }
     text->keeps_empty_line = decoded.length > 0 && lines->length == 1 && !text->missing_final_newline &&
                              character_leading_blanks(lines->data[0].data, lines->data[0].length) == lines->data[0].length;
     free(decoded.code_points);
@@ -1053,9 +977,7 @@ static void take_file_properties(Document *self, const FileText *text)
     self->file_hash = text->hash;
     self->is_new = false;
     if (self->access != DOCUMENT_READ_ONLY)
-    {
         self->access = fs_is_read_only(self->disk_path) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
-    }
 }
 
 /* Replaces the lines, and their endings, with the text's, without undo. */
@@ -1085,9 +1007,7 @@ int document_load(Document *self, const char *file_name, const char **error)
     }
     FileText text;
     if (read_file(self->disk_path, self->new_line_ending, &text, error) != 0)
-    {
         return -1;
-    }
     take_file_properties(self, &text);
     take_lines(self, &text);
     file_text_free(&text);
@@ -1115,22 +1035,14 @@ void document_set_text(Document *self, const char *data, size_t length)
 DocumentFileState document_file_state(Document *self)
 {
     if (self->disk_path[0] == '\0')
-    {
         return DOCUMENT_FILE_SAME;
-    }
     FileStamp stamp = fs_file_stamp(self->disk_path);
     if (fs_same_stamp(&stamp, &self->file_stamp))
-    {
         return DOCUMENT_FILE_SAME;
-    }
     if (!stamp.exists)
-    {
         return DOCUMENT_FILE_MISSING;
-    }
     if (self->file_stamp.exists && stamp.size != self->file_stamp.size)
-    {
         return DOCUMENT_FILE_CHANGED;
-    }
     size_t length;
     char *data = fs_read_all(self->disk_path, &length);
     bool is_same = data != NULL && hash_of(data, length) == self->file_hash;
@@ -1147,9 +1059,7 @@ bool document_is_new_change(Document *self)
 {
     FileStamp stamp = fs_file_stamp(self->disk_path);
     if (fs_same_stamp(&stamp, &self->noticed_stamp))
-    {
         return false;
-    }
     self->noticed_stamp = stamp;
     return true;
 }
@@ -1158,9 +1068,7 @@ void document_accept_file(Document *self)
 {
     self->file_stamp = fs_file_stamp(self->disk_path);
     if (!self->file_stamp.exists)
-    {
         return; /* The hash stays, so the same file is recognized if it comes back. */
-    }
     size_t length;
     char *data = fs_read_all(self->disk_path, &length);
     self->file_hash = data != NULL ? hash_of(data, length) : 0;
@@ -1183,15 +1091,11 @@ static DocumentReload find_changed_lines(const Document *self, const FileText *t
     int first = 0;
     while (first < shortest && is_same_line(&self->lines[first], &lines->data[first]) &&
            self->endings[first] == text->endings[first])
-    {
         first++;
-    }
     int last = 0;
     while (last < shortest - first && is_same_line(&self->lines[old_count - 1 - last], &lines->data[new_count - 1 - last]) &&
            self->endings[old_count - 1 - last] == text->endings[new_count - 1 - last])
-    {
         last++;
-    }
     DocumentReload reload;
     reload.first_line = first;
     reload.old_end_line = old_count - last;
@@ -1207,17 +1111,13 @@ static void replace_changed_text(Document *self, const DocumentReload *reload, c
     bool has_old = reload->old_end_line > first;
     bool has_new = reload->new_end_line > first;
     if (!has_old && !has_new)
-    {
         return;
-    }
     RuneList text;
     runelist_init(&text);
     for (int i = first; i < reload->new_end_line; i++)
     {
         if (i > first)
-        {
             runelist_add(&text, '\n');
-        }
         runelist_add_range(&text, lines->data[i].data, lines->data[i].length);
     }
     TextPosition start = text_position(first, 0);
@@ -1249,9 +1149,7 @@ static void replace_changed_text(Document *self, const DocumentReload *reload, c
         runelist_add(&text, '\n');
     }
     if (has_new)
-    {
         document_insert(self, start, text.data, text.length);
-    }
     runelist_free(&text);
 }
 
@@ -1260,18 +1158,14 @@ static void replace_changed_lines(Document *self, const DocumentReload *reload, 
 {
     replace_changed_text(self, reload, &text->lines);
     if (self->line_count == text->lines.length) /* as it is now, with the text's lines */
-    {
         change_endings(self, text->endings, self->line_ending);
-    }
 }
 
 int document_reload(Document *self, DocumentReload *reload, const char **error)
 {
     FileText text;
     if (read_file(self->disk_path, self->new_line_ending, &text, error) != 0)
-    {
         return -1;
-    }
     *reload = find_changed_lines(self, &text);
     replace_changed_lines(self, reload, &text);
     take_file_properties(self, &text);
@@ -1317,9 +1211,7 @@ void document_encode_for_recovery(const Document *self, StringBuilder *output)
 int document_first_line_beyond_latin1(const Document *self)
 {
     if (!self->is_latin1)
-    {
         return -1;
-    }
     return file_codec_first_line_beyond_latin1(self->lines, self->line_count);
 }
 
@@ -1338,9 +1230,7 @@ void document_restore_text(Document *self, const char *data, size_t length)
     /* How the file is written, but not what is known about the file on disk: the document stays modified. */
     if (self->line_ending != text.line_ending || self->is_latin1 != text.is_latin1 ||
         self->has_byte_order_mark != text.has_byte_order_mark || self->missing_final_newline != text.missing_final_newline)
-    {
         undo_history_mark_unsaved(self->history); /* Only how it is written differs: saving must still write it. */
-    }
     self->line_ending = text.line_ending;
     self->is_latin1 = text.is_latin1;
     self->has_byte_order_mark = text.has_byte_order_mark;

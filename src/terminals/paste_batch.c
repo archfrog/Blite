@@ -10,9 +10,7 @@
 char *paste_batch_text(const InputEvent *keys, int count)
 {
     if (keys == NULL || count < PASTE_BATCH_MIN_KEYS)
-    {
         return NULL;
-    }
     StringBuilder text;
     sb_init(&text);
     bool has_character = false;

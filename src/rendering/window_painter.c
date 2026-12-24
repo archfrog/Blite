@@ -26,9 +26,7 @@ static char *shortened_label(const char *label, int room)
     StringBuilder result;
     sb_init(&result);
     if (room < 1)
-    {
         return sb_take(&result);
-    }
     bool is_cut = display_width_of_text(label) > room;
     int width = 0;
     size_t length = strlen(label);
@@ -39,17 +37,13 @@ static char *shortened_label(const char *label, int room)
         int used = utf8_decode(label + position, length - position, &character, NULL);
         int character_width = display_width_of(character);
         if (is_cut && width + character_width > room - 1)
-        {
             break;
-        }
         sb_append_n(&result, label + position, (size_t)used);
         width += character_width;
         position += (size_t)used;
     }
     if (is_cut)
-    {
         sb_append(&result, "…");
-    }
     return sb_take(&result);
 }
 
@@ -65,9 +59,7 @@ void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_cu
     const char *path = document_full_path(document);
     bool modified = document_is_modified(document);
     if (path[0] == '\0' && document_label(document)[0] == '\0' && !modified)
-    {
         return;
-    }
     /* Room for the path: the window's width less a space on each side, the asterisk and a border character on each side. */
     int room = window->width - 4 - (modified ? 1 : 0);
     char *shortened = NULL;
@@ -88,9 +80,7 @@ void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_cu
     int width = display_width_of_text(sb_text(&label));
     int x = window->x + (window->width - width) / 2;
     if (x < window->x)
-    {
         x = window->x;
-    }
     screen_text(editor->screen, x, window->y, sb_text(&label), attribute, window->width);
     sb_free(&label);
 }
@@ -100,17 +90,11 @@ static unsigned char color_of(const Editor *editor, Document *document, int line
 {
     unsigned char attribute = COLOR_TEXT;
     if (syntax_colors != NULL && syntax_colors[index] != 0)
-    {
         attribute = syntax_colors[index];
-    }
     if (block != NULL && marked_block_contains_character(block, line, index))
-    {
         attribute = COLOR_BLOCK;
-    }
     if (editor->has_highlight && match_highlight_covers(&editor->highlight, document, line, index))
-    {
         attribute = COLOR_SEARCH_MATCH;
-    }
     return attribute;
 }
 
@@ -123,9 +107,7 @@ static void paint_tab(Editor *editor, const EditorWindow *window, int column, in
     bool is_shown = editor->settings->show_tabs;
     if (is_shown && attribute != COLOR_BLOCK && attribute != COLOR_SEARCH_MATCH &&
         !syntax_highlighter_has_background(editor->highlighter, attribute))
-    {
         attribute = COLOR_TAB;
-    }
     for (int k = 0; k < width; k++)
     {
         int x = column + k - window->left_column;
@@ -150,9 +132,7 @@ static void paint_character(Editor *editor, EditorWindow *window, rune character
     {
         /* Control characters are shown as their letter in a highlight color. */
         if (attribute == COLOR_TEXT)
-        {
             attribute = COLOR_CONTROL_CHARACTER;
-        }
         screen_set(editor->screen, x, y, '@' + (character & 0x3F), attribute);
     }
     else if (width == 2 && (column < left || column + 2 > right))
@@ -183,9 +163,7 @@ static void paint_line(Editor *editor, EditorWindow *window, int line, int y, co
         if (width == 0)
         {
             if (last_x >= 0)
-            {
                 screen_add_combining(editor->screen, last_x, y, character);
-            }
             continue;
         }
         if (column + width > left && column < right)
@@ -196,9 +174,7 @@ static void paint_line(Editor *editor, EditorWindow *window, int line, int y, co
         }
         column += width;
         if (column >= right)
-        {
             break;
-        }
     }
     free(syntax_colors);
 }
@@ -207,32 +183,24 @@ static void paint_line(Editor *editor, EditorWindow *window, int line, int y, co
 static void paint_block_cell(Screen *screen, int x, int y)
 {
     if (screen_attribute_at(screen, x, y) != COLOR_SEARCH_MATCH)
-    {
         screen_set_attribute(screen, x, y, COLOR_BLOCK);
-    }
 }
 
 static void paint_line_or_column_block(Editor *editor, EditorWindow *window, int line, int y, const MarkedBlock *block)
 {
     if (!marked_block_covers_line(block, line))
-    {
         return; /* Its lines below the end of the document are drawn as marked too, as in BRIEF. */
-    }
     if (block->kind == MARK_LINE)
     {
         for (int x = 0; x < window->width; x++)
-        {
             paint_block_cell(editor->screen, window->x + x, y);
-        }
     }
     else if (block->kind == MARK_COLUMN)
     {
         for (int column = block->first_column; column <= block->last_column; column++)
         {
             if (column >= window->left_column && column < window->left_column + window->width)
-            {
                 paint_block_cell(editor->screen, window->x + column - window->left_column, y);
-            }
         }
     }
 }
@@ -245,28 +213,18 @@ static void paint_ruler(Editor *editor, EditorWindow *window, int y, const char 
 {
     int column = editor->settings->ruler_column - 1;
     if (column < window->left_column || column >= window->left_column + window->width)
-    {
         return;
-    }
     Screen *screen = editor->screen;
     int x = window->x + column - window->left_column;
     if (x > window->x && screen_is_wide_right_half(screen, x, y))
-    {
         x--;
-    }
     unsigned char attribute = screen_attribute_at(screen, x, y);
     if (attribute == COLOR_BLOCK || attribute == COLOR_SEARCH_MATCH)
-    {
         return;
-    }
     if (overlay == NULL || attribute == COLOR_TEXT)
-    {
         attribute = COLOR_RULER;
-    }
     else
-    {
         attribute = screen_add_overlay_attribute(screen, attribute, overlay, COLOR_RULER);
-    }
     screen_set_attribute(screen, x, y, attribute);
 }
 
@@ -279,25 +237,17 @@ static void paint_current_line(Editor *editor, const EditorWindow *window, int y
 {
     Screen *screen = editor->screen;
     if (skipped_x > window->x && screen_is_wide_right_half(screen, skipped_x, y))
-    {
         skipped_x--;
-    }
     for (int x = window->x; x < window->x + window->width; x++)
     {
         unsigned char attribute = screen_attribute_at(screen, x, y);
         if (x == skipped_x || attribute == COLOR_BLOCK || attribute == COLOR_SEARCH_MATCH ||
             syntax_highlighter_has_background(editor->highlighter, attribute))
-        {
             continue;
-        }
         if (attribute == COLOR_TEXT)
-        {
             attribute = COLOR_CURRENT_LINE;
-        }
         else
-        {
             attribute = screen_add_overlay_attribute(screen, attribute, overlay, attribute);
-        }
         screen_set_attribute(screen, x, y, attribute);
     }
 }
@@ -315,10 +265,10 @@ void window_painter_paint_text(Editor *editor, EditorWindow *window, bool is_cur
     StringBuilder line_overlay;
     sb_init(&line_overlay);
     bool has_line = is_current && editor->settings->highlight_line &&
-                   ui_color_append_background(&editor->theme->ui_colors[COLOR_CURRENT_LINE], editor->color_depth, &line_overlay);
+                    ui_color_append_background(&editor->theme->ui_colors[COLOR_CURRENT_LINE], editor->color_depth, &line_overlay);
     /* Where the line crosses a ruler with the same background, that one cell keeps the text's, so that the ruler is still seen. */
     bool leaves_gap = has_line && editor->settings->ruler_column > 0 &&
-                     strcmp(sb_text(&line_overlay), sb_text(&ruler_overlay)) == 0;
+                      strcmp(sb_text(&line_overlay), sb_text(&ruler_overlay)) == 0;
     int gap_x = leaves_gap ? window->x + editor->settings->ruler_column - 1 - window->left_column : -1;
     for (int row = 0; row < text_rows; row++)
     {
@@ -327,21 +277,13 @@ void window_painter_paint_text(Editor *editor, EditorWindow *window, bool is_cur
         int y = window->y + EDITOR_WINDOW_TITLE_ROWS + row;
         screen_fill(editor->screen, window->x, y, window->width, ' ', COLOR_TEXT);
         if (line < document_line_count(window->document))
-        {
             paint_line(editor, window, line, y, has_block ? &block : NULL);
-        }
         if (has_block)
-        {
             paint_line_or_column_block(editor, window, line, y, &block);
-        }
         if (is_highlighted)
-        {
             paint_current_line(editor, window, y, sb_text(&line_overlay), gap_x);
-        }
         if (editor->settings->ruler_column > 0 && !(is_highlighted && leaves_gap))
-        {
             paint_ruler(editor, window, y, has_overlay ? sb_text(&ruler_overlay) : NULL);
-        }
     }
     sb_free(&line_overlay);
     sb_free(&ruler_overlay);

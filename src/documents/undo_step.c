@@ -22,9 +22,7 @@ static void free_operation(void *operation)
 void undo_step_free(UndoStep *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_clear_with(&self->operations, free_operation);
     ptrlist_free(&self->operations);
     free(self);

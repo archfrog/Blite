@@ -18,15 +18,11 @@ static int choose_escape_timeout(void)
 {
     const char *configured = getenv("BLITE_ESCDELAY");
     if (configured != NULL && atoi(configured) > 0)
-    {
         return atoi(configured);
-    }
     const char *connection = getenv("SSH_CONNECTION");
     const char *tty = getenv("SSH_TTY");
     if ((connection != NULL && connection[0] != '\0') || (tty != NULL && tty[0] != '\0'))
-    {
         return 250;
-    }
     return 60;
 }
 
@@ -68,17 +64,11 @@ static rune read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
 {
     int continuation = 0;
     if ((lead & 0xE0) == 0xC0)
-    {
         continuation = 1;
-    }
     else if ((lead & 0xF0) == 0xE0)
-    {
         continuation = 2;
-    }
     else if ((lead & 0xF8) == 0xF0)
-    {
         continuation = 3;
-    }
     char buffer[4];
     int length = 0;
     buffer[length++] = (char)lead;
@@ -86,17 +76,13 @@ static rune read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
     {
         unsigned char next;
         if (!try_next(self, SEQUENCE_TIMEOUT_MS, &next))
-        {
             break;
-        }
         buffer[length++] = (char)next;
     }
     rune code_point;
     int used = utf8_decode(buffer, (size_t)length, &code_point, NULL);
     if (used == length && code_point != UTF8_REPLACEMENT)
-    {
         return code_point;
-    }
     return lead;
 }
 
@@ -113,13 +99,9 @@ void escape_parser_handle(EscapeSequenceParser *self, unsigned char b, int modif
         /* Possibly the delayed tail of an escape sequence whose ESC arrived alone. */
         self->lone_escape_time = NEVER;
         if (b == '[')
-        {
             handle_late_csi(self);
-        }
         else
-        {
             handle_late_ss3(self);
-        }
         return;
     }
     switch (b)
@@ -138,13 +120,9 @@ void escape_parser_handle(EscapeSequenceParser *self, unsigned char b, int modif
             return;
         case 0x08:
             if (self->erase_character == 0x7F)
-            {
                 emit_key(self, KEY_BACKSPACE, modifiers | MODIFIER_CTRL);
-            }
             else
-            {
                 emit_key(self, KEY_BACKSPACE, modifiers);
-            }
             return;
         case 0x00:
             emit_character(self, ' ', modifiers | MODIFIER_CTRL);
@@ -192,39 +170,25 @@ static void handle_escape(EscapeSequenceParser *self, int modifiers)
         return;
     }
     if (next == '[')
-    {
         handle_csi(self);
-    }
     else if (next == 'O')
-    {
         handle_ss3(self);
-    }
     else
-    {
         escape_parser_handle(self, next, MODIFIER_ALT);
-    }
 }
 
 static int modifiers_from_parameter(int parameter)
 {
     if (parameter <= 1)
-    {
         return MODIFIER_NONE;
-    }
     int bits = parameter - 1;
     int modifiers = MODIFIER_NONE;
     if ((bits & 1) != 0)
-    {
         modifiers |= MODIFIER_SHIFT;
-    }
     if ((bits & 2) != 0 || (bits & 8) != 0)
-    {
         modifiers |= MODIFIER_ALT;
-    }
     if ((bits & 4) != 0)
-    {
         modifiers |= MODIFIER_CTRL;
-    }
     return modifiers;
 }
 
@@ -237,9 +201,7 @@ static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
     {
         unsigned char b;
         if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
-        {
             return;
-        }
         if (b >= 0x40 && b <= 0x7E)
         {
             sequence->final_byte = b;
@@ -248,18 +210,14 @@ static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
         }
         sequence->parameters[sequence->parameter_count++] = b;
         if (b < 0x20 || b > 0x3F || sequence->parameter_count > 32)
-        {
             return;
-        }
     }
 }
 
 static void replay_as_text(EscapeSequenceParser *self, const CsiSequence *sequence)
 {
     for (int i = 0; i < sequence->parameter_count; i++)
-    {
         escape_parser_handle(self, sequence->parameters[i], MODIFIER_NONE);
-    }
 }
 
 /* The kitty keyboard protocol's key codes for the keypad (and the first of its other functional keys). */
@@ -389,9 +347,7 @@ static void emit_from_key_code(EscapeSequenceParser *self, int code, int modifie
             break;
     }
     if ((modifiers & MODIFIER_SHIFT) != 0 && (modifiers & (MODIFIER_CTRL | MODIFIER_ALT)) == 0)
-    {
         modifiers &= ~MODIFIER_SHIFT;
-    }
     emit_character(self, code, modifiers);
 }
 
@@ -427,9 +383,7 @@ static void read_paste(EscapeSequenceParser *self)
         {
             sb_append_char(&text, '\n');
             if (i + 1 < buffer.length && data[i + 1] == '\n')
-            {
                 i++;
-            }
         }
         else if (valid || c < 0x80)
         {
@@ -447,17 +401,11 @@ static void read_paste(EscapeSequenceParser *self)
 static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequence *sequence, unsigned char final_byte, int modifiers)
 {
     if (final_byte == '^')
-    {
         modifiers |= MODIFIER_CTRL;
-    }
     else if (final_byte == '$')
-    {
         modifiers |= MODIFIER_SHIFT;
-    }
     else if (final_byte == '@')
-    {
         modifiers |= MODIFIER_CTRL | MODIFIER_SHIFT;
-    }
     int number = csi_sequence_number(sequence, 0, 0);
     switch (number)
     {
@@ -519,9 +467,7 @@ static void dispatch_csi(EscapeSequenceParser *self, const CsiSequence *sequence
         /* Linux console F1-F5: ESC [ [ A..E */
         unsigned char letter;
         if (try_next(self, SEQUENCE_TIMEOUT_MS, &letter) && letter >= 'A' && letter <= 'E')
-        {
             emit_key(self, (KeyCode)(KEY_F1 + (letter - 'A')), MODIFIER_NONE);
-        }
         return;
     }
     int modifiers = modifiers_from_parameter(csi_sequence_number(sequence, 1, 1));
@@ -596,9 +542,7 @@ static void handle_late_csi(EscapeSequenceParser *self)
         emit_character(self, '[', MODIFIER_NONE);
         replay_as_text(self, &sequence);
         if (sequence.is_complete)
-        {
             escape_parser_handle(self, sequence.final_byte, MODIFIER_NONE);
-        }
         return;
     }
     dispatch_csi(self, &sequence);
@@ -636,13 +580,9 @@ static void handle_ss3(EscapeSequenceParser *self)
         while ((b >= '0' && b <= '9') || b == ';')
         {
             if (b != ';')
-            {
                 number = number * 10 + (b - '0');
-            }
             if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
-            {
                 return;
-            }
         }
         modifiers = modifiers_from_parameter(number);
     }
@@ -705,7 +645,5 @@ static void dispatch_ss3(EscapeSequenceParser *self, unsigned char b, int modifi
             break;
     }
     if (b >= 'p' && b <= 'y')
-    {
         emit_character(self, '0' + (b - 'p'), MODIFIER_NONE);
-    }
 }

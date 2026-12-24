@@ -37,9 +37,7 @@ static bool at_end(const BriefPatternTranslator *self)
 static bool fail(BriefPatternTranslator *self, const char *message)
 {
     if (self->result->error == NULL)
-    {
         self->result->error = message;
-    }
     return false;
 }
 
@@ -68,9 +66,7 @@ static PatternItem parse_group(BriefPatternTranslator *self)
     intlist_add(&self->result->groups, self->group_count);
     char *inner = parse_sequence(self, 1);
     if (inner == NULL)
-    {
         return item(NULL, false);
-    }
     if (at_end(self) || self->pattern[self->position] != '}')
     {
         free(inner);
@@ -108,9 +104,7 @@ static PatternItem parse_set(BriefPatternTranslator *self)
         }
         rune c = self->pattern[self->position++];
         if (c == ']' && !first)
-        {
             break;
-        }
         first = false;
         if (c == '\\' && !at_end(self))
         {
@@ -174,9 +168,7 @@ static PatternItem parse_hex_character(BriefPatternTranslator *self)
 static PatternItem parse_escape(BriefPatternTranslator *self)
 {
     if (at_end(self))
-    {
         return item(mem_strdup("\\\\"), true);
-    }
     rune c = self->pattern[self->position++];
     switch (c)
     {
@@ -243,9 +235,7 @@ static char *parse_sequence(BriefPatternTranslator *self, int inside_group)
     {
         rune c = self->pattern[self->position];
         if (c == '}' && inside_group)
-        {
             break;
-        }
         if (c == '@' || c == '+')
         {
             self->position++;
@@ -300,9 +290,7 @@ static char *parse_sequence(BriefPatternTranslator *self, int inside_group)
         StringBuilder output;
         sb_init(&output);
         for (int i = 0; i < items.length; i++)
-        {
             sb_append(&output, items.data[i]);
-        }
         result = sb_take(&output);
     }
     strlist_free(&items);

@@ -64,9 +64,7 @@ void windows_change_window(void *context)
     unzoom(self);
     Direction direction;
     if (prompter_ask_direction(self->editor->prompter, "Point to destination (use cursor keys).", &direction))
-    {
         windows_switch_to(self, direction);
-    }
 }
 
 void windows_switch_to(WindowCommands *self, Direction direction)
@@ -90,9 +88,7 @@ void windows_create_window(void *context)
     unzoom(self);
     Direction side;
     if (!prompter_ask_direction(editor->prompter, "Select side for new window (use cursor keys).", &side))
-    {
         return;
-    }
     if (!window_manager_can_split(editor->windows, side))
     {
         status_bar_show_error(&editor->status, "Window would be too small.");
@@ -108,9 +104,7 @@ void windows_delete_window(void *context)
     unzoom(self);
     Direction edge;
     if (!prompter_ask_direction(editor->prompter, "Select window edge to delete (use cursor keys).", &edge))
-    {
         return;
-    }
     editor_renderer_update_layout(editor->renderer);
     EditorWindow *target = window_manager_neighbor(editor->windows, command_window(editor), edge);
     if (target == NULL)
@@ -124,21 +118,13 @@ void windows_delete_window(void *context)
 static void move_border(TileNode *split, KeyCode key)
 {
     if (split->side_by_side && key == KEY_LEFT)
-    {
         tile_node_move_border(split, -1);
-    }
     else if (split->side_by_side && key == KEY_RIGHT)
-    {
         tile_node_move_border(split, 1);
-    }
     else if (!split->side_by_side && key == KEY_UP)
-    {
         tile_node_move_border(split, -1);
-    }
     else if (!split->side_by_side && key == KEY_DOWN)
-    {
         tile_node_move_border(split, 1);
-    }
 }
 
 void windows_resize_window(void *context)
@@ -148,9 +134,7 @@ void windows_resize_window(void *context)
     unzoom(self);
     Direction edge;
     if (!prompter_ask_direction(editor->prompter, "Select an edge to move (use cursor keys).", &edge))
-    {
         return;
-    }
     editor_renderer_update_layout(editor->renderer);
     TileNode *split = window_manager_split_at_edge(editor->windows, command_window(editor), edge);
     if (split == NULL)

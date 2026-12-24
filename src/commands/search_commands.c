@@ -23,9 +23,7 @@ SearchCommands *search_commands_new(Editor *editor)
 void search_commands_free(SearchCommands *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     search_settings_free(&self->options);
     free(self);
 }
@@ -51,9 +49,7 @@ static char *label_of(const SearchCommands *self, bool backward, const char *wha
     sb_append(&label, backward ? "\xE2\x86\x91" : "\xE2\x86\x93"); /* ↑ or ↓ */
     sb_append(&label, what);
     if (!self->options.regular_expressions)
-    {
         sb_append(&label, " (RE off)");
-    }
     sb_append(&label, ": ");
     return sb_take(&label);
 }
@@ -78,13 +74,9 @@ static void report_not_found(SearchCommands *self, const MarkedBlock *block)
 {
     Editor *editor = self->editor;
     if (document_searcher_timed_out(editor->searcher))
-    {
         status_bar_show_error(&editor->status, "Search took too long.");
-    }
     else
-    {
         status_bar_show_error(&editor->status, block != NULL ? "Pattern not found in the block." : "Pattern not found.");
-    }
 }
 
 /* Finds the next match in the lines of a column block, from `from` on. */
@@ -98,14 +90,10 @@ static SearchMatch *find_in_columns(DocumentSearcher *searcher, Document *docume
         SearchBounds bounds = search_bounds_of_block(block, document, joined, line);
         TextPosition start = from;
         if (line != from.line)
-        {
             start = joined_text_position_at(joined, backward ? bounds.end : bounds.start);
-        }
         SearchMatch *match = document_searcher_find(searcher, document, pattern, start, backward, &bounds);
         if (match != NULL || document_searcher_timed_out(searcher))
-        {
             return match;
-        }
     }
     return NULL;
 }
@@ -115,13 +103,9 @@ static SearchMatch *find(DocumentSearcher *searcher, Document *document, const C
                          bool backward, const MarkedBlock *block)
 {
     if (block == NULL)
-    {
         return document_searcher_find(searcher, document, pattern, from, backward, NULL);
-    }
     if (block->kind == MARK_COLUMN)
-    {
         return find_in_columns(searcher, document, pattern, from, backward, block);
-    }
     SearchBounds bounds = search_bounds_of_block(block, document, document_searcher_text_of(searcher, document), 0);
     return document_searcher_find(searcher, document, pattern, from, backward, &bounds);
 }
@@ -156,9 +140,7 @@ static void search(SearchCommands *self, bool backward, bool again)
     Editor *editor = self->editor;
     CompiledPattern *pattern = compile_or_report(self, self->options.search_pattern);
     if (pattern == NULL)
-    {
         return;
-    }
     EditorWindow *window = command_window(editor);
     Document *document = window->document;
     TextPosition from = editor_window_cursor_in_text(window);
@@ -231,14 +213,10 @@ void search_again(void *context)
 static void translate(SearchCommands *self, bool backward)
 {
     if (!command_can_change(self->editor))
-    {
         return;
-    }
     CompiledPattern *pattern = compile_or_report(self, self->options.translate_pattern);
     if (pattern == NULL)
-    {
         return;
-    }
     translate_session_run(self->editor, pattern, &self->options, backward);
     compiled_pattern_free(pattern);
 }
@@ -246,9 +224,7 @@ static void translate(SearchCommands *self, bool backward)
 static void ask_and_translate(SearchCommands *self, bool backward)
 {
     if (!command_can_change(self->editor))
-    {
         return;
-    }
     char *label = label_of(self, backward, " Pattern");
     char *pattern = prompter_ask(self->editor->prompter, label, self->options.translate_pattern, "search", NULL);
     free(label);
@@ -262,9 +238,7 @@ static void ask_and_translate(SearchCommands *self, bool backward)
     /* An empty replacement is an answer: it deletes what the pattern matches. */
     char *replacement = prompter_ask(self->editor->prompter, "Replacement: ", self->options.replacement, "replace", NULL);
     if (replacement == NULL)
-    {
         return;
-    }
     search_settings_set(&self->options.replacement, replacement);
     free(replacement);
     self->options.translate_backward = backward;

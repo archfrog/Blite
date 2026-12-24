@@ -53,9 +53,7 @@ Screen *screen_new(const StringList *sequences)
 void screen_free(Screen *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     strlist_free(&self->attributes);
     strlist_free(&self->cursor_colors);
     strmap_free(self->attribute_index);
@@ -73,9 +71,7 @@ void screen_set_colors(Screen *self, const StringList *sequences)
     {
         strlist_add(&self->attributes, sequences->data[i]);
         if (!strmap_contains(self->attribute_index, sequences->data[i]))
-        {
             strmap_set(self->attribute_index, sequences->data[i], (void *)(size_t)(i + 1));
-        }
     }
     screen_invalidate(self);
 }
@@ -84,13 +80,9 @@ unsigned char screen_add_attribute(Screen *self, const char *sequence)
 {
     size_t found = (size_t)strmap_get(self->attribute_index, sequence);
     if (found != 0)
-    {
         return (unsigned char)(found - 1);
-    }
     if (self->attributes.length >= MAX_ATTRIBUTES)
-    {
         return COLOR_TEXT;
-    }
     strlist_add(&self->attributes, sequence);
     int index = self->attributes.length - 1;
     strmap_set(self->attribute_index, sequence, (void *)(size_t)(index + 1));
@@ -122,9 +114,7 @@ int screen_height(const Screen *self)
 void screen_resize(Screen *self, int width, int height)
 {
     if (width == self->width && height == self->height)
-    {
         return;
-    }
     self->width = width;
     self->height = height;
     free(self->cells);
@@ -149,9 +139,7 @@ void screen_clear(Screen *self, unsigned char attribute)
 {
     ScreenCell blank = screen_cell(' ', attribute);
     for (int i = 0; i < self->width * self->height; i++)
-    {
         self->cells[i] = blank;
-    }
 }
 
 void screen_set_cursor(Screen *self, int x, int y)
@@ -175,18 +163,14 @@ void screen_set_cursor_colors(Screen *self, const StringList *colors)
     self->cursor_color_sent = NULL;
     strlist_clear(&self->cursor_colors);
     for (int i = 0; i < colors->length; i++)
-    {
         strlist_add(&self->cursor_colors, colors->data[i]);
-    }
 }
 
 /* The cursor's color where it is now; NULL if no colors were set. */
 static const char *current_cursor_color(const Screen *self)
 {
     if (self->cursor_colors.length == 0)
-    {
         return NULL;
-    }
     int attribute = screen_attribute_at(self, self->cursor_x, self->cursor_y);
     return self->cursor_colors.data[attribute < self->cursor_colors.length ? attribute : 0];
 }
@@ -225,24 +209,16 @@ static bool is_inside(const Screen *self, int x, int y)
 void screen_set(Screen *self, int x, int y, rune character, unsigned char attribute)
 {
     if (!is_inside(self, x, y))
-    {
         return;
-    }
     int i = y * self->width + x;
     if (character < 32 || character == 0x7F || (character >= 0x80 && character < 0xA0))
-    {
         character = '?';
-    }
     if (display_width_of(character) == 2)
     {
         if (x + 1 >= self->width)
-        {
             character = ' ';
-        }
         else
-        {
             self->cells[i + 1] = screen_cell(0, attribute);
-        }
     }
     self->cells[i] = screen_cell(character, attribute);
 }
@@ -250,36 +226,26 @@ void screen_set(Screen *self, int x, int y, rune character, unsigned char attrib
 void screen_add_combining(Screen *self, int x, int y, rune character)
 {
     if (!is_inside(self, x, y))
-    {
         return;
-    }
     int i = y * self->width + x;
     if (self->cells[i].character == 0 && x > 0)
-    {
         i--;
-    }
     ScreenCell *cell = &self->cells[i];
     if (cell->combining_count < SCREEN_CELL_MAX_COMBINING)
-    {
         cell->combining[cell->combining_count++] = character;
-    }
 }
 
 void screen_set_attribute(Screen *self, int x, int y, unsigned char attribute)
 {
     if (!is_inside(self, x, y))
-    {
         return;
-    }
     self->cells[y * self->width + x].attribute = attribute;
 }
 
 unsigned char screen_attribute_at(const Screen *self, int x, int y)
 {
     if (!is_inside(self, x, y))
-    {
         return COLOR_TEXT;
-    }
     return self->cells[y * self->width + x].attribute;
 }
 
@@ -301,23 +267,17 @@ int screen_colored_text(Screen *self, int x, int y, const char *text, const unsi
         position += (size_t)utf8_decode(text + position, length - position, &code_point, NULL);
         unsigned char color = attribute;
         if (colors != NULL && index < color_count && colors[index] != 0)
-        {
             color = colors[index];
-        }
         index++;
         int width = display_width_of(code_point);
         if (width == 0)
         {
             if (used > 0)
-            {
                 screen_add_combining(self, x + used - 1, y, code_point);
-            }
             continue;
         }
         if (used + width > max_width)
-        {
             break;
-        }
         screen_set(self, x + used, y, code_point, color);
         used += width;
     }
@@ -332,9 +292,7 @@ int screen_text(Screen *self, int x, int y, const char *text, unsigned char attr
 void screen_fill(Screen *self, int x, int y, int width, rune character, unsigned char attribute)
 {
     for (int i = 0; i < width; i++)
-    {
         screen_set(self, x + i, y, character, attribute);
-    }
 }
 
 static void append_move_to(StringBuilder *output, int x, int y)
@@ -346,9 +304,7 @@ static void append_cell_text(StringBuilder *output, const ScreenCell *cell)
 {
     sb_append_code_point(output, cell->character);
     for (int i = 0; i < cell->combining_count; i++)
-    {
         sb_append_code_point(output, cell->combining[i]);
-    }
 }
 
 static void append_changed_cells(Screen *self, StringBuilder *output)
@@ -363,18 +319,12 @@ static void append_changed_cells(Screen *self, StringBuilder *output)
             int i = y * self->width + x;
             ScreenCell *cell = &self->cells[i];
             if (screen_cell_equals(cell, &self->shown[i]))
-            {
                 continue;
-            }
             self->shown[i] = *cell;
             if (cell->character == 0)
-            {
                 continue;
-            }
             if (next_x != x || next_y != y)
-            {
                 append_move_to(output, x, y);
-            }
             if (cell->attribute != last_attribute)
             {
                 sb_append(output, self->attributes.data[cell->attribute]);
@@ -396,19 +346,13 @@ static void append_bright_cursor_cell(Screen *self, StringBuilder *output)
 {
     if (!self->cursor_visible || !self->bright_cursor_cell || self->cursor_cell_codes[0] == '\0' ||
         !is_inside(self, self->cursor_x, self->cursor_y))
-    {
         return;
-    }
     int i = self->cursor_y * self->width + self->cursor_x;
     ScreenCell *cell = &self->cells[i];
     if (cell->character == 0)
-    {
         return;
-    }
     if (self->cursor_colors.length > 0 && strcmp(current_cursor_color(self), self->cursor_colors.data[0]) != 0)
-    {
         return;
-    }
     append_move_to(output, self->cursor_x, self->cursor_y);
     sb_append(output, self->attributes.data[cell->attribute]);
     sb_append_format(output, "\x1b[%sm", self->cursor_cell_codes);
@@ -425,9 +369,7 @@ void screen_flush(Screen *self, Terminal *terminal)
     {
         sb_append(&output, "\x1b[0m\x1b[2J");
         for (int i = 0; i < self->width * self->height; i++)
-        {
             self->shown[i] = unknown_cell();
-        }
         self->redraw_everything = false;
     }
     append_changed_cells(self, &output);

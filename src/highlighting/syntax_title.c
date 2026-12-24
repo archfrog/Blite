@@ -80,14 +80,10 @@ char *syntax_title(const char *syntax_name)
     for (size_t i = 0; i < sizeof known_titles / sizeof known_titles[0]; i++)
     {
         if (strcmp(syntax_name, known_titles[i].syntax_name) == 0)
-        {
             return mem_strdup(known_titles[i].title);
-        }
     }
     char *title = mem_strdup(syntax_name);
     if (title[0] >= 'a' && title[0] <= 'z')
-    {
         title[0] = (char)(title[0] - 'a' + 'A');
-    }
     return title;
 }

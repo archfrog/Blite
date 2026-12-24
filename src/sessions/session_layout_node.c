@@ -33,9 +33,7 @@ SessionLayoutNode *session_layout_node_new_window(const char *full_path, int lin
 void session_layout_node_free(SessionLayoutNode *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     session_layout_node_free(self->first);
     session_layout_node_free(self->second);
     free(self->full_path);
@@ -45,8 +43,6 @@ void session_layout_node_free(SessionLayoutNode *self)
 int session_layout_node_window_count(const SessionLayoutNode *self)
 {
     if (!self->is_split)
-    {
         return 1;
-    }
     return session_layout_node_window_count(self->first) + session_layout_node_window_count(self->second);
 }

@@ -36,39 +36,32 @@ static void add_patterns(PointerList *patterns, const StringList *words, int fir
     {
         Regex *pattern = posix_regex_compile(words->data[i], false);
         if (pattern != NULL)
-        {
             ptrlist_add(patterns, pattern);
-        }
     }
 }
 
 static void add_rule(SyntaxDefinition *definition, const StringList *words, int first)
 {
     if (words->length - first < 3)
-    {
         return;
-    }
     const char *keyword = words->data[first];
     if (strcmp(keyword, "color") != 0 && strcmp(keyword, "icolor") != 0)
-    {
         return;
-    }
     SyntaxColor color = syntax_color_parse(words->data[first + 1]);
     bool ignore_case = strcmp(keyword, "icolor") == 0;
     int pattern_start = first + 2;
     bool is_multi_line = words->length - pattern_start >= 2 &&
-                        strncmp(words->data[pattern_start], "start=", 6) == 0 &&
-                        strncmp(words->data[pattern_start + 1], "end=", 4) == 0;
+                         strncmp(words->data[pattern_start], "start=", 6) == 0 &&
+                         strncmp(words->data[pattern_start + 1], "end=", 4) == 0;
     if (is_multi_line)
     {
-        syntax_definition_add_rule(definition, syntax_rule_definition_multi(color, ignore_case,
-                                   words->data[pattern_start] + 6, words->data[pattern_start + 1] + 4));
+        const char *start = words->data[pattern_start] + 6;
+        const char *end = words->data[pattern_start + 1] + 4;
+        syntax_definition_add_rule(definition, syntax_rule_definition_multi(color, ignore_case, start, end));
         return;
     }
     for (int i = pattern_start; i < words->length; i++)
-    {
         syntax_definition_add_rule(definition, syntax_rule_definition_single(color, ignore_case, words->data[i]));
-    }
 }
 
 static bool is_from_folder(const SyntaxLibrary *self, const char *name)
@@ -76,9 +69,7 @@ static bool is_from_folder(const SyntaxLibrary *self, const char *name)
     for (int i = self->folder_start; i < self->folder_end; i++)
     {
         if (strcmp(((const SyntaxDefinition *)self->definitions.data[i])->name, name) == 0)
-        {
             return true;
-        }
     }
     return false;
 }
@@ -86,9 +77,7 @@ static bool is_from_folder(const SyntaxLibrary *self, const char *name)
 static SyntaxDefinition *start_definition(SyntaxLibrary *self, const StringList *words, const char *source)
 {
     if (words->length < 2 || strcmp(words->data[1], "none") == 0)
-    {
         return NULL;
-    }
     if (strmap_contains(self->by_name, words->data[1]))
     {
         /*
@@ -96,9 +85,7 @@ static SyntaxDefinition *start_definition(SyntaxLibrary *self, const StringList 
          * one; two of those can have the same name, as Blite's own come before nano's.
          */
         if (is_from_folder(self, words->data[1]) && strlist_index_of(&self->replaced, words->data[1]) < 0)
-        {
             strlist_add(&self->replaced, words->data[1]);
-        }
         return NULL;
     }
     SyntaxDefinition *definition = syntax_definition_new(words->data[1], source);
@@ -112,18 +99,12 @@ static SyntaxDefinition *start_definition(SyntaxLibrary *self, const StringList 
 static void read_line(SyntaxLibrary *self, const char *line, const char *source, SyntaxDefinition **current)
 {
     while (*line == ' ' || *line == '\t' || *line == '\r' || *line == '\f' || *line == '\v')
-    {
         line++;
-    }
     size_t length = strlen(line);
     while (length > 0 && (line[length - 1] == ' ' || line[length - 1] == '\t' || line[length - 1] == '\r'))
-    {
         length--;
-    }
     if (length == 0 || line[0] == '#')
-    {
         return;
-    }
     char *trimmed = mem_strndup(line, length);
     StringList words;
     strlist_init(&words);
@@ -172,16 +153,12 @@ static void read_text(SyntaxLibrary *self, const char *text, size_t length, cons
         if (i == length || text[i] == '\n' || text[i] == '\r')
         {
             if (i == length && start == length)
-            {
                 break;
-            }
             char *line = mem_strndup(text + start, i - start);
             read_line(self, line, source, &current);
             free(line);
             if (i < length && text[i] == '\r' && i + 1 < length && text[i + 1] == '\n')
-            {
                 i++;
-            }
             start = i + 1;
         }
     }
@@ -209,9 +186,7 @@ static void list_names(const char *folder, bool folders, ReadingOrder order, Str
     fs_list_directory(folder, folders, &sorted); /* An unreadable folder contributes nothing. */
     strlist_sort(&sorted, strlist_compare_ordinal);
     for (int i = 0; i < sorted.length; i++)
-    {
         strlist_add(names, sorted.data[order == BY_NAME ? i : sorted.length - 1 - i]);
-    }
     strlist_free(&sorted);
 }
 
@@ -225,9 +200,7 @@ static int read_folder(SyntaxLibrary *self, const char *folder, ReadingOrder ord
     for (int i = 0; i < names.length; i++)
     {
         if (!ends_with(names.data[i], ".nanorc"))
-        {
             continue;
-        }
         char *path = fs_join(folder, names.data[i]);
         size_t length;
         char *text = fs_read_all(path, &length);
@@ -251,9 +224,7 @@ static int read_tree(SyntaxLibrary *self, const char *folder, int depth)
 {
     int count = read_folder(self, folder, BY_NAME_REVERSED);
     if (depth <= 0)
-    {
         return count;
-    }
     StringList names;
     strlist_init(&names);
     list_names(folder, true, BY_NAME_REVERSED, &names);
@@ -273,22 +244,14 @@ static int read_tree(SyntaxLibrary *self, const char *folder, int depth)
 static void extend_definition(SyntaxLibrary *self, const StringList *words)
 {
     if (words->length < 3)
-    {
         return;
-    }
     SyntaxDefinition *definition = syntax_library_find(self, words->data[1]);
     if (definition == NULL)
-    {
         return;
-    }
     if (strcmp(words->data[2], "routine") == 0)
-    {
         add_patterns(&definition->extra_routine_patterns, words, 3);
-    }
     else
-    {
         add_rule(definition, words, 2);
-    }
 }
 
 /*
@@ -324,9 +287,7 @@ static void read_builtin_file(SyntaxLibrary *self, const BuiltinSyntaxFile *file
     for (size_t i = 0; i < file->size; i++)
     {
         if (file->text[i] != '\0')
-        {
             text[length++] = file->text[i];
-        }
     }
     read_text(self, text, length, file->source);
     free(text);
@@ -343,9 +304,7 @@ SyntaxLibrary *syntax_library_load(const char *folder)
     strlist_init(&folders);
     user_folders(&folders);
     for (int i = 0; i < folders.length; i++)
-    {
         read_folder(self, folders.data[i], BY_NAME);
-    }
     if (folder != NULL)
     {
         self->folder = mem_strdup(folder);
@@ -355,14 +314,10 @@ SyntaxLibrary *syntax_library_load(const char *folder)
         self->folder_end = self->definitions.length;
     }
     for (int i = 0; i < builtin_syntax_file_count; i++)
-    {
         read_builtin_file(self, &builtin_syntax_files[i]);
-    }
     strlist_free(&folders);
     for (int i = 0; i < self->pending_extensions.length; i++)
-    {
         extend_definition(self, self->pending_extensions.data[i]);
-    }
     return self;
 }
 
@@ -385,9 +340,7 @@ static void free_words(void *words)
 void syntax_library_free(SyntaxLibrary *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_clear_with(&self->definitions, free_definition);
     ptrlist_free(&self->definitions);
     ptrlist_clear_with(&self->pending_extensions, free_words);
@@ -401,9 +354,7 @@ void syntax_library_free(SyntaxLibrary *self)
 void syntax_library_forget_compiled_rules(SyntaxLibrary *self)
 {
     for (int i = 0; i < self->definitions.length; i++)
-    {
         syntax_definition_forget_compiled_rules(self->definitions.data[i]);
-    }
 }
 
 SyntaxDefinition *syntax_library_find(const SyntaxLibrary *self, const char *name)
@@ -438,9 +389,7 @@ SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *f
     for (char *p = full_path; *p != '\0'; p++)
     {
         if (*p == '\\')
-        {
             *p = '/';
-        }
     }
     char *full_for_name = fs_full_path(file_name);
     const char *base_name = fs_file_name(full_for_name);
@@ -449,9 +398,7 @@ SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *f
     {
         SyntaxDefinition *definition = self->definitions.data[i];
         if (strcmp(definition->name, "default") == 0)
-        {
             continue;
-        }
         for (int j = 0; j < definition->file_patterns.length; j++)
         {
             if (matches(definition->file_patterns.data[j], full_path) || matches(definition->file_patterns.data[j], base_name))
@@ -464,9 +411,7 @@ SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *f
     free(full_path);
     free(full_for_name);
     if (found != NULL)
-    {
         return found;
-    }
     if (length > 0)
     {
         char *header = utf8_from_code_points(first_line, length);
@@ -484,9 +429,7 @@ SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *f
         }
         free(header);
         if (found != NULL)
-        {
             return found;
-        }
     }
     return syntax_library_find(self, "default");
 }
@@ -523,9 +466,7 @@ static void report_folder(const SyntaxLibrary *self, FILE *output)
     {
         fprintf(output, " (replaces: ");
         for (int i = 0; i < self->replaced.length; i++)
-        {
             fprintf(output, "%s%s", i > 0 ? ", " : "", self->replaced.data[i]);
-        }
         fprintf(output, ")");
     }
     fprintf(output, "\n");
@@ -555,9 +496,7 @@ int syntax_library_check(const SyntaxLibrary *self, FILE *output)
         }
     }
     if (self->folder != NULL)
-    {
         report_folder(self, output);
-    }
     fprintf(output, "%d syntaxes, %d patterns, %d unusable\n", self->definitions.length, total, unusable);
     return unusable == 0 ? 0 : 1;
 }

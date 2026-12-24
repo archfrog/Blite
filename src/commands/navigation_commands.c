@@ -29,9 +29,7 @@ static void free_routine(void *routine)
 void navigation_commands_free(NavigationCommands *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     ptrlist_clear_with(&self->routines, free_routine);
     ptrlist_free(&self->routines);
     routine_finder_free(self->finder);
@@ -50,15 +48,11 @@ void navigation_commands_register(NavigationCommands *self, Keymap *keymap)
 static int number_width_of(const PointerList *routines)
 {
     if (routines->length == 0)
-    {
         return 1;
-    }
     const Routine *last = routines->data[routines->length - 1];
     int width = 1;
     for (int number = last->line + 1; number >= 10; number /= 10)
-    {
         width++;
-    }
     return width;
 }
 
@@ -84,9 +78,7 @@ static int routine_at_cursor(NavigationCommands *self)
     {
         const Routine *routine = self->routines.data[i];
         if (routine->line <= cursor_line)
-        {
             selection = i;
-        }
     }
     return selection;
 }
@@ -109,9 +101,7 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
     if (input->key == KEY_ENTER || strcmp(name, "C-g") == 0)
     {
         if (selected < 0)
-        {
             return popup_response(false, selection); /* nothing is left to go to: Backspace or Esc */
-        }
         const Routine *routine = self->routines.data[selected];
         editor_window_move_to_index(command_window(self->editor), routine->line, routine->index);
         cursor_center_line(self->editor->cursor);

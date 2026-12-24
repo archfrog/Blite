@@ -13,9 +13,7 @@ void ui_color_append_sequence(const UiColor *self, ColorDepth depth, StringBuild
 bool ui_color_append_background(const UiColor *self, ColorDepth depth, StringBuilder *output)
 {
     if (depth == COLOR_DEPTH_16 || self->foreground < 0 || self->background < 0)
-    {
         return false;
-    }
     sb_append_format(output, "\x1b[48;5;%dm", self->background);
     return true;
 }

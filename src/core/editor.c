@@ -72,9 +72,7 @@ static void host_lines_changed(void *context, Document *document, int line, int 
     }
     Mark *mark = document_mark(document);
     if (mark != NULL)
-    {
         mark->line = line_shift_apply(mark->line, line, delta);
-    }
     CursorPosition saved = document_saved_cursor(document);
     saved.line = line_shift_apply(saved.line, line, delta);
     document_set_saved_cursor(document, saved);
@@ -88,9 +86,7 @@ static char *recovery_folder(void)
 {
     char *state = user_folder_state_path();
     if (state == NULL)
-    {
         return NULL;
-    }
     char *folder = fs_join(state, "recovery");
     free(state);
     return folder;
@@ -101,9 +97,7 @@ static int host_idle_timeout(void *context)
 {
     Editor *self = context;
     if (self->settings->autosave_seconds <= 0 || !recovery_store_is_behind(self->recovery, &self->documents->documents))
-    {
         return -1;
-    }
     return self->settings->autosave_seconds * 1000;
 }
 
@@ -145,9 +139,7 @@ static void host_on_stop(void *context)
     {
         char *error = NULL;
         if (editor_save_session(self, &error) != 0)
-        {
             free(error);
-        }
     }
     terminal_close(self->terminal);
     exit(EXIT_FAILURE);
@@ -185,9 +177,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     self->settings = settings;
     self->theme = themes_find(settings->theme_name);
     if (self->theme == NULL)
-    {
         self->theme = &theme_brief;
-    }
     self->color_depth = settings->has_color_depth ? settings->color_depth : color_depth_detect();
     StringList sequences;
     strlist_init(&sequences);
@@ -254,9 +244,7 @@ void editor_key_names(StringList *names)
 void editor_free(Editor *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     cursor_commands_free(self->cursor);
     editing_commands_free(self->editing);
     block_commands_free(self->blocks);
@@ -302,17 +290,13 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
     {
         const SessionEntry *entry = &buffers->data[i];
         if (!fs_file_exists(entry->full_path))
-        {
             continue;
-        }
         char *relative = fs_relative_path(folder, entry->full_path);
         bool new_file;
         char *error = NULL;
         Document *document = document_list_open(self->documents, relative, &new_file, messages, &error);
         if (error != NULL)
-        {
             strlist_add_owned(messages, error);
-        }
         free(relative);
         if (document != NULL)
         {
@@ -320,15 +304,11 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
             document_set_saved_top_line(document, entry->top_line);
             /* Opening it has found out whether the file itself is read-only now, whatever the session says. */
             if (entry->access == DOCUMENT_READ_ONLY)
-            {
                 document_set_access(document, DOCUMENT_READ_ONLY);
-            }
             document_set_wrap(document, entry->wraps, entry->wrap_margin);
         }
         if (document != NULL && (current == NULL || file_names_same_path(entry->full_path, session_current_path(session))))
-        {
             current = document;
-        }
     }
     free(folder);
     int count = document_list_count(self->documents);
@@ -367,9 +347,7 @@ static TileNode *restore_tiles(Editor *self, const SessionLayoutNode *node, Docu
     {
         EditorWindow *window = restore_window(self, node, fallback);
         if (node->is_current && *current == NULL)
-        {
             *current = window;
-        }
         return tile_node_new(window);
     }
     TileNode *first = restore_tiles(self, node->first, fallback, current);
@@ -408,9 +386,7 @@ static void restore_bookmarks(Editor *self)
         const SessionBookmark *bookmark = session_bookmark(self->session, number);
         Document *document = bookmark != NULL ? document_list_find(self->documents, bookmark->full_path) : NULL;
         if (document != NULL)
-        {
             bookmark_table_set(&self->bookmarks, number, document, bookmark->line, bookmark->column);
-        }
     }
 }
 
@@ -437,13 +413,9 @@ static Document *open_startup_files(Editor *self, const StringList *startup, Str
         ptrlist_init(&opened);
         char *error = NULL;
         if (!document_list_open_matching(self->documents, name, &opened, messages, &error))
-        {
             strlist_add_owned(messages, error);
-        }
         if (first == NULL && opened.length > 0)
-        {
             first = opened.data[0];
-        }
         ptrlist_free(&opened);
         free(name);
     }
@@ -457,9 +429,7 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
     StringList messages;
     strlist_init(&messages);
     for (int i = 0; i < command_line->messages.length; i++)
-    {
         strlist_add(&messages, command_line->messages.data[i]);
-    }
     if (self->settings->syntax_folder != NULL &&
         syntax_library_folder_file_count(syntax_highlighter_library(self->highlighter)) == 0)
     {
@@ -469,9 +439,7 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
         strlist_add_owned(&messages, sb_take(&message));
     }
     if (self->settings->use_session)
-    {
         self->session = session_new(project);
-    }
     Document *first = self->session != NULL ? restore_session_buffers(self, &messages) : NULL;
     Document *first_named = NULL; /* the first file of the command line */
     for (int i = 0; i < file_specifications->length; i++)
@@ -480,35 +448,25 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
         ptrlist_init(&opened);
         char *error = NULL;
         if (!document_list_open_matching(self->documents, file_specifications->data[i], &opened, &messages, &error))
-        {
             strlist_add_owned(&messages, error);
-        }
         for (int j = 0; command_line->read_only && j < opened.length; j++)
         {
             if (!document_is_new(opened.data[j]))
-            {
                 document_set_access(opened.data[j], DOCUMENT_READ_ONLY);
-            }
         }
         if (first_named == NULL && opened.length > 0)
-        {
             first_named = opened.data[0];
-        }
         ptrlist_free(&opened);
     }
     if (first == NULL)
-    {
         first = first_named;
-    }
     Document *first_startup = open_startup_files(self, &command_line->startup, &messages);
     if (first == NULL)
-    {
         first = first_startup;
-    }
     if (first == NULL)
     {
         first = document_list_count(self->documents) > 0 ? document_list_get(self->documents, 0)
-                                                           : document_list_create_empty(self->documents);
+                : document_list_create_empty(self->documents);
     }
     if (self->session != NULL)
     {
@@ -523,9 +481,7 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
     }
     EditorWindow *window = self->windows->current;
     if (first_named != NULL && window->document != first_named)
-    {
         editor_window_show(window, first_named);
-    }
     if (start_line > 0)
     {
         window->cursor_line = clamp(start_line - 1, 0, document_line_count(window->document) - 1);
@@ -538,9 +494,7 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
         for (int i = 0; i < messages.length; i++)
         {
             if (i > 0)
-            {
                 sb_append(&text, "  ");
-            }
             sb_append(&text, messages.data[i]);
         }
         status_bar_show(&self->status, sb_text(&text));
@@ -571,18 +525,14 @@ int editor_save_session(Editor *self, char **error)
 {
     *error = NULL;
     if (self->session == NULL)
-    {
         return 0;
-    }
     PointerList windows;
     ptrlist_init(&windows);
     window_manager_list_windows(self->windows, &windows);
     for (int i = 0; i < windows.length; i++)
     {
         if (windows.data[i] != editor_current_window(self))
-        {
             editor_window_remember_position(windows.data[i]);
-        }
     }
     ptrlist_free(&windows);
     editor_window_remember_position(editor_current_window(self));
@@ -603,9 +553,7 @@ void editor_run(Editor *self)
         editor_dispatch(self, &input);
         input_event_dispose(&input);
         if (self->quit_requested)
-        {
             return;
-        }
         if (self->input.focus_gained)
         {
             self->input.focus_gained = false;
@@ -618,9 +566,7 @@ void editor_run(Editor *self)
             file_reloader_check_watched(self->reloader);
         }
         if (self->shows_autosave_failure)
-        {
             show_autosave_failure(self);
-        }
     }
 }
 
@@ -666,9 +612,7 @@ static void record_view(Editor *self)
 void editor_dispatch(Editor *self, InputEvent *input)
 {
     if (input->kind == INPUT_REDRAW)
-    {
         return;
-    }
     status_bar_clear(&self->status);
     editor_clear_highlight(self);
     if (!continues_typing(self, input))
@@ -730,9 +674,7 @@ void editor_set_scrap(Editor *self, Scrap *scrap)
     scrap_free(self->scrap);
     self->scrap = scrap;
     if (self->settings->use_clipboard)
-    {
         shared_clipboard_put(&self->clipboard, scrap);
-    }
 }
 
 void editor_refresh_scrap(Editor *self)

@@ -10,9 +10,7 @@ int csi_sequence_number(const CsiSequence *self, int index, int fallback)
         if (i == self->parameter_count || self->parameters[i] == ';')
         {
             if (field == index)
-            {
                 return value != 0 ? value : fallback;
-            }
             field++;
             value = 0;
             in_sub_parameter = false;

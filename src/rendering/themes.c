@@ -190,9 +190,7 @@ const Theme *themes_find(const char *name)
 {
     char lowered[32];
     while (*name == ' ')
-    {
         name++;
-    }
     size_t length = 0;
     while (name[length] != '\0' && length + 1 < sizeof(lowered))
     {
@@ -200,16 +198,12 @@ const Theme *themes_find(const char *name)
         length++;
     }
     while (length > 0 && lowered[length - 1] == ' ')
-    {
         length--;
-    }
     lowered[length] = '\0';
     for (int i = 0; i < COUNT_OF(all_themes); i++)
     {
         if (strcmp(all_themes[i]->name, lowered) == 0)
-        {
             return all_themes[i];
-        }
     }
     return NULL;
 }
@@ -219,9 +213,7 @@ void themes_names(StringBuilder *output)
     for (int i = 0; i < COUNT_OF(all_themes); i++)
     {
         if (i > 0)
-        {
             sb_append(output, ", ");
-        }
         sb_append(output, all_themes[i]->name);
     }
 }

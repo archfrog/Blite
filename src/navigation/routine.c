@@ -5,9 +5,7 @@
 void routine_free(Routine *self)
 {
     if (self == NULL)
-    {
         return;
-    }
     free(self->name);
     free(self->declaration);
     free(self->declaration_colors);

@@ -1,0 +1,9 @@
+# Blite's C layout, checked by "make style" (astyle --dry-run). Braces are checked by tests/extra/cstyle.py, as astyle can't
+# say "braces on every branch of an if/else chain where one branch needs them".
+indent=spaces=4
+indent-switches
+indent-continuation=1
+min-conditional-indent=0
+max-continuation-indent=120
+lineend=linux
+suffix=none
