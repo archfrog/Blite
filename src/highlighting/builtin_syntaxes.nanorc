@@ -24,9 +24,14 @@ color brightwhite,red "\<(TODO|FIXME|XXX|HACK)\>"
 
 syntax c "\.([ch](pp|xx)?|C|cc|c\+\+|cu|H|hh|ii?|ino|inl|tcc)$"
 header "-\*-[[:blank:]]*([Mm]ode:[[:blank:]]*)?[Cc](\+\+)?[[:blank:]]*(;.*)?-\*-"
+# Typedefs: of a function pointer ("typedef int (*Handler)(int);"), and of anything else, whose name is the last word.
+routine "^[[:blank:]]*typedef[[:blank:]][^;]*\([[:blank:]]*\*[[:blank:]]*(?P<name>[[:word:]]+)[[:blank:]]*\)[[:blank:]]*\(.*;[[:blank:]]*$"
+routine "^[[:blank:]]*typedef[[:blank:]][^()]*[^[:word:]](?P<name>[[:word:]]+)(?:\[[^]]*\])*[[:blank:]]*;[[:blank:]]*$"
 routine "^[[:blank:]]*(?:typedef[[:blank:]]+)?(?:class|struct|union|enum|namespace)[[:blank:]]+(?P<name>[[:word:]]+)[[:blank:]]*(?:[:{].*)?$"
 routine "^[[:blank:]]*(?!(?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|do|sizeof|typeof|nameof|var|let|static_assert|co_return|co_await)\b)(?:[[:word:]$.:<>,*&?~]+(?:\[\])?[[:blank:]]+)+[*&]*(?!(?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|defined)\b)(?P<name>(?:[[:word:]]+::)*~?[[:word:]$]+)[[:blank:]]*(?:<[^>()]*>)?[[:blank:]]*\((?!.*;[[:blank:]]*$)"
 routine "^(?P<name>[[:word:]]+::~?[[:word:]]+)[[:blank:]]*\((?!.*;[[:blank:]]*$)"
+# Prototypes, in module scope only (at the start of a line), so that declarations of objects in a body are not taken for them.
+routine "^(?!(?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|do|sizeof|typeof|nameof|var|let|static_assert|co_return|co_await)\b)(?:[[:word:]$.:<>,*&?~]+(?:\[\])?[[:blank:]]+)+[*&]*(?!(?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|defined)\b)(?P<name>(?:[[:word:]]+::)*~?[[:word:]$]+)[[:blank:]]*(?:<[^>()]*>)?[[:blank:]]*\(.*\)[^;{}()]*;[[:blank:]]*$"
 color brightgreen "\<(auto|bool|char|const|double|enum|extern|float|inline|int|long|register|restrict|short|signed|static|struct|typedef|union|unsigned|void|volatile|wchar_t|char8_t|char16_t|char32_t)\>"
 color brightgreen "\<([[:lower:]][[:lower:][:digit:]_]*_t|size_t|ssize_t|ptrdiff_t|FILE)\>"
 color brightgreen "\<(class|namespace|template|typename|constexpr|consteval|constinit|decltype|explicit|friend|mutable|virtual|override|final|concept|requires|noexcept|thread_local|alignas|alignof)\>"

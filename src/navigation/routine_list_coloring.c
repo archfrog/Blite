@@ -52,6 +52,10 @@ static void colors_of(void *context, int index, const unsigned char **colors, in
         memcpy(self->buffer + self->prefix_length, routine->declaration_colors, (size_t)routine->color_count);
     }
     paint(self->buffer, size, self->prefix_length + routine->name_start, routine->name_length, COLOR_ROUTINE_NAME);
+    if (routine->tags_start >= 0)
+    {
+        paint(self->buffer, size, self->prefix_length + routine->tags_start, size, COLOR_TITLE);
+    }
     int match_start = routine_filter_match_start(self->filter, index);
     if (match_start >= 0)
     {

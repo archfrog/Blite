@@ -16,6 +16,7 @@ typedef struct Routine
     int color_count;
     int name_start;          /* where the name is in the declaration, in characters: drawn brighter, and searched by the filter */
     int name_length;
+    int tags_start;          /* where the brackets with the modifiers start in the declaration, drawn quieter; -1: none */
 } Routine;
 
 void routine_free(Routine *self);

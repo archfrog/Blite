@@ -4,12 +4,17 @@
 
 #define MAX_PREFIX_WORDS 16
 
-/* Words before a name that say how a routine is declared, not what it returns: left out of the list. */
+/* Words before a name that say how a routine is declared: shown in brackets at the end ("[static, inline]"), in their order. */
 static const char *const modifier_words[] = {
-    "abstract", "async", "consteval", "constexpr", "constinit", "declare", "def", "default", "explicit", "export", "extern",
-    "final", "fn", "friend", "fun", "func", "function", "get", "inline", "internal", "local", "macro", "method", "native",
-    "new", "override", "partial", "private", "proc", "procedure", "protected", "pub", "public", "readonly", "sealed", "set",
-    "static", "sub", "synchronized", "unsafe", "virtual", "_Noreturn", "__forceinline", "__inline",
+    "abstract", "async", "consteval", "constexpr", "constinit", "declare", "default", "explicit", "export", "extern", "final",
+    "friend", "get", "inline", "internal", "local", "native", "new", "override", "partial", "private", "protected", "pub",
+    "public", "readonly", "sealed", "set", "static", "synchronized", "unsafe", "virtual", "_Noreturn", "__forceinline",
+    "__inline",
+};
+
+/* Words that only say that a routine is declared, which the list says itself: left out (Mikael's choice). */
+static const char *const routine_keywords[] = {
+    "def", "fn", "fun", "func", "function", "macro", "method", "proc", "procedure", "sub",
 };
 
 /* Words that declare a type when they come just before the name: such a line is shown as it is. */
@@ -42,6 +47,8 @@ typedef struct PrefixType
     bool is_understood;
     TextRange words[MAX_PREFIX_WORDS]; /* of the type, in order */
     int word_count;
+    TextRange modifiers[MAX_PREFIX_WORDS]; /* such as "static", in order */
+    int modifier_count;
     bool is_auto;                      /* the type is C++'s "auto" alone, whose real type is behind "->" */
 } PrefixType;
 
@@ -219,8 +226,17 @@ static PrefixType prefix_type_of(const RoutineDeclaration *declaration)
             return type;
         }
         if (first == '[' || first == '@' || first == '"' ||
-            range_is_one_of(declaration, bare, modifier_words, COUNT_OF(modifier_words)))
+            range_is_one_of(declaration, bare, routine_keywords, COUNT_OF(routine_keywords)))
         {
+            continue; /* attributes, extern's "C" and the keywords */
+        }
+        if (range_is_one_of(declaration, bare, modifier_words, COUNT_OF(modifier_words)))
+        {
+            if (type.modifier_count == MAX_PREFIX_WORDS)
+            {
+                return type;
+            }
+            type.modifiers[type.modifier_count++] = bare;
             continue;
         }
         if (type.word_count == MAX_PREFIX_WORDS)
@@ -354,6 +370,7 @@ void routine_signature_init(RoutineSignature *self)
     intlist_init(&self->colors);
     self->name_start = 0;
     self->name_length = 0;
+    self->tags_start = -1;
 }
 
 void routine_signature_free(RoutineSignature *self)
@@ -368,6 +385,7 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     intlist_clear(&self->colors);
     self->name_start = 0;
     self->name_length = 0;
+    self->tags_start = -1;
     if (declaration->name_start < 0 || declaration->name_end <= declaration->name_start ||
         declaration->name_end > declaration->length)
     {
@@ -393,6 +411,11 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
     TextRange after = trimmed(declaration, end_of_parameters, declaration->length);
     after = trimmed(declaration, after.start, comment_start(declaration, after));
     after = trimmed(declaration, after.start, body_start(declaration, after));
+    bool is_prototype = after.end > after.start && declaration->text[after.end - 1] == ';';
+    if (is_prototype)
+    {
+        after = trimmed(declaration, after.start, after.end - 1); /* "proto" says it, at the end */
+    }
     /* What follows the parameters: a type behind ":" or "->", and anything else, which stays after the parameters. */
     TextRange result = { 0, 0 };
     TextRange rest = after;
@@ -460,6 +483,20 @@ bool routine_signature_arrange(RoutineSignature *self, const RoutineDeclaration 
             }
             append(self, declaration, prefix.words[i]);
         }
+    }
+    if (prefix.modifier_count > 0 || is_prototype)
+    {
+        self->tags_start = self->text.length + 1;
+        append_plain(self, " [");
+        for (int i = 0; i < prefix.modifier_count; i++)
+        {
+            if (i > 0)
+            {
+                append_plain(self, ", ");
+            }
+            append(self, declaration, prefix.modifiers[i]);
+        }
+        append_plain(self, is_prototype ? (prefix.modifier_count > 0 ? ", proto]" : "proto]") : "]");
     }
     self->name_length = declaration->name_end - declaration->name_start;
     return true;

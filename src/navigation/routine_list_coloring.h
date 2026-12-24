@@ -6,8 +6,8 @@
 
 /*
  * Colors the routine list like the buffer: drawn on the editing background, line numbers in the window-title color and each
- * declaration in its syntax colors, but its name a little brighter (Mikael's choice), and the text typed to filter the list in
- * the names as search matches are.
+ * declaration in its syntax colors, but its name a little brighter and the brackets with its modifiers quieter, in the line
+ * numbers' color (Mikael's choice), and the text typed to filter the list in the names as search matches are.
  */
 typedef struct RoutineListColoring
 {

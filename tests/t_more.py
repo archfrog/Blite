@@ -188,6 +188,12 @@ layouts = {
     'l.py': 'def first(x):\n    pass\nasync def second(a, b) -> int:\n    pass\nclass Foo(Base):\n    pass\n',
     'l.go': 'func Name(x int) error {\n}\nfunc (r *T) Method() (int, error) {\n}\nfunc main() {\n}\n',
     'l.md': '# Title\n## A heading (with parentheses)\n',
+    # Typedefs and prototypes (in module scope), but not the constants of an enum, nor what is in a body.
+    'l.h': 'typedef struct Editor Editor;\ntypedef int (*Handler)(int sig);\ntypedef char Name[32];\n'
+           'typedef struct { int x; } Point;\ntypedef enum Answer\n{\n    ANSWER_YES,\n    ANSWER_NO = 2,\n} Answer;\n'
+           'Editor *editor_new(void);\nvoid editor_free(Editor *self); /* frees it */\nconst char *name_of(int x);\n'
+           'void body(void)\n{\n    Stack s(10);\n    int x = call(1);\n}\n'
+           'class Shape\n{\n    virtual double area() const = 0;\n};\n',
 }
 for name, text in layouts.items():
     open(d + '/' + name, 'w').write(text)
@@ -219,6 +225,13 @@ e.send('bksp'); print('Backspace:', routine_items(), '|', frame_bottom())
 e.send('bksp', 'bksp', 'bksp'); print('all back:', len(routine_items()) == 5, '| bottom:', frame_bottom()[:3])
 e.send('_', 'd'); print('typed _d:', routine_items())
 e.send('enter'); print('  Enter goes to line', e.status().split('Line:')[1].split()[0])
+e.close()
+# The modifiers in brackets are quieter: in the line numbers' color.
+open(d + '/g.c', 'w').write('int first(void)\n{\n}\nstatic int helper(void)\n{\n}\n')
+e = Ed(['--colors', '256', '--no-restore', 'g.c'], cwd=d, cols=100, rows=30); e.send(ctrl('g'))
+tags, number = cells_of('[static]'), cells_of('4  helper')[0]
+same = {(c.fg, c.bg) for c in tags} == {(number.fg, number.bg)}
+print('modifiers:', routine_items()[-1].strip(), "| in the line numbers' color:", same)
 e.close()
 for theme in ('brief', 'dark', 'light', 'mono'):
     for colors in ('16', '256'):

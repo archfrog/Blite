@@ -199,6 +199,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
         }
         routine->name_start = signature.name_start;
         routine->name_length = signature.name_length;
+        routine->tags_start = signature.tags_start;
         free(line_part_colors);
     }
     else
@@ -208,6 +209,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
         routine->declaration_colors = line_part_colors;
         routine->name_start = found.name_start;
         routine->name_length = found.name_end - found.name_start;
+        routine->tags_start = -1;
     }
     routine_signature_free(&signature);
     runelist_free(&characters);

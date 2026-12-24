@@ -273,8 +273,8 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3988];
-    char part1[1007];
+    char part0[3998];
+    char part1[1418];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -339,20 +339,25 @@ static const struct
     "passed over, as the syntax coloring sees them.\n"
     "\n"
     "Each routine is shown by its line number and its name first, a little brighter than the rest, so that the names can be read\n"
-    "down the list. Then come the parameters, and after ` -> ` the type it returns; words such as `static`, `public`, `async` and\n"
-    "`function` are left out:\n"
+    "down the list. Then come the parameters, after ` -> ` the type it returns, and last, in brackets and quieter, words such as\n"
+    "`static`, `public` and `async`, in their order; `proto` there means a prototype. Words that only say that this is a routine\n"
+    "(`function`, `def`, `fn`) are left out:\n"
     "\n"
     "| In the file | In the list |\n"
     "| :-- | :-- |\n"
-    "| `static int helper(int value, const char *name)` | `helper(int value, const char *name) -> int` |\n"
+    "| `static int helper(int value, const char *name)` | `helper(int value, const char *name) -> int [static]` |\n"
     "| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) -> EditorWindow *` |\n"
-    "| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) -> Task<int>` |\n"
-    "| `public function find($id): \?User` | `find($id) -> \?User` |\n"
+    "| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) -> Task<int> [public, static, async]` |\n"
+    "| `public function find($id): \?User` | `find($id) -> \?User [public]` |\n"
+    "| `void editor_free(Editor *self);` | `editor_free(Editor *self) -> void [proto]` |\n"
     "| `def second(a, b) -> int:` | `second(a, b) -> int` |\n"
+    "\n",
+    "In C and C++, prototypes (at the start of a line, outside of bodies) and typedefs are listed too. The constants of an `enum`\n"
+    "are not, as they are its body.\n"
     "\n"
     "Parameters that go on in the next line end in `\342\200\246)`. A line that can't be split so is shown as it is: classes, headings, a macro\n"
     "before the name (`BLITE_API int f(void)`), a function pointer, a method in Go. A comment after the parameters is left out.\n"
-    "\n",
+    "\n"
     "Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`\n"
     "among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a\n"
     "search match is. Backspace takes the last character back; when no name holds the text, the list is empty until you do.\n"
