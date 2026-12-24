@@ -24,7 +24,7 @@ A command that takes `on` or `off`, such as `show_tabs`, toggles the setting wit
 | `exit` | Leave Blite, as Alt+X |
 | `goto_line N` | Go to a line, as Alt+G; without N it asks for the number |
 | `highlight_line [on\|off]` | Highlight the line with the cursor |
-| `line_ending [lf\|crlf\|cr]` | Show or change the line endings |
+| `line_ending [lf\|crlf\|cr]` | Show the line endings, or give every line one kind |
 | `read_only [on\|off]` | Protect the buffer against changes |
 | `reform [N]` | Reformat the marked paragraphs or the current one |
 | `ruler [N\|off]` | A vertical ruler at column N |

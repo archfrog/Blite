@@ -170,3 +170,40 @@ print('last line without ending:', *mixed(b'a\r\nb\r\nc'))
 open(d + '/m.txt', 'wb').write(b'a\r\nb\nc\r\nd\n')
 e = Ed(['--no-backups'], cwd=d); e.send(alt('e')); e.type('m.txt'); e.send('enter'); print('Alt+E:', e.status().strip()); e.close()
 print("ok mixed line endings")
+
+# Each line keeps its own line ending, and saving writes them all as they were. A new line gets the ending of the line it is made
+# from; joined lines keep the lower one's, except that removing the last lines leaves the line above with its own. Undo brings
+# every ending back, F10 line_ending converts them all as one undo step, and a reload sees a change in the endings alone.
+M = b'a\r\nb\nc\r\n'
+def endings(data, *keys, name='p.txt'):
+    open(d + '/' + name, 'wb').write(data)
+    e = Ed(['--no-backups', '--no-strip-empty-lines', '--no-clipboard', name], cwd=d)
+    e.send(*keys); fields = re.findall(r'\b(LF|CRLF|CR|MIXED)\b', e.status())
+    e.send('esc', alt('w')); e.wait_status('Write successful.'); e.close()
+    return (fields[-1] if fields else '?'), open(d + '/' + name, 'rb').read()
+for data in [M, b'a\r\nb\nc\rd\r\n', b'a\rb\rc\r', b'a\nb\r\n\r\n', b'a\r\nb', b'a\r\nb\r\n', b'']:
+    field, saved_data = endings(data); print('kept %r:' % data, field); assert saved_data == data, (data, saved_data)
+cases = [('Enter on an LF line', ['down', 'end', 'enter', 'x'], b'a\r\nb\nx\nc\r\n'),
+         ('Enter on a CRLF line', ['end', 'enter', 'x'], b'a\r\nx\r\nb\nc\r\n'),
+         ('Enter and undo', ['down', 'end', 'enter', alt('u')], M),
+         ('joining', ['end', 'del'], b'ab\nc\r\n'),
+         ('joining and undo', ['end', 'del', alt('u')], M),
+         ('cutting the last line', ['down', 'down', 'kp-'], b'a\r\nb\n'),
+         ('cutting and undo', ['down', 'down', 'kp-', alt('u')], M),
+         ('pasting a CRLF line before an LF one', ['kp+', 'down', 'ins'], b'a\r\na\nb\nc\r\n'),
+         ('line_ending lf', f10('line_ending lf'), b'a\nb\nc\n'),
+         ('line_ending lf and undo', f10('line_ending lf') + [alt('u')], M),
+         ('line_ending lf, undo, redo', f10('line_ending lf') + [alt('u'), ctrl('u')], b'a\nb\nc\n')]
+for name, keys, expected in cases:                                            # send() types what is not a key's name
+    field, saved_data = endings(M, *keys); print(name + ':', field, saved_data); assert saved_data == expected, (name, saved_data)
+# Alt+W writes a block's lines with their own endings.
+open(d + '/p.txt', 'wb').write(M); e = Ed(['--no-backups', 'p.txt'], cwd=d)
+e.send(alt('l'), 'down', alt('w')); e.type('w.txt'); e.send('enter'); e.wait_status('Write successful.'); e.close()
+assert open(d + '/w.txt', 'rb').read() == b'a\r\nb\n', open(d + '/w.txt', 'rb').read()
+# A reload that changes only the line endings, and back.
+open(d + '/p.txt', 'wb').write(M); e = Ed(['--no-backups', 'p.txt'], cwd=d); assert 'MIXED' in e.status(), e.status()
+open(d + '/p.txt', 'wb').write(b'a\nb\nc\n'); e.send('\x1b[I'); e.wait_status('LF')
+print('reloaded as LF:', 'MIXED' not in e.status())
+open(d + '/p.txt', 'wb').write(M); e.send('\x1b[O', '\x1b[I'); e.wait_status('MIXED'); e.type('x'); e.send('bksp', alt('w'))
+e.wait_status('Write successful.'); e.close(); assert open(d + '/p.txt', 'rb').read() == M, open(d + '/p.txt', 'rb').read()
+print('ok per-line endings')

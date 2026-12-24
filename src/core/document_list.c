@@ -84,18 +84,27 @@ Document *document_list_find(const DocumentList *self, const char *file_name)
     return found;
 }
 
-/* Mixed line endings that saving will change: "Mixed line endings in a.txt: saving makes them all CRLF (3 lines end in LF)." */
+/* Mixed line endings, which saving keeps: "Mixed line endings in a.txt: 120 CRLF, 3 LF; saving keeps them." */
 static void note_line_endings(const Document *document, const char *file_name, StringList *messages)
 {
-    int others = document_other_line_endings(document);
-    if (others == 0)
+    if (!document_has_mixed_line_endings(document))
     {
         return;
     }
     StringBuilder message;
     sb_init(&message);
-    sb_append_format(&message, "Mixed line endings in %s: saving makes them all %s (%d %s in LF).", file_name,
-                     line_ending_name(document_line_ending(document)), others, others == 1 ? "line ends" : "lines end");
+    sb_append_format(&message, "Mixed line endings in %s:", file_name);
+    const char *separator = " ";
+    for (int kind = 0; kind < LINE_ENDING_KINDS; kind++)
+    {
+        int count = document_line_ending_count(document, (LineEnding)kind);
+        if (count > 0)
+        {
+            sb_append_format(&message, "%s%d %s", separator, count, line_ending_name((LineEnding)kind));
+            separator = ", ";
+        }
+    }
+    sb_append(&message, "; saving keeps them.");
     strlist_add_owned(messages, sb_take(&message));
 }
 

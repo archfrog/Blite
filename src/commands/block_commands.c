@@ -391,6 +391,7 @@ void blocks_lines_of_block(BlockCommands *self, BlockLines *block)
     MarkedBlock marked = current_block(self);
     Scrap *scrap = scrap_of(self, &marked);
     linelist_init(&block->lines);
+    block->first_line = marked.is_below_end ? marked.first_line_below_end : marked_block_first_line(&marked);
     if (!scrap_is_character_scrap(scrap))
     {
         linelist_copy(&block->lines, &scrap->lines);

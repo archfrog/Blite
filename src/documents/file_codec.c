@@ -63,8 +63,8 @@ int file_codec_first_line_beyond_latin1(const RuneList *lines, int line_count)
     return -1;
 }
 
-bool file_codec_encode(const RuneList *lines, int line_count, bool final_line_ending, LineEnding line_ending, bool latin1,
-                       bool byte_order_mark, StringBuilder *output)
+bool file_codec_encode(const RuneList *lines, int line_count, bool final_line_ending, const LineEnding *endings,
+                       LineEnding line_ending, bool latin1, bool byte_order_mark, StringBuilder *output)
 {
     if (byte_order_mark)
     {
@@ -90,7 +90,7 @@ bool file_codec_encode(const RuneList *lines, int line_count, bool final_line_en
         }
         if (i < line_count - 1 || final_line_ending)
         {
-            sb_append(output, line_ending_text(line_ending));
+            sb_append(output, line_ending_text(endings != NULL ? endings[i] : line_ending));
         }
     }
     return true;

@@ -82,6 +82,10 @@ e.send('kp*'); e.pump(2.5); print('undone to the saved text:', len(recovery_file
 open(d + '/l.txt', 'wb').write(b'caf\xe9\r\nline\r\n')
 start('l.txt'); e.type('X'); stop(); start('l.txt'); wait_for_question(); e.send('y'); e.pump(0.3)
 e.send(alt('w')); e.wait_status('Write'); print('Latin-1 CRLF restored and saved:', open(d + '/l.txt', 'rb').read()); e.close()
+open(d + '/m.txt', 'wb').write(b'one\r\ntwo\nthree\r\n')                      # each line's own ending comes back
+start('m.txt'); e.send('down', 'end', 'enter'); e.type('new'); stop()
+start('m.txt'); wait_for_question(); e.send('y'); e.pump(0.3)
+e.send(alt('w')); e.wait_status('Write'); print('mixed endings restored and saved:', open(d + '/m.txt', 'rb').read()); e.close()
 
 # A buffer without a file: its text is offered at the next start, into a buffer of its own.
 start(); e.type('no file yet'); stop(); print('unnamed:', [n.split('-')[0] for n in recovery_files()])

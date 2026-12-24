@@ -196,7 +196,7 @@ void files_display_file_name(void *context)
         sb_append_char(&text, '*');
     }
     sb_append_format(&text, "  (%d lines, %s, %s", document_line_count(document),
-                     line_ending_name(document_line_ending(document)), document_is_latin1(document) ? "Latin-1" : "UTF-8");
+                     document_line_ending_name(document), document_is_latin1(document) ? "Latin-1" : "UTF-8");
     if (document_has_byte_order_mark(document))
     {
         sb_append(&text, ", BOM");
@@ -512,9 +512,15 @@ static void write_marked_block(FileCommands *self)
     BlockLines block;
     blocks_lines_of_block(editor->blocks, &block);
     bool final_line_ending = block.ends_with_line_ending || block.lines.length > 0;
+    /* Each line is written with the line ending of the line it comes from. */
+    LineEnding *endings = mem_alloc(sizeof(LineEnding) * (size_t)(block.lines.length > 0 ? block.lines.length : 1));
+    for (int i = 0; i < block.lines.length; i++)
+    {
+        endings[i] = document_line_ending_of(document, block.first_line + i);
+    }
     StringBuilder data;
     sb_init(&data);
-    if (!document_encode(document, block.lines.data, block.lines.length, final_line_ending, &data))
+    if (!document_encode(document, block.lines.data, block.lines.length, endings, final_line_ending, &data))
     {
         char what[48];
         snprintf(what, sizeof(what), "Line %d of the block",
@@ -523,15 +529,17 @@ static void write_marked_block(FileCommands *self)
         {
             status_bar_show(&editor->status, "Not written.");
             linelist_free(&block.lines);
+            free(endings);
             sb_free(&data);
             free(name);
             return;
         }
         sb_truncate(&data, 0);
-        file_codec_encode(block.lines.data, block.lines.length, final_line_ending, document_line_ending(document), false, false,
-                          &data);
+        file_codec_encode(block.lines.data, block.lines.length, final_line_ending, endings, document_line_ending(document), false,
+                          false, &data);
     }
     linelist_free(&block.lines);
+    free(endings);
     char *expanded = file_names_expand_home(name);
     free(name);
     bool failed = fs_write_all(expanded, data.data != NULL ? data.data : "", data.length) != 0;

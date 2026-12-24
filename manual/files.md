@@ -5,15 +5,16 @@
 Files are read as UTF-8, including combining marks, and double-width CJK and emoji are laid out correctly. A file that is not valid
 UTF-8 is read as Latin-1 and written back byte for byte. Latin-1 holds only the first 256 characters, so when such a buffer gets
 others, such as `€`, saving asks whether to save it as UTF-8 instead; no saves nothing. Writing a marked block asks the same, and a
-recovery file is then kept in UTF-8. Line endings (LF, CRLF or CR), a UTF-8 BOM and a missing final newline are
-all kept. A file is read as CR only if it has no LF at all.
+recovery file is then kept in UTF-8. A UTF-8 BOM and a missing final newline are kept too.
 
-A file with mixed line endings is read as CRLF if at least half of its lines end in CRLF, and saving then ends every line in CRLF:
-Blite says so when it opens such a file. With more LF, a line that ends in CRLF keeps its CR as part of the text and is saved
-unchanged.
+Every line keeps its own line ending, LF, CRLF or CR, so a file with mixed line endings is saved with each of them as it was;
+Blite says so when it opens such a file. CR ends a line only in a file without any LF; elsewhere a lone CR is a character of its
+line, and is kept as well. A new line, from Enter, pasting or wrapping, gets the ending of the line it is made from; two lines
+joined into one keep the lower one's. Undo brings back every ending as it was.
 
-The status line shows the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings. F10 `line_ending lf`, `line_ending
-crlf` or `line_ending cr` changes the line endings of the current buffer (`crlf on` and `crlf off` also work).
+The status line shows the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings: `LF`, `CRLF`, `CR`, or `MIXED` when
+the lines have more than one kind. F10 `line_ending lf`, `line_ending crlf` or `line_ending cr` gives every line of the current
+buffer that ending, as one change that Alt+U undoes (`crlf on` and `crlf off` also work).
 
 ## Saving
 

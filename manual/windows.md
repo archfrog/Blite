@@ -43,7 +43,7 @@ The status line shows messages on the left and these fields on the right:
 
 - `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;
 - the syntax that colors the file, such as `Markdown` (nothing for plain text);
-- the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings (`LF`, `CRLF` or `CR`);
+- the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings (`LF`, `CRLF`, `CR`, or `MIXED`);
 - `RO` or `RW`;
 - the size of the marked block, if there is one;
 - the cursor's position: `Line` and `Char`.

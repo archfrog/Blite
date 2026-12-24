@@ -9,6 +9,7 @@
 typedef struct BlockLines
 {
     LineList lines;
+    int first_line; /* the document line of the first of `lines`; the others follow it */
     bool ends_with_line_ending;
 } BlockLines;
 

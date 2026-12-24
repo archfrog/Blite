@@ -112,7 +112,7 @@ static void append_fields(const EditorWindow *window, const char *syntax_name, b
     }
     append_syntax(output, syntax_name);
     append_field(output, encoding_name(document));
-    append_field(output, line_ending_name(document_line_ending(document)));
+    append_field(output, document_line_ending_name(document)); /* MIXED when the lines have several kinds */
     append_field(output, document_is_read_only(document) ? "RO" : "RW");
     append_block_size(window, output);
     sb_append_format(output, "Line: %d  ", window->cursor_line + 1);

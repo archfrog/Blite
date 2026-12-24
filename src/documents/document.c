@@ -16,19 +16,20 @@ struct Document
     DocumentHost *host;
     UndoHistory *history;
     RuneList *lines;
+    LineEnding *endings;        /* owned, line_capacity long: each line's own line ending (see document_line_ending_of) */
     int line_count;
     int line_capacity;
+    int ending_counts[LINE_ENDING_KINDS]; /* how many of the lines have each kind of ending, the last line included */
     char *file_name;
     char *full_path;
     char *disk_path;            /* for reading and writing the file; see fs_fixed_path */
     char *label;                /* owned; what a buffer without a file is called, "" for none */
-    LineEnding line_ending;
+    LineEnding line_ending;     /* the file's own: the one most of its lines have, or of new files; see document_line_ending */
     DocumentAccess access;
     bool is_latin1;
     bool has_byte_order_mark;
     bool missing_final_newline;
     bool keeps_empty_line;      /* The file was one blank line with its line ending, not an empty file. */
-    int other_endings;          /* lines read with an ending saving changes (LF alone in a CRLF file); 0 after saving */
     bool is_new;
     int tab_width;
     bool use_tabs;
@@ -53,12 +54,12 @@ struct Document
 typedef struct FileText
 {
     LineList lines; /* owned; at least one */
+    LineEnding *endings; /* owned; each line's line ending, one for each of `lines` */
     LineEnding line_ending;
     bool is_latin1;
     bool has_byte_order_mark;
     bool missing_final_newline;
     bool keeps_empty_line;
-    int other_endings; /* lines that end in LF alone in a CRLF file: saving gives them CRLF */
     FileStamp stamp;
     unsigned long long hash;
 } FileText;
@@ -69,19 +70,24 @@ static void reserve_lines(Document *self, int count)
     {
         self->line_capacity = mem_grow(self->line_capacity, count);
         self->lines = mem_realloc(self->lines, sizeof(RuneList) * (size_t)self->line_capacity);
+        self->endings = mem_realloc(self->endings, sizeof(LineEnding) * (size_t)self->line_capacity);
     }
 }
 
-/* Inserts `count` empty lines at `index`. */
-static void insert_empty_lines(Document *self, int index, int count)
+/* Inserts `count` empty lines at `index`, each with `ending`. */
+static void insert_empty_lines(Document *self, int index, int count, LineEnding ending)
 {
     reserve_lines(self, self->line_count + count);
     memmove(self->lines + index + count, self->lines + index,
             sizeof(RuneList) * (size_t)(self->line_count - index));
+    memmove(self->endings + index + count, self->endings + index,
+            sizeof(LineEnding) * (size_t)(self->line_count - index));
     for (int i = 0; i < count; i++)
     {
         runelist_init(&self->lines[index + i]);
+        self->endings[index + i] = ending;
     }
+    self->ending_counts[ending] += count;
     self->line_count += count;
 }
 
@@ -90,10 +96,20 @@ static void remove_lines(Document *self, int index, int count)
     for (int i = 0; i < count; i++)
     {
         runelist_free(&self->lines[index + i]);
+        self->ending_counts[self->endings[index + i]]--;
     }
     memmove(self->lines + index, self->lines + index + count,
             sizeof(RuneList) * (size_t)(self->line_count - index - count));
+    memmove(self->endings + index, self->endings + index + count,
+            sizeof(LineEnding) * (size_t)(self->line_count - index - count));
     self->line_count -= count;
+}
+
+static void set_ending(Document *self, int line, LineEnding ending)
+{
+    self->ending_counts[self->endings[line]]--;
+    self->endings[line] = ending;
+    self->ending_counts[ending]++;
 }
 
 Document *document_new(DocumentHost *host, int tab_width, bool use_tabs)
@@ -113,7 +129,7 @@ Document *document_new(DocumentHost *host, int tab_width, bool use_tabs)
     self->disk_path = mem_strdup("");
     highlight_state_init(&self->highlight);
     self->no_line.data = self->no_line_storage;
-    insert_empty_lines(self, 0, 1);
+    insert_empty_lines(self, 0, 1, self->line_ending);
     return self;
 }
 
@@ -125,6 +141,7 @@ void document_free(Document *self)
     }
     remove_lines(self, 0, self->line_count);
     free(self->lines);
+    free(self->endings);
     undo_history_free(self->history);
     free(self->file_name);
     free(self->full_path);
@@ -202,14 +219,57 @@ void document_rename(Document *self, const char *file_name)
     self->file_hash = 0;
 }
 
+/* Whether the last line's ending is written: not after a file that ends without one, nor in an empty buffer (an empty file). */
+static bool writes_last_ending(const Document *self)
+{
+    bool is_empty_file = self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line;
+    return !self->missing_final_newline && !is_empty_file;
+}
+
+int document_line_ending_count(const Document *self, LineEnding line_ending)
+{
+    int count = self->ending_counts[line_ending];
+    if (!writes_last_ending(self) && self->endings[self->line_count - 1] == line_ending)
+    {
+        count--;
+    }
+    return count;
+}
+
+bool document_has_mixed_line_endings(const Document *self)
+{
+    int kinds = 0;
+    for (int kind = 0; kind < LINE_ENDING_KINDS; kind++)
+    {
+        if (document_line_ending_count(self, (LineEnding)kind) > 0)
+        {
+            kinds++;
+        }
+    }
+    return kinds > 1;
+}
+
 LineEnding document_line_ending(const Document *self)
 {
+    for (int kind = 0; kind < LINE_ENDING_KINDS; kind++)
+    {
+        int count = document_line_ending_count(self, (LineEnding)kind);
+        if (count > 0 && count == self->line_count - (writes_last_ending(self) ? 0 : 1))
+        {
+            return (LineEnding)kind; /* all the endings that are written */
+        }
+    }
     return self->line_ending;
 }
 
-void document_set_line_ending(Document *self, LineEnding line_ending)
+const char *document_line_ending_name(const Document *self)
 {
-    self->line_ending = line_ending;
+    return document_has_mixed_line_endings(self) ? "MIXED" : line_ending_name(document_line_ending(self));
+}
+
+LineEnding document_line_ending_of(const Document *self, int line)
+{
+    return line >= 0 && line < self->line_count ? self->endings[line] : self->line_ending;
 }
 
 DocumentAccess document_access(const Document *self)
@@ -225,11 +285,6 @@ void document_set_access(Document *self, DocumentAccess access)
 bool document_is_read_only(const Document *self)
 {
     return self->access != DOCUMENT_READ_WRITE;
-}
-
-int document_other_line_endings(const Document *self)
-{
-    return self->other_endings;
 }
 
 bool document_is_latin1(const Document *self)
@@ -417,24 +472,44 @@ static void touch(Document *self, int line)
     highlight_state_invalidate_from(&self->highlight, line);
 }
 
-static void insert_without_undo(Document *self, TextPosition at, const rune *text, int length)
+static int line_breaks_in(const rune *text, int length)
 {
-    touch(self, at.line);
-    mark_adjust_for_insertion(&self->mark, at, text_position_after_insertion(at, text, length));
-    int newlines = 0;
+    int count = 0;
     for (int i = 0; i < length; i++)
     {
         if (text[i] == '\n')
         {
-            newlines++;
+            count++;
         }
+    }
+    return count;
+}
+
+/*
+ * Inserts `text`; its lines, from at.line, get `endings` (one more than the line breaks in it), or, if `endings` is NULL, the
+ * ending of the line the text goes into: new lines fit in with it.
+ */
+static void insert_without_undo(Document *self, TextPosition at, const rune *text, int length, const LineEnding *endings)
+{
+    touch(self, at.line);
+    mark_adjust_for_insertion(&self->mark, at, text_position_after_insertion(at, text, length));
+    int newlines = line_breaks_in(text, length);
+    if (endings != NULL)
+    {
+        set_ending(self, at.line, endings[0]);
     }
     if (newlines == 0)
     {
         runelist_insert_range(&self->lines[at.line], at.index, text, length);
         return;
     }
-    insert_empty_lines(self, at.line + 1, newlines);
+    /* The tail of the line, and so its line ending, ends up on the last of the new lines. */
+    LineEnding own = self->endings[at.line];
+    insert_empty_lines(self, at.line + 1, newlines, own);
+    for (int i = 1; endings != NULL && i <= newlines; i++)
+    {
+        set_ending(self, at.line + i, endings[i]);
+    }
     RuneList *first = &self->lines[at.line];
     RuneList *last = &self->lines[at.line + newlines];
     /* The tail of the original line moves to the end of the last new line. */
@@ -481,7 +556,14 @@ void document_text_between(const Document *self, TextPosition start, TextPositio
     runelist_add_range(text, document_line(self, end.line)->data, end.index);
 }
 
-static void delete_without_undo(Document *self, TextPosition start, TextPosition end, RuneList *removed)
+/*
+ * Deletes from `start` to `end`, adding the text to `removed` and the endings of lines start.line to end.line to
+ * `removed_endings` (either may be NULL). The line that is left keeps the ending of the last line it was joined with, as the
+ * text after it is that line's: but when whole lines at the end of the document go, from the end of a line on, that line keeps
+ * its own, so that removing the last lines changes nothing else.
+ */
+static void delete_without_undo(Document *self, TextPosition start, TextPosition end, RuneList *removed,
+                                LineEnding *removed_endings)
 {
     touch(self, start.line);
     if (self->has_mark && !mark_adjust_for_deletion(&self->mark, start, end))
@@ -492,6 +574,10 @@ static void delete_without_undo(Document *self, TextPosition start, TextPosition
     {
         document_text_between(self, start, end, removed);
     }
+    if (removed_endings != NULL)
+    {
+        memcpy(removed_endings, self->endings + start.line, sizeof(LineEnding) * (size_t)(end.line - start.line + 1));
+    }
     RuneList *first = &self->lines[start.line];
     if (start.line == end.line)
     {
@@ -499,13 +585,72 @@ static void delete_without_undo(Document *self, TextPosition start, TextPosition
         return;
     }
     const RuneList *last = &self->lines[end.line];
+    bool removes_last_lines = end.line == self->line_count - 1 && end.index == last->length && start.index == first->length;
+    if (!removes_last_lines)
+    {
+        set_ending(self, start.line, self->endings[end.line]);
+    }
     runelist_set_length(first, start.index);
     runelist_add_range(first, last->data + end.index, last->length - end.index);
     remove_lines(self, start.line + 1, end.line - start.line);
     self->host->lines_changed(self->host->context, self, start.line, -(end.line - start.line));
 }
 
+/* Gives lines `first` to `first + count - 1` the `endings`, and the document its own `line_ending`. */
+static void apply_endings(Document *self, int first, const LineEnding *endings, int count, LineEnding line_ending)
+{
+    touch(self, first);
+    for (int i = 0; i < count; i++)
+    {
+        set_ending(self, first + i, endings[i]);
+    }
+    self->line_ending = line_ending;
+}
+
 /* ---- changes with undo ---- */
+
+/*
+ * Gives every line the ending `wanted[line]`, and the document its own `line_ending`, as one change with undo: only the lines
+ * from the first to the last that differ are recorded. Does nothing if nothing differs.
+ */
+static void change_endings(Document *self, const LineEnding *wanted, LineEnding line_ending)
+{
+    int first = 0;
+    while (first < self->line_count && self->endings[first] == wanted[first])
+    {
+        first++;
+    }
+    if (first == self->line_count && line_ending == self->line_ending)
+    {
+        return;
+    }
+    int last = self->line_count - 1;
+    while (last > first && self->endings[last] == wanted[last])
+    {
+        last--;
+    }
+    int count = first < self->line_count ? last - first + 1 : 0;
+    if (first == self->line_count)
+    {
+        first = 0;
+    }
+    ViewState before = view_before_change(self);
+    EditOperation *operation = edit_operation_new_line_endings(first, self->endings + first, wanted + first, count,
+                                                               self->line_ending, line_ending);
+    apply_endings(self, first, wanted + first, count, line_ending);
+    undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
+}
+
+void document_set_line_ending(Document *self, LineEnding line_ending)
+{
+    LineEnding *wanted = mem_alloc(sizeof(LineEnding) * (size_t)self->line_count);
+    for (int i = 0; i < self->line_count; i++)
+    {
+        wanted[i] = line_ending;
+    }
+    change_endings(self, wanted, line_ending);
+    free(wanted);
+}
 
 static void insert_below_end(Document *self, TextPosition at, const rune *text, int length);
 
@@ -521,8 +666,9 @@ void document_insert(Document *self, TextPosition at, const rune *text, int leng
         return;
     }
     ViewState before = view_before_change(self); /* The change may move the mark. */
-    insert_without_undo(self, at, text, length);
-    EditOperation *operation = edit_operation_new(true, at, text, length);
+    insert_without_undo(self, at, text, length, NULL);
+    EditOperation *operation = edit_operation_new(EDIT_INSERTION, at, text, length, self->endings + at.line,
+                                                  line_breaks_in(text, length) + 1);
     undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
 
@@ -566,12 +712,15 @@ void document_delete(Document *self, TextPosition start, TextPosition end, RuneL
     ViewState before = view_before_change(self); /* The change may move the mark. */
     RuneList text;
     runelist_init(&text);
-    delete_without_undo(self, start, end, &text);
+    int line_count = end.line - start.line + 1;
+    LineEnding *endings = mem_alloc(sizeof(LineEnding) * (size_t)line_count);
+    delete_without_undo(self, start, end, &text, endings);
     if (removed != NULL)
     {
         runelist_add_range(removed, text.data, text.length);
     }
-    EditOperation *operation = edit_operation_new(false, start, text.data, text.length);
+    EditOperation *operation = edit_operation_new(EDIT_DELETION, start, text.data, text.length, endings, line_count);
+    free(endings);
     runelist_free(&text);
     undo_history_record(self->history, operation, self->host->command_sequence(self->host->context), &before);
 }
@@ -644,13 +793,18 @@ bool document_undo(Document *self, CursorPosition *cursor_before)
     for (int i = step->operations.length - 1; i >= 0; i--)
     {
         EditOperation *operation = step->operations.data[i];
-        if (operation->is_insertion)
+        if (operation->kind == EDIT_INSERTION)
         {
-            delete_without_undo(self, operation->position, edit_operation_end(operation), NULL);
+            delete_without_undo(self, operation->position, edit_operation_end(operation), NULL, NULL);
+        }
+        else if (operation->kind == EDIT_DELETION)
+        {
+            insert_without_undo(self, operation->position, operation->text, operation->length, operation->endings);
         }
         else
         {
-            insert_without_undo(self, operation->position, operation->text, operation->length);
+            apply_endings(self, operation->position.line, operation->endings, operation->line_count,
+                          operation->line_ending_before);
         }
     }
     *cursor_before = step->before.cursor;
@@ -670,14 +824,20 @@ bool document_redo(Document *self, CursorPosition *cursor_after)
     for (int i = 0; i < step->operations.length; i++)
     {
         EditOperation *operation = step->operations.data[i];
-        if (operation->is_insertion)
+        if (operation->kind == EDIT_INSERTION)
         {
-            insert_without_undo(self, operation->position, operation->text, operation->length);
+            insert_without_undo(self, operation->position, operation->text, operation->length, operation->endings);
             last_change = edit_operation_end(operation);
+        }
+        else if (operation->kind == EDIT_DELETION)
+        {
+            delete_without_undo(self, operation->position, edit_operation_end(operation), NULL, NULL);
+            last_change = operation->position;
         }
         else
         {
-            delete_without_undo(self, operation->position, edit_operation_end(operation), NULL);
+            apply_endings(self, operation->position.line, operation->new_endings, operation->line_count,
+                          operation->line_ending_after);
             last_change = operation->position;
         }
     }
@@ -785,27 +945,53 @@ static unsigned long long hash_of(const char *data, size_t length)
     return hash;
 }
 
+/*
+ * Splits the text into lines, each with its own line ending: in a text with LFs, CR LF is CRLF and LF alone is LF, and a CR alone
+ * is a character of its line; only in a text without any LF does a CR end a line. So any mixture is kept byte for byte. The text
+ * after the last line ending gets the file's own line ending, which is only written if a line is added after it.
+ */
 static void split_lines(FileText *self, const DecodedText *decoded)
 {
-    rune last_character = self->line_ending == LINE_ENDING_CR ? '\r' : '\n'; /* of a line ending */
+    bool has_line_feed = false;
+    for (int i = 0; i < decoded->length && !has_line_feed; i++)
+    {
+        has_line_feed = decoded->code_points[i] == '\n';
+    }
+    rune last_character = has_line_feed ? '\n' : '\r'; /* of a line ending */
+    int capacity = 0;
     int start = 0;
     for (int i = 0; i <= decoded->length; i++)
     {
         if (i == decoded->length || decoded->code_points[i] == last_character)
         {
             int end = i;
-            if (self->line_ending == LINE_ENDING_CRLF && end > start && decoded->code_points[end - 1] == '\r')
+            LineEnding ending = has_line_feed ? LINE_ENDING_LF : LINE_ENDING_CR;
+            if (i == decoded->length)
+            {
+                ending = self->line_ending;
+            }
+            else if (has_line_feed && end > start && decoded->code_points[end - 1] == '\r')
             {
                 end--;
+                ending = LINE_ENDING_CRLF;
             }
-            else if (self->line_ending == LINE_ENDING_CRLF && i < decoded->length)
+            if (self->lines.length == capacity)
             {
-                self->other_endings++;
+                capacity = mem_grow(capacity, capacity + 1);
+                self->endings = mem_realloc(self->endings, sizeof(LineEnding) * (size_t)capacity);
             }
+            self->endings[self->lines.length] = ending;
             linelist_add(&self->lines, decoded->code_points + start, end - start);
             start = i + 1;
         }
     }
+}
+
+static void file_text_free(FileText *self)
+{
+    linelist_free(&self->lines);
+    free(self->endings);
+    self->endings = NULL;
 }
 
 /* Splits a file's bytes into lines and finds its encoding and line endings; all but text->stamp. */
@@ -817,7 +1003,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
     text->has_byte_order_mark = decoded.has_byte_order_mark;
     text->line_ending = line_ending_detect(data, length);
     text->missing_final_newline = false;
-    text->other_endings = 0;
+    text->endings = NULL;
     linelist_init(&text->lines);
     split_lines(text, &decoded);
     LineList *lines = &text->lines;
@@ -834,7 +1020,7 @@ static void decode_file_text(const char *data, size_t length, FileText *text)
     free(decoded.code_points);
 }
 
-/* Reads and decodes a file; returns 0 (free text->lines), or -1 with *error set (static text). */
+/* Reads and decodes a file; returns 0 (file_text_free the text), or -1 with *error set (static text). */
 static int read_file(const char *path, FileText *text, const char **error)
 {
     /* Before reading: if the file is written to meanwhile, its stamp is another one afterwards. */
@@ -855,7 +1041,6 @@ static int read_file(const char *path, FileText *text, const char **error)
 static void take_file_properties(Document *self, const FileText *text)
 {
     self->line_ending = text->line_ending;
-    self->other_endings = text->other_endings;
     self->is_latin1 = text->is_latin1;
     self->has_byte_order_mark = text->has_byte_order_mark;
     self->missing_final_newline = text->missing_final_newline;
@@ -866,6 +1051,18 @@ static void take_file_properties(Document *self, const FileText *text)
     if (self->access != DOCUMENT_READ_ONLY)
     {
         self->access = fs_is_read_only(self->disk_path) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
+    }
+}
+
+/* Replaces the lines, and their endings, with the text's, without undo. */
+static void take_lines(Document *self, const FileText *text)
+{
+    remove_lines(self, 0, self->line_count);
+    insert_empty_lines(self, 0, text->lines.length, self->line_ending);
+    for (int i = 0; i < text->lines.length; i++)
+    {
+        runelist_add_range(&self->lines[i], text->lines.data[i].data, text->lines.data[i].length);
+        set_ending(self, i, text->endings[i]);
     }
 }
 
@@ -888,13 +1085,8 @@ int document_load(Document *self, const char *file_name, const char **error)
         return -1;
     }
     take_file_properties(self, &text);
-    remove_lines(self, 0, self->line_count);
-    insert_empty_lines(self, 0, text.lines.length);
-    for (int i = 0; i < text.lines.length; i++)
-    {
-        runelist_add_range(&self->lines[i], text.lines.data[i].data, text.lines.data[i].length);
-    }
-    linelist_free(&text.lines);
+    take_lines(self, &text);
+    file_text_free(&text);
     return 0;
 }
 
@@ -912,13 +1104,8 @@ void document_set_text(Document *self, const char *data, size_t length)
     self->has_byte_order_mark = text.has_byte_order_mark;
     self->missing_final_newline = text.missing_final_newline;
     self->keeps_empty_line = text.keeps_empty_line;
-    remove_lines(self, 0, self->line_count);
-    insert_empty_lines(self, 0, text.lines.length);
-    for (int i = 0; i < text.lines.length; i++)
-    {
-        runelist_add_range(&self->lines[i], text.lines.data[i].data, text.lines.data[i].length);
-    }
-    linelist_free(&text.lines);
+    take_lines(self, &text);
+    file_text_free(&text);
 }
 
 DocumentFileState document_file_state(Document *self)
@@ -982,18 +1169,22 @@ static bool is_same_line(const RuneList *a, const RuneList *b)
 }
 
 /* The lines that differ: what is left without the equal lines at the beginning and at the end. */
-static DocumentReload find_changed_lines(const Document *self, const LineList *lines)
+/* The lines that differ: in their text, or in their line endings, which change_endings gives them afterwards. */
+static DocumentReload find_changed_lines(const Document *self, const FileText *text)
 {
+    const LineList *lines = &text->lines;
     int old_count = self->line_count;
     int new_count = lines->length;
     int shortest = old_count < new_count ? old_count : new_count;
     int first = 0;
-    while (first < shortest && is_same_line(&self->lines[first], &lines->data[first]))
+    while (first < shortest && is_same_line(&self->lines[first], &lines->data[first]) &&
+           self->endings[first] == text->endings[first])
     {
         first++;
     }
     int last = 0;
-    while (last < shortest - first && is_same_line(&self->lines[old_count - 1 - last], &lines->data[new_count - 1 - last]))
+    while (last < shortest - first && is_same_line(&self->lines[old_count - 1 - last], &lines->data[new_count - 1 - last]) &&
+           self->endings[old_count - 1 - last] == text->endings[new_count - 1 - last])
     {
         last++;
     }
@@ -1004,8 +1195,9 @@ static DocumentReload find_changed_lines(const Document *self, const LineList *l
     return reload;
 }
 
-/* Replaces the changed lines, as ordinary changes with undo. */
-static void replace_changed_lines(Document *self, const DocumentReload *reload, const LineList *lines)
+/* Replaces the changed lines, and then the line endings, as ordinary changes with undo. */
+/* Replaces the text of the changed lines, as ordinary changes with undo. */
+static void replace_changed_text(Document *self, const DocumentReload *reload, const LineList *lines)
 {
     int first = reload->first_line;
     bool has_old = reload->old_end_line > first;
@@ -1059,6 +1251,16 @@ static void replace_changed_lines(Document *self, const DocumentReload *reload, 
     runelist_free(&text);
 }
 
+/* Replaces the changed lines, and then the line endings that differ, as ordinary changes with undo. */
+static void replace_changed_lines(Document *self, const DocumentReload *reload, const FileText *text)
+{
+    replace_changed_text(self, reload, &text->lines);
+    if (self->line_count == text->lines.length) /* as it is now, with the text's lines */
+    {
+        change_endings(self, text->endings, self->line_ending);
+    }
+}
+
 int document_reload(Document *self, DocumentReload *reload, const char **error)
 {
     FileText text;
@@ -1066,18 +1268,19 @@ int document_reload(Document *self, DocumentReload *reload, const char **error)
     {
         return -1;
     }
-    *reload = find_changed_lines(self, &text.lines);
-    replace_changed_lines(self, reload, &text.lines);
+    *reload = find_changed_lines(self, &text);
+    replace_changed_lines(self, reload, &text);
     take_file_properties(self, &text);
     undo_history_mark_saved(self->history);
-    linelist_free(&text.lines);
+    file_text_free(&text);
     return 0;
 }
 
-bool document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output)
+bool document_encode(const Document *self, const RuneList *lines, int line_count, const LineEnding *endings,
+                     bool final_line_ending, StringBuilder *output)
 {
-    return file_codec_encode(lines, line_count, final_line_ending, self->line_ending, self->is_latin1, self->has_byte_order_mark,
-                             output);
+    return file_codec_encode(lines, line_count, final_line_ending, endings, self->line_ending, self->is_latin1,
+                             self->has_byte_order_mark, output);
 }
 
 /* Encodes the whole document as saving writes it, in Latin-1 if `latin1`; false if Latin-1 can't hold the text. */
@@ -1086,9 +1289,9 @@ static bool encode_whole(const Document *self, bool latin1, StringBuilder *outpu
     if (self->line_count == 1 && self->lines[0].length == 0 && !self->keeps_empty_line)
     {
         /* An empty buffer is an empty file. */
-        return file_codec_encode(self->lines, 0, false, self->line_ending, latin1, self->has_byte_order_mark, output);
+        return file_codec_encode(self->lines, 0, false, NULL, self->line_ending, latin1, self->has_byte_order_mark, output);
     }
-    return file_codec_encode(self->lines, self->line_count, !self->missing_final_newline, self->line_ending, latin1,
+    return file_codec_encode(self->lines, self->line_count, !self->missing_final_newline, self->endings, self->line_ending, latin1,
                              self->has_byte_order_mark, output);
 }
 
@@ -1126,8 +1329,8 @@ void document_restore_text(Document *self, const char *data, size_t length)
 {
     FileText text;
     decode_file_text(data, length, &text);
-    DocumentReload change = find_changed_lines(self, &text.lines);
-    replace_changed_lines(self, &change, &text.lines);
+    DocumentReload change = find_changed_lines(self, &text);
+    replace_changed_lines(self, &change, &text);
     /* How the file is written, but not what is known about the file on disk: the document stays modified. */
     if (self->line_ending != text.line_ending || self->is_latin1 != text.is_latin1 ||
         self->has_byte_order_mark != text.has_byte_order_mark || self->missing_final_newline != text.missing_final_newline)
@@ -1139,7 +1342,7 @@ void document_restore_text(Document *self, const char *data, size_t length)
     self->has_byte_order_mark = text.has_byte_order_mark;
     self->missing_final_newline = text.missing_final_newline;
     self->keeps_empty_line = text.keeps_empty_line;
-    linelist_free(&text.lines);
+    file_text_free(&text);
 }
 
 int document_save(Document *self, bool create_backup, char **error)
@@ -1193,7 +1396,6 @@ int document_save(Document *self, bool create_backup, char **error)
     self->file_stamp = fs_file_stamp(self->disk_path);
     self->file_hash = hash_of(data.data != NULL ? data.data : "", data.length);
     sb_free(&data);
-    self->other_endings = 0;
     undo_history_mark_saved(self->history);
     self->is_new = false;
     return 0;

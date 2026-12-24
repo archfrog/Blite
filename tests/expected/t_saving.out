@@ -25,10 +25,30 @@ block asks: Line 2 of the block has characters that Latin-1 can't hold.  Write i
 block n: Not written. None
 block y: b'one\ncaf\xc3\xa9\xe2\x82\xac\n' | buffer still ['Latin-1'] b'one\ncaf\xe9\n'
 ok Latin-1
-mostly CRLF: Mixed line endings in m.txt: saving makes them all CRLF (1 line ends in LF). b'a\r\nb\r\nc\r\n'
-one LF in four: Mixed line endings in m.txt: saving makes them all CRLF (1 line ends in LF). b'a\r\nb\r\nc\r\nd\r\n'
-mostly LF: - b'a\nb\r\nc\n'
+mostly CRLF: Mixed line endings in m.txt: 1 LF, 2 CRLF; saving keeps them. b'a\r\nb\nc\r\n'
+one LF in four: Mixed line endings in m.txt: 1 LF, 3 CRLF; saving keeps them. b'a\r\nb\nc\r\nd\r\n'
+mostly LF: Mixed line endings in m.txt: 2 LF, 1 CRLF; saving keeps them. b'a\nb\r\nc\n'
 CRLF only: - b'a\r\nb\r\n'
 last line without ending: - b'a\r\nb\r\nc'
-Alt+E: Mixed line endings in m.txt: saving makes them all CRLF (2 lines end in LF).
+Alt+E: Mixed line endings in m.txt: 2 LF, 2 CRLF; saving keeps them.  UTF-8  MIXED  RW  Line: 1  Char: 1
 ok mixed line endings
+kept b'a\r\nb\nc\r\n': MIXED
+kept b'a\r\nb\nc\rd\r\n': MIXED
+kept b'a\rb\rc\r': CR
+kept b'a\nb\r\n\r\n': MIXED
+kept b'a\r\nb': CRLF
+kept b'a\r\nb\r\n': CRLF
+kept b'': LF
+Enter on an LF line: MIXED b'a\r\nb\nx\nc\r\n'
+Enter on a CRLF line: MIXED b'a\r\nx\r\nb\nc\r\n'
+Enter and undo: MIXED b'a\r\nb\nc\r\n'
+joining: MIXED b'ab\nc\r\n'
+joining and undo: MIXED b'a\r\nb\nc\r\n'
+cutting the last line: MIXED b'a\r\nb\n'
+cutting and undo: MIXED b'a\r\nb\nc\r\n'
+pasting a CRLF line before an LF one: MIXED b'a\r\na\nb\nc\r\n'
+line_ending lf: LF b'a\nb\nc\n'
+line_ending lf and undo: MIXED b'a\r\nb\nc\r\n'
+line_ending lf, undo, redo: LF b'a\nb\nc\n'
+reloaded as LF: True
+ok per-line endings

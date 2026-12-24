@@ -285,11 +285,10 @@ static void set_line_ending(Editor *editor, const char *argument)
             status_bar_show_error(&editor->status, "Line endings are lf, crlf or cr.");
             return;
         }
-        document_set_line_ending(document, line_ending);
-        document_mark_modified(document);
+        document_set_line_ending(document, line_ending); /* every line, as one change with undo */
     }
     char message[32];
-    snprintf(message, sizeof(message), "Line endings: %s.", line_ending_name(document_line_ending(document)));
+    snprintf(message, sizeof(message), "Line endings: %s.", document_line_ending_name(document));
     status_bar_show(&editor->status, message);
 }
 

@@ -12,6 +12,9 @@ typedef enum LineEnding
     LINE_ENDING_CR,   /* classic Mac OS */
 } LineEnding;
 
+/* The number of kinds of line endings above. */
+#define LINE_ENDING_KINDS 3
+
 /* The line ending of new files: CRLF on Windows, LF elsewhere. */
 LineEnding line_ending_default(void);
 /*

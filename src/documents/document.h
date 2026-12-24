@@ -52,16 +52,29 @@ const char *document_label(const Document *self);
 void document_set_label(Document *self, const char *label);
 void document_rename(Document *self, const char *file_name);
 
+/*
+ * Each line has its own line ending, kept from the file it was read from, so that saving changes none of them; a new line gets
+ * the ending of the line it is made from (see document_insert). The document's own line ending is the one most of the file's
+ * lines had, or the default for a new file: the ending of every line that has one written, if they are all the same, else the
+ * document's own.
+ */
 LineEnding document_line_ending(const Document *self);
+/* Whether the lines have more than one kind of line ending (of those that are written: see document_line_ending_count). */
+bool document_has_mixed_line_endings(const Document *self);
+/* "MIXED" for mixed line endings, else line_ending_name of document_line_ending: what the status line shows. */
+const char *document_line_ending_name(const Document *self);
+/*
+ * How many lines end in `line_ending`, counting only endings that are written: not the last line's after a file that ended
+ * without one, nor that of the empty line of an empty buffer.
+ */
+int document_line_ending_count(const Document *self, LineEnding line_ending);
+/* The line ending of `line`; the document's own for a line below the end. */
+LineEnding document_line_ending_of(const Document *self, int line);
+/* Gives every line `line_ending`, and makes it the document's own, as one change with undo (F10 line_ending). */
 void document_set_line_ending(Document *self, LineEnding line_ending);
 DocumentAccess document_access(const Document *self);
 void document_set_access(Document *self, DocumentAccess access);
 bool document_is_read_only(const Document *self);
-/*
- * How many lines the file had with another line ending than the document's, which saving changes: lines that end in LF alone in
- * a file read as CRLF (in a file read as LF, a CRLF line keeps its CR as text and is saved unchanged). 0 after saving.
- */
-int document_other_line_endings(const Document *self);
 bool document_is_latin1(const Document *self);
 bool document_has_byte_order_mark(const Document *self);
 bool document_is_new(const Document *self);
@@ -109,9 +122,16 @@ ColumnLocation document_locate(const Document *self, int line, int column);
 int document_index_at(const Document *self, int line, int column);
 
 /* ---- changes (recorded for undo) ---- */
+/*
+ * Inserts `text`, with '\n' between lines. Its new lines get the line ending of the line it goes into. Undo and redo bring back
+ * every line's ending as it was.
+ */
 void document_insert(Document *self, TextPosition at, const rune *text, int length);
 void document_insert_at(Document *self, int line, int index, const rune *text, int length);
-/* Deletes and returns the removed text in `removed` (if not NULL; caller frees with runelist_free). */
+/*
+ * Deletes and returns the removed text in `removed` (if not NULL; caller frees with runelist_free). A line left joined with lines
+ * below it gets the line ending of the last of them; removing whole lines at the end leaves the line above with its own.
+ */
 void document_delete(Document *self, TextPosition start, TextPosition end, RuneList *removed);
 void document_delete_range(Document *self, int start_line, int start_index, int end_line, int end_index, RuneList *removed);
 /*
@@ -179,10 +199,12 @@ void document_accept_file(Document *self);
 int document_reload(Document *self, DocumentReload *reload, const char **error);
 /* Encodes the given lines as the file would be written. */
 /*
- * Appends `lines` to `output` in the document's encoding and line endings. Returns false, with `output` incomplete, if the
- * document is Latin-1 and a line holds a character that Latin-1 can't hold (document_first_line_beyond_latin1).
+ * Appends `lines` to `output` in the document's encoding, each with its line ending from `endings` (the document's own for all if
+ * NULL). Returns false, with `output` incomplete, if the document is Latin-1 and a line holds a character that Latin-1 can't hold
+ * (document_first_line_beyond_latin1).
  */
-bool document_encode(const Document *self, const RuneList *lines, int line_count, bool final_line_ending, StringBuilder *output);
+bool document_encode(const Document *self, const RuneList *lines, int line_count, const LineEnding *endings,
+                     bool final_line_ending, StringBuilder *output);
 /* Encodes the whole document as saving writes it; false as for document_encode. */
 bool document_encode_for_saving(const Document *self, StringBuilder *output);
 /*

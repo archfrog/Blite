@@ -43,7 +43,8 @@ Blite also has features of its own:
 * Syntax coloring for more than 120 languages and file types, with nano's syntax files or your own
   ([the list](manual/screen.md#syntax-coloring))
 * Color themes in 16 or 256 colors, and a vertical ruler
-* UTF-8, with double-width and combining characters; LF, CRLF and CR line endings are kept as they are
+* UTF-8, with double-width and combining characters
+* LF, CRLF and CR line endings, kept as they are; even mixed line endings are supported, each line keeping its own
 * Projects, with their own settings and a session that brings back the buffers, windows and bookmarks
 * Reloading files that other programs have changed
 * Recovery files: unsaved changes survive the terminal being closed or the system shutting down, crashes and power cuts

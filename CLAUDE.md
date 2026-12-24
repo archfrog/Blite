@@ -164,10 +164,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **Status line:** messages on the left, fields on the right, every field followed by two spaces and none padded to a fixed width,
   in this order: `Ovr`, then `Rec`/`Paused` (only while on), the syntax (`Markdown`; names in `syntax_title.c`; nothing for nano's
   `default` syntax or with coloring off, and left out first when the screen is too narrow), the encoding (`UTF-8`, `UTF-8 BOM` or
-  `Latin-1`), the line endings (`LF`/`CRLF`/`CR`), `RO`/`RW`, `Size:` (only while a block is marked: `lines x chars` for Alt+C,
-  the total number of characters for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a modified buffer: that is
-  in the window title. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until
-  input instead of waking every minute. Don't bring either back.
+  `Latin-1`), the line endings (`LF`/`CRLF`/`CR`, or `MIXED`), `RO`/`RW`, `Size:` (only while a block is marked: `lines x
+  chars` for Alt+C, the total number of characters for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a
+  modified buffer: that is in the window title. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and
+  Blite now sleeps until input instead of waking every minute. Don't bring either back.
 - **Window title:** the file's full path, then `*` if modified: `/home/me/TEST.md*`. Not the syntax: it was there briefly, but can
   confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No
   path for a buffer without a file; one can have a label instead (`document_set_label`: F10 `run`'s "(run: make)").
@@ -244,6 +244,13 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   (`user_folder_state_path()/recovery`), one per buffer and process, offered (`[ynd]`) when their file is opened by a later Blite
   if the one that wrote them no longer runs. Saving, deleting the buffer and an exit the user chose delete them. Autosave
   (`--autosave N`, `autosave`) writes them after N idle seconds; 30 by default (Mikael's choice). Never the file itself.
+- **Line endings are kept line by line** (`Document`'s `endings`, one per line): a file with mixed LF, CRLF and CR is saved as it
+  was read. CR ends a line only in a file without any LF; elsewhere a lone CR is a character (Mikael's choice, as a stray CR is
+  rarely meant as a line ending: change it only if users ask). A new line gets the ending of the line it is made from, joined lines
+  the lower one's (but removing the last lines leaves the line above with its own), and every undo record carries the endings of
+  the lines it covers, so undo and redo restore them exactly (`EDIT_LINE_ENDINGS` records a change of endings alone: F10
+  `line_ending`, a reload). The status line shows `MIXED` for more than one kind (Mikael's choice), and opening such a file says
+  "Mixed line endings in a.txt: 120 CRLF, 3 LF; saving keeps them." The clipboard gets plain text.
 - Files that aren't valid UTF-8 are read and written as Latin-1, byte for byte. The UI calls this "Latin-1" (not "8-bit").
 - **Themes:** `brief` (default, BRIEF blue), `dark` (nano's look), `light`, `mono`. `--colors 16|256`; 256 colors by default on
   Windows.

@@ -21,6 +21,7 @@ unmodified, after 2.5 s: 0
 2.6 s after it: 1
 undone to the saved text: 0
 Latin-1 CRLF restored and saved: b'Xcaf\xe9\r\nline\r\n'
+mixed endings restored and saved: b'one\r\ntwo\nnew\nthree\r\n'
 unnamed: ['unnamed']
 asks: A buffer without a file had unsaved text at YYYY-MM-DD HH:MM. Restore it [ynd]?
 'no file yet' | Restored the changes from YYYY-MM-DD HH:MM. Save them to keep them.
