@@ -7,6 +7,9 @@
 `+N` goes to line N of the first file. The files may be wildcard patterns: `*.c`, `src/**/*.h`, `file?.txt`, `[a-c]*.md`. Blite
 expands them itself, the same on Linux and Windows; names starting with a dot only match patterns that start with one.
 
+On Linux, put a pattern with `**` in quotes, as in `blite 'src/**/*.c'`. Otherwise the shell expands it first, and bash's `**`
+(without `shopt -s globstar`) is a single folder, so `src/main.c` and the files two or more folders down are left out.
+
 | Option | What it does |
 | :-- | :-- |
 | `-h`, `--help` | Lists the options |

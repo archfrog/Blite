@@ -973,8 +973,8 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[3966];
-    char part1[2863];
+    char part0[3961];
+    char part1[3115];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -985,6 +985,9 @@ static const struct
     "\n"
     "`+N` goes to line N of the first file. The files may be wildcard patterns: `*.c`, `src/**/*.h`, `file\?.txt`, `[a-c]*.md`. Blite\n"
     "expands them itself, the same on Linux and Windows; names starting with a dot only match patterns that start with one.\n"
+    "\n"
+    "On Linux, put a pattern with `**` in quotes, as in `blite 'src/**/*.c'`. Otherwise the shell expands it first, and bash's `**`\n"
+    "(without `shopt -s globstar`) is a single folder, so `src/main.c` and the files two or more folders down are left out.\n"
     "\n"
     "| Option | What it does |\n"
     "| :-- | :-- |\n"
@@ -1041,13 +1044,13 @@ static const struct
     "## Settings\n"
     "\n"
     "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n"
-    "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n"
+    "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n",
     "with `-` of Blite 2.0, such as `tab-width`, still work.\n"
     "\n"
     "    [settings]\n"
     "    tab_width = 4\n"
     "    use_tabs = no            # insert spaces instead of tab characters\n"
-    "    line_ending = lf         # for new files and files without any; the others keep theirs\n",
+    "    line_ending = lf         # for new files and files without any; the others keep theirs\n"
     "    auto_indent = yes        # indent a new line as the one above\n"
     "    backups = yes            # .bak files (off by default)\n"
     "    auto_reload = yes        # read files changed by other programs again\n"
