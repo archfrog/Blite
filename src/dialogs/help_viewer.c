@@ -15,7 +15,7 @@
 
 /* The keys the status line lists while a help page is shown. */
 static const char *const keys_hint =
-    "\xE2\x86\x91\xE2\x86\x93 scroll  Tab link  Enter follow  Bksp back  Keypad \xE2\x88\x92 menu  Esc close";
+    "\xE2\x86\x91\xE2\x86\x93=scroll  Tab=link  Enter=follow  Bksp=back  Keypad \xE2\x88\x92=menu  Esc=close";
 
 /* The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen. */
 #define MAX_WIDTH 80

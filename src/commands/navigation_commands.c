@@ -138,7 +138,7 @@ void navigation_go_to_routine(void *context)
     PopupColoring popup_coloring = routine_list_coloring_as_popup_coloring(&coloring);
     popup_list_set_filter(editor->popup, "");
     popup_list_show(editor->popup, sb_text(&title), routine_items, routine_at_cursor(self),
-                    "\xE2\x86\x91\xE2\x86\x93 select  Enter go to it  typing: only the names holding it  Esc cancel",
+                    "\xE2\x86\x91\xE2\x86\x93=select  Enter=go to it  typing=only the names holding it  Esc=cancel",
                     handle_key, self, &popup_coloring);
     routine_list_coloring_free(&coloring);
     list_filter_free(&self->filter);

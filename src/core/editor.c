@@ -125,7 +125,7 @@ static void show_autosave_failure(Editor *self)
     error_popup_show(self,
                      "Autosave failed: a recovery file could not be written, so your changes are safe only once you save them. "
                      "Blite keeps trying, and says so only on the status line until it has succeeded.",
-                     "Enter or Esc close");
+                     "Enter/Esc=close");
 }
 
 /* The failed system calls that could not be reported where they happened, each in a popup, so that the user can report them. */
@@ -140,7 +140,7 @@ static void show_system_errors(Editor *self)
         /* No period after the address, so that it can't be copied along with it. */
         sb_append(&message, " This is likely a bug in Blite or a problem with the system; please report it at "
                   EDITOR_ISSUES_PAGE);
-        error_popup_show(self, sb_text(&message), "Enter or Esc close");
+        error_popup_show(self, sb_text(&message), "Enter/Esc=close");
         sb_free(&message);
         free(failure);
     }

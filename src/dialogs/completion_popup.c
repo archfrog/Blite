@@ -14,9 +14,9 @@
 
 /* The keys the status line lists while the list holds files and folders, and while it holds other names. */
 static const char *const folder_keys_hint =
-    "\xE2\x86\x91\xE2\x86\x93 select  \xE2\x86\x92/Enter open or choose  \xE2\x86\x90/Backspace up  letters filter  Esc back";
+    "\xE2\x86\x91\xE2\x86\x93=select  \xE2\x86\x92/Enter=open or choose  \xE2\x86\x90/Backspace=up  letters=filter  Esc=back";
 static const char *const name_keys_hint =
-    "\xE2\x86\x91\xE2\x86\x93 select  Enter choose  letters: only names starting with them  Esc back";
+    "\xE2\x86\x91\xE2\x86\x93=select  Enter=choose  letters=only names starting with them  Esc=back";
 
 #define MAX_ANSWER_WIDTH 50
 

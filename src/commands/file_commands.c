@@ -217,7 +217,7 @@ static void show_write_failed(Editor *editor, const char *reason)
     StringBuilder message;
     sb_init(&message);
     sb_append_format(&message, "Write failed: %s. The block is not written.", reason);
-    error_popup_show(editor, sb_text(&message), "Enter or Esc close");
+    error_popup_show(editor, sb_text(&message), "Enter/Esc=close");
     sb_free(&message);
 }
 
@@ -447,7 +447,7 @@ static bool offer_another_name(FileCommands *self, Document *document, const cha
     StringBuilder message;
     sb_init(&message);
     sb_append_format(&message, "Write failed: %s. The buffer is not saved.", reason);
-    ErrorPopupAnswer answer = error_popup_show(self->editor, sb_text(&message), "Enter another name  Esc close");
+    ErrorPopupAnswer answer = error_popup_show(self->editor, sb_text(&message), "Enter=another name  Esc=close");
     sb_free(&message);
     return answer == ERROR_POPUP_ENTER && change_output_file(self, document) != OUTPUT_FILE_CANCELED;
 }
@@ -912,7 +912,7 @@ void files_buffer_list(void *context)
     coloring.colors_of = buffer_list_colors_of;
     popup_list_set_filter(self->editor->popup, "");
     popup_list_show(self->editor->popup, "Buffer List", buffer_list_items, 0,
-                    "\xE2\x86\x91\xE2\x86\x93 select  typing: filter  Enter edit  Alt+D/Del delete  Alt+W write  Esc exit",
+                    "\xE2\x86\x91\xE2\x86\x93=select  typing=filter  Enter=edit  Alt+D/Del=delete  Alt+W=write  Esc=exit",
                     handle_buffer_list_key, self, &coloring);
     ptrlist_clear(&self->buffer_order);
 }

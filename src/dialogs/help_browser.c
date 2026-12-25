@@ -141,7 +141,7 @@ static HelpViewerExit open_page(HelpBrowser *self, int page)
     for (;;)
     {
         int chosen = run_menu(self, page_title, &menu, selection,
-                              "\xE2\x86\x91\xE2\x86\x93 choose   Enter show   Esc back to the help menu");
+                              "\xE2\x86\x91\xE2\x86\x93=choose  Enter=show  Esc=back to the help menu");
         if (chosen < 0)
         {
             result = HELP_VIEWER_MENU;
@@ -235,7 +235,7 @@ void help_browser_show(HelpBrowser *self)
     int selection = 0;
     for (;;)
     {
-        int chosen = run_menu(self, "Help Menu", &menu, selection, "\xE2\x86\x91\xE2\x86\x93 choose   Enter open   Esc close");
+        int chosen = run_menu(self, "Help Menu", &menu, selection, "\xE2\x86\x91\xE2\x86\x93=choose  Enter=open  Esc=close");
         if (chosen < 0)
             break;
         selection = chosen;
