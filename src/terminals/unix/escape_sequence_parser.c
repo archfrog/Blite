@@ -192,6 +192,21 @@ static int modifiers_from_parameter(int parameter)
     return modifiers;
 }
 
+/* Whether the parameters read so far are one or more digits and nothing else, as before rxvt's "$" (Shift: ESC [ 3 $). */
+static bool has_only_digits(const CsiSequence *sequence)
+{
+    for (int i = 0; i < sequence->parameter_count; i++)
+    {
+        if (sequence->parameters[i] < '0' || sequence->parameters[i] > '9')
+            return false;
+    }
+    return sequence->parameter_count > 0;
+}
+
+/*
+ * Reads a control sequence's parameters and final byte. rxvt ends its shifted keys with "$", which is an intermediate byte in
+ * the standard's terms, not a final one: it ends a sequence here when only digits come before it.
+ */
 static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
 {
     sequence->parameter_count = 0;
@@ -202,7 +217,7 @@ static void read_csi(EscapeSequenceParser *self, CsiSequence *sequence)
         unsigned char b;
         if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
             return;
-        if (b >= 0x40 && b <= 0x7E)
+        if ((b >= 0x40 && b <= 0x7E) || (b == '$' && has_only_digits(sequence)))
         {
             sequence->final_byte = b;
             sequence->is_complete = true;
@@ -577,10 +592,13 @@ static void handle_ss3(EscapeSequenceParser *self)
     int modifiers = MODIFIER_NONE;
     if (b >= '0' && b <= '9')
     {
+        /* ESC O 5 P, or ESC O 1 ; 5 P: the number after the last ';' is the modifiers. */
         int number = 0;
         while ((b >= '0' && b <= '9') || b == ';')
         {
-            if (b != ';')
+            if (b == ';')
+                number = 0;
+            else if (number < 1000)
                 number = number * 10 + (b - '0');
             if (!try_next(self, SEQUENCE_TIMEOUT_MS, &b))
                 return;

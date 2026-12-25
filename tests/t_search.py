@@ -50,3 +50,27 @@ e.send('f5', *['bksp'] * 3, 'enter'); print('emptied F5:', repr(message()), e.cu
 e.send('f6', *['bksp'] * 3, 'enter'); print('emptied F6:', repr(message()), e.line(1), e.line(2))
 e.send('home', 'cpgup', 'f6'); e.type('one '); e.send('enter'); print('replacement asked:', message()); e.send('enter', 'g')
 print('empty replacement:', e.line(1), '|', e.line(2), '|', message()); e.close()
+
+# Shift+F6 translates again, with the last pattern and replacement and without asking for them: forward from the cursor, or
+# backward after Alt+F6. Ctrl+F6 turns regular expressions off and on: off, the pattern is the text itself (in BRIEF's patterns,
+# ? is any character).
+open(d + '/again.txt', 'w').write('a.c abc a.c\nabc a?c abc\n')
+e = Ed(['--no-backups', '--no-restore', 'again.txt'], cwd=d)
+e.send('f6'); e.type('a?c'); e.send('enter'); e.type('X'); e.send('enter'); e.type('y'); e.send('esc')
+print('F6 once:', e.line(1), '|', e.line(2))
+e.send('sf6'); print('Shift+F6 asks:', message()); e.type('y'); e.send('esc')
+print('Shift+F6:', e.line(1), '|', e.line(2))
+e.send('cf6'); print('Ctrl+F6:', message())
+e.send('sf6'); e.type('g'); print('Shift+F6, regular expressions off:', e.line(1), '|', e.line(2))
+e.send('cf6'); print('Ctrl+F6 again:', message())
+e.send('cpgdn', 'af6'); e.type('abc'); e.send('enter'); e.type('Y'); e.send('enter'); e.type('y'); e.send('esc')
+e.send('sf6'); e.type('y'); e.send('esc'); print('Alt+F6, then Shift+F6 backward:', e.line(1), '|', e.line(2))
+e.close()
+
+# \xHH in a pattern is the character HH (hexadecimal; one or two digits); \x without a digit is a bad pattern.
+open(d + '/hex.txt', 'w').write('tab\there A+B\n')
+e = Ed(['--no-backups', '--no-restore', 'hex.txt'], cwd=d)
+for pattern in ('\\x41', '\\x2b', '\\x9', '\\x41\\x2BB', '\\xq'):
+    e.send('cpgup', 'f5'); e.send(*['bksp'] * 20); e.type(pattern); e.send('enter')
+    print('F5 %-12s' % pattern, e.cursor(), message())
+e.close()

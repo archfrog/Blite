@@ -63,6 +63,7 @@ static const KeyWord key_words[] =
     { "Pad-", "Keypad \xE2\x88\x92" }, /* the minus sign that the keypad shows */
     { "Pad*", "Keypad *" },
     { "-", "Minus" },
+    { " ", "Space" },
 };
 
 char *key_names_display_name(const char *name)

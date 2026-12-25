@@ -53,3 +53,30 @@ for key in 'mlca':
     y, x = e.cursor(); row = e.screen.buffer[y]
     print(key, 'at', (y, x), 'match', row[x].bg == match, row[x + 2].bg == match, 'block before it', row[x - 1].bg == block, match != block); e.close()
 print('ok cursor')
+
+# The window commands (BRIEF's): Ctrl+T and Ctrl+B put the current line at the top or the bottom of the window, Ctrl+D and Ctrl+E
+# scroll the buffer a line (the cursor stays on its line while it can), Ctrl+Home and Ctrl+End go to the top or the bottom line
+# of the window in the same column, Shift+Home and Shift+End (also Alt+Home, Alt+End) to its left or right side on the same line.
+open(d + '/long.txt', 'w').write(''.join('line %02d\n' % n for n in range(1, 61)))
+e = Ed(['--no-restore', 'long.txt'], cwd=d, cols=40, rows=20)  # 18 text rows
+def where(label, *keys):
+    e.send(*keys)
+    found = re.search(r'Line: (\d+)\s+Char: (\d+)', e.status())
+    print('%-30s top line %s, cursor at line %s char %s, screen row %d' % (label, e.line(1).split()[1], found.group(1),
+                                                                           found.group(2), e.cursor()[0]))
+e.send(alt('g')); e.type('30\r'); e.send('right', 'right', 'right', 'right')
+where('line 30, char 5')
+where('Ctrl+T', ctrl('t'))
+where('Ctrl+B', ctrl('b'))
+where('Ctrl+D', ctrl('d'))
+where('Ctrl+E', ctrl('e'))
+where('Ctrl+Home', 'chome')
+where('Ctrl+End', 'cend')
+where('Shift+End', '\x1b[1;2F')
+where('Shift+Home', '\x1b[1;2H')
+where('Alt+End', '\x1b[1;3F')
+where('Alt+Home', '\x1b[1;3H')
+where('Ctrl+T on line 1', 'cpgup', ctrl('t'))
+where('Ctrl+D at the top of the file', ctrl('d'))
+where('Ctrl+B on line 60', 'cpgdn', ctrl('b'))
+e.close()

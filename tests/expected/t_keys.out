@@ -1,0 +1,69 @@
+move: SS3 Up (cursor keys in application mode) -> (9, 5)
+move: SS3 Down -> (11, 5)
+move: SS3 Right -> (10, 6)
+move: SS3 Left -> (10, 4)
+move: SS3 Home -> (10, 1)
+move: SS3 End -> (10, 20)
+move: SS3 Ctrl+PgDn as ESC O 5 ~ is not a key: nothing -> (10, 5)
+move: Home as CSI 1 ~ (the Linux console, tmux, screen) -> (10, 1)
+move: End as CSI 4 ~ -> (10, 20)
+move: Home as CSI 7 ~ (rxvt) -> (10, 1)
+move: End as CSI 8 ~ (rxvt) -> (10, 20)
+move: Ctrl+PgUp as CSI 5 ^ (rxvt) -> (1, 1)
+move: Ctrl+PgDn as CSI 6 ^ (rxvt) -> (40, 20)
+move: Shift+End as CSI 8 $ (rxvt): right side of the window -> (10, 100)
+move: Ctrl+End as SS3 with a modifier, ESC O 5 F: end of the window -> (28, 5)
+move: Ctrl+End as ESC O 1 ; 5 F -> (28, 5)
+move: kitty keypad Left -> (10, 4)
+move: kitty keypad Right -> (10, 6)
+move: kitty keypad PgUp -> (1, 5)
+move: kitty keypad PgDn -> (38, 5)
+move: kitty keypad End -> (10, 20)
+move: kitty keypad Home with Ctrl: top of the window -> (1, 5)
+move: kitty keypad 5 (Begin): nothing -> (10, 5)
+move: Esc alone, then [A late (its tail delayed): Up -> (9, 5)
+move: Esc alone, then OB late: Down -> (11, 5)
+text: SS3 keypad digits 0-9 (keypad application mode) -> (['a0123456789b'], (1, 12), '')
+text: SS3 keypad / . , = (o n l X) -> (['a/.,=b'], (1, 6), '')
+text: SS3 keypad Enter (ESC O M) splits the line -> (['a', 'b'], (2, 1), '')
+text: kitty keypad = and separator -> (['a=,b'], (1, 4), '')
+text: kitty keypad Del -> (['a'], (1, 2), '')
+text: kitty Shift+A (CSI 65 ; 2 u) -> (['aAb'], (1, 3), '')
+text: Ctrl+J (LF) is Ctrl+Enter: opens a line -> (['ab'], (2, 1), '')
+text: Ctrl+Enter, xterm modifyOtherKeys (CSI 27 ; 5 ; 13 ~) -> (['ab'], (2, 1), '')
+text: Shift+Enter, modifyOtherKeys -> (['a', 'b'], (2, 1), '')
+text: Alt+D, modifyOtherKeys (CSI 27 ; 3 ; 100 ~): deletes the line -> ([], (1, 2), '')
+text: a 4-byte UTF-8 character (an emoji) and a musical sign -> (['a😀𝄞b'], (1, 5), '')
+text: Shift+Del as CSI 3 $ (rxvt) cuts; Shift+Ins as CSI 2 $ pastes, twice -> (['ab', 'ab'], (3, 2), '')
+text: a byte that is not UTF-8 (0xFF) is Latin-1 -> (['aÿb'], (1, 3), '')
+text: a UTF-8 character cut short (E2 82, then nothing): its first byte as Latin-1 -> (['aâb'], (1, 3), '')
+text: Esc alone, then [x late: not a key, typed -> (['a[xb'], (1, 4), '')
+text: Esc alone, then Oz late: not a key, typed -> (['aOzb'], (1, 4), '')
+text: a CSI sequence cut short (ESC [ 1 2, then nothing): Alt+[ and the 12 typed -> (['a12b'], (1, 4), '')
+text: a bracketed paste with CR LF and a lone CR -> (['aone', 'two', 'threeb'], (3, 6), '')
+text: a bracketed paste that is not UTF-8 is Latin-1 -> (['acaféb'], (1, 6), '')
+ESC O alone (Alt+O) -> Enter new output file name:
+Linux console F1 (ESC [ [ A): the same as F1: True | Point to destination (use cursor keys).
+Linux console F2 (ESC [ [ B): the same as F2: True | Select an edge to move (use cursor keys).
+Linux console F3 (ESC [ [ C): the same as F3: True | Select side for new window (use cursor keys).
+Linux console F4 (ESC [ [ D): the same as F4: True | Select window edge to delete (use cursor keys
+Linux console F5 (ESC [ [ E): the same as F5: True | ↓ Search for:
+help names F11 (CSI 23 ~) -> F11
+help names F12 (CSI 24 ~) -> F12
+help names Shift+F12 (CSI 24 ; 2 ~) -> Shift+F12
+help names Ctrl+Space (NUL) -> Ctrl+Space
+help names Ctrl+\ (1C) -> Ctrl+\
+help names Ctrl+] (1D) -> Ctrl+]
+help names Ctrl+^ (1E) -> Ctrl+^
+help names Esc Esc -> Alt+Esc
+help names Alt+Esc as CSI 27 ; 3 u (kitty) -> Alt+Esc
+help names Ctrl+F1 as CSI 11 ^ (rxvt) -> Ctrl+F1
+help names Ctrl+Shift+PgUp as CSI 5 @ (rxvt) -> Ctrl+Shift+PgUp
+help names Ctrl+F1 as SS3 ESC O 5 P -> Ctrl+F1
+help names Ctrl+F1 as ESC O 1 ; 5 P -> Ctrl+F1
+help names Alt+F1 as ESC O 1 ; 3 P -> its section, Borders
+help names Shift+F3 as ESC O 2 R -> Shift+F3
+help names Ctrl+Tab, modifyOtherKeys (CSI 27 ; 5 ; 9 ~) -> Ctrl+Tab
+help names Ctrl+Alt+Up (CSI 1 ; 7 A) -> Ctrl+Alt+Up
+help names Meta+Up (CSI 1 ; 9 A) counts as Alt -> Alt+Up
+done

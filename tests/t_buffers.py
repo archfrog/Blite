@@ -180,3 +180,25 @@ e.close()
 e = Ed(['--no-restore', 'nosuch/a.txt'], cwd=d, cols=80, rows=12)
 e.send('esc'); print('only a missing one: an empty buffer:', repr(title_of()), e.line(1) == '', '| status:', e.status().strip()[:20])
 e.close()
+
+# Wildcards, expanded by Blite itself (the harness starts it without a shell), on the command line and at Alt+E: ? and character
+# sets ([a-c], [!a-c], [^a-c]; an unclosed [ is itself), ** for any number of folders (the top one too) and as the last part for
+# every file below, a wildcard in a folder's name, names that mean something in a regular expression, and hidden names, which only
+# a pattern starting with "." matches and which ** doesn't enter. The files open in sorted order, the first one shown.
+w = d + '/wild'; shutil.rmtree(w, ignore_errors=True)
+for name in ('a1.txt', 'b1.txt', 'c1.txt', 'd1.txt', 'ab.txt', 'a+b.txt', '[x.txt', '.hidden.txt', 'top.h',
+             'src/one.h', 'src/one.c', 'src/deep/two.h', 'src/.secret/three.h', 'Alpha/x.txt', 'Beta/x.txt', 'Another/y.txt'):
+    os.makedirs(os.path.dirname(w + '/' + name), exist_ok=True); open(w + '/' + name, 'w').write(name + '\n')
+def opened():
+    """The shown file (the window's title), then the open buffers' paths below the test folder, in the buffer list's order."""
+    e.send(alt('b')); rows = [m.group(1) for line in e.screen.display for m in [re.search(re.escape(w) + r'/(\S+)', line)] if m]
+    e.send('esc'); return rows
+for pattern in ('?1.txt', '[a-c]1.txt', '[!a-c]1.txt', '[^a-c]1.txt', 'a?.txt', '[x.txt', 'a+b.txt', '*.txt', '.*.txt',
+                'src/**/*.h', '**/*.h', 'src/**', 'A*/x.txt', '*/x.txt', 'nothing*.txt'):
+    e = Ed(['--no-restore', pattern], cwd=w, cols=100, rows=40)
+    print('wildcard', pattern + ':', opened(), '|', e.status().strip()[:40] if 'match' in e.status() else '')
+    e.close()
+e = Ed(['--no-restore', 'top.h'], cwd=w, cols=100, rows=40)
+e.send(alt('e')); e.type('src/**/*.h\r'); print('wildcard at Alt+E, src/**/*.h:', opened(), '| shown:', title_of().replace(w, 'W'))
+e.send(alt('e')); e.type('zz*\r'); print('wildcard at Alt+E, no match:', e.status().strip()[:30])
+e.close()

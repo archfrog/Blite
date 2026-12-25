@@ -88,7 +88,15 @@ install: blite
 	install -m 755 blite $(DESTDIR)$(PREFIX)/bin/blite
 	install -m 644 README.md LICENSE LICENSE-SYNTAXES.md $(DESTDIR)$(PREFIX)/share/doc/blite/
 
-test: blite
+# The manual's checks against a manual of their own with one of each problem (tests/manual/check_test.c), without manual_files.c.
+MANUAL_TEST_OBJECTS := $(filter-out build/main.o build/help/manual_files.o,$(OBJECTS))
+
+build/tests/manual-check-test: tests/manual/check_test.c $(MANUAL_TEST_OBJECTS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ tests/manual/check_test.c $(MANUAL_TEST_OBJECTS) $(LDFLAGS) $(LDLIBS)
+
+test: blite build/tests/manual-check-test
+	build/tests/manual-check-test > build/tests/manual-check-test.out || { cat build/tests/manual-check-test.out; exit 1; }
 	tests/run_suites.sh $(CURDIR)/blite
 
 expected: blite

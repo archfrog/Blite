@@ -41,3 +41,17 @@ l at (1, 4) match True True block before it True True
 c at (1, 4) match True True block before it True True
 a at (1, 4) match True True block before it True True
 ok cursor
+line 30, char 5                top line 13, cursor at line 30 char 5, screen row 18
+Ctrl+T                         top line 30, cursor at line 30 char 5, screen row 1
+Ctrl+B                         top line 13, cursor at line 30 char 5, screen row 18
+Ctrl+D                         top line 12, cursor at line 29 char 5, screen row 18
+Ctrl+E                         top line 13, cursor at line 29 char 5, screen row 17
+Ctrl+Home                      top line 13, cursor at line 13 char 5, screen row 1
+Ctrl+End                       top line 13, cursor at line 30 char 5, screen row 18
+Shift+End                      top line 13, cursor at line 30 char 40, screen row 18
+Shift+Home                     top line 13, cursor at line 30 char 1, screen row 18
+Alt+End                        top line 13, cursor at line 30 char 40, screen row 18
+Alt+Home                       top line 13, cursor at line 30 char 1, screen row 18
+Ctrl+T on line 1               top line 01, cursor at line 1 char 1, screen row 1
+Ctrl+D at the top of the file  top line 01, cursor at line 1 char 1, screen row 1
+Ctrl+B on line 60              top line 43, cursor at line 60 char 8, screen row 18

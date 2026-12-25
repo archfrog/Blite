@@ -338,3 +338,36 @@ for theme in ('brief', 'dark', 'light', 'mono'):
         error, field = e.screen.buffer[7][1], e.screen.buffer[7][58]
         style = ('bold' if error.bold else '') + (' reverse' if error.reverse else '')
         print('error color', theme, colors + ':', error.fg, error.bg, style, '| status line:', field.fg, field.bg); e.close()
+
+# Commands no other test runs: Alt+Minus shows the previous buffer (round to the last); Alt+V the version, the same as --version
+# gives; F9, Alt+F10 and Alt+P, which Blite doesn't have (no macro language, compiling or printing), say so; Alt+1 to Alt+9 and
+# Alt+0 drop bookmarks 1 to 10, which Alt+J goes to; F10 exit leaves as Alt+X does, asking first about a modified buffer.
+import subprocess
+for n in range(1, 4):
+    open(d + '/p%d.txt' % n, 'w').write(''.join('p%d line %d\n' % (n, i) for i in range(1, 21)))
+e = Ed(['--no-backups', '--no-restore', 'p1.txt', 'p2.txt', 'p3.txt'], cwd=d, cols=80, rows=24)
+def shown(): return re.search(r'p\d\.txt', e.line(0)).group(0)
+e.send(alt('-')); first = shown(); e.send(alt('-')); print('Alt+Minus:', first, shown())
+version = subprocess.run([os.environ.get('BL_BIN', 'blite'), '--version'], capture_output=True, text=True).stdout.split('\n')[0]
+e.send(alt('v')); print('Alt+V gives --version\'s first line:', version in e.status(), version.startswith('Blite '))
+for key in ('f9', '\x1b[21;3~', alt('p')):
+    e.send(key); print('not in Blite:', re.sub(r'\s{3,}.*$', '', e.status().strip()))
+for digit in '4567890':
+    e.send(alt('g')); e.type('%d\r' % (int(digit) + 10 if digit != '0' else 20)); e.send(alt(digit))
+for number in range(4, 11):
+    e.send('cpgup', alt('j')); e.type('%d\r' % number)
+    print('bookmark %d:' % number, e.line(e.cursor()[0]).strip())
+e.send('f10'); e.type('exit\r'); print('F10 exit, nothing modified:', e.wait_exit())
+assert open(d + '/p2.txt').read().count('\n') == 20
+e = Ed(['--no-backups', '--no-restore', 'p1.txt'], cwd=d, cols=80, rows=24)
+e.type('x'); e.send('f10'); e.type('exit\r'); print('F10 exit, p1.txt modified:', e.status().strip()[:50])
+e.type('n'); print('answered n, stays:', not e.wait_exit(0.5))
+e.send('f10'); e.type('exit\r'); e.type('y'); print('answered y, leaves without saving:', e.wait_exit(), open(d + '/p1.txt').readline().strip())
+
+# --check-syntax finds a pattern that can't be used, here in a syntax folder of its own, and then exits with 1.
+os.makedirs(d + '/syntax', exist_ok=True)
+open(d + '/syntax/broken.nanorc', 'w').write('syntax "broken" "\\.broken$"\ncolor red "(unclosed"\ncolor green "fine"\n')
+checked = subprocess.run([os.environ.get('BL_BIN', 'blite'), '--check-syntax', '--syntax-folder', d + '/syntax'],
+                         capture_output=True, text=True)
+print('--check-syntax:', [line.replace(d, 'D') for line in checked.stdout.splitlines() if 'cannot use' in line],
+      checked.stdout.strip().endswith(', 1 unusable'), 'exit', checked.returncode)

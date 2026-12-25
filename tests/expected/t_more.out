@@ -69,3 +69,20 @@ error color light 16: white red bold | status line: black cyan
 error color light 256: ffffff d70000 bold | status line: 000000 d0d0d0
 error color mono 16: default default bold reverse | status line: default default
 error color mono 256: default default bold reverse | status line: default default
+Alt+Minus: p3.txt p2.txt
+Alt+V gives --version's first line: True True
+not in Blite: Macro files are not supported.
+not in Blite: Compile buffer is not supported.
+not in Blite: Printing is not supported; use Alt+W to write the block to a file.
+bookmark 4: p2 line 14
+bookmark 5: p2 line 15
+bookmark 6: p2 line 16
+bookmark 7: p2 line 17
+bookmark 8: p2 line 18
+bookmark 9: p2 line 19
+bookmark 10: p2 line 20
+F10 exit, nothing modified: True
+F10 exit, p1.txt modified: 1 buffer has not been saved. Exit [ynw]?
+answered n, stays: True
+answered y, leaves without saving: True p1 line 1
+--check-syntax: ['D/syntax/broken.nanorc: syntax broken: cannot use "(unclosed"'] True exit 1

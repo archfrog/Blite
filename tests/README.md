@@ -26,12 +26,12 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_saving.py` | Trailing whitespace shown and removed on save, CR line endings, files of a single line ending, empty files |
 | `t_empty_lines.py` | Empty lines at the end of the file removed on save |
 | `t_status.py` | Block size and the other status line fields, the window title |
-| `t_buffers.py` | Deleting buffers, read-only buffers, `-r` and `-w` file by file, and files in folders that don't exist (an error popup, no buffer) |
+| `t_buffers.py` | Deleting buffers, read-only buffers, `-r` and `-w` file by file, files in folders that don't exist (an error popup, no buffer), and wildcards (`?`, `[a-c]`, `[!a-c]`, `**`, hidden names) on the command line and at Alt+E |
 | `t_borders.py` | Borders on all sides: layouts and junctions, the current window, zoom, Alt+F1, small terminals, text and cursor inside them |
 | `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, files made read-only or writable, saving, the setting |
 | `t_watch.py` | Files changed while Blite waits for input: every way to write a file, chmod, slow and constant writing, links, deleted folders, typing meanwhile |
-| `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, Alt+Z, F10 `run`, exit |
-| `t_search.py` | Search, regex, translate with y/n/global, search again, case, and very long answers |
+| `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, Alt+Z, F10 `run`, exit, Alt+Minus, Alt+V, the commands Blite doesn't have, bookmarks 1 to 10, F10 `exit`, and `--check-syntax` finding an unusable pattern |
+| `t_search.py` | Search, regex, translate with y/n/global, search again, translate again (also backward), case, regular expressions off, `\xHH`, and very long answers |
 | `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
@@ -41,7 +41,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_recovery.py` | Recovery files: written on SIGTERM, SIGHUP and a closed terminal, and by autosave; offered (y, n, d) at the next start and on Alt+E; deleted by saving, deleting the buffer and exiting |
 | `t_safe_save.py` | Saving by replacing: permissions, extended attributes, links, hard links, locked folders, a full disk, and the file watcher |
 | `t_undo.py` | Undo and redo of moves, marks and text as in BRIEF 3.1, redo after moving, read-only buffers, and many moves |
-| `t_cursor.py` | The cursor's shape: insert and overstrike, blinking over the text and steady in virtual space; its color in every theme, and matches in blocks |
+| `t_cursor.py` | The cursor's shape: insert and overstrike, blinking over the text and steady in virtual space; its color in every theme, and matches in blocks; Ctrl+T, Ctrl+B, Ctrl+D, Ctrl+E, the top, bottom and sides of the window |
 | `t_below_end.py` | Lines below the end of the file: moving, typing, pasting, deleting, blocks and search there |
 | `t_setting_names.py` | The settings' old names with `-`, and `on`/`off` |
 | `t_clipboard.py` | The shared clipboard, with stand-ins for wl-copy, wl-paste and xclip; the real one is never touched |
@@ -49,14 +49,16 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_line.py` | The highlight of the current line: where it is drawn, and what is drawn over it |
 | `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same; F10 `tabs` and `tab_width`, uneven stops as in BRIEF (Tab, Shift+Tab, the prompt, the session); Tab and Shift+Tab on a block |
 | `t_system_errors.py` | Failed system calls, made to fail by `extra/fail_calls.c` (loaded with `LD_PRELOAD`): the popup after a folder flush or an `fclose` that fails, at most 8 kept and the rest counted, raw mode that can't be set at the start, a terminal that can't be restored at the end, and output to a full disk (`/dev/full`). Skipped for a static executable, which ignores `LD_PRELOAD`: `run_suites.sh` then compares with `expected/t_system_errors.skipped.out` |
+| `t_keys.py` | Key decoding: what terminals send beyond the other suites' keys (SS3 and keypad application mode, rxvt's `^`, `$` and `@`, the Linux console's F1-F5, the kitty keypad, xterm's modifyOtherKeys, Ctrl+J, Ctrl+Space and the other control characters, Esc Esc), sequences cut short or whose tail comes late, 4-byte UTF-8, bytes that aren't UTF-8, bracketed paste with CR and Latin-1; checked by what each key does, or by the name key-specific help gives it |
 | `t_reform.py` | F10 `reform`: margins, lists, comments, Markdown, every kind of block, the cursor, undo, random text; F10 `wrap` while typing |
 | `t_sort.py` | F10 `sort`: the buffer and every kind of block, `nocase`, `reverse`, undo, bookmarks |
-| `t_win.py` | Splitting, resizing, deleting and moving between windows |
+| `t_win.py` | Splitting, resizing, deleting and moving between windows, Shift+Left and Shift+Right too |
 | `t_session.py` | The session in the project file `.blite.cfg`: what it records, what is restored (buffers, windows, zoom, bookmarks), files named on the command line added to it, deleted buffers forgotten, read-only buffers, F10 `wrap`, odd file names, old, damaged and hand-edited files, a folder it cannot write to, finding the file in a folder above, keeping other sections, `--new-session` and `--no-restore`, and writing nothing without the file or when it cannot be read |
 | `t_settings.py` | Settings: the global `blite.cfg`, `BLITE_FLAGS` (the old `BFLAGS` ignored), a project's `[settings]` found from a subfolder, the command line winning over both, several `[settings]` sections, backups, bad settings reported in one message, `[settings]` edited while Blite runs kept by the session save, `--syntax-folder` and its setting, and the global `[startup]` files (with `~`, wildcards, missing files, and never recorded in a project's session) |
 | `t_compare.py` | Runs 10 scenarios in two builds and compares every screen cell, characters **and colors** |
 | `windows/save_test.c` | Not a suite: a Windows program (`make windows-tests`) that CI runs on Windows. It checks saving there: attributes, hard links, read-only, new and empty files, no files left |
 | `windows/paste_test.c` | Not a suite: a program (`make windows-tests`) that CI runs on Windows, and that runs anywhere. It checks `paste_batch_text`, which tells pasted text from typed keys in the Windows console: pastes that start with Enter or Tab, and keys held down. |
+| `manual/check_test.c` | Not a suite: a program that `make test` builds and runs. It gives the checks of `--check-manual` a manual of its own with one of each problem, and checks that each is found, so that a check that stopped working can't go on saying "0 problems" |
 | `harness.py` | The `Ed` class (start, send keys, read screen, resize) and helpers `ctrl()`, `alt()`, `screenshot()`. Blite runs without the user's own configuration (`XDG_CONFIG_HOME` points to an empty folder, `BLITE_FLAGS` is cleared) unless a test sets them, and with recovery files in a folder of the suite's own (`XDG_STATE_HOME`, `/tmp/blite-tests-state/<suite>`), emptied when the suite starts |
 | `fixtures/` | Files used by `t_compare.py` |
 | `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 999 patterns (the syntax files of nano 7.2, 9.2 and 9.4, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |

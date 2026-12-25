@@ -18,3 +18,15 @@ e.send('af2'); e.show('zoomed'); e.send(ctrl('z'))
 e.send(alt('b')); e.show('buffer list'); e.send('esc')
 e.resize(70, 20); e.show('terminal resized')
 e.close()
+
+# Shift+Left and Shift+Right go to the window beside the current one, as Shift+Up and Shift+Down go to the one above or below;
+# with no window on that side the current one stays. The current window is told by the buffer in it.
+e = Ed(['--no-backups', '--no-restore', 'one.c', 'two.c'], cwd=d, cols=80, rows=20)
+e.send('f3', 'right', alt('n'))  # one.c on the left, two.c on the right
+def current(): return e.line(e.cursor()[0]).split('│')[0 if e.cursor()[1] < 40 else -1].split()[0]
+print('after the split:', current(), e.cursor()[1] >= 40)
+e.send('sleft'); print('Shift+Left:', current(), e.cursor()[1] < 40)
+e.send('sleft'); print('Shift+Left again, no window there:', current(), e.cursor()[1] < 40)
+e.send('sright'); print('Shift+Right:', current(), e.cursor()[1] >= 40)
+e.send('sright'); print('Shift+Right again, no window there:', current(), e.cursor()[1] >= 40)
+e.close()

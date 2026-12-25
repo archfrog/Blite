@@ -112,3 +112,15 @@ emptied F5: 'UTF-8  LF  RW  Line: 1  Char: 5' (1, 4)
 emptied F6: 'UTF-8  LF  RW  Line: 1  Char: 5' one two two one
 replacement asked: Replacement:
 empty replacement: two | two one | Translation complete, 1 occurrence changed.
+F6 once: X abc a.c | abc a?c abc
+Shift+F6 asks: Change [Yes|No|Global|One]?
+Shift+F6: X X a.c | abc a?c abc
+Ctrl+F6: Regular expressions off.
+Shift+F6, regular expressions off: X X a.c | abc X abc
+Ctrl+F6 again: Regular expressions on.
+Alt+F6, then Shift+F6 backward: X X a.c | Y X Y
+F5 \x41         (1, 13) Search completed.
+F5 \x2b         (1, 14) Search completed.
+F5 \x9          (1, 3) Search completed.
+F5 \x41\x2BB    (1, 13) Search completed.
+F5 \xq          (1, 0) Invalid pattern: bad \x escape

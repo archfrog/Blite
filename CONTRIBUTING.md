@@ -103,7 +103,7 @@ I still get angry at the memory even three decades after it happened.
 In time, when the dust settles a bit, we will perhaps spend quality time working on the code quality of Blite, but as Claude once
 said, more or less, when porting the Go version to C#: "*The tests make it easy to port [and improve] the code.*" Claude is also
 very good at writing lots of tests, much more thorough than any I would ever write.  So the task of "improving" the code quality,
-for an OOP C99 project with 31 test suites, 164,229 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
+for an OOP C99 project with 32 test suites, 164,229 regex tests, sanitizer runs, and GitHub CI on Linux and Windows (x64 and
 ARM64), is not a high priority.  I want to see exactly how useful Claude is when Claude is the software developer and I am the
 supervisor and the tester (of things that Claude cannot test).  I have never accomplished as much in less than ten days (not even
 working every day) as I have with Claude's help.  The current code base works very well and I see no need for a big overhaul.

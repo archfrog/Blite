@@ -205,3 +205,8 @@ one line 16                     │two line 16
 one line 17                     │two line 17
 one line 18                     │two line 18
                                   C  UTF-8  LF  RW  Line: 1  Char: 1
+after the split: two True
+Shift+Left: one True
+Shift+Left again, no window there: one True
+Shift+Right: two True
+Shift+Right again, no window there: two True
