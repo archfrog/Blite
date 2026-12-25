@@ -1,8 +1,10 @@
 #include "error_popup.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "characters/display_width.h"
+#include "characters/unicode.h"
 #include "dialogs/popup_list.h"
 #include "foundation/string_list.h"
 #include "foundation/utf8.h"
@@ -84,8 +86,11 @@ static ErrorPopupBox place(const Screen *screen, const StringList *lines, const 
     return box;
 }
 
-/* Draws the editor with the popup over it; the message is wrapped anew each time, as the screen can change size. */
-static void draw(Editor *editor, const char *message, const char *keys)
+/*
+ * Draws the editor with the popup over it, `title` and `keys` in `accent` on its frame; the message is wrapped anew each time, as
+ * the screen can change size.
+ */
+static void draw(Editor *editor, const char *title, unsigned char accent, const char *message, const char *keys)
 {
     Screen *screen = editor->screen;
     editor_renderer_draw_all(editor->renderer);
@@ -97,7 +102,7 @@ static void draw(Editor *editor, const char *message, const char *keys)
     ErrorPopupBox box = place(screen, lines, keys);
     if (box.width >= 4 && box.height >= 2)
     {
-        popup_list_draw_frame(screen, box.x, box.y, box.width, box.height, "Error", COLOR_POPUP, COLOR_ERROR);
+        popup_list_draw_frame(screen, box.x, box.y, box.width, box.height, title, COLOR_POPUP, accent);
         for (int i = 0; i < box.shown_lines; i++)
             screen_text(screen, box.x + 2, box.y + 2 + i, lines->data[i], COLOR_POPUP, box.width - 4);
         int keys_width = display_width_of_text(keys) + 2;
@@ -106,9 +111,9 @@ static void draw(Editor *editor, const char *message, const char *keys)
         {
             int x = box.x + 1 + (room - keys_width) / 2;
             int y = box.y + box.height - 1;
-            screen_set(screen, x, y, ' ', COLOR_ERROR);
-            screen_text(screen, x + 1, y, keys, COLOR_ERROR, keys_width - 2);
-            screen_set(screen, x + keys_width - 1, y, ' ', COLOR_ERROR);
+            screen_set(screen, x, y, ' ', accent);
+            screen_text(screen, x + 1, y, keys, accent, keys_width - 2);
+            screen_set(screen, x + keys_width - 1, y, ' ', accent);
         }
     }
     strlist_free(&wrapped);
@@ -122,7 +127,7 @@ ErrorPopupAnswer error_popup_show(Editor *editor, const char *message, const cha
     ErrorPopupAnswer answer = ERROR_POPUP_ESCAPE;
     for (;;)
     {
-        draw(editor, message, keys);
+        draw(editor, "Error", COLOR_ERROR, message, keys);
         InputEvent input = input_queue_next(&editor->input);
         bool is_key = input_event_is_key(&input);
         KeyCode key = input.key;
@@ -136,4 +141,27 @@ ErrorPopupAnswer error_popup_show(Editor *editor, const char *message, const cha
             break;
     }
     return answer;
+}
+
+rune error_popup_ask(Editor *editor, const char *title, const char *message, const char *keys, const char *letters)
+{
+    status_bar_clear(&editor->status);
+    for (;;)
+    {
+        draw(editor, title, COLOR_POPUP, message, keys);
+        InputEvent input = input_queue_next(&editor->input);
+        bool is_key = input_event_is_key(&input);
+        KeyCode key = input.key;
+        bool is_character = input_event_is_plain_character(&input);
+        rune character = input.character;
+        input_event_dispose(&input);
+        if (is_key && key == KEY_ESCAPE)
+            return 0;
+        if (is_character && character > 0 && character < 0x80)
+        {
+            rune letter = unicode_to_lower(character);
+            if (strchr(letters, (int)letter) != NULL)
+                return letter;
+        }
+    }
 }

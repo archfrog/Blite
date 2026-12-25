@@ -15,10 +15,13 @@ def message(): return no_time(e.status().split('  ')[0].strip())
 def recovery_files(): return sorted(os.listdir(folder)) if os.path.isdir(folder) else []
 def stop(how=signal.SIGTERM):
     os.kill(e.pid, how); ended = e.wait_exit(5); e.close(); return ended
+def popup(): return [l.strip(' ║') for l in e.screen.display if '║' in l and l.strip(' ║')]
+def frame(): return [l[min(i for i in (l.find('╔'), l.find('╚')) if i >= 0):].strip() for l in e.screen.display if '╔' in l or '╚' in l]
 def wait_for_question(t=5):
+    """The recovery question, which is asked in a popup."""
     end = time.time() + t
-    while 'Restore' not in e.status() and time.time() < end: e.pump(0.05)
-    return message()
+    while 'Restore' not in ' '.join(popup()) and time.time() < end: e.pump(0.05)
+    return no_time(' '.join(popup()))
 def header(name):
     data = open(folder + '/' + name, 'rb').read(); head, text = data.split(b'\n\n', 1)
     lines = head.decode().split('\n')
@@ -34,6 +37,11 @@ print('folder private:', oct(stat.S_IMODE(os.stat(folder).st_mode)))
 # The next Blite asks. n leaves it for later, and it asks again; y restores it as a modified buffer, one undo step.
 start('a.txt'); print('asks:', wait_for_question()); e.send('n'); e.pump(0.3)
 print('after n:', repr(e.line(1)), recovery_files() == names)
+e.close()
+# The popup is titled Recovery and lists its keys; Enter and typing answer nothing, and Esc is n: the file stays.
+start('a.txt'); wait_for_question(); print('frame:', frame())
+e.send('enter'); e.type('x'); print('Enter and x answer nothing:', 'Restore' in ' '.join(popup()), repr(e.line(1)))
+e.send('esc'); e.pump(0.3); print('Esc:', popup(), repr(e.line(1)), recovery_files() == names, '| status:', repr(message()))
 e.close()
 start('a.txt'); wait_for_question(); e.send('y'); e.pump(0.3)
 print('after y:', message(), '|', repr(e.line(1)), 'modified', 'a.txt*' in e.line(0))
@@ -124,7 +132,6 @@ blocked = d + '/state-is-a-file'
 open(blocked, 'w').write('')                                      # the recovery folder can't be made inside a file
 open(d + '/p.txt', 'w').write('one\n')
 start('p.txt', args=ARGS + ['--autosave', '1'], env={'XDG_STATE_HOME': blocked})
-def popup(): return [l.strip(' ║') for l in e.screen.display if '║' in l and l.strip(' ║')]
 e.type('x'); e.pump(1.5); print('autosave failed:', popup())
 e.type('typed'); e.send('esc'); print('Esc closes it:', popup(), '| typing did nothing:', e.line(1), '|', message()[:40])
 e.type('y'); e.pump(1.5); print('failing again, no popup:', popup(), '|', message()[:40])

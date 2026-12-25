@@ -2,6 +2,7 @@
 #define BLITE_ERROR_POPUP_H
 
 #include "core/editor.h"
+#include "foundation/rune.h"
 
 /* How the user closed an error popup. */
 typedef enum ErrorPopupAnswer
@@ -18,5 +19,11 @@ typedef enum ErrorPopupAnswer
  * Esc close".
  */
 ErrorPopupAnswer error_popup_show(Editor *editor, const char *message, const char *keys);
+/*
+ * Asks a question where text is at risk (whether to restore a recovery file) in the same popup, under `title`, with `keys` on the
+ * bottom of the frame ("y restore  n not now  d delete"). Only the lowercase ASCII `letters` (either case) and Esc answer it, so
+ * that typing or an Enter out of habit can't; returns the letter, in lowercase, or 0 for Esc.
+ */
+rune error_popup_ask(Editor *editor, const char *title, const char *message, const char *keys, const char *letters);
 
 #endif

@@ -248,7 +248,10 @@ static void restore_into(FileCommands *self, Document *document, const Recovered
     clamp_windows_of(editor, document);
 }
 
-/* Asks about one recovery file: 'y', 'n' (also for Esc) or 'd'. Shows the question with the name and when it was written. */
+/*
+ * Asks about one recovery file in a popup, as text is at risk (Mikael's choice over the status line): 'y', 'n' or 'd'. Esc means
+ * 'n', which loses nothing: the file stays and is offered again. Enter answers nothing, so that one out of habit can't.
+ */
 static int ask_about(FileCommands *self, const RecoveredText *found, const char *name)
 {
     char when[32];
@@ -256,10 +259,10 @@ static int ask_about(FileCommands *self, const RecoveredText *found, const char 
     StringBuilder question;
     sb_init(&question);
     if (name != NULL)
-        sb_append_format(&question, "%s has unsaved changes from %s. Restore them [ynd]? ", name, when);
+        sb_append_format(&question, "%s has unsaved changes from %s. Restore them?", name, when);
     else
-        sb_append_format(&question, "A buffer without a file had unsaved text at %s. Restore it [ynd]? ", when);
-    rune answer = prompter_ask_letter(self->editor->prompter, sb_text(&question), "ynd");
+        sb_append_format(&question, "A buffer without a file had unsaved text at %s. Restore it?", when);
+    rune answer = error_popup_ask(self->editor, "Recovery", sb_text(&question), "y=restore  n=not now  d=delete", "ynd");
     sb_free(&question);
     return answer == 'y' || answer == 'd' ? answer : 'n';
 }

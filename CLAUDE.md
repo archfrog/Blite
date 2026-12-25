@@ -294,8 +294,9 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   one: a failed save (then Enter asks for another name, as BRIEF's Alt+O did after a failed write, and saves again, under the same
   name if it is kept; Esc leaves the buffer modified), a marked block that can't be written, and an autosave that can't write a
   recovery file (once, until one is written again; shown by the main loop, never from inside the wait for input). Only Enter and
-  Esc close it, so that typing can't by accident. Every other error stays on the status line, white on red, except failed system
-  calls that nothing else reports.
+  Esc close it, so that typing can't by accident. The question whether to restore a recovery file is asked in the same popup
+  (`error_popup_ask`, titled "Recovery", keys as `y=restore`): only y, n, d and Esc answer it, Esc meaning n, so that nothing is
+  lost. Every other error stays on the status line, white on red, except failed system calls that nothing else reports.
 - **Every system call's result is checked** (Mikael's rule: never ignore a failure). A failure the caller can't report (closing a
   file after reading it, flushing a folder after saving) goes to `platform/system_errors.h` with `SYSTEM_ERROR` or
   `SYSTEM_ERROR_WINDOWS`, which keep the call and `__FILE__`/`__LINE__`; the main loop shows each in the error popup with a request

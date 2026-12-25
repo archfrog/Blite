@@ -471,7 +471,7 @@ static const struct
 static const struct
 {
     char part0[3881];
-    char part1[2715];
+    char part1[2824];
 } text6 =
 {
     "# Files on disk\n"
@@ -547,9 +547,10 @@ static const struct
     "another time, and `off` turns it off. The file itself is never touched: you still save it yourself. If a recovery file can't be\n"
     "written, a popup says so once; Blite keeps trying, and until one has been written, says so only on the status line.\n"
     "\n"
-    "When Blite opens a file that has one, left by a Blite that is no longer running, it asks:\n"
-    "`TEST.md has unsaved changes from 2026-12-21 00:31. Restore them [ynd]\?` y puts the changes into the buffer (Alt+U takes them out\n"
-    "again), n asks again next time, and d deletes them. Text of buffers without a file is offered when Blite starts.\n"
+    "When Blite opens a file that has one, left by a Blite that is no longer running, it asks in a popup: \"TEST.md has unsaved\n"
+    "changes from 2026-12-21 00:31. Restore them\?\" y puts the changes into the buffer (Alt+U takes them out again), n asks again next\n"
+    "time, and d deletes them. Esc is n, so that nothing is lost, and Enter answers nothing, so that a key pressed out of habit can't.\n"
+    "Text of buffers without a file is offered when Blite starts.\n"
     "\n"
     "A recovery file is deleted when its buffer is saved, when you delete the buffer, and when you exit Blite yourself, also if you\n"
     "chose not to save. The files are kept in a private folder: `~/.local/state/blite/recovery` on Linux\n"
