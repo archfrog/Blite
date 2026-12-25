@@ -47,7 +47,7 @@
 2 quick reference: 'Quick reference' ['Cursor movement', '', 'Key                              What it does']
 2 more below: True more above: False
 2 after PgDn PgDn: character (Del: the block) | above: True
-2 End: ['wrap [on|off|N]                      Typing reformats as reform does, in', 'this buffer, at the ruler or column', '70, or column N']
+2 End: ['column N', 'write_buffer                   Write the buffer (or the marked block),', 'as Alt+W']
 2 Home: Cursor movement
 3 Keypad minus: 'Help Menu'
 3 section: 'Words'

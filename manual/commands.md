@@ -34,7 +34,8 @@ A command that takes `on` or `off`, such as `show_tabs`, toggles the setting wit
 | `syntax [on\|off\|NAME]` | Syntax coloring on or off, or another language |
 | `tabs [STOPS]` | Set the tab stops, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |
 | `theme [brief\|dark\|light\|mono]` | Show or change the color theme |
-| `tolower`, `toupper` | Change the marked block or the line to lowercase or uppercase |
+| `tolower` | Change the marked block or the line to lowercase |
+| `toupper` | Change the marked block or the line to uppercase |
 | `use_tab_char [on\|off]` | Insert tab characters, not spaces |
 | `wrap [on\|off\|N]` | Wrap the lines while typing, as `reform` |
 | `write_buffer` | Save the buffer, or write the marked block, as Alt+W |

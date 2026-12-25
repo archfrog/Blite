@@ -196,7 +196,7 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3475];
+    char part0[3516];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -235,7 +235,8 @@ static const struct
     "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language |\n"
     "| `tabs [STOPS]` | Set the tab stops, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |\n"
     "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
-    "| `tolower`, `toupper` | Change the marked block or the line to lowercase or uppercase |\n"
+    "| `tolower` | Change the marked block or the line to lowercase |\n"
+    "| `toupper` | Change the marked block or the line to uppercase |\n"
     "| `use_tab_char [on\\|off]` | Insert tab characters, not spaces |\n"
     "| `wrap [on\\|off\\|N]` | Wrap the lines while typing, as `reform` |\n"
     "| `write_buffer` | Save the buffer, or write the marked block, as Alt+W |\n"
@@ -581,7 +582,7 @@ static const struct
 static const struct
 {
     char part0[3973];
-    char part1[1750];
+    char part1[2313];
 } text8 =
 {
     "# Quick reference\n"
@@ -682,25 +683,35 @@ static const struct
     "### Commands (F10)\n"
     "| Command | What it does |\n"
     "| :-- | :-- |\n"
-    "| `tabs N`, `use_tab_char`, `autoindent` | Tab stops, tab characters, indentation |\n"
-    "| `toupper`, `tolower`, `swap_anchor` | Change case, swap the ends of the block |\n"
-    "| `goto_line N`, `edit_file F`, `cd DIR`, `del FILE` | Go to a line, edit a file, change folder, delete a file |\n"
-    "| `write_buffer`, `exit` | Write the buffer, exit |\n"
-    "| `crlf on\\|off`, `line_ending [lf\\|crlf\\|cr]` | The buffer's line endings |\n"
-    "| `read_only [on\\|off]` | Read-only (RO or RW on the status line) |\n"
-    "| `syntax [on\\|off\\|NAME]` | Coloring; Alt+F shows the current syntax |\n"
-    "| `theme [brief\\|dark\\|light\\|mono]`, `colors [16\\|256]` | Colors |\n"
+    "| `auto_reload [on\\|off]` | Read files changed by other programs again |\n"
+    "| `autoindent [on\\|off]` | Indent a new line as the one above |\n"
+    "| `backups [on\\|off]` | Keep the old file as `.bak` when saving, as Ctrl+W |\n"
+    "| `cd [FOLDER]` | Show or change the current folder |\n"
+    "| `colors [16\\|256]` | Use 16 or 256 colors |\n"
+    "| `crlf [on\\|off]` | Windows line endings (off: Linux) |\n"
+    "| `del FILE` | Delete a file |\n"
+    "| `edit_file FILE` | Edit a file, as Alt+E |\n"
+    "| `exit` | Exit, as Alt+X |\n"
+    "| `goto_line N` | Go to a line, as Alt+G |\n"
+    "| `highlight_line [on\\|off]` | Highlight the line with the cursor |\n"
+    "| `line_ending [lf\\|crlf\\|cr]` | Show the buffer's line endings, or give every line one kind |\n"
+    "| `read_only [on\\|off]` | Protect the buffer against changes (RO or RW on the status line) |\n"
+    "| `reform [N]` | Break the lines of the marked paragraphs, or the current one, at the ruler, column N, or column 70 |\n"
     "| `ruler [N\\|off]` | A vertical ruler at column N, as `--ruler N` |\n"
-    "| `show_tabs [on\\|off]` | Tabs as an arrow and dots |\n"
-    "| `auto_reload [on\\|off]` | Files changed by other programs |\n"
-    "| `backups [on\\|off]` | `.bak` files, as Ctrl+W |\n"
-    "| `strip_trailing [on\\|off]` | Saving removes trailing blanks |\n"
-    "| `strip_empty_lines [on\\|off]` | Saving removes empty last lines |\n"
-    "| `highlight_line [on\\|off]` | The line with the cursor |\n"
-    "| `sort [nocase] [reverse]` | The marked lines or the whole buffer; by the marked columns of a column block |\n"
-    "| `reform [N]` | Breaks the lines of the marked paragraphs, or the current one, at the ruler, column N, or column 70 |\n"
-    "| `run COMMAND` | Runs it, and shows its output in a buffer |\n"
-    "| `wrap [on\\|off\\|N]` | Typing reformats as `reform` does, in this buffer, at the ruler or column 70, or column N |\n",
+    "| `run COMMAND` | Run a command and show its output in a buffer |\n"
+    "| `show_tabs [on\\|off]` | Show tabs as an arrow and dots |\n"
+    "| `sort [nocase] [reverse]` | Sort the marked lines or the whole buffer; by the marked columns of a column block |\n"
+    "| `strip_empty_lines [on\\|off]` | Saving removes the empty lines at the end |\n"
+    "| `strip_trailing [on\\|off]` | Saving removes trailing spaces and tabs |\n"
+    "| `swap_anchor` | Go to the other end of the marked block |\n"
+    "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language; Alt+F shows the current one |\n"
+    "| `tabs [STOPS]` | Set the tab stops |\n"
+    "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
+    "| `tolower` | Change the marked block or the line to lowercase |\n"
+    "| `toupper` | Change the marked block or the line to uppercase |\n"
+    "| `use_tab_char [on\\|off]` | Insert tab characters, not spaces |\n"
+    "| `wrap [on\\|off\\|N]` | Typing reformats as `reform` does, in this buffer, at the ruler or column 70, or column N |\n"
+    "| `write_buffer` | Write the buffer (or the marked block), as Alt+W |\n",
 };
 
 /* manual/other.md */
