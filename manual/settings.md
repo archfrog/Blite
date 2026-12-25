@@ -69,24 +69,24 @@ with `-` of Blite 2.0, such as `tab-width`, still work.
 
 ```
 [settings]
-tab_width = 4
-use_tabs = no            # insert spaces instead of tab characters
-line_ending = lf         # for new files and files without line endings
 auto_indent = yes        # indent a new line as the one above
-backups = yes            # .bak files (off by default)
 auto_reload = yes        # read files changed by other programs again
-clipboard = yes          # copy to and paste from the system's clipboard
-strip_trailing = yes     # remove trailing whitespace when saving
-strip_empty_lines = yes  # remove empty lines at the end when saving
-show_tabs = yes          # tab characters as an arrow and dots
-highlight_line = yes     # a background of its own for the cursor's line
-syntax_coloring = yes
+autosave = 30            # idle seconds before writing recovery files
+backups = yes            # .bak files (off by default)
 borders = yes            # on all sides of the windows; no: titles only
+clipboard = yes          # copy to and paste from the system's clipboard
+colors = 256
+highlight_line = yes     # a background of its own for the cursor's line
+line_ending = lf         # for new files and files without line endings
 restore_session = yes    # no: neither restore nor save the session
 ruler = 132              # off for none
-autosave = 30            # idle seconds before writing recovery files
+show_tabs = yes          # tab characters as an arrow and dots
+strip_empty_lines = yes  # remove empty lines at the end when saving
+strip_trailing = yes     # remove trailing whitespace when saving
+syntax_coloring = yes
+tab_width = 4
 theme = dark
-colors = 256
+use_tabs = no            # insert spaces instead of tab characters
 ```
 
 Leave out what you don't want to change.
