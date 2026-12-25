@@ -227,8 +227,10 @@ def locked_buffer(*keys):
     os.makedirs(locked, exist_ok=True); os.chmod(locked, 0o755); open(locked + '/f.txt', 'w').write('one\n')
     global e
     e = Ed(['--no-backups', '--no-restore', '--no-clipboard', 'locked/f.txt'], cwd=d, cols=80, rows=14)
+    e.type('x')  # modified first: a buffer that isn't would become read-only when the file does (READ-ONLY-CHANGES)
     os.chmod(locked + '/f.txt', 0o444); os.chmod(locked, 0o555)              # neither the file nor its folder takes a write
-    e.type('x'); e.send(*keys)
+    e.wait_status('now read-only on disk')  # the watcher's message, so that it can't come in the middle of what follows
+    e.send(*keys)
 def unlock(): os.chmod(locked, 0o755); os.chmod(locked + '/f.txt', 0o644)
 def popup(): return [l.strip() for l in e.screen.display if '║' in l or 'Error' in l or 'Esc' in l]
 for name in ('another.txt', 'kept.txt'):
