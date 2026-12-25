@@ -157,7 +157,7 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
 ## How Blite is tested
 The tests run before every commit, and again in GitHub's CI for every push and pull request:
 
-* **The editor itself:** 30 test suites start Blite in a pseudo-terminal, press keys, and read the screen back, text and colors
+* **The editor itself:** 31 test suites start Blite in a pseudo-terminal, press keys, and read the screen back, text and colors
   alike ([pyte](https://github.com/selectel/pyte)). They cover editing, blocks, search and replace, undo, windows, the buffer
   list, sessions, saving and recovery files, and compare everything Blite shows with the recorded output, so that a change nobody
   meant shows up.

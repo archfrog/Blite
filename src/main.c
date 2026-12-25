@@ -14,6 +14,7 @@
 #include "highlighting/syntax_library.h"
 #include "platform/arguments.h"
 #include "platform/file_system.h"
+#include "platform/system_errors.h"
 #include "sessions/recovery_store.h"
 #include "terminals/terminal.h"
 
@@ -55,6 +56,20 @@ static ConfigFile *read_global_file(void)
     return global;
 }
 
+/*
+ * The failed system calls no popup could show (such as restoring the terminal at the end), on stderr once the terminal is back to
+ * normal, so that they stay visible.
+ */
+static void print_system_errors(void)
+{
+    char *failure;
+    while ((failure = system_errors_take()) != NULL)
+    {
+        fprintf(stderr, "blite: %s Please report it at " EDITOR_ISSUES_PAGE "\n", failure);
+        free(failure);
+    }
+}
+
 static int edit(CommandLine *command_line, const ConfigFile *project)
 {
     const char *error = NULL;
@@ -62,6 +77,7 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
     if (terminal == NULL)
     {
         fprintf(stderr, "blite: %s\n", error);
+        print_system_errors();
         return 1;
     }
     Editor *editor = editor_new(terminal, &command_line->settings);
@@ -79,6 +95,7 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
         fprintf(stderr, "blite: the session was not saved: %s\n", session_error);
         free(session_error);
     }
+    print_system_errors();
     return 0;
 }
 

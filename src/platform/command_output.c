@@ -15,6 +15,7 @@
 #endif
 
 #include "foundation/memory.h"
+#include "platform/system_errors.h"
 
 #ifdef _WIN32
 #include "foundation/utf8.h"
@@ -157,10 +158,15 @@ void command_output_run(CommandOutput *self, const char *command)
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
     char *buffer = mem_alloc(READ_SIZE);
     DWORD count;
+    bool reported = false; /* once a run, as every later write would fail alike */
     while (ReadFile(read_end, buffer, READ_SIZE, &count, NULL) && count > 0)
     {
         DWORD written;
-        WriteFile(console, buffer, count, &written, NULL);
+        if (!WriteFile(console, buffer, count, &written, NULL) && !reported)
+        {
+            SYSTEM_ERROR_WINDOWS("WriteFile", "the console");
+            reported = true;
+        }
         keep(self, buffer, count);
     }
     free(buffer);
@@ -178,7 +184,8 @@ void command_output_run(CommandOutput *self, const char *command)
 
 #else
 
-static void write_to_terminal(const char *data, size_t length)
+/* Shows output as it comes; false (with errno) if the terminal took not all of it. The buffer gets all of it either way. */
+static bool write_to_terminal(const char *data, size_t length)
 {
     while (length > 0)
     {
@@ -186,10 +193,15 @@ static void write_to_terminal(const char *data, size_t length)
         if (written < 0 && errno == EINTR)
             continue;
         if (written <= 0)
-            return;
+        {
+            if (written == 0)
+                errno = EIO;
+            return false;
+        }
         data += written;
         length -= (size_t)written;
     }
+    return true;
 }
 
 /* In the child process: the shell, with the terminal as its input and the pipe as its output. Never returns. */
@@ -247,6 +259,7 @@ void command_output_run(CommandOutput *self, const char *command)
     else
     {
         char *buffer = mem_alloc(READ_SIZE);
+        bool reported = false; /* once a run, as every later write would fail alike */
         for (;;)
         {
             ssize_t count = read(ends[0], buffer, READ_SIZE);
@@ -254,7 +267,11 @@ void command_output_run(CommandOutput *self, const char *command)
                 continue;
             if (count <= 0)
                 break;
-            write_to_terminal(buffer, (size_t)count);
+            if (!write_to_terminal(buffer, (size_t)count) && !reported)
+            {
+                SYSTEM_ERROR("write", errno, "the terminal");
+                reported = true;
+            }
             keep(self, buffer, (size_t)count);
         }
         free(buffer);

@@ -12,6 +12,7 @@
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
 #include "platform/process.h"
+#include "platform/system_errors.h"
 #include "terminals/paste_batch.h"
 
 #ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
@@ -107,20 +108,44 @@ static void write_cursor_color(WindowsConsole *self)
     sb_free(&sequence);
 }
 
+/*
+ * The modes Blite needs; false if the output can't take VT sequences, which Blite can't run without. An input mode that can't be
+ * set is reported, as keys may then work differently. Older consoles lack DISABLE_NEWLINE_AUTO_RETURN: then without it.
+ */
 static bool apply_editor_modes(WindowsConsole *self)
 {
     DWORD input_mode = ENABLE_WINDOW_INPUT | ENABLE_EXTENDED_FLAGS | (self->original_input_mode & ENABLE_QUICK_EDIT_MODE);
-    SetConsoleMode(self->input, input_mode);
+    if (!SetConsoleMode(self->input, input_mode))
+        SYSTEM_ERROR_WINDOWS("SetConsoleMode", "the console's input");
     DWORD output_mode = ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     if (SetConsoleMode(self->output, output_mode | DISABLE_NEWLINE_AUTO_RETURN))
         return true;
     return SetConsoleMode(self->output, output_mode) != 0;
 }
 
+/* The console's modes as they were before Blite: failures are reported, and main prints them once Blite has ended. */
 static void restore_original_modes(WindowsConsole *self)
 {
-    SetConsoleMode(self->input, self->original_input_mode);
-    SetConsoleMode(self->output, self->original_output_mode);
+    if (!SetConsoleMode(self->input, self->original_input_mode))
+        SYSTEM_ERROR_WINDOWS("SetConsoleMode", "restoring the console's input");
+    if (!SetConsoleMode(self->output, self->original_output_mode))
+        SYSTEM_ERROR_WINDOWS("SetConsoleMode", "restoring the console's output");
+}
+
+/* The code page the console had before Blite (unless it could not be read). */
+static void restore_code_page(WindowsConsole *self)
+{
+    if (self->original_code_page != 0 && !SetConsoleOutputCP(self->original_code_page))
+        SYSTEM_ERROR_WINDOWS("SetConsoleOutputCP", "restoring the console's code page");
+}
+
+static void set_cursor_size(WindowsConsole *self, DWORD percent, const char *subject)
+{
+    CONSOLE_CURSOR_INFO info;
+    info.dwSize = percent;
+    info.bVisible = TRUE;
+    if (!SetConsoleCursorInfo(self->output, &info))
+        SYSTEM_ERROR_WINDOWS("SetConsoleCursorInfo", subject);
 }
 
 /*
@@ -130,10 +155,7 @@ static void restore_original_modes(WindowsConsole *self)
  */
 static void enter_screen(WindowsConsole *self)
 {
-    CONSOLE_CURSOR_INFO info;
-    info.dwSize = INSERT_CURSOR_PERCENT;
-    info.bVisible = TRUE;
-    SetConsoleCursorInfo(self->output, &info);
+    set_cursor_size(self, INSERT_CURSOR_PERCENT, "the insert cursor");
     write_utf8(self, enter_sequence, strlen(enter_sequence));
 }
 
@@ -141,12 +163,7 @@ static void restore_original_cursor(WindowsConsole *self)
 {
     write_utf8(self, "\x1b[0 q", 5); /* the console's own shape again (in Windows Terminal: the profile's) */
     if (self->original_cursor.dwSize != 0)
-    {
-        CONSOLE_CURSOR_INFO info;
-        info.dwSize = self->original_cursor.dwSize;
-        info.bVisible = TRUE;
-        SetConsoleCursorInfo(self->output, &info);
-    }
+        set_cursor_size(self, self->original_cursor.dwSize, "restoring the console's cursor");
     write_utf8(self, "\x1b[?12h", 6); /* blinking again, as a console's cursor is */
 }
 
@@ -156,7 +173,7 @@ static void console_close(Terminal *base)
     write_utf8(self, leave_sequence, strlen(leave_sequence));
     restore_original_cursor(self);
     restore_original_modes(self);
-    SetConsoleOutputCP(self->original_code_page);
+    restore_code_page(self);
 }
 
 static void console_suspend(Terminal *base)
@@ -172,7 +189,8 @@ static void console_set_cursor_shape(Terminal *base, CursorShape shape);
 static void console_resume(Terminal *base)
 {
     WindowsConsole *self = (WindowsConsole *)base;
-    apply_editor_modes(self);
+    if (!apply_editor_modes(self))
+        SYSTEM_ERROR_WINDOWS("SetConsoleMode", "the console's VT output");
     enter_screen(self);
     write_cursor_color(self);
     if (self->has_cursor_shape)
@@ -423,14 +441,21 @@ Terminal *windows_console_open(const char **error)
     self->base.needs_bright_cursor_cell = false;
     strcpy(self->cursor_color, "#ffffff");
     self->original_code_page = GetConsoleOutputCP();
-    SetConsoleOutputCP(65001);
-    GetConsoleCursorInfo(self->output, &self->original_cursor);
+    if (self->original_code_page == 0)
+        SYSTEM_ERROR_WINDOWS("GetConsoleOutputCP", "the console");
+    if (!SetConsoleOutputCP(65001))
+        SYSTEM_ERROR_WINDOWS("SetConsoleOutputCP", "UTF-8 output"); /* Blite works on, but characters may look wrong */
+    if (!GetConsoleCursorInfo(self->output, &self->original_cursor))
+    {
+        SYSTEM_ERROR_WINDOWS("GetConsoleCursorInfo", "the console's cursor");
+        self->original_cursor.dwSize = 0; /* not restored at the end */
+    }
     const char *session = getenv("WT_SESSION"); /* set by Windows Terminal for the programs in its tabs */
     self->in_windows_terminal = session != NULL && session[0] != '\0';
     if (!apply_editor_modes(self))
     {
         restore_original_modes(self);
-        SetConsoleOutputCP(self->original_code_page);
+        restore_code_page(self);
         *error = "this console does not support VT sequences (Windows 10 or later required)";
         free(self->shell);
         free(self);

@@ -29,6 +29,11 @@ it is not missed; only Enter and Esc close it, so that typing can't by accident.
 under, as Alt+O does and as BRIEF did; keeping the name tries the same one again. Esc leaves the buffer modified. Alt+X with w
 doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.
 
+A call to the system that fails without a command to report it, such as closing a file after reading it or flushing a folder after
+a save, also gets a popup, which names the call and the place in Blite's source: please report it, as it is likely a bug in Blite
+or a problem with the system. What fails before Blite has taken over the screen, or after it has given it back, is written in the
+terminal instead.
+
 ## Trailing spaces and empty lines
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With
 `--strip-trailing` or `strip_trailing = yes` (F10 `strip_trailing on|off` while Blite runs), saving removes them, except in

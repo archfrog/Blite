@@ -17,6 +17,7 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
+#include "platform/system_errors.h"
 
 /*
  * Entering: the alternate screen, keypad application mode, bracketed paste, focus reports, xterm modifyOtherKeys, the kitty
@@ -42,6 +43,7 @@ typedef struct UnixTerminal
     InputEvent *events;
     int event_count;
     int event_capacity;
+    bool write_failed; /* A write to the terminal failed and was reported: once, as every later one would fail alike. */
     bool must_stop; /* SIGHUP or SIGTERM came, or the terminal is gone: every read reports INPUT_STOP from then on. */
 } UnixTerminal;
 
@@ -62,18 +64,27 @@ static void on_signal(int signal_number)
     errno = saved;
 }
 
-static void write_all(const char *text, size_t length)
+static void write_all(UnixTerminal *self, const char *text, size_t length)
 {
     size_t offset = 0;
     while (offset < length)
     {
         ssize_t written = write(STDOUT_FILENO, text + offset, length - offset);
         if (written > 0)
+        {
             offset += (size_t)written;
+        }
         else if (written < 0 && errno == EINTR)
+        {
             continue;
+        }
         else
+        {
+            if (!self->write_failed)
+                SYSTEM_ERROR("write", written == 0 ? EIO : errno, "the terminal");
+            self->write_failed = true;
             return;
+        }
     }
 }
 
@@ -86,11 +97,12 @@ static void write_cursor_color(UnixTerminal *self)
     sb_append(&sequence, "\x1b]12;");
     sb_append(&sequence, self->cursor_color);
     sb_append(&sequence, "\x1b\\");
-    write_all(sequence.data, sequence.length);
+    write_all(self, sequence.data, sequence.length);
     sb_free(&sequence);
 }
 
-static void apply_raw_mode(const struct termios *original)
+/* Puts the terminal in the mode Blite needs: every key at once, without echo or signals. False (with errno) if it can't. */
+static bool apply_raw_mode(const struct termios *original)
 {
     struct termios raw = *original;
     raw.c_iflag &= ~(tcflag_t)(IGNBRK | BRKINT | PARMRK | ISTRIP | INLCR | IGNCR | ICRNL | IXON);
@@ -100,16 +112,17 @@ static void apply_raw_mode(const struct termios *original)
     raw.c_cflag |= CS8;
     raw.c_cc[VMIN] = 1;
     raw.c_cc[VTIME] = 0;
-    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    return tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0;
 }
 
 static void unix_close(Terminal *base)
 {
     UnixTerminal *self = (UnixTerminal *)base;
     const char *reset = self->is_linux_console ? "\x1b[?0c" : "\x1b[0 q\x1b]112\x1b\\";
-    write_all(reset, strlen(reset));
-    write_all(leave_sequence, strlen(leave_sequence));
-    tcsetattr(STDIN_FILENO, TCSANOW, &self->original);
+    write_all(self, reset, strlen(reset));
+    write_all(self, leave_sequence, strlen(leave_sequence));
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &self->original) != 0)
+        SYSTEM_ERROR("tcsetattr", errno, "restoring the terminal"); /* main prints it once Blite has ended */
 }
 
 static void unix_suspend(Terminal *base)
@@ -120,8 +133,9 @@ static void unix_suspend(Terminal *base)
 static void unix_resume(Terminal *base)
 {
     UnixTerminal *self = (UnixTerminal *)base;
-    apply_raw_mode(&self->original);
-    write_all(enter_sequence, strlen(enter_sequence));
+    if (!apply_raw_mode(&self->original))
+        SYSTEM_ERROR("tcsetattr", errno, "the terminal's raw mode");
+    write_all(self, enter_sequence, strlen(enter_sequence));
     write_cursor_color(self);
 }
 
@@ -143,8 +157,7 @@ static TerminalSize unix_get_size(Terminal *base)
 
 static void unix_write(Terminal *base, const char *text, size_t length)
 {
-    (void)base;
-    write_all(text, length);
+    write_all((UnixTerminal *)base, text, length);
 }
 
 static void unix_set_cursor_color(Terminal *base, const char *color)
@@ -180,7 +193,7 @@ static void unix_set_cursor_shape(Terminal *base, CursorShape shape)
         else
             sequence = shape.in_virtual_space ? "\x1b[4 q" : "\x1b[3 q";
     }
-    write_all(sequence, strlen(sequence));
+    write_all(self, sequence, strlen(sequence));
 }
 
 static void queue_event(void *context, InputEvent event)
@@ -398,21 +411,34 @@ Terminal *unix_terminal_open(const char **error)
     strcpy(self->cursor_color, "#ffffff");
     escape_parser_init(&self->parser, next_byte, self, queue_event, self, original.c_cc[VERASE]);
 
-    if (signal_pipe[0] < 0 && pipe(signal_pipe) == 0)
+    if (signal_pipe[0] < 0)
     {
-        fcntl(signal_pipe[0], F_SETFL, O_NONBLOCK);
-        fcntl(signal_pipe[1], F_SETFL, O_NONBLOCK);
-        struct sigaction action;
-        memset(&action, 0, sizeof(action));
-        action.sa_handler = on_signal;
-        sigemptyset(&action.sa_mask);
-        action.sa_flags = SA_RESTART;
-        sigaction(SIGWINCH, &action, NULL);
-        sigaction(SIGHUP, &action, NULL);
-        sigaction(SIGTERM, &action, NULL);
+        if (pipe(signal_pipe) != 0)
+        {
+            SYSTEM_ERROR("pipe", errno, "the signals' pipe"); /* Blite works on, but can't notice a resized window or SIGHUP */
+        }
+        else
+        {
+            if (fcntl(signal_pipe[0], F_SETFL, O_NONBLOCK) != 0 || fcntl(signal_pipe[1], F_SETFL, O_NONBLOCK) != 0)
+                SYSTEM_ERROR("fcntl", errno, "the signals' pipe");
+            struct sigaction action;
+            memset(&action, 0, sizeof(action));
+            action.sa_handler = on_signal;
+            sigemptyset(&action.sa_mask);
+            action.sa_flags = SA_RESTART;
+            sigaction(SIGWINCH, &action, NULL);
+            sigaction(SIGHUP, &action, NULL);
+            sigaction(SIGTERM, &action, NULL);
+        }
     }
-    apply_raw_mode(&original);
-    write_all(enter_sequence, strlen(enter_sequence));
+    if (!apply_raw_mode(&original))
+    {
+        /* Without raw mode, keys would echo and wait for Enter: Blite can't run in such a terminal. */
+        *error = "the terminal can't be put in raw mode";
+        unix_destroy(&self->base);
+        return NULL;
+    }
+    write_all(self, enter_sequence, strlen(enter_sequence));
     write_cursor_color(self);
     return &self->base;
 }

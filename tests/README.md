@@ -21,7 +21,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 ## What's here
 | File | What it does |
 |:--|:--|
-| `run_suites.sh [blite]` | Runs the regression suites, all at the same time, and compares their output with `expected/`. Prints `ok`, or where the diff is. With `--record` first, records the output instead (`make expected`), except for a suite that failed to finish. A new suite goes in the list at its top, and needs a folder of its own in `/tmp`; then `make generate` updates the number of suites in README.md |
+| `run_suites.sh [blite]` | Runs the regression suites, all at the same time, and compares their output with `expected/`. Prints `ok`, or where the diff is. With `--record` first, records the output instead (`make expected`), except for a suite that failed to finish. A suite that can't run with some executables prints the text of its `expected/<suite>.skipped.out` then, and is reported as `skipped`. A new suite goes in the list at its top, and needs a folder of its own in `/tmp`; then `make generate` updates the number of suites in README.md |
 | `t_edit.py` | Virtual space, line paste, undo, indentation, scrap, kitty keyboard protocol keys |
 | `t_saving.py` | Trailing whitespace shown and removed on save, CR line endings, files of a single line ending, empty files |
 | `t_empty_lines.py` | Empty lines at the end of the file removed on save |
@@ -48,6 +48,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_complete.py` | Tab at the prompts: completing file names and F10 commands, and the list to choose from |
 | `t_line.py` | The highlight of the current line: where it is drawn, and what is drawn over it |
 | `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same; Tab and Shift+Tab on a block |
+| `t_system_errors.py` | Failed system calls, made to fail by `extra/fail_calls.c` (loaded with `LD_PRELOAD`): the popup after a folder flush or an `fclose` that fails, at most 8 kept and the rest counted, raw mode that can't be set at the start, and a terminal that can't be restored at the end. Skipped for a static executable, which ignores `LD_PRELOAD`: `run_suites.sh` then compares with `expected/t_system_errors.skipped.out` |
 | `t_reform.py` | F10 `reform`: margins, lists, comments, Markdown, every kind of block, the cursor, undo, random text; F10 `wrap` while typing |
 | `t_sort.py` | F10 `sort`: the buffer and every kind of block, `nocase`, `reverse`, undo, bookmarks |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
@@ -65,6 +66,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `extra/sesscmp.py` | Wildcard opening, a session save, and restoring it |
 | `extra/bench.py` | Start-up time, memory, and an 18 MB / 200,000-line file |
 | `extra/cstyle.py [src]` | Checks the braces: none around a single statement on one line, on every other body, and on every branch of an `if`/`else` chain where one branch needs them; and that no line of the C source or the Markdown files (apart from tables and code blocks) is wider than 131 characters, and that no empty line follows a Markdown heading (`make style`, after astyle has checked the layout) |
+| `extra/fail_calls.c` | A library for `LD_PRELOAD` that makes one system call fail, chosen by `BLITE_FAIL` (`fsync-folder`, `fclose=TEXT`, `tcsetattr=N`); built by `t_system_errors.py` |
 
 ## Examples
     tests/run_suites.sh /usr/local/bin/blite

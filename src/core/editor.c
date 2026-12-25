@@ -31,6 +31,7 @@
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
 #include "platform/file_system.h"
+#include "platform/system_errors.h"
 #include "rendering/editor_renderer.h"
 #include "rendering/themes.h"
 #include "sessions/recovery_store.h"
@@ -125,6 +126,24 @@ static void show_autosave_failure(Editor *self)
                      "Autosave failed: a recovery file could not be written, so your changes are safe only once you save them. "
                      "Blite keeps trying, and says so only on the status line until it has succeeded.",
                      "Enter or Esc close");
+}
+
+/* The failed system calls that could not be reported where they happened, each in a popup, so that the user can report them. */
+static void show_system_errors(Editor *self)
+{
+    char *failure;
+    while ((failure = system_errors_take()) != NULL)
+    {
+        StringBuilder message;
+        sb_init(&message);
+        sb_append(&message, failure);
+        /* No period after the address, so that it can't be copied along with it. */
+        sb_append(&message, " This is likely a bug in Blite or a problem with the system; please report it at "
+                  EDITOR_ISSUES_PAGE);
+        error_popup_show(self, sb_text(&message), "Enter or Esc close");
+        sb_free(&message);
+        free(failure);
+    }
 }
 
 /*
@@ -548,6 +567,12 @@ void editor_run(Editor *self)
     while (!self->quit_requested)
     {
         editor_renderer_render(self->renderer);
+        /* Before waiting for input, so that failures while starting (reading the files) are shown at once too. */
+        if (system_errors_any())
+        {
+            show_system_errors(self);
+            editor_renderer_render(self->renderer);
+        }
         file_reloader_watch(self->reloader);
         InputEvent input = input_queue_next(&self->input);
         editor_dispatch(self, &input);

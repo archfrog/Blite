@@ -7,6 +7,7 @@
 
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/system_errors.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -277,9 +278,12 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
             /* ReplaceFileW keeps the attributes on Windows, but not everywhere (Wine doesn't): set them again if they changed. */
             DWORD kept = FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE |
                          FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
-            DWORD now = GetFileAttributesW(wide_path);
-            if (exists && now != INVALID_FILE_ATTRIBUTES && (now & kept) != (attributes & kept))
-                SetFileAttributesW(wide_path, (now & ~kept) | (attributes & kept));
+            DWORD now = exists ? GetFileAttributesW(wide_path) : INVALID_FILE_ATTRIBUTES;
+            if (exists && now == INVALID_FILE_ATTRIBUTES)
+                SYSTEM_ERROR_WINDOWS("GetFileAttributesW", path);
+            else if (exists && (now & kept) != (attributes & kept) &&
+                     !SetFileAttributesW(wide_path, (now & ~kept) | (attributes & kept)))
+                SYSTEM_ERROR_WINDOWS("SetFileAttributesW", path);
         }
         else
         {
@@ -300,8 +304,8 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
                 result = 1; /* for example a network share that can't replace files: in place */
             }
         }
-        if (result != 0 && !keeps_temporary)
-            DeleteFileW(wide_temporary);
+        if (result != 0 && !keeps_temporary && !DeleteFileW(wide_temporary))
+            SYSTEM_ERROR_WINDOWS("DeleteFileW", sb_text(&temporary));
     }
     free(wide_temporary);
     sb_free(&temporary);
@@ -427,9 +431,12 @@ int fs_copy_file(const char *from, const char *to)
     free(data);
     if (result == 0)
     {
+        /* The copy has the text; if it can't get the original's permissions, that is reported, but the copy is kept. */
         struct stat info;
-        if (stat(from, &info) == 0)
-            chmod(to, info.st_mode & 07777);
+        if (stat(from, &info) != 0)
+            SYSTEM_ERROR("stat", errno, from);
+        else if (chmod(to, info.st_mode & 07777) != 0)
+            SYSTEM_ERROR("chmod", errno, to);
     }
     return result;
 }
@@ -516,15 +523,24 @@ static int copy_extended_attributes(const char *path, int descriptor)
 #endif
 }
 
-/* Flushes a folder's list of files to the disk, so that a rename in it survives a power cut. Failures are harmless: ignored. */
+/*
+ * Flushes a folder's list of files to the disk, so that a rename in it survives a power cut. The file is saved either way, so a
+ * failure is reported, not returned. Not failures: a folder that the user may write but not read (EACCES), which nobody can open
+ * to flush, and a file system that can't flush folders (EINVAL, ENOTSUP).
+ */
 static void flush_folder(const char *folder)
 {
     int descriptor = open(folder, O_RDONLY);
-    if (descriptor >= 0)
+    if (descriptor < 0)
     {
-        fsync(descriptor);
-        close(descriptor);
+        if (errno != EACCES)
+            SYSTEM_ERROR("open", errno, folder);
+        return;
     }
+    if (fsync(descriptor) != 0 && errno != EINVAL && errno != ENOTSUP)
+        SYSTEM_ERROR("fsync", errno, folder);
+    if (close(descriptor) != 0)
+        SYSTEM_ERROR("close", errno, folder);
 }
 
 /* The permissions of a new file: 0666 less the umask, which can only be read by setting it. */
@@ -570,14 +586,20 @@ static int save_by_replacing(const char *target, const char *data, size_t length
     int code = keeps_all ? write_descriptor(descriptor, data, length) : 0;
     if (keeps_all && code == 0 && fsync(descriptor) != 0)
         code = errno;
-    if (close(descriptor) != 0 && code == 0)
-        code = errno;
+    if (close(descriptor) != 0)
+    {
+        if (code == 0)
+            code = errno;
+        else
+            SYSTEM_ERROR("close", errno, temporary.data); /* after an earlier failure, which is the one returned */
+    }
     int result = !keeps_all ? 1 : 0;
     if (keeps_all && code == 0 && rename(temporary.data, target) != 0)
         code = errno;
     if (!keeps_all || code != 0)
     {
-        unlink(temporary.data);
+        if (unlink(temporary.data) != 0)
+            SYSTEM_ERROR("unlink", errno, temporary.data);
         if (code != 0)
         {
             remember_error(code);
@@ -824,7 +846,9 @@ char *fs_read_all(const char *path, size_t *length)
     while ((count = fread(buffer, 1, sizeof(buffer), file)) > 0)
         sb_append_n(&data, buffer, count);
     bool failed = ferror(file) != 0;
-    fclose(file);
+    /* A failure to close after a complete read leaves the text as read: it is kept, and the failure reported (Mikael's choice). */
+    if (fclose(file) != 0)
+        SYSTEM_ERROR("fclose", errno, path);
     if (failed)
     {
         remember_error(EIO);

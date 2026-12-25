@@ -464,8 +464,8 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3929];
-    char part1[2257];
+    char part0[3881];
+    char part1[2715];
 } text6 =
 {
     "# Files on disk\n"
@@ -499,6 +499,11 @@ static const struct
     "under, as Alt+O does and as BRIEF did; keeping the name tries the same one again. Esc leaves the buffer modified. Alt+X with w\n"
     "doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.\n"
     "\n"
+    "A call to the system that fails without a command to report it, such as closing a file after reading it or flushing a folder after\n"
+    "a save, also gets a popup, which names the call and the place in Blite's source: please report it, as it is likely a bug in Blite\n"
+    "or a problem with the system. What fails before Blite has taken over the screen, or after it has given it back, is written in the\n"
+    "terminal instead.\n"
+    "\n"
     "## Trailing spaces and empty lines\n"
     "Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With\n"
     "`--strip-trailing` or `strip_trailing = yes` (F10 `strip_trailing on|off` while Blite runs), saving removes them, except in\n"
@@ -511,12 +516,12 @@ static const struct
     "\n"
     "Undo (Alt+U) brings both back into the buffer.\n"
     "\n"
-    "## Read-only buffers\n"
+    "## Read-only buffers\n",
     "Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still\n"
     "move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and\n"
     "the buffer can then be changed and saved, as that is a file of its own.\n"
     "\n"
-    "`--readonly` (`-r`) opens the files named on the command line read-only, and a file you may not write opens read-only by itself.\n",
+    "`--readonly` (`-r`) opens the files named on the command line read-only, and a file you may not write opens read-only by itself.\n"
     "F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified buffer must be saved first.\n"
     "\n"
     "## Files changed by other programs\n"
