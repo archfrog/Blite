@@ -5,6 +5,7 @@
 
 #include "characters/display_width.h"
 #include "characters/unicode.h"
+#include "dialogs/keys_popup.h"
 #include "dialogs/popup_list.h"
 #include "foundation/string_list.h"
 #include "foundation/utf8.h"
@@ -131,7 +132,10 @@ ErrorPopupAnswer error_popup_show(Editor *editor, const char *message, const cha
         InputEvent input = input_queue_next(&editor->input);
         bool is_key = input_event_is_key(&input);
         KeyCode key = input.key;
+        bool wants_keys = keys_popup_is_key(&input);
         input_event_dispose(&input);
+        if (wants_keys)
+            keys_popup_show(editor, keys);
         if (is_key && key == KEY_ENTER)
         {
             answer = ERROR_POPUP_ENTER;
@@ -154,7 +158,10 @@ rune error_popup_ask(Editor *editor, const char *title, const char *message, con
         KeyCode key = input.key;
         bool is_character = input_event_is_plain_character(&input);
         rune character = input.character;
+        bool wants_keys = keys_popup_is_key(&input);
         input_event_dispose(&input);
+        if (wants_keys)
+            keys_popup_show(editor, keys);
         if (is_key && key == KEY_ESCAPE)
             return 0;
         if (is_character && character > 0 && character < 0x80)

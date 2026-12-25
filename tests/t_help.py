@@ -18,6 +18,17 @@ def title():
 def inside():
     """The lines inside the popup's frame, without the blanks at their ends."""
     return [l.split('\u2551')[1].strip() for l in e.screen.display if l.count('\u2551') >= 2]
+def keys():
+    """The Keys popup that Alt+H shows over a popup: its lines, as "key  action"."""
+    rows = [l for l in e.screen.display if '\u2554' in l and 'Keys' in l]
+    if not rows: return None
+    top = e.screen.display.index(rows[0]); left = rows[0].rfind('\u2554', 0, rows[0].index('Keys'))
+    right = rows[0].index('\u2557', left)
+    shown = []
+    for line in e.screen.display[top + 1:]:
+        if line[left] == '\u255a': shown.append(line[left:right + 1].strip('\u255a\u255d\u2550 ')); break
+        if line[left + 1:right].strip(): shown.append(' '.join(line[left + 1:right].split()))
+    return shown
 def report(label):
     lines = inside()
     print(label + ':', repr(title()), len(lines), 'lines')
@@ -56,12 +67,12 @@ e.send('bksp'); print('3 back:', repr(title()))
 e.send('bksp'); print('3 back again:', repr(title()))
 e.send('esc', 'esc')
 
-# 4. Key-specific help: the section that names the key, with its keys in the bottom border; Alt+H there does nothing; a key
-#    without help says so.
+# 4. Key-specific help: the section that names the key, with its keys in the bottom border; Alt+H there shows the page's keys, as
+#    in every popup (keys()); a key without help says so.
 e.send(alt('h'), 'down', 'down', 'enter'); print('4 asks:', e.status().strip())
 e.send('\x1b[1;3C'); print('4 Alt+Right:', repr(title()))
 print('4 keys:', [l.strip(' #a-z') for l in e.screen.display if '\u255a' in l])
-e.send(alt('h')); print('4 Alt+H there:', repr(title()))
+e.send(alt('h')); print('4 Alt+H there:', keys()); e.send('esc'); print('4 Esc, the page again:', repr(title()))
 e.send('esc')
 e.send(alt('h'), 'down', 'down', 'enter', '\x1b[1;3A'); print('4 Alt+Up:', e.status().strip())
 e.send('esc'); print('4 Esc:', repr(title()))
@@ -90,6 +101,21 @@ start(rows=40)
 e.send(alt('h')); choose('Settings and sessions'); choose('Settings')
 print('6b code:', [l for l in inside() if l.lstrip().startswith(('[settings]', 'tab_width', 'use_tabs'))])
 e.close()
+
+# 6c. Alt+H in every popup shows its keys, from the same hint as the status line or the frame; Enter or Esc closes them, and the
+#     popup below is back. The buffer list, Go to routine, a Tab list, the help's menus, and an error popup.
+import stat
+start(rows=30)
+for label, keys_before in [('buffer list', [alt('b')]), ('routines', [ctrl('g')]), ('Tab list', ['f10', 'tab']),
+                           ('help menu', [alt('h')])]:
+    e.send(*keys_before); e.send(alt('h')); shown = keys(); e.send('enter'); back = keys() is None and title() is not None
+    print('6c', label + ':', shown, '| closed, the popup is back:', back); e.send('esc', 'esc')
+e.close()
+locked = d + '/locked'; os.makedirs(locked, exist_ok=True); open(locked + '/f.txt', 'w').write('one\n')
+e = Ed(['--no-restore', '--no-backups', 'locked/f.txt'], cwd=d, cols=80, rows=20)
+os.chmod(locked + '/f.txt', 0o444); os.chmod(locked, 0o555); e.type('x'); e.send(alt('w'))
+e.send(alt('h')); print('6c error popup:', keys()); e.send('esc'); print('6c error popup still there:', title())
+e.send('esc'); e.close(); os.chmod(locked, 0o755); os.chmod(locked + '/f.txt', 0o644)
 
 # 7. --check-manual: every key is described and nothing else is wrong, so the exit status is 0.
 r = subprocess.run([BLITE, '--check-manual'], capture_output=True, text=True)

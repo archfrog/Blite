@@ -574,7 +574,7 @@ static const struct
 /* manual/help.md */
 static const struct
 {
-    char part0[916];
+    char part0[1254];
 } text7 =
 {
     "# Help on help\n"
@@ -583,6 +583,10 @@ static const struct
     "selects the next entry that starts with it.\n"
     "\n"
     "**Key-specific help**, in the menu, asks for a key and shows the help for what it does.\n"
+    "\n"
+    "In every popup, such as the buffer list, Go to routine, the lists of Tab and the error popups, and in the help itself, Alt+H shows\n"
+    "the popup's keys and what they do, one a line. They are the same as the popup shows on the status line, or on the bottom of its\n"
+    "frame, as `Enter=edit`. Enter or Esc closes them.\n"
     "\n"
     "On a page of help:\n"
     "\n"
@@ -593,6 +597,7 @@ static const struct
     "| Enter | Follow the selected link |\n"
     "| Backspace | Go back to the page before |\n"
     "| Keypad \342\210\222 | Back to the menu |\n"
+    "| Alt+H | Show these keys |\n"
     "| Esc | Leave the help |\n"
     "\n"
     "The bottom of the frame lists the keys that the page describes.\n"
@@ -608,7 +613,7 @@ static const struct
 static const struct
 {
     char part0[3973];
-    char part1[2456];
+    char part1[2478];
 } text8 =
 {
     "# Quick reference\n"
@@ -703,7 +708,7 @@ static const struct
     "| F7, Shift+F7, F8 | Remember, pause, play back keystrokes |\n"
     "| F10 | Execute a command (Tab lists them all with what they do) |\n"
     "| Up, Down | At a question: earlier answers to that kind of question |\n"
-    "| Alt+H | This help |\n"
+    "| Alt+H | This help; in a popup, its keys |\n"
     "| Alt+V | Version |\n"
     "\n"
     "### Commands (F10)\n"

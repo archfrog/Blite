@@ -5,6 +5,7 @@
 
 #include "characters/character_class.h"
 #include "characters/display_width.h"
+#include "dialogs/keys_popup.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/utf8.h"
@@ -368,6 +369,10 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
         else if (strcmp(name, "Esc") == 0)
         {
             is_done = true;
+        }
+        else if (keys_popup_is_key(&input))
+        {
+            keys_popup_show(self->editor, keys_hint);
         }
         input_event_dispose(&input);
         if (is_done)

@@ -4,6 +4,7 @@
 
 #include "characters/character_class.h"
 #include "characters/display_width.h"
+#include "dialogs/keys_popup.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "rendering/color_attributes.h"
@@ -220,6 +221,12 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         InputEvent input = input_queue_next(&editor->input);
         if (!input_event_is_key(&input))
         {
+            input_event_dispose(&input);
+            continue;
+        }
+        if (hint != NULL && keys_popup_is_key(&input))
+        {
+            keys_popup_show(editor, hint); /* the list is drawn again as the loop goes round */
             input_event_dispose(&input);
             continue;
         }

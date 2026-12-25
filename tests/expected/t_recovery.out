@@ -5,6 +5,8 @@ folder private: 0o700
 asks: a.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them?
 after n: 'one' True
 frame: ['╔════════════ Recovery ════════════╗', '╚═ y=restore  n=not now  d=delete ═╝']
+Alt+H: True ['y restore', 'n not now', 'd delete']
+Esc, the question again: True True
 Enter and x answer nothing: True 'one'
 Esc: [] 'one' True | status: ''
 after y: Restored the changes from YYYY-MM-DD HH:MM. Save them to keep them. | 'NEW one' modified True

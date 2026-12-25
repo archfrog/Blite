@@ -90,7 +90,7 @@ With a marked block, search and translate stay inside it, and the block stays as
 | F7, Shift+F7, F8 | Remember, pause, play back keystrokes |
 | F10 | Execute a command (Tab lists them all with what they do) |
 | Up, Down | At a question: earlier answers to that kind of question |
-| Alt+H | This help |
+| Alt+H | This help; in a popup, its keys |
 | Alt+V | Version |
 
 ### Commands (F10)

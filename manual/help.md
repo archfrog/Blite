@@ -5,6 +5,10 @@ selects the next entry that starts with it.
 
 **Key-specific help**, in the menu, asks for a key and shows the help for what it does.
 
+In every popup, such as the buffer list, Go to routine, the lists of Tab and the error popups, and in the help itself, Alt+H shows
+the popup's keys and what they do, one a line. They are the same as the popup shows on the status line, or on the bottom of its
+frame, as `Enter=edit`. Enter or Esc closes them.
+
 On a page of help:
 
 | Key | What it does |
@@ -14,6 +18,7 @@ On a page of help:
 | Enter | Follow the selected link |
 | Backspace | Go back to the page before |
 | Keypad − | Back to the menu |
+| Alt+H | Show these keys |
 | Esc | Leave the help |
 
 The bottom of the frame lists the keys that the page describes.

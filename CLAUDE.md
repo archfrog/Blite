@@ -208,9 +208,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   buffer, to stay true to BRIEF): a Help Menu of the pages that `manual/README.md` lists, with "Key-specific help" third; a menu of
   the chosen page's `##` sections; then the section, with links (Tab, Enter, Backspace) and Keypad minus back to the menu. The
   bottom of its frame lists the keys its `<!-- keys: -->` comments name (Alt+0 to Alt+9 as "Alt+digit"), so that they can't go out
-  of date; a section whose keys need more than `MANUAL_KEYS_MAX_WIDTH` (68) columns must be split. Alt+H does nothing there
-  (Mikael's choice). A page without `##` sections opens at once. Only the Markdown that `markdown_page.h` lists is shown as such;
-  `--check-manual` reports the rest, links that lead nowhere, keys that no `<!-- keys: -->` comment names, and keys lines too wide.
+  of date; a section whose keys need more than `MANUAL_KEYS_MAX_WIDTH` (68) columns must be split. Alt+H there shows the keys, as
+  in every popup (below; before, Alt+H did nothing in the help, Mikael's earlier choice). A page without `##` sections opens at
+  once. Only the Markdown that `markdown_page.h` lists is shown as such; `--check-manual` reports the rest, links that lead
+  nowhere, keys that no `<!-- keys: -->` comment names, and keys lines too wide.
 - **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
   F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
   only goes there (and in the manual, `manual/commands.md`).
@@ -290,6 +291,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   empty buffer. Typing filters the list as the routine list's (the shared `dialogs/list_filter.h`): the names, or the paths once a
   `/` (or the system's separator) is typed; the buffers keep their numbers. So the commands are on Alt+E, Alt+D and Alt+W, not
   BRIEF's plain E, D and W, and `-` is typed into the filter, as names hold it (Mikael's choices; BRIEF ignored typing there).
+- **Alt+H in a popup** (`dialogs/keys_popup.h`; Mikael's choice: in every popup, the help's own too) shows a small popup,
+  "Keys", listing the popup's hint one key a line, as two columns, built from the same `key=action` text (`Enter=edit`, two
+  spaces apart) the popup shows on the status line or its frame, so the two can't disagree. A new popup must take Alt+H too.
+  (A message on the status line would hide the very hints it points to.)
 - **Error popups** (`dialogs/error_popup.h`; Mikael's choice over BRIEF, which had none): only errors where text is at risk get
   one: a failed save (then Enter asks for another name, as BRIEF's Alt+O did after a failed write, and saves again, under the same
   name if it is kept; Esc leaves the buffer modified), a marked block that can't be written, and an autosave that can't write a

@@ -36,7 +36,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
 | `t_words.py` | Moving and deleting by words: where Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop, also against BRIEF 3.1's own stops on a C file; Alt+Left and Alt+Right to brackets |
-| `t_help.py` | The help (Alt+H): the menus, sections and pages, scrolling, links, Backspace and Keypad minus, key-specific help and its Keys box, narrow and too small screens, and `--check-manual` |
+| `t_help.py` | The help (Alt+H): the menus, sections and pages, scrolling, links, Backspace and Keypad minus, key-specific help and its Keys box, Alt+H in every popup, narrow and too small screens, and `--check-manual` |
 | `packages/install_test.sh` | Installs, runs and removes the `.deb` and `.rpm` packages in containers (needs Docker; CI runs it) |
 | `t_recovery.py` | Recovery files: written on SIGTERM, SIGHUP and a closed terminal, and by autosave; offered (y, n, d) at the next start and on Alt+E; deleted by saving, deleting the buffer and exiting |
 | `t_safe_save.py` | Saving by replacing: permissions, extended attributes, links, hard links, locked folders, a full disk, and the file watcher |
