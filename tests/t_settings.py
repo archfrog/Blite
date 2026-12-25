@@ -175,6 +175,11 @@ for args in (['--ruler'], ['--ruler=x'], ['--ruler', '10000'], ['--ruler='], ['-
              ['-b'], ['-T4'], ['--no-session'], ['--mono']):
     print('11', args, option_error(args))
 print('11 BLITE_FLAGS', option_error([], '-T4'))
+# -t is short for --tab-width: with a space or =, from the command line and BLITE_FLAGS; it needs a value as the long form does.
+for args, flags in ((['-t', '4'], ''), (['-t=5'], ''), ([], '-t 6'), (['-t', '3'], '--tab-width=7')):
+    start(args, env={'BLITE_FLAGS': flags}); print('11', args, repr(flags), f10('tab_width')); e.close()
+for args in (['-t'], ['-t', '0'], ['-t=x'], ['-t4']):
+    print('11', args, option_error(args))
 for args, flags in ((['--ruler=20'], ''), (['--ruler', '30'], ''), (['--ruler=off'], '--ruler=20')):
     start(args, env={'BLITE_FLAGS': flags}); print('11', args, flags, f10('ruler')); e.close()
 os.makedirs(d + '/sub', exist_ok=True)

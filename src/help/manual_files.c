@@ -363,7 +363,7 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3943];
+    char part0[3952];
     char part1[1537];
 } text5 =
 {
@@ -397,10 +397,10 @@ static const struct
     "With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see\n"
     "[Blocks](blocks.md#indenting-and-columns).\n"
     "\n"
-    "The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. For the current buffer, F10 `tab_width` sets\n"
-    "the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF: `tabs 5` or\n"
-    "`tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance apart: with\n"
-    "several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.\n"
+    "The tab stops are 8 apart unless `--tab-width N` (`-t N`) or `tab_width = N` says otherwise. For the current buffer, F10\n"
+    "`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF:\n"
+    "`tabs 5` or `tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance\n"
+    "apart: with several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.\n"
     "\n"
     "## Deleting characters\n"
     "<!-- keys: Bksp S-Bksp Del -->\n"
@@ -923,7 +923,7 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[3894];
+    char part0[3902];
     char part1[3251];
 } text12 =
 {
@@ -944,12 +944,12 @@ static const struct
     "| `-r`, `--readonly` | Opens the files named here read-only |\n"
     "| `-n`, `--no-restore` | Neither restores nor saves the project's session (short for `--no-restore-session`) |\n"
     "| `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |\n"
+    "| `-t N`, `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |\n"
     "| `--autosave N` | Seconds without a key before changes go to recovery files (30; `off`: never) |\n"
     "| `--colors N` | 16 or 256 colors |\n"
     "| `--line-ending KIND` | `lf`, `crlf` or `cr` for new files and files without any line ending (LF; CRLF on Windows) |\n"
     "| `--ruler N` | A vertical ruler at column N (`off`: none) |\n"
     "| `--syntax-folder DIR` | Use the `.nanorc` files below this folder before the built-in syntaxes |\n"
-    "| `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |\n"
     "| `--theme NAME` | `brief`, `dark`, `light` or `mono` |\n"
     "| `--check-syntax` | Reports syntax patterns that cannot be used |\n"
     "| `--check-manual` | Reports problems in this manual |\n"

@@ -30,6 +30,7 @@ const char *const command_line_usage =
     "  -r, --readonly         open the files named here read-only\n"
     "  -s, --new-session      make the current folder a project that keeps a session:\n"
     "                         create .blite.cfg in it, unless it has one\n"
+    "  -t, --tab-width N      tab width (default 8: stops at 9, 17, 25 ...)\n"
     "  -v, --version          version\n"
     "\n"
     "  --autosave N           after N seconds without a key, keep the changes of\n"
@@ -43,7 +44,6 @@ const char *const command_line_usage =
     "  --ruler N              show a vertical ruler at column N (off: none)\n"
     "  --syntax-folder DIR    use the .nanorc files in this folder and those below it\n"
     "                         before the built-in syntaxes (off: none)\n"
-    "  --tab-width N          tab width (default 8: stops at 9, 17, 25 ...)\n"
     "  --theme NAME           color theme: brief (white on blue, the default),\n"
     "                         dark (nano's colors), light, or mono (the terminal's own)\n"
     "\n"
@@ -188,26 +188,33 @@ static bool set_syntax_folder(CommandLine *self, const char *value)
 typedef struct ValueOption
 {
     const char *name;
+    const char *short_name; /* such as "-t", only for what is typed routinely; NULL if none */
     bool (*set)(CommandLine *command_line, const char *value);
 } ValueOption;
 
 static const ValueOption value_options[] = {
-    { "--autosave", set_autosave },
-    { "--colors", set_colors },
-    { "--line-ending", set_line_ending },
-    { "--ruler", set_ruler_column },
-    { "--syntax-folder", set_syntax_folder },
-    { "--tab-width", set_tab_width },
-    { "--theme", set_theme },
+    { "--autosave", NULL, set_autosave },
+    { "--colors", NULL, set_colors },
+    { "--line-ending", NULL, set_line_ending },
+    { "--ruler", NULL, set_ruler_column },
+    { "--syntax-folder", NULL, set_syntax_folder },
+    { "--tab-width", "-t", set_tab_width },
+    { "--theme", NULL, set_theme },
 };
 
-/* The option with a value that `argument` is: "--ruler" or "--ruler=132"; NULL if it is none of them. */
+/* Whether the first `length` characters of an argument are exactly `name`. */
+static bool is_named(const char *argument, size_t length, const char *name)
+{
+    return name != NULL && strlen(name) == length && strncmp(argument, name, length) == 0;
+}
+
+/* The option with a value that `argument` is: "--ruler", "--ruler=132", "-t" or "-t=4"; NULL if it is none of them. */
 static const ValueOption *find_value_option(const char *argument)
 {
     size_t length = strcspn(argument, "=");
     for (size_t i = 0; i < sizeof value_options / sizeof value_options[0]; i++)
     {
-        if (strlen(value_options[i].name) == length && strncmp(argument, value_options[i].name, length) == 0)
+        if (is_named(argument, length, value_options[i].name) || is_named(argument, length, value_options[i].short_name))
             return &value_options[i];
     }
     return NULL;

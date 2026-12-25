@@ -15,12 +15,12 @@ On Linux, put a pattern with `**` in quotes, as in `blite 'src/**/*.c'`. Otherwi
 | `-r`, `--readonly` | Opens the files named here read-only |
 | `-n`, `--no-restore` | Neither restores nor saves the project's session (short for `--no-restore-session`) |
 | `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |
+| `-t N`, `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |
 | `--autosave N` | Seconds without a key before changes go to recovery files (30; `off`: never) |
 | `--colors N` | 16 or 256 colors |
 | `--line-ending KIND` | `lf`, `crlf` or `cr` for new files and files without any line ending (LF; CRLF on Windows) |
 | `--ruler N` | A vertical ruler at column N (`off`: none) |
 | `--syntax-folder DIR` | Use the `.nanorc` files below this folder before the built-in syntaxes |
-| `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |
 | `--theme NAME` | `brief`, `dark`, `light` or `mono` |
 | `--check-syntax` | Reports syntax patterns that cannot be used |
 | `--check-manual` | Reports problems in this manual |

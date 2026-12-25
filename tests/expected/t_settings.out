@@ -42,6 +42,14 @@
 11 ['--no-session'] (2, 'blite: unknown option --no-session (see blite --help)')
 11 ['--mono'] (2, 'blite: unknown option --mono (see blite --help)')
 11 BLITE_FLAGS (2, 'blite: BLITE_FLAGS: unknown option -T4 (see blite --help)')
+11 ['-t', '4'] '' Tab stops at 5, 9, 13 ... (tab width 4).
+11 ['-t=5'] '' Tab stops at 6, 11, 16 ... (tab width 5).
+11 [] '-t 6' Tab stops at 7, 13, 19 ... (tab width 6).
+11 ['-t', '3'] '--tab-width=7' Tab stops at 4, 7, 10 ... (tab width 3).
+11 ['-t'] (2, 'blite: --tab-width needs a value')
+11 ['-t', '0'] (2, 'blite: --tab-width must be 1 to 32')
+11 ['-t=x'] (2, 'blite: --tab-width must be 1 to 32')
+11 ['-t4'] (2, 'blite: unknown option -t4 (see blite --help)')
 11 ['--ruler=20']  Ruler at column 20.
 11 ['--ruler', '30']  Ruler at column 30.
 11 ['--ruler=off'] --ruler=20 No ruler.

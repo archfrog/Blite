@@ -28,10 +28,10 @@ moves to the next tab stop instead. Shift+Tab moves back to the previous tab sto
 With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see
 [Blocks](blocks.md#indenting-and-columns).
 
-The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. For the current buffer, F10 `tab_width` sets
-the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF: `tabs 5` or
-`tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance apart: with
-several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.
+The tab stops are 8 apart unless `--tab-width N` (`-t N`) or `tab_width = N` says otherwise. For the current buffer, F10
+`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF:
+`tabs 5` or `tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance
+apart: with several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.
 
 ## Deleting characters
 <!-- keys: Bksp S-Bksp Del -->
