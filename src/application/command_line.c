@@ -190,13 +190,13 @@ typedef struct ValueOption
 } ValueOption;
 
 static const ValueOption value_options[] = {
-    { "--tab-width", set_tab_width },
+    { "--autosave", set_autosave },
+    { "--colors", set_colors },
     { "--line-ending", set_line_ending },
     { "--ruler", set_ruler_column },
-    { "--autosave", set_autosave },
-    { "--theme", set_theme },
-    { "--colors", set_colors },
     { "--syntax-folder", set_syntax_folder },
+    { "--tab-width", set_tab_width },
+    { "--theme", set_theme },
 };
 
 /* The option with a value that `argument` is: "--ruler" or "--ruler=132"; NULL if it is none of them. */
@@ -221,18 +221,18 @@ static bool parse_switch(EditorSettings *settings, const char *argument)
         const char *name;
         bool *value;
     } switches[] = {
-        { "use-tabs", &settings->use_tabs },
         { "auto-indent", &settings->auto_indent },
-        { "backups", &settings->create_backups },
         { "auto-reload", &settings->auto_reload },
-        { "clipboard", &settings->use_clipboard },
-        { "strip-trailing", &settings->strip_trailing },
-        { "strip-empty-lines", &settings->strip_empty_lines },
-        { "show-tabs", &settings->show_tabs },
-        { "highlight-line", &settings->highlight_line },
-        { "syntax-coloring", &settings->syntax_coloring },
+        { "backups", &settings->create_backups },
         { "borders", &settings->show_borders },
+        { "clipboard", &settings->use_clipboard },
+        { "highlight-line", &settings->highlight_line },
         { "restore", &settings->use_session },
+        { "show-tabs", &settings->show_tabs },
+        { "strip-empty-lines", &settings->strip_empty_lines },
+        { "strip-trailing", &settings->strip_trailing },
+        { "syntax-coloring", &settings->syntax_coloring },
+        { "use-tabs", &settings->use_tabs },
     };
     if (strncmp(argument, "--", 2) != 0)
         return false;

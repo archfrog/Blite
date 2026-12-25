@@ -12,9 +12,9 @@
 
 /* The keys of [settings], for reporting unknown ones. */
 static const char *const setting_keys[] = {
-    "tab_width", "use_tabs", "line_ending", "auto_indent", "backups", "auto_reload", "clipboard", "strip_trailing",
-    "strip_empty_lines", "syntax_coloring", "show_tabs", "highlight_line", "borders", "restore_session", "ruler", "autosave",
-    "theme", "colors", "syntax_folder",
+    "auto_indent", "auto_reload", "autosave", "backups", "borders", "clipboard", "colors", "highlight_line", "line_ending",
+    "restore_session", "ruler", "show_tabs", "strip_empty_lines", "strip_trailing", "syntax_coloring", "syntax_folder",
+    "tab_width", "theme", "use_tabs",
 };
 
 void editor_settings_init(EditorSettings *self)
