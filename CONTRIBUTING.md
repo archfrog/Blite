@@ -32,7 +32,7 @@ files.
 
     make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
     make expected    # record the tests' new expected output after an intended change
-    make style       # the layout (astyle, with .astylerc) and the braces; needs astyle
+    make style       # the layout (astyle, with .astylerc), the braces and the line width; needs astyle
     make format      # astyle fixes the layout
     make generate    # after changing a .nanorc file or manual/ (embeds them), or the number of tests (README.md gives it)
 

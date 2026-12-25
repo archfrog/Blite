@@ -88,7 +88,8 @@ EditorWindow *window_manager_window_at(const WindowManager *self, int x, int y)
 EditorWindow *window_manager_neighbor(const WindowManager *self, const EditorWindow *window, Direction direction)
 {
     int cursor_x = clamp(window->x + window->cursor_column - window->left_column, window->x, window->x + window->width - 1);
-    int cursor_y = clamp(window->y + EDITOR_WINDOW_TITLE_ROWS + window->cursor_line - window->top_line, window->y, window->y + window->height - 1);
+    int cursor_y = clamp(window->y + EDITOR_WINDOW_TITLE_ROWS + window->cursor_line - window->top_line, window->y,
+                         window->y + window->height - 1);
     switch (direction)
     {
         case DIRECTION_UP:

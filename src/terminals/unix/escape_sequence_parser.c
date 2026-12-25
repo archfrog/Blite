@@ -398,7 +398,8 @@ static void read_paste(EscapeSequenceParser *self)
     self->emit(self->emit_context, input_event_paste(sb_take(&text)));
 }
 
-static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequence *sequence, unsigned char final_byte, int modifiers)
+static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequence *sequence, unsigned char final_byte,
+                                    int modifiers)
 {
     if (final_byte == '^')
         modifiers |= MODIFIER_CTRL;

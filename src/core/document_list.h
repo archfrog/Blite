@@ -37,7 +37,8 @@ Document *document_list_open(DocumentList *self, const char *file_name, bool *ne
  * Opens a file or every file matching a wildcard pattern; adds the documents
  * to `opened` and notes to `messages`. Returns false with *error on a read error.
  */
-bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error);
+bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages,
+                                 char **error);
 /* Removes a document (not freed). */
 void document_list_remove(DocumentList *self, Document *document);
 Document *document_list_neighbor(const DocumentList *self, const Document *document, int step);

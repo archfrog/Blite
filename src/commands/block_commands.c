@@ -592,7 +592,9 @@ void blocks_change_case(BlockCommands *self, int to_upper)
     MarkedBlock block = current_block(self);
     if (block.is_below_end)
         return;
-    for (int line = marked_block_first_line(&block); line <= marked_block_last_line(&block) && line < document_line_count(document); line++)
+    int last_line = marked_block_last_line(&block);
+    int line_count = document_line_count(document); /* Changing case keeps the lines. */
+    for (int line = marked_block_first_line(&block); line <= last_line && line < line_count; line++)
     {
         if (block.kind == MARK_LINE)
         {

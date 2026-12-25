@@ -23,7 +23,10 @@ void sb_append_repeat(StringBuilder *self, char character, int count);
 void sb_append_code_point(StringBuilder *self, rune code_point);
 void sb_append_code_points(StringBuilder *self, const rune *code_points, int count);
 void sb_append_int(StringBuilder *self, long value);
-/* Appends printf-style formatted text; format must not be NULL. gcc and clang check the arguments against the format at every call. */
+/*
+ * Appends printf-style formatted text; format must not be NULL. gcc and clang check the arguments against the format at every
+ * call.
+ */
 #ifdef __GNUC__
 __attribute__((format(printf, 2, 3), nonnull(2)))
 #endif

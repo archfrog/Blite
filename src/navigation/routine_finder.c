@@ -16,14 +16,17 @@
 #define MAX_DECLARATION_LENGTH 200
 
 const char *const routine_keyword_pattern =
-    "(?i)^[[:blank:]]*\\(?(?:(?:export|public|private|protected|static|async|pub|local|override|final|abstract|inline|default)[[:blank:]]+)*"
+    "(?i)^[[:blank:]]*\\(?"
+    "(?:(?:export|public|private|protected|static|async|pub|local|override|final|abstract|inline|default)[[:blank:]]+)*"
     "(?:def|function|func|fn|sub|proc|procedure|method|macro|defun|defmacro|class|struct|trait|impl|interface|module|enum)"
     "[[:blank:]]+(?P<name>[[:word:]$.:!?-]+)";
 
 const char *const routine_c_style_pattern =
-    "^[[:blank:]]*(?!(?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|do|sizeof|typeof|nameof|var|let|const|static_assert|co_return|co_await)\\b)"
+    "^[[:blank:]]*(?!(?:return|else|new|throw|await|yield|case|goto|delete|using|typedef|if|while|for|foreach|switch|catch|lock|"
+    "do|sizeof|typeof|nameof|var|let|const|static_assert|co_return|co_await)\\b)"
     "(?:[[:word:]$.:<>,*&?~]+(?:\\[\\])?[[:blank:]]+)+[*&]*"
-    "(?!(?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|defined)\\b)"
+    "(?!(?:if|while|for|foreach|switch|catch|return|sizeof|typeof|nameof|new|lock|using|fixed|checked|unchecked|default|when|"
+    "defined)\\b)"
     "(?P<name>(?:[[:word:]]+::)*~?[[:word:]$]+)[[:blank:]]*(?:<[^>()]*>)?[[:blank:]]*\\((?!.*;[[:blank:]]*$)";
 
 const char *const routine_qualified_pattern =
@@ -241,7 +244,9 @@ void routine_finder_find(RoutineFinder *self, Document *document, PointerList *r
         for (int i = 0; i < syntax->extra_routine_patterns.length; i++)
             ptrlist_add(&patterns, syntax->extra_routine_patterns.data[i]);
     }
-    const PointerList *main = syntax != NULL && syntax->routine_patterns.length > 0 ? &syntax->routine_patterns : &self->general_patterns;
+    const PointerList *main = &self->general_patterns;
+    if (syntax != NULL && syntax->routine_patterns.length > 0)
+        main = &syntax->routine_patterns;
     for (int i = 0; i < main->length; i++)
         ptrlist_add(&patterns, main->data[i]);
     bool is_go = syntax != NULL && strcmp(syntax->name, "go") == 0;

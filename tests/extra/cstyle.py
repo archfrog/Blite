@@ -1,17 +1,21 @@
-"""Checks the braces of Blite's C code (make style; astyle, with .astylerc, checks the rest of the layout).
+"""Checks the braces and the line width of Blite's C code (make style; astyle, with .astylerc, checks the rest of the layout).
 
 The rule: a body of if, else, for, while and do that is a single statement on one line has no braces, and every other body has
 them, each brace on a line of its own (Allman). In an if/else chain, when one branch needs braces, every branch has them. A body
-never shares the line of its if, for or while, and a switch always has braces.
+never shares the line of its if, for or while, and a switch always has braces. No line is wider than 131 characters (not
+bytes: "→" is one character), and neither is a line of the repository's Markdown files, apart from tables and code blocks,
+which can't be wrapped, and the syntax folders, which are kept as their authors wrote them.
 
     python3 tests/extra/cstyle.py [folder]      (src by default)
 """
 import glob
 import os
 import re
+import subprocess
 import sys
 
 GENERATED = ('unicode_tables.c', 'builtin_syntaxes.c', 'manual_files.c')
+MAX_WIDTH = 131
 HEADER = re.compile(r'(else\s+if|if|for|while|switch)\s*\(')
 
 
@@ -102,6 +106,9 @@ class Checker:
                 self.report(header, 'a single statement on one line has no braces')
 
     def check(self):
+        for index, line in enumerate(self.lines):
+            if len(line) > MAX_WIDTH:
+                self.problems.append('%s:%d: %d characters, more than %d' % (self.path, index + 1, len(line), MAX_WIDTH))
         for index, line in enumerate(self.code):
             text = line.strip()
             if text.startswith('#'):
@@ -130,12 +137,31 @@ class Checker:
         return self.problems
 
 
+def markdown_problems(top):
+    """The lines too wide in the Markdown files under `top` (the repository's own, as git lists them)."""
+    listed = subprocess.run(['git', '-C', top, 'ls-files', '*.md'], capture_output=True, text=True, check=True).stdout.split()
+    problems = []
+    for path in listed:
+        if path.startswith(('nano-syntax/', 'more-syntax/')):
+            continue
+        in_code = False
+        for number, line in enumerate(open(os.path.join(top, path), encoding='utf-8').read().split('\n'), 1):
+            if line.startswith('```'):
+                in_code = not in_code
+            elif not in_code and not line.startswith(('    ', '|')) and len(line) > MAX_WIDTH:
+                problems.append('%s:%d: %d characters, more than %d' % (path, number, len(line), MAX_WIDTH))
+    return problems
+
+
 def main():
+    top = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     os.chdir(sys.argv[1] if len(sys.argv) > 1 else 'src')
     files = sorted(path for path in glob.glob('**/*.[ch]', recursive=True) if os.path.basename(path) not in GENERATED)
     problems = []
     for path in files:
         problems += Checker(path).check()
+    if len(sys.argv) <= 1 or os.path.abspath('.') == os.path.join(top, 'src'):
+        problems += markdown_problems(top)
     print('\n'.join(problems))
     print(len(problems), 'problems in', len(files), 'files')
     sys.exit(1 if problems else 0)

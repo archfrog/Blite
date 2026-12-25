@@ -54,7 +54,8 @@ void macros_repeat(void *context)
                 count--;
             continue;
         }
-        bool is_digit = input.key == KEY_CHARACTER && input.modifiers == MODIFIER_NONE && input.character >= '0' && input.character <= '9';
+        bool is_digit = input.key == KEY_CHARACTER && input.modifiers == MODIFIER_NONE &&
+                        input.character >= '0' && input.character <= '9';
         if (is_digit && count < MAX_REPEAT_DIGITS)
         {
             digits[count++] = input.character;

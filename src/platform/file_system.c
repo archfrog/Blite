@@ -275,7 +275,8 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
                  : MoveFileExW(wide_temporary, wide_path, MOVEFILE_WRITE_THROUGH))
         {
             /* ReplaceFileW keeps the attributes on Windows, but not everywhere (Wine doesn't): set them again if they changed. */
-            DWORD kept = FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE | FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
+            DWORD kept = FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_ARCHIVE |
+                         FILE_ATTRIBUTE_NOT_CONTENT_INDEXED;
             DWORD now = GetFileAttributesW(wide_path);
             if (exists && now != INVALID_FILE_ATTRIBUTES && (now & kept) != (attributes & kept))
                 SetFileAttributesW(wide_path, (now & ~kept) | (attributes & kept));

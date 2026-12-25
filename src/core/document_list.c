@@ -135,7 +135,8 @@ Document *document_list_open(DocumentList *self, const char *file_name, bool *ne
     return document;
 }
 
-bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages, char **error)
+bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages,
+                                 char **error)
 {
     char *name = file_names_expand_home(specification);
     bool new_file;
