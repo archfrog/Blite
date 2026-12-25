@@ -31,7 +31,7 @@ static const struct
 /* manual/blocks.md */
 static const struct
 {
-    char part0[3596];
+    char part0[3597];
 } text1 =
 {
     "# Blocks and the scrap\n"
@@ -80,7 +80,7 @@ static const struct
     "\n"
     "## Indenting and columns\n"
     "With a marked block, Tab indents its lines by one tab stop and Shift+Tab outdents them, as long as auto-indent is on (it is by\n"
-    "default; F10 `autoindent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that\n"
+    "default; F10 `auto_indent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that\n"
     "no line ends up with a mixture of the two; lines without indentation move too, and empty lines stay empty. Blite differs from\n"
     "BRIEF here on purpose: BRIEF added a tab after whatever indentation a line had, and moved only lines that were indented. In a\n"
     "column block, Space moves the block's text one column to the right, on all its lines.\n"
@@ -196,7 +196,7 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3643];
+    char part0[3947];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -206,13 +206,15 @@ static const struct
     "command's name, and what can follow it, such as the themes after `theme`; F10 and then Tab lists all commands with what they do.\n"
     "Up brings back the earlier commands.\n"
     "\n"
-    "A command that takes `on` or `off`, such as `show_tabs`, toggles the setting without it.\n"
+    "A command that takes `on` or `off`, such as `show_tabs`, toggles the setting without it. Such a command has the name of the\n"
+    "setting it changes (see [Settings](settings.md)). The names Blite and BRIEF used before still work, without being listed:\n"
+    "`use_tab_char` (BRIEF's) for `use_tabs`, and `autoindent` and `indent` for `auto_indent`.\n"
     "\n"
     "## The commands\n"
     "| Command | What it does |\n"
     "| :-- | :-- |\n"
+    "| `auto_indent [on\\|off]` | Indent a new line as the one above |\n"
     "| `auto_reload [on\\|off]` | Read files changed by other programs again |\n"
-    "| `autoindent [on\\|off]` | Indent a new line as the one above |\n"
     "| `backups [on\\|off]` | Keep the old file as `.bak` when saving, as Ctrl+W |\n"
     "| `cd [FOLDER]` | Show or change the current folder |\n"
     "| `colors [16\\|256]` | Use 16 or 256 colors |\n"
@@ -233,12 +235,13 @@ static const struct
     "| `strip_trailing [on\\|off]` | Remove trailing spaces and tabs when saving |\n"
     "| `swap_anchor` | Go to the other end of the marked block |\n"
     "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language |\n"
+    "| `syntax_coloring [on\\|off]` | Syntax coloring on or off |\n"
     "| `tab_width [N]` | Show or set the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |\n"
     "| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |\n"
     "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
     "| `tolower` | Change the marked block or the line to lowercase |\n"
     "| `toupper` | Change the marked block or the line to uppercase |\n"
-    "| `use_tab_char [on\\|off]` | Insert tab characters, not spaces |\n"
+    "| `use_tabs [on\\|off]` | Insert tab characters, not spaces |\n"
     "| `wrap [on\\|off\\|N]` | Wrap the lines while typing, as `reform` |\n"
     "| `write_buffer` | Save the buffer, or write the marked block, as Alt+W |\n"
     "\n"
@@ -360,7 +363,7 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3946];
+    char part0[3943];
     char part1[1537];
 } text5 =
 {
@@ -381,14 +384,14 @@ static const struct
     "| Ctrl+Enter | Opens a new line after the current one, whatever the cursor's place in it |\n"
     "| Ctrl+M | Splits the line at the cursor, also in overstrike |\n"
     "\n"
-    "Shift+Enter works as Enter. With auto-indent, on by default (`--no-auto-indent`, F10 `autoindent off`), a new line starts at the\n"
+    "Shift+Enter works as Enter. With auto-indent, on by default (`--no-auto-indent`, F10 `auto_indent off`), a new line starts at the\n"
     "indentation of the line above. Below the end of the file Enter only moves down.\n"
     "\n"
     "Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J also works.\n"
     "\n"
     "## Tabs\n"
     "<!-- keys: Tab S-Tab -->\n"
-    "Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tab_char off`). In overstrike it\n"
+    "Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tabs off`). In overstrike it\n"
     "moves to the next tab stop instead. Shift+Tab moves back to the previous tab stop.\n"
     "\n"
     "With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see\n"
@@ -590,7 +593,7 @@ static const struct
 static const struct
 {
     char part0[3973];
-    char part1[2399];
+    char part1[2456];
 } text8 =
 {
     "# Quick reference\n"
@@ -691,8 +694,8 @@ static const struct
     "### Commands (F10)\n"
     "| Command | What it does |\n"
     "| :-- | :-- |\n"
+    "| `auto_indent [on\\|off]` | Indent a new line as the one above |\n"
     "| `auto_reload [on\\|off]` | Read files changed by other programs again |\n"
-    "| `autoindent [on\\|off]` | Indent a new line as the one above |\n"
     "| `backups [on\\|off]` | Keep the old file as `.bak` when saving, as Ctrl+W |\n"
     "| `cd [FOLDER]` | Show or change the current folder |\n"
     "| `colors [16\\|256]` | Use 16 or 256 colors |\n"
@@ -713,12 +716,13 @@ static const struct
     "| `strip_trailing [on\\|off]` | Saving removes trailing spaces and tabs |\n"
     "| `swap_anchor` | Go to the other end of the marked block |\n"
     "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language; Alt+F shows the current one |\n"
+    "| `syntax_coloring [on\\|off]` | Syntax coloring on or off |\n"
     "| `tab_width [N]` | Show or set the distance between the tab stops |\n"
     "| `tabs [STOPS]` | Set the tab stops by their columns |\n"
     "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
     "| `tolower` | Change the marked block or the line to lowercase |\n"
     "| `toupper` | Change the marked block or the line to uppercase |\n"
-    "| `use_tab_char [on\\|off]` | Insert tab characters, not spaces |\n"
+    "| `use_tabs [on\\|off]` | Insert tab characters, not spaces |\n"
     "| `wrap [on\\|off\\|N]` | Typing reformats as `reform` does, in this buffer, at the ruler or column 70, or column N |\n"
     "| `write_buffer` | Write the buffer (or the marked block), as Alt+W |\n",
 };
@@ -760,8 +764,8 @@ static const struct
 /* manual/screen.md */
 static const struct
 {
-    char part0[3953];
-    char part1[3215];
+    char part0[3970];
+    char part1[3281];
 } text10 =
 {
     "# The screen\n"
@@ -806,14 +810,15 @@ static const struct
     "  Policy Agent), reStructuredText, Salt, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit\n"
     "  messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh.\n"
     "\n"
-    "F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer, and\n"
-    "`--no-syntax-coloring` starts with coloring off. A few syntaxes share their file names with another, or have none, and are only\n"
-    "used when chosen so: `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.\n"
+    "F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer;\n"
+    "`syntax_coloring off` and `syntax_coloring on` do as `syntax off` and `syntax on`, and `--no-syntax-coloring` starts with\n"
+    "coloring off. A few syntaxes share their file names with another, or have none, and are only used when chosen so: `syntax Salt`,\n"
+    "`syntax EXPECT` and `syntax Mutt`.\n"
     "\n"
     "Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\\.config\\blite\\syntax`, also a `syntax` folder\n"
-    "next to `blite.exe` or `%APPDATA%\\blite\\syntax`) come before everything else; one with the name of a built-in syntax replaces it,\n"
+    "next to `blite.exe` or `%APPDATA%\\blite\\syntax`) come before everything else; one with the name of a built-in syntax replaces it,\n",
     "such as `syntax csharp \"\\.cs$\"`, and `extendsyntax` adds to one.\n"
-    "\n",
+    "\n"
     "`--syntax-folder DIR`, or `syntax_folder = DIR` in the global `blite.cfg`, reads all `.nanorc` files in a folder and those below\n"
     "it, such as the `syntax` folder of a newer nano (`/usr/share/nano` on Linux), before the built-in ones, so the colors can be kept\n"
     "up to date without a new Blite. As in nano, the last syntax in the folder that fits a file is used. `blite --check-syntax\n"
@@ -917,8 +922,8 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[3957];
-    char part1[3113];
+    char part0[3894];
+    char part1[3251];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -936,7 +941,7 @@ static const struct
     "| `-h`, `--help` | Lists the options |\n"
     "| `-v`, `--version` | Shows the version |\n"
     "| `-r`, `--readonly` | Opens the files named here read-only |\n"
-    "| `-n`, `--no-restore` | Neither restores nor saves the project's session |\n"
+    "| `-n`, `--no-restore` | Neither restores nor saves the project's session (short for `--no-restore-session`) |\n"
     "| `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |\n"
     "| `--autosave N` | Seconds without a key before changes go to recovery files (30; `off`: never) |\n"
     "| `--colors N` | 16 or 256 colors |\n"
@@ -959,7 +964,7 @@ static const struct
     "| `--borders` | on | Borders on all sides of the windows (off: only titles) |\n"
     "| `--clipboard` | on | Copy to and paste from the system's clipboard |\n"
     "| `--highlight-line` | on | Highlight the line with the cursor (256 colors) |\n"
-    "| `--restore` | on | Restore and save the project's session |\n"
+    "| `--restore-session` | on | Restore and save the project's session (`--restore` for short) |\n"
     "| `--show-tabs` | off | Show tab characters as an arrow and dots |\n"
     "| `--strip-empty-lines` | on | Remove empty lines at the end of the file when saving |\n"
     "| `--strip-trailing` | off | Remove trailing whitespace when saving |\n"
@@ -983,8 +988,8 @@ static const struct
     "reads CRLF too. Settings are read when Blite starts.\n"
     "\n"
     "## Settings\n"
-    "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n"
-    "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n",
+    "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n",
+    "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n"
     "with `-` of Blite 2.0, such as `tab-width`, still work.\n"
     "\n"
     "    [settings]\n"
@@ -1001,7 +1006,7 @@ static const struct
     "    highlight_line = yes     # a background of its own for the line with the cursor\n"
     "    syntax_coloring = yes\n"
     "    borders = yes            # on all sides of the windows; no: only the titles\n"
-    "    restore_session = yes    # no: neither restore nor save the project's session (--no-restore)\n"
+    "    restore_session = yes    # no: neither restore nor save the project's session (--no-restore-session)\n"
     "    ruler = 132              # off for none\n"
     "    autosave = 30            # seconds without a key before changes go to recovery files; off for never\n"
     "    theme = dark\n"

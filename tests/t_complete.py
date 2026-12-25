@@ -71,6 +71,10 @@ for item in items:
     name = item.split('  ')[0]
     if name == 'exit': continue
     e.send('f10'); e.type(name); e.send('enter'); assert 'Unknown command' not in e.status(), name; e.send('esc')
+# The names used before the F10 commands had the settings' names still work (BRIEF's use_tab_char too), but aren't offered.
+for name in 'use_tab_char off', 'use_tab_char on', 'autoindent off', 'indent on', 'syntax_coloring off', 'syntax_coloring':
+    e.send('f10'); e.type(name); e.send('enter'); print('%-20s' % name, message())
+print('not offered:', [n for n in ('use_tab_char', 'autoindent', 'indent') if any(i.split('  ')[0] == n for i in items)])
 e.send('f10'); e.type('nonsense'); e.send('enter'); print(message()); e.close()
 # The other prompts have no completion; a small screen; a playback chooses the same.
 start('main.c', cols=40, rows=10); e.send('f5'); e.type('ma'); e.send('tab'); assert popup() is None and 'ma' in status(), status(); e.send('esc', 'f10', 'tab'); title, items = popup(); assert title == 'Command:' and len(items) == 4, items

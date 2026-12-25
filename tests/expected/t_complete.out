@@ -20,8 +20,8 @@ Left: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ~no, Tab: File: ~notes.txt
 Alt+O ~copy.txt: True False | /tmp/t_complete/~copy.txt
 Command:
+auto_indent  Indent a new line as the one above
 auto_reload  Read files changed by other programs again
-autoindent  Indent a new line as the one above
 backups  Keep the old file as .bak when saving
 cd  Show or change the current folder
 colors  Use 16 or 256 colors
@@ -42,12 +42,13 @@ strip_empty_lines  Remove empty lines at the end when saving
 strip_trailing  Remove trailing spaces and tabs when saving
 swap_anchor  Go to the other end of the marked block
 syntax  Syntax coloring on or off, or another language
+syntax_coloring  Syntax coloring on or off
 tab_width  Show or set the distance between the tab stops
 tabs  Set the tab stops by their columns, as in BRIEF
 theme  Show or change the color theme
 tolower  Change the marked block or the line to lowercase
 toupper  Change the marked block or the line to uppercase
-use_tab_char  Insert tab characters, not spaces
+use_tabs  Insert tab characters, not spaces
 wrap  Wrap the lines while typing, as reform
 write_buffer  Save the buffer, or write the marked block
 'so' Command: sort
@@ -56,9 +57,9 @@ write_buffer  Save the buffer, or write the marked block
 'theme d' Command: theme dark
 'theme' Command: theme
 'sh' Command: show_tabs
-'use' Command: use_tab_char
+'use' Command: use_tabs
 'ex' Command: exit
-'s' ('Command: s', ['show_tabs  Show tabs as an arrow and dots', 'sort  Sort the marked lines or the whole buffer', 'strip_empty_lines  Remove empty lines at the end when saving', 'strip_trailing  Remove trailing spaces and tabs when saving', 'swap_anchor  Go to the other end of the marked block', 'syntax  Syntax coloring on or off, or another language'])
+'s' ('Command: s', ['show_tabs  Show tabs as an arrow and dots', 'sort  Sort the marked lines or the whole buffer', 'strip_empty_lines  Remove empty lines at the end when saving', 'strip_trailing  Remove trailing spaces and tabs when saving', 'swap_anchor  Go to the other end of the marked block', 'syntax  Syntax coloring on or off, or another language', 'syntax_coloring  Syntax coloring on or off'])
 't' ('Command: t', ['tab_width  Show or set the distance between the tab stops', 'tabs  Set the tab stops by their columns, as in BRIEF', 'theme  Show or change the color theme', 'tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
 'to' ('Command: to', ['tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
 'theme ' ('Command: theme', ['brief  white and light gray on BRIEF blue', 'dark  light gray on black', 'light  black on white', "mono  the terminal's own colors"])
@@ -87,6 +88,13 @@ write_buffer  Save the buffer, or write the marked block
 'edit_file my' Command: edit_file my file.txt
 'del source/o' Command: del source/one.c
 'theme dark x' Command: theme dark x
+use_tab_char off     Spaces will be used instead of tabs.
+use_tab_char on      Tab characters will be used.
+autoindent off       Auto-indent off.
+indent on            Auto-indent on.
+syntax_coloring off  Syntax coloring off (none).
+syntax_coloring      Syntax coloring on (default).
+not offered: []
 Unknown command: nonsense
 one match: File: empty/
 ('File: e', ['empty/'])

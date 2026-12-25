@@ -40,9 +40,10 @@ source has a language, the first one here is used:
   Policy Agent), reStructuredText, Salt, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit
   messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh.
 
-F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer, and
-`--no-syntax-coloring` starts with coloring off. A few syntaxes share their file names with another, or have none, and are only
-used when chosen so: `syntax Salt`, `syntax EXPECT` and `syntax Mutt`.
+F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer;
+`syntax_coloring off` and `syntax_coloring on` do as `syntax off` and `syntax on`, and `--no-syntax-coloring` starts with
+coloring off. A few syntaxes share their file names with another, or have none, and are only used when chosen so: `syntax Salt`,
+`syntax EXPECT` and `syntax Mutt`.
 
 Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\.config\blite\syntax`, also a `syntax` folder
 next to `blite.exe` or `%APPDATA%\blite\syntax`) come before everything else; one with the name of a built-in syntax replaces it,

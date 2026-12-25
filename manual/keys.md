@@ -96,8 +96,8 @@ With a marked block, search and translate stay inside it, and the block stays as
 ### Commands (F10)
 | Command | What it does |
 | :-- | :-- |
+| `auto_indent [on\|off]` | Indent a new line as the one above |
 | `auto_reload [on\|off]` | Read files changed by other programs again |
-| `autoindent [on\|off]` | Indent a new line as the one above |
 | `backups [on\|off]` | Keep the old file as `.bak` when saving, as Ctrl+W |
 | `cd [FOLDER]` | Show or change the current folder |
 | `colors [16\|256]` | Use 16 or 256 colors |
@@ -118,11 +118,12 @@ With a marked block, search and translate stay inside it, and the block stays as
 | `strip_trailing [on\|off]` | Saving removes trailing spaces and tabs |
 | `swap_anchor` | Go to the other end of the marked block |
 | `syntax [on\|off\|NAME]` | Syntax coloring on or off, or another language; Alt+F shows the current one |
+| `syntax_coloring [on\|off]` | Syntax coloring on or off |
 | `tab_width [N]` | Show or set the distance between the tab stops |
 | `tabs [STOPS]` | Set the tab stops by their columns |
 | `theme [brief\|dark\|light\|mono]` | Show or change the color theme |
 | `tolower` | Change the marked block or the line to lowercase |
 | `toupper` | Change the marked block or the line to uppercase |
-| `use_tab_char [on\|off]` | Insert tab characters, not spaces |
+| `use_tabs [on\|off]` | Insert tab characters, not spaces |
 | `wrap [on\|off\|N]` | Typing reformats as `reform` does, in this buffer, at the ruler or column 70, or column N |
 | `write_buffer` | Write the buffer (or the marked block), as Alt+W |

@@ -33,7 +33,7 @@ typedef struct EditorSettings
     bool has_color_depth;    /* --colors given */
     ColorDepth color_depth;
     bool syntax_coloring;
-    bool use_session;        /* --restore: restore and save the project's session */
+    bool use_session;        /* --restore-session (--restore): restore and save the project's session */
     bool show_borders;       /* --borders: borders on all sides of the windows, not only titles */
     int ruler_column;        /* --ruler: the 1-based column drawn as a vertical ruler; 0 for none */
     int autosave_seconds;    /* --autosave: write recovery files after this many seconds without input; 0 for never */
@@ -63,7 +63,7 @@ bool editor_settings_set_syntax_folder(EditorSettings *self, const char *path);
  *     highlight_line = yes | no    a background of its own for the line with the cursor
  *     syntax_coloring = yes | no
  *     borders = yes | no           borders on all sides of the windows
- *     restore_session = yes | no   restore and save the project's session (--restore)
+ *     restore_session = yes | no   restore and save the project's session (--restore-session)
  *     ruler = 1..9999 | off
  *     autosave = 1..86400 | off    seconds without input before modified buffers go to recovery files
  *     theme = brief | dark | light | mono

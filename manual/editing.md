@@ -15,14 +15,14 @@ spaces only with `--no-use-tabs`.
 | Ctrl+Enter | Opens a new line after the current one, whatever the cursor's place in it |
 | Ctrl+M | Splits the line at the cursor, also in overstrike |
 
-Shift+Enter works as Enter. With auto-indent, on by default (`--no-auto-indent`, F10 `autoindent off`), a new line starts at the
+Shift+Enter works as Enter. With auto-indent, on by default (`--no-auto-indent`, F10 `auto_indent off`), a new line starts at the
 indentation of the line above. Below the end of the file Enter only moves down.
 
 Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J also works.
 
 ## Tabs
 <!-- keys: Tab S-Tab -->
-Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tab_char off`). In overstrike it
+Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tabs off`). In overstrike it
 moves to the next tab stop instead. Shift+Tab moves back to the previous tab stop.
 
 With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see

@@ -13,7 +13,7 @@ On Linux, put a pattern with `**` in quotes, as in `blite 'src/**/*.c'`. Otherwi
 | `-h`, `--help` | Lists the options |
 | `-v`, `--version` | Shows the version |
 | `-r`, `--readonly` | Opens the files named here read-only |
-| `-n`, `--no-restore` | Neither restores nor saves the project's session |
+| `-n`, `--no-restore` | Neither restores nor saves the project's session (short for `--no-restore-session`) |
 | `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |
 | `--autosave N` | Seconds without a key before changes go to recovery files (30; `off`: never) |
 | `--colors N` | 16 or 256 colors |
@@ -36,7 +36,7 @@ These are on or off, and each has a `--no-` form, such as `--no-auto-indent`:
 | `--borders` | on | Borders on all sides of the windows (off: only titles) |
 | `--clipboard` | on | Copy to and paste from the system's clipboard |
 | `--highlight-line` | on | Highlight the line with the cursor (256 colors) |
-| `--restore` | on | Restore and save the project's session |
+| `--restore-session` | on | Restore and save the project's session (`--restore` for short) |
 | `--show-tabs` | off | Show tab characters as an arrow and dots |
 | `--strip-empty-lines` | on | Remove empty lines at the end of the file when saving |
 | `--strip-trailing` | off | Remove trailing whitespace when saving |
@@ -78,7 +78,7 @@ with `-` of Blite 2.0, such as `tab-width`, still work.
     highlight_line = yes     # a background of its own for the line with the cursor
     syntax_coloring = yes
     borders = yes            # on all sides of the windows; no: only the titles
-    restore_session = yes    # no: neither restore nor save the project's session (--no-restore)
+    restore_session = yes    # no: neither restore nor save the project's session (--no-restore-session)
     ruler = 132              # off for none
     autosave = 30            # seconds without a key before changes go to recovery files; off for never
     theme = dark

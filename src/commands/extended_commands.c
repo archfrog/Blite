@@ -297,6 +297,26 @@ static void set_line_ending(Editor *editor, const char *argument)
     status_bar_show(&editor->status, message);
 }
 
+/* "Syntax coloring on (C)." with the current buffer's syntax. */
+static void show_syntax_coloring(Editor *editor)
+{
+    SyntaxHighlighter *highlighter = editor->highlighter;
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "Syntax coloring %s (%s).", syntax_highlighter_enabled(highlighter) ? "on" : "off",
+                     syntax_highlighter_name_for(highlighter, command_document(editor)));
+    status_bar_show(&editor->status, sb_text(&message));
+    sb_free(&message);
+}
+
+/* F10 syntax_coloring [on|off]: as the setting of that name; F10 syntax does the same, and can also choose the language. */
+static void set_syntax_coloring(Editor *editor, const char *argument)
+{
+    SyntaxHighlighter *highlighter = editor->highlighter;
+    syntax_highlighter_set_enabled(highlighter, on_off(argument, syntax_highlighter_enabled(highlighter)));
+    show_syntax_coloring(editor);
+}
+
 static void set_syntax(Editor *editor, const char *argument)
 {
     SyntaxHighlighter *highlighter = editor->highlighter;
@@ -330,12 +350,7 @@ static void set_syntax(Editor *editor, const char *argument)
         highlight_state_attach(document_highlight(document), syntax);
         syntax_highlighter_set_enabled(highlighter, true);
     }
-    StringBuilder message;
-    sb_init(&message);
-    sb_append_format(&message, "Syntax coloring %s (%s).", syntax_highlighter_enabled(highlighter) ? "on" : "off",
-                     syntax_highlighter_name_for(highlighter, document));
-    status_bar_show(&editor->status, sb_text(&message));
-    sb_free(&message);
+    show_syntax_coloring(editor);
 }
 
 static void set_theme(Editor *editor, const char *argument)
@@ -554,7 +569,7 @@ static void set_show_tabs(Editor *editor, const char *argument)
 static void set_auto_indent(Editor *editor, const char *argument)
 {
     editor->settings->auto_indent = on_off(argument, editor->settings->auto_indent);
-    status_bar_show(&editor->status, editor->settings->auto_indent ? "Autoindent on." : "Autoindent off.");
+    status_bar_show(&editor->status, editor->settings->auto_indent ? "Auto-indent on." : "Auto-indent off.");
 }
 
 static void go_to_line(Editor *editor, const char *argument)
@@ -684,8 +699,8 @@ static void complete_syntax(Editor *editor, const char *argument, CompletionList
 /* In the order they are offered in. */
 static const ExtendedCommand commands[] =
 {
+    { "auto_indent", "Indent a new line as the one above", set_auto_indent, on_off_values, NULL },
     { "auto_reload", "Read files changed by other programs again", set_auto_reload, on_off_values, NULL },
-    { "autoindent", "Indent a new line as the one above", set_auto_indent, on_off_values, NULL },
     { "backups", "Keep the old file as .bak when saving", set_backups, on_off_values, NULL },
     { "cd", "Show or change the current folder", change_directory, NULL, complete_folder },
     { "colors", "Use 16 or 256 colors", set_color_depth, color_values, NULL },
@@ -706,16 +721,20 @@ static const ExtendedCommand commands[] =
     { "strip_trailing", "Remove trailing spaces and tabs when saving", set_strip_trailing, on_off_values, NULL },
     { "swap_anchor", "Go to the other end of the marked block", swap_anchor, NULL, NULL },
     { "syntax", "Syntax coloring on or off, or another language", set_syntax, NULL, complete_syntax },
+    { "syntax_coloring", "Syntax coloring on or off", set_syntax_coloring, on_off_values, NULL },
     { "tab_width", "Show or set the distance between the tab stops", set_tab_width, NULL, NULL },
     { "tabs", "Set the tab stops by their columns, as in BRIEF", set_tabs, NULL, NULL },
     { "theme", "Show or change the color theme", set_theme, theme_values, NULL },
     { "tolower", "Change the marked block or the line to lowercase", change_to_lower_case, NULL, NULL },
     { "toupper", "Change the marked block or the line to uppercase", change_to_upper_case, NULL, NULL },
-    { "use_tab_char", "Insert tab characters, not spaces", set_use_tabs, on_off_values, NULL },
+    { "use_tabs", "Insert tab characters, not spaces", set_use_tabs, on_off_values, NULL },
     { "wrap", "Wrap the lines while typing, as reform", set_wrap, wrap_values, NULL },
     { "write_buffer", "Save the buffer, or write the marked block", write_buffer, NULL, NULL },
+    /* Not listed, nor offered by Tab, but understood: BRIEF's names, and Blite's before the commands had the settings' names. */
+    { "autoindent", NULL, set_auto_indent, on_off_values, NULL },
     { "block_search", NULL, explain_block_search, NULL, NULL },
     { "indent", NULL, set_auto_indent, on_off_values, NULL },
+    { "use_tab_char", NULL, set_use_tabs, on_off_values, NULL }, /* BRIEF's name */
 };
 
 #define COMMAND_COUNT (sizeof commands / sizeof commands[0])

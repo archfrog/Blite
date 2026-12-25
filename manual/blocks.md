@@ -44,7 +44,7 @@ reaches your own computer's clipboard if the terminal supports OSC 52, but pasti
 
 ## Indenting and columns
 With a marked block, Tab indents its lines by one tab stop and Shift+Tab outdents them, as long as auto-indent is on (it is by
-default; F10 `autoindent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that
+default; F10 `auto_indent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that
 no line ends up with a mixture of the two; lines without indentation move too, and empty lines stay empty. Blite differs from
 BRIEF here on purpose: BRIEF added a tab after whatever indentation a line had, and moved only lines that were indented. In a
 column block, Space moves the block's text one column to the right, on all its lines.

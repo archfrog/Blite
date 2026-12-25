@@ -260,16 +260,18 @@ try:
 finally:
     os.chmod(inner, 0o755)
 
-# 16. restore_session = no neither restores nor saves; --restore overrides it, and -n overrides a file without it.
+# 16. restore_session = no neither restores nor saves; --restore-session (or --restore) overrides it, and --no-restore-session
+# (or --no-restore, -n) overrides a file without it.
 text = '[settings]\nrestore_session = no\n[session]\nversion = 2\n[buffer]\npath = "in.txt"\n'
 open(inner_cfg, 'w').write(text)
-for args in ([], ['--restore']):
+for args in ([], ['--restore'], ['--restore-session']):
     open(inner_cfg, 'w').write(text)
     e = Ed(args, cwd=inner, cols=100, rows=12)
     print('16', args, repr(e.line(0).strip('═ ')), end=' ')
     e.send(alt('x')); e.wait_exit(); print('file unchanged:', open(inner_cfg).read() == text)
 open(inner_cfg, 'w').write(text.replace('= no', '= yes'))
-e = Ed(['-n'], cwd=inner, cols=100, rows=12); print('16 -n', repr(e.line(0).strip('═ '))); e.close()
+for args in ['-n'], ['--no-restore'], ['--no-restore-session']:
+    e = Ed(args, cwd=inner, cols=100, rows=12); print('16', args, repr(e.line(0).strip('═ '))); e.close()
 
 # 17. F10 wrap is kept for each buffer: "ruler", the column, or no field when it is off; a bad value skips the buffer.
 def wrap_fields():

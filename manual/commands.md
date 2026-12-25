@@ -5,13 +5,15 @@ F10 asks for a command, as BRIEF's Execute command did, and runs it: `theme dark
 command's name, and what can follow it, such as the themes after `theme`; F10 and then Tab lists all commands with what they do.
 Up brings back the earlier commands.
 
-A command that takes `on` or `off`, such as `show_tabs`, toggles the setting without it.
+A command that takes `on` or `off`, such as `show_tabs`, toggles the setting without it. Such a command has the name of the
+setting it changes (see [Settings](settings.md)). The names Blite and BRIEF used before still work, without being listed:
+`use_tab_char` (BRIEF's) for `use_tabs`, and `autoindent` and `indent` for `auto_indent`.
 
 ## The commands
 | Command | What it does |
 | :-- | :-- |
+| `auto_indent [on\|off]` | Indent a new line as the one above |
 | `auto_reload [on\|off]` | Read files changed by other programs again |
-| `autoindent [on\|off]` | Indent a new line as the one above |
 | `backups [on\|off]` | Keep the old file as `.bak` when saving, as Ctrl+W |
 | `cd [FOLDER]` | Show or change the current folder |
 | `colors [16\|256]` | Use 16 or 256 colors |
@@ -32,12 +34,13 @@ A command that takes `on` or `off`, such as `show_tabs`, toggles the setting wit
 | `strip_trailing [on\|off]` | Remove trailing spaces and tabs when saving |
 | `swap_anchor` | Go to the other end of the marked block |
 | `syntax [on\|off\|NAME]` | Syntax coloring on or off, or another language |
+| `syntax_coloring [on\|off]` | Syntax coloring on or off |
 | `tab_width [N]` | Show or set the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |
 | `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |
 | `theme [brief\|dark\|light\|mono]` | Show or change the color theme |
 | `tolower` | Change the marked block or the line to lowercase |
 | `toupper` | Change the marked block or the line to uppercase |
-| `use_tab_char [on\|off]` | Insert tab characters, not spaces |
+| `use_tabs [on\|off]` | Insert tab characters, not spaces |
 | `wrap [on\|off\|N]` | Wrap the lines while typing, as `reform` |
 | `write_buffer` | Save the buffer, or write the marked block, as Alt+W |
 

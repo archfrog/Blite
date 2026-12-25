@@ -170,7 +170,10 @@ leftover files: []
 15 read-only folder: (2, 'blite: cannot create .blite.cfg in INNER: Permission denied')
 16 [] '' file unchanged: True
 16 ['--restore'] '/tmp/t_session/inner/in.txt' file unchanged: False
-16 -n ''
+16 ['--restore-session'] '/tmp/t_session/inner/in.txt' file unchanged: False
+16 ['-n'] ''
+16 ['--no-restore'] ''
+16 ['--no-restore-session'] ''
 17 [('ruler.txt', 'ruler'), ('column.txt', '30'), ('off.txt', '')]
 17 widths: [40, 30, 105]
 17 bad values: ['column.txt']

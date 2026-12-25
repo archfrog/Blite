@@ -25,7 +25,8 @@ const char *const command_line_usage =
     "\n"
     "  +N                     go to line N of the first file\n"
     "  -h, --help             this help\n"
-    "  -n, --no-restore       don't restore or save the project's session\n"
+    "  -n, --no-restore       don't restore or save the project's session (short for\n"
+    "                         --no-restore-session)\n"
     "  -r, --readonly         open the files named here read-only\n"
     "  -s, --new-session      make the current folder a project that keeps a session:\n"
     "                         create .blite.cfg in it, unless it has one\n"
@@ -54,7 +55,8 @@ const char *const command_line_usage =
     "  --clipboard            copy to and paste from the system's clipboard (default on)\n"
     "  --highlight-line       highlight the line with the cursor (default on; needs\n"
     "                         256 colors)\n"
-    "  --restore              restore and save the project's session (default on)\n"
+    "  --restore-session      restore and save the project's session (default on;\n"
+    "                         --restore and --no-restore for short)\n"
     "  --show-tabs            show tab characters as an arrow and dots (default off)\n"
     "  --strip-empty-lines    remove empty lines at the end of the file when saving\n"
     "                         (default on; diff and patch files keep theirs)\n"
@@ -227,7 +229,8 @@ static bool parse_switch(EditorSettings *settings, const char *argument)
         { "borders", &settings->show_borders },
         { "clipboard", &settings->use_clipboard },
         { "highlight-line", &settings->highlight_line },
-        { "restore", &settings->use_session },
+        { "restore", &settings->use_session }, /* short for restore-session, as it is typed */
+        { "restore-session", &settings->use_session },
         { "show-tabs", &settings->show_tabs },
         { "strip-empty-lines", &settings->strip_empty_lines },
         { "strip-trailing", &settings->strip_trailing },
