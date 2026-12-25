@@ -32,7 +32,8 @@ struct Document
     bool missing_final_newline;
     bool keeps_empty_line;      /* The file was one blank line with its line ending, not an empty file. */
     bool is_new;
-    int tab_width;
+    TabStops tab_stops;
+    bool tab_stops_chosen; /* by F10 tabs or tab_width, or the session: the session keeps them */
     bool use_tabs;
     bool wraps;       /* F10 wrap: typing breaks the lines of the paragraph at the margin */
     int wrap_margin;  /* the last column of wrapped lines; 0: the column before the ruler, or 70 without one */
@@ -120,7 +121,7 @@ Document *document_new(DocumentHost *host, int tab_width, bool use_tabs, LineEnd
     self->id = ++next_id;
     self->host = host;
     self->history = undo_history_new();
-    self->tab_width = tab_width;
+    tab_stops_init_width(&self->tab_stops, tab_width);
     self->use_tabs = use_tabs;
     self->line_ending = line_ending;
     self->new_line_ending = line_ending;
@@ -292,14 +293,20 @@ bool document_is_new(const Document *self)
     return self->is_new;
 }
 
-int document_tab_width(const Document *self)
+const TabStops *document_tab_stops(const Document *self)
 {
-    return self->tab_width;
+    return &self->tab_stops;
 }
 
-void document_set_tab_width(Document *self, int tab_width)
+void document_set_tab_stops(Document *self, const TabStops *stops)
 {
-    self->tab_width = tab_width;
+    self->tab_stops = *stops;
+    self->tab_stops_chosen = true;
+}
+
+bool document_tab_stops_chosen(const Document *self)
+{
+    return self->tab_stops_chosen;
 }
 
 bool document_use_tabs(const Document *self)
@@ -431,25 +438,25 @@ HighlightState *document_highlight(Document *self)
 int document_line_width(const Document *self, int line)
 {
     const RuneList *text = document_line(self, line);
-    return display_width_of_line(text->data, text->length, self->tab_width);
+    return display_width_of_line(text->data, text->length, &self->tab_stops);
 }
 
 int document_column_of(const Document *self, int line, int index)
 {
     const RuneList *text = document_line(self, line);
-    return display_width_column_of(text->data, text->length, index, self->tab_width);
+    return display_width_column_of(text->data, text->length, index, &self->tab_stops);
 }
 
 ColumnLocation document_locate(const Document *self, int line, int column)
 {
     const RuneList *text = document_line(self, line);
-    return display_width_locate(text->data, text->length, column, self->tab_width);
+    return display_width_locate(text->data, text->length, column, &self->tab_stops);
 }
 
 int document_index_at(const Document *self, int line, int column)
 {
     const RuneList *text = document_line(self, line);
-    return display_width_index_at(text->data, text->length, column, self->tab_width);
+    return display_width_index_at(text->data, text->length, column, &self->tab_stops);
 }
 
 /* ---- changes without undo ---- */
@@ -801,7 +808,7 @@ void document_whitespace_between(const Document *self, int from_column, int to_c
     {
         for (;;)
         {
-            int next_stop = (column / self->tab_width + 1) * self->tab_width;
+            int next_stop = tab_stops_next(&self->tab_stops, column);
             if (next_stop > to_column)
                 break;
             runelist_add(whitespace, '\t');
@@ -830,7 +837,7 @@ void document_pad_to(Document *self, int line, int column)
 
 void document_expand_tab(Document *self, int line, int index)
 {
-    int width = display_width_at('\t', document_column_of(self, line, index), self->tab_width);
+    int width = display_width_at('\t', document_column_of(self, line, index), &self->tab_stops);
     document_delete_range(self, line, index, line, index + 1, NULL);
     RuneList spaces;
     runelist_init(&spaces);

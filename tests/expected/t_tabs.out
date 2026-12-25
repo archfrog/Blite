@@ -25,11 +25,36 @@ tabs 4        Tab stops at 4, 7, 10 ... (tab width 3).                          
 tabs 5 9      Tab stops at 5, 9, 13 ... (tab width 4).                           '→···x'
 tab_width 2   Tab stops at 3, 5, 7 ... (tab width 2).                            '→·x'
 tab_width     Tab stops at 3, 5, 7 ... (tab width 2).                            '→·x'
-tabs 2 12     Tab stops at 11, 21, 31 ... (tab width 10).                        '→·········x'
-tab_width 0   Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→·········x'
-tab_width 33  Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→·········x'
-tab_width x   Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→·········x'
+tabs 2 12     Tab stops at 2, 12, 22, 32 ... (then every 10).                    '→x'
+tab_width 0   Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→x'
+tab_width 33  Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→x'
+tab_width x   Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→x'
 tab_width 32  Tab stops at 33, 65, 97 ... (tab width 32).                        '→···········'
-tabs 34       Invalid tab stop.                                                  '→···········'
+tabs 34       The tab stops can repeat at most 32 apart.                         '→···········'
 another buffer: Tab stops at 9, 17, 25 ... (tab width 8).
+tabs 5 9 20: Tab stops at 5, 9, 20, 31, 42 ... (then every 11).
+letters at: [5, 9, 20, 31, 42]
+file: '\ta\tb\tc\td\te\n'
+Shift+Tab from the end: [42, 31, 20, 9, 5, 1]
+tabs 5,9,20    Tab stops at 5, 9, 20, 31, 42 ... (then every 11).
+tabs 5, 9, 20  Tab stops at 5, 9, 20, 31, 42 ... (then every 11).
+tabs 3,5       Tab stops at 3, 5, 7 ... (tab width 2).
+tab_width      Tab stops at 3, 5, 7 ... (tab width 2).
+prompt: Enter tab stop (return terminates): | asked again: True | done: Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+Esc: '' | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+empty at once: '' | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 9 5       Tab stops must increase, from column 2 to 9999. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 5 5       Tab stops must increase, from column 2 to 9999. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 1         Tab stops must increase, from column 2 to 9999. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 10000     Tab stops must increase, from column 2 to 9999. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 5 40      The tab stops can repeat at most 32 apart. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs x         Tab stops must increase, from column 2 to 9999. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 5,,x      Tab stops must increase, from column 2 to 9999. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+tabs 2 3 4 5 6 At most 32 tab stops. | Tab stops at 6, 10, 12, 14, 16 ... (then every 2).
+block, tabs:   ['\ta', '\t\ta', '\t\t\ta', '\t\ta']
+block, spaces: [4, 8, 19, 8]
+session: ['path = "one.txt"', 'tab_stops = "5 9 20"', 'path = "two.txt"', 'tab_stops = "5"', 'path = "three.txt"']
+restored: [('one.txt', 'Tab stops at 5, 9, 20, 31, 42 ... (then every 11).'), ('three.txt', 'Tab stops at 9, 17, 25 ... (tab width 8).'), ('two.txt', 'Tab stops at 5, 9, 13 ... (tab width 4).')]
+damaged: ['three.txt', 'two.txt']
+ok uneven tab stops
 ok indenting a block

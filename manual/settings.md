@@ -113,9 +113,12 @@ The session is one section for each item, such as a buffer:
     column = 5
     read-only = true
     wrap = ruler
+    tab_stops = "5 9 20"
 
 `read-only` is `true` when you made the buffer read-only and `disk` when its file could not be written; `wrap` is there when F10
-`wrap` is on. A damaged section is skipped on its own, and a damaged window layout gives one window.
+`wrap` is on; `tab_stops` is there when F10 `tabs` or `tab_width` set the buffer's tab stops, as `tabs` takes them (`"5"` for
+`tab_width 4`), and a buffer without it has those of `--tab-width`. A damaged section is skipped on its own, and a damaged window
+layout gives one window.
 
 `-n` (`--no-restore`), or `restore_session = no`, neither reads nor writes the session. Blite rewrites only the session's sections
 of the file, and keeps the others and the comments before them as they are. If you delete `.blite.cfg`, Blite doesn't create it

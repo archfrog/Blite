@@ -69,9 +69,17 @@ static void put_spaces(HelpLayout *self, int line, int count)
         put(self, line, ' ', TEXT_PLAIN);
 }
 
+/* The width of text on a help page, whose tabs are TAB_WIDTH apart. */
+static int help_text_width(const RuneList *text)
+{
+    TabStops tabs;
+    tab_stops_init_width(&tabs, TAB_WIDTH);
+    return display_width_of_line(text->data, text->length, &tabs);
+}
+
 static int line_width(const HelpLayout *self, int line)
 {
-    return display_width_of_line(self->lines[line].text.data, self->lines[line].text.length, TAB_WIDTH);
+    return help_text_width(&self->lines[line].text);
 }
 
 static int add_link(HelpLayout *self, const char *target)
@@ -279,7 +287,7 @@ static void lay_out_code(HelpLayout *self, const MarkdownBlock *block, int inden
 
 static int text_width(const StyledText *text)
 {
-    return display_width_of_line(text->text.data, text->text.length, TAB_WIDTH);
+    return help_text_width(&text->text);
 }
 
 /* The widths of a table's columns: as wide as their widest cell, the widest made narrower until the table fits. */

@@ -3,9 +3,13 @@
 
 #include <stdbool.h>
 
+#include "characters/tab_stops.h"
 #include "documents/document.h"
 
-/* A remembered file: its full path, where the cursor was, whether it was read-only and whether typing wrapped its lines. */
+/*
+ * A remembered file: its full path, where the cursor was, whether it was read-only, whether typing wrapped its lines, and the tab
+ * stops the user chose for it.
+ */
 typedef struct SessionEntry
 {
     char *full_path; /* owned in a list */
@@ -15,6 +19,8 @@ typedef struct SessionEntry
     DocumentAccess access;
     bool wraps;
     int wrap_margin; /* 0: the margin follows the ruler (see document_wrap_margin) */
+    bool has_tab_stops; /* F10 tabs or tab_width was used: tab_stops holds them; else --tab-width's */
+    TabStops tab_stops;
 } SessionEntry;
 
 /* A list of entries, owning their paths. */

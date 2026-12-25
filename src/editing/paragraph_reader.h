@@ -41,7 +41,7 @@ typedef struct ParagraphReader
 {
     const RuneList *lines; /* borrowed; must not change while reading */
     int line_count;
-    int tab_width;
+    const TabStops *tabs;  /* borrowed */
     bool is_markdown;
     int split_line;       /* A paragraph never goes on from the line before this one into it. */
     int next_line;
@@ -61,7 +61,7 @@ typedef struct ParagraphReader
 } ParagraphReader;
 
 /* Reads lines[0..line_count). To reformat only some lines, end with the last of them and give the first as `split_line`. */
-void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int line_count, int tab_width, bool is_markdown,
+void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int line_count, const TabStops *tabs, bool is_markdown,
                            int split_line);
 /* Fills `paragraph` (initialized by the caller, who frees it) with the next one; returns false if there are no more. */
 bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph);

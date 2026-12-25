@@ -158,7 +158,7 @@ static void paint_line(Editor *editor, EditorWindow *window, int line, int y, co
     for (int i = 0; i < text->length; i++)
     {
         rune character = text->data[i];
-        int width = display_width_at(character, column, document_tab_width(document));
+        int width = display_width_at(character, column, document_tab_stops(document));
         unsigned char attribute = color_of(editor, document, line, i, syntax_colors, block);
         if (width == 0)
         {

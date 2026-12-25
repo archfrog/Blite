@@ -36,7 +36,7 @@ setting it changes (see [Settings](settings.md)). The names Blite and BRIEF used
 | `syntax [on\|off\|NAME]` | Syntax coloring on or off, or another language |
 | `syntax_coloring [on\|off]` | Syntax coloring on or off |
 | `tab_width [N]` | Show or set the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |
-| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |
+| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5 9 20` for stops at 5, 9, 20, 31, 42 ... |
 | `theme [brief\|dark\|light\|mono]` | Show or change the color theme |
 | `tolower` | Change the marked block or the line to lowercase |
 | `toupper` | Change the marked block or the line to uppercase |

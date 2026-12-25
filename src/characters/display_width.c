@@ -71,10 +71,10 @@ int display_width_of(rune code_point)
     return 1;
 }
 
-int display_width_at(rune code_point, int column, int tab_width)
+int display_width_at(rune code_point, int column, const TabStops *tabs)
 {
     if (code_point == '\t')
-        return tab_width - column % tab_width;
+        return tab_stops_next(tabs, column) - column;
     return display_width_of(code_point);
 }
 
@@ -92,31 +92,31 @@ int display_width_of_text(const char *text)
     return width;
 }
 
-int display_width_of_line(const rune *line, int length, int tab_width)
+int display_width_of_line(const rune *line, int length, const TabStops *tabs)
 {
     int column = 0;
     for (int i = 0; i < length; i++)
-        column += display_width_at(line[i], column, tab_width);
+        column += display_width_at(line[i], column, tabs);
     return column;
 }
 
-int display_width_column_of(const rune *line, int length, int index, int tab_width)
+int display_width_column_of(const rune *line, int length, int index, const TabStops *tabs)
 {
     if (index > length)
         index = length;
     int column = 0;
     for (int i = 0; i < index; i++)
-        column += display_width_at(line[i], column, tab_width);
+        column += display_width_at(line[i], column, tabs);
     return column;
 }
 
-ColumnLocation display_width_locate(const rune *line, int length, int column, int tab_width)
+ColumnLocation display_width_locate(const rune *line, int length, int column, const TabStops *tabs)
 {
     ColumnLocation location;
     int start = 0;
     for (int i = 0; i < length; i++)
     {
-        int width = display_width_at(line[i], start, tab_width);
+        int width = display_width_at(line[i], start, tabs);
         if (width == 0)
             continue;
         if (column < start + width)
@@ -132,9 +132,9 @@ ColumnLocation display_width_locate(const rune *line, int length, int column, in
     return location;
 }
 
-int display_width_index_at(const rune *line, int length, int column, int tab_width)
+int display_width_index_at(const rune *line, int length, int column, const TabStops *tabs)
 {
-    int index = display_width_locate(line, length, column, tab_width).index;
+    int index = display_width_locate(line, length, column, tabs).index;
     if (index > length)
         return length;
     return index;

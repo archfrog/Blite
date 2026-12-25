@@ -181,7 +181,42 @@ static bool read_wrap(const KeyValueSection *section, SessionEntry *entry)
 }
 
 /*
- * A [buffer] section: the file, its cursor and scroll position, whether it is read-only and whether typing wraps its lines.
+ * Reads the optional "tab_stops" key (added in format version 2, so that older Blites ignore it): the columns, from 1, as F10 tabs
+ * takes them: "5 9 20", or "5" for even stops 4 apart. Without it, the buffer has --tab-width's. Returns false if it is invalid.
+ */
+static bool read_tab_stops(const KeyValueSection *section, SessionEntry *entry)
+{
+    entry->has_tab_stops = false;
+    const char *value = key_value_section_get(section, "tab_stops");
+    if (value == NULL)
+        return true;
+    int columns[TAB_STOPS_MAX + 1];
+    int count = 0;
+    const char *p = value;
+    for (;;)
+    {
+        while (*p == ' ')
+            p++;
+        if (*p == '\0')
+            break;
+        if (count > TAB_STOPS_MAX || *p < '0' || *p > '9')
+            return false;
+        long column = 0;
+        while (*p >= '0' && *p <= '9' && column <= TAB_STOPS_MAX_COLUMN)
+            column = column * 10 + (*p++ - '0');
+        if (*p != ' ' && *p != '\0')
+            return false; /* not a number, or too many digits */
+        columns[count++] = (int)column;
+    }
+    if (tab_stops_set_columns(&entry->tab_stops, columns, count) != TAB_STOPS_VALID)
+        return false;
+    entry->has_tab_stops = true;
+    return true;
+}
+
+/*
+ * A [buffer] section: the file, its cursor and scroll position, whether it is read-only, whether typing wraps its lines, and its
+ * tab stops.
  * Returns false (and adds nothing) if it is damaged.
  */
 static bool read_buffer(Session *self, const KeyValueSection *section)
@@ -189,7 +224,7 @@ static bool read_buffer(Session *self, const KeyValueSection *section)
     SessionEntry entry;
     if (!read_position(section, "line", MAX_LINE, &entry.line) || !read_position(section, "column", MAX_COLUMN, &entry.column) ||
         !read_position(section, "top", MAX_LINE, &entry.top_line) || !read_access(section, &entry.access) ||
-        !read_wrap(section, &entry))
+        !read_wrap(section, &entry) || !read_tab_stops(section, &entry))
         return false;
     entry.full_path = read_path(self, section, "path");
     if (entry.full_path == NULL)
@@ -452,7 +487,8 @@ void session_update(Session *self, const PointerList *documents, const Document 
         const char *path = document_full_path(document);
         CursorPosition cursor = document_saved_cursor(document);
         SessionEntry entry = { (char *)path, cursor.line, cursor.column, document_saved_top_line(document),
-                               document_access(document), document_wraps(document), document_wrap_margin(document)
+                               document_access(document), document_wraps(document), document_wrap_margin(document),
+                               document_tab_stops_chosen(document), *document_tab_stops(document)
                              };
         session_entry_list_add(&self->buffers, &entry);
         if (document == current || (current_path[0] == '\0' && file_names_same_path(path, self->current_path)))
@@ -507,6 +543,14 @@ static void write_buffer(const Session *self, KeyValueWriter *writer, const Sess
         key_value_writer_int(writer, "wrap", entry->wrap_margin);
     else if (entry->wraps)
         key_value_writer_word(writer, "wrap", "ruler");
+    if (entry->has_tab_stops)
+    {
+        StringBuilder columns;
+        sb_init(&columns);
+        tab_stops_write(&entry->tab_stops, &columns);
+        key_value_writer_string(writer, "tab_stops", sb_text(&columns));
+        sb_free(&columns);
+    }
 }
 
 /* "0." and RATIO_DECIMALS digits, independent of the C locale. */

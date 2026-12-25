@@ -64,7 +64,7 @@ static void read_paragraphs(Document *document, int first_line, int last_line, i
     const RuneList *lines = document_lines(document);
     int count = only_line >= 0 ? document_line_count(document) : last_line + 1;
     ParagraphReader reader;
-    paragraph_reader_init(&reader, lines, count, document_tab_width(document), document_kind_is_markdown(document), first_line);
+    paragraph_reader_init(&reader, lines, count, document_tab_stops(document), document_kind_is_markdown(document), first_line);
     for (;;)
     {
         Paragraph paragraph;
@@ -83,7 +83,7 @@ static void read_paragraphs(Document *document, int first_line, int last_line, i
         }
         LineList filled;
         linelist_init(&filled);
-        paragraph_fill(&paragraph, lines, margin, document_tab_width(document), &filled);
+        paragraph_fill(&paragraph, lines, margin, document_tab_stops(document), &filled);
         reformed_list_add(list, &paragraph, &filled);
     }
 }

@@ -11,7 +11,7 @@ typedef struct Filling
     const Paragraph *paragraph;
     LineList *filled;
     int margin;
-    int tab_width;
+    const TabStops *tabs;  /* borrowed */
     RuneList line;
     int width;
     bool has_word;       /* The line has more than its prefix. */
@@ -67,13 +67,13 @@ static void start_line(Filling *self, const RuneList *prefix)
 {
     runelist_clear(&self->line);
     runelist_add_range(&self->line, prefix->data, prefix->length);
-    self->width = display_width_of_line(prefix->data, prefix->length, self->tab_width);
+    self->width = display_width_of_line(prefix->data, prefix->length, self->tabs);
     self->has_word = false;
 }
 
 static void add_word(Filling *self, const rune *word, int length, int spaces)
 {
-    int width = display_width_of_line(word, length, self->tab_width);
+    int width = display_width_of_line(word, length, self->tabs);
     /* In Markdown, a "\" at the end of a line is a line break. */
     bool can_break = line_start_allows_word(word, length, self->paragraph->is_markdown) &&
                      !(self->paragraph->is_markdown && self->last_character == '\\');
@@ -115,13 +115,13 @@ static void add_words_of_line(Filling *self, const RuneList *text, int start)
     }
 }
 
-void paragraph_fill(const Paragraph *self, const RuneList *lines, int margin, int tab_width, LineList *filled)
+void paragraph_fill(const Paragraph *self, const RuneList *lines, int margin, const TabStops *tabs, LineList *filled)
 {
     Filling filling;
     filling.paragraph = self;
     filling.filled = filled;
     filling.margin = margin;
-    filling.tab_width = tab_width;
+    filling.tabs = tabs;
     filling.last_character = 0;
     filling.sentence_spaces = find_sentence_spaces(self, lines);
     runelist_init(&filling.line);

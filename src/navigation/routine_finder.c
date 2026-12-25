@@ -128,7 +128,7 @@ static void declaration(RoutineFinder *self, Document *document, int line, int n
         int color = line_colors != NULL ? line_colors[i] : 0;
         if (text->data[i] == '\t')
         {
-            int width = display_width_at('\t', column, document_tab_width(document));
+            int width = display_width_at('\t', column, document_tab_stops(document));
             runelist_add_repeat(&characters, ' ', width);
             intlist_add_repeat(&colors, color, width);
             column += width;

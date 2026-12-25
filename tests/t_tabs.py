@@ -1,5 +1,5 @@
 from harness import *
-import os, shutil
+import os, re, shutil
 
 # Visible tabs (--show-tabs): an arrow, then dots up to the next tab stop, in a color of their own.
 d='/tmp/t_tabs'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
@@ -48,6 +48,55 @@ for command in ['tabs 4', 'tabs 5 9', 'tab_width 2', 'tab_width', 'tabs 2 12', '
                 'tab_width 32', 'tabs 34']:
     f10(command); message = e.status().split('UTF-8')[0].strip(); print('%-13s %-66s %r' % (command, message, e.line(1)[:12]))
 e.send(alt('e')); e.type('u.txt'); e.send('enter'); f10('tab_width'); print('another buffer:', e.status().split('UTF-8')[0].strip()); e.close()
+# Uneven stops, as in BRIEF 3.1 (measured in it): tabs 5 9 20 puts the letters after Tab at 5, 9, 20, then every 11: 31, 42.
+def message(): return e.status().split('UTF-8')[0].strip()
+def char(): return int(re.search(r'Char: (\d+)', e.status()).group(1))
+start('u.txt', '', cols=100); print('tabs 5 9 20:', f10('tabs 5 9 20'))
+for letter in 'abcde': e.send('tab'); e.type(letter)
+print('letters at:', [i + 1 for i, c in enumerate(e.line(1)) if c in 'abcde'])
+e.send(alt('w')); e.wait_status('Write successful.'); print('file:', repr(open(d+'/u.txt').read()))
+back = []
+for _ in range(6): e.send('stab'); back.append(char())
+print('Shift+Tab from the end:', back)
+e.close()
+# Commas or spaces; the prompt asks a stop at a time, as BRIEF does, until an empty answer, and Esc forgets them all.
+start('v.txt', '\tx\n', cols=100)
+for command in 'tabs 5,9,20', 'tabs 5, 9, 20', 'tabs 3,5', 'tab_width':
+    print('%-14s %s' % (command, f10(command)))
+e.send('f10'); e.type('tabs'); e.send('enter'); asked = [message()]
+for answer in '6', '10,12':
+    e.type(answer); e.send('enter'); asked.append(message())
+e.send('enter'); print('prompt:', asked[0], '| asked again:', asked[1] == asked[0] == asked[2], '| done:', message())
+e.send('f10'); e.type('tabs'); e.send('enter'); e.type('7'); e.send('enter', 'esc'); print('Esc:', repr(message()), '|', f10('tab_width'))
+e.send('f10'); e.type('tabs'); e.send('enter', 'enter'); print('empty at once:', repr(message()), '|', f10('tab_width'))
+for command in 'tabs 9 5', 'tabs 5 5', 'tabs 1', 'tabs 10000', 'tabs 5 40', 'tabs x', 'tabs 5,,x', 'tabs ' + ' '.join(str(c) for c in range(2, 35)):
+    print('%-14s %s | %s' % (command[:14], f10(command), f10('tab_width')))
+e.close()
+# A block is indented to the next stop and outdented to the one before, with tabs or with spaces.
+def indented(*args):
+    steps = []
+    for keys in ['tab'], ['tab'] * 2, ['tab'] * 3, ['tab'] * 3 + ['stab']:
+        start('w.txt', 'a\nb\n', '--tab-width', '8', *args); f10('tabs 5 9 20'); e.send(alt('l'), 'down', *keys)
+        e.send(alt('l'), alt('w')); e.wait_status('Write successful.'); steps.append(open(d+'/w.txt').read().split('\n')[:2]); e.close()
+    assert all(a[:-1] == b[:-1] for a, b in steps), steps  # both lines the same
+    return [a for a, b in steps]
+print('block, tabs:  ', indented('--use-tabs'))
+print('block, spaces:', [len(s) - 1 for s in indented('--no-use-tabs')])
+# In a project, the session keeps the stops chosen for a buffer, as tabs takes them; a buffer left alone gets none, and so keeps
+# following --tab-width. A damaged tab_stops skips its buffer, as other damage does.
+p = d + '/project'; os.makedirs(p); open(p + '/.blite.cfg', 'w').write('')
+for name in 'one.txt', 'two.txt', 'three.txt': open(p + '/' + name, 'w').write('x\n')
+e = Ed(['--no-backups', 'one.txt', 'two.txt', 'three.txt'], cwd=p, cols=100, rows=12)
+f10('tabs 5 9 20'); e.send(alt('n')); f10('tab_width 4'); e.send(alt('x')); e.wait_exit()
+print('session:', [l for l in open(p + '/.blite.cfg').read().split('\n') if l.startswith(('path', 'tab_stops'))])
+e = Ed(['--no-backups'], cwd=p, cols=100, rows=12, options='--no-borders')
+stops = {}
+for _ in range(3): stops[e.line(0).strip('═ ').split('/')[-1]] = f10('tab_width'); e.send(alt('n'))
+print('restored:', sorted(stops.items())); e.send(alt('x')); e.wait_exit()
+text = open(p + '/.blite.cfg').read()
+open(p + '/.blite.cfg', 'w').write(text.replace('tab_stops = "5 9 20"', 'tab_stops = "9 5"'))
+e = Ed(['--no-backups'], cwd=p, cols=100, rows=12); e.send(alt('b')); print('damaged:', sorted(l.strip(' ║').split()[1] for l in e.screen.display if ')' in l)); e.close()
+print('ok uneven tab stops')
 # Tab and Shift+Tab on a marked block rewrite each line's whole indentation in the style use_tabs asks for, never a mixture of tabs
 # and spaces, and also shift lines without indentation (both unlike BRIEF, on purpose). Empty lines stay empty.
 block = '    a\n\tb\n \t c\n\nd\n'                       # spaces, a tab, both, an empty line, no indentation (tab width 4)

@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "characters/tab_stops.h"
 #include "foundation/int_list.h"
 #include "foundation/line_list.h"
 #include "foundation/rune_list.h"
@@ -28,6 +29,6 @@ void paragraph_free(Paragraph *self);
  * Adds the paragraph to `filled`, with lines that are at most `margin` columns wide. `lines` are those the paragraph was found in.
  * A word is never broken, so a line with one very long word can be wider. Spaces inside a line are kept as they are.
  */
-void paragraph_fill(const Paragraph *self, const RuneList *lines, int margin, int tab_width, LineList *filled);
+void paragraph_fill(const Paragraph *self, const RuneList *lines, int margin, const TabStops *tabs, LineList *filled);
 
 #endif

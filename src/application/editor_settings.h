@@ -3,6 +3,7 @@
 
 #include <stdbool.h>
 
+#include "characters/tab_stops.h"
 #include "configuration/key_value_section.h"
 #include "documents/line_ending.h"
 #include "foundation/string_list.h"
@@ -12,8 +13,8 @@
 #define EDITOR_SETTINGS_MAX_RULER_COLUMN 9999
 #define EDITOR_SETTINGS_DEFAULT_AUTOSAVE_SECONDS 30
 #define EDITOR_SETTINGS_MAX_AUTOSAVE_SECONDS 86400 /* a day */
-/* The largest tab width --tab-width accepts. */
-#define EDITOR_SETTINGS_MAX_TAB_WIDTH 32
+/* The largest tab width --tab-width accepts: as wide as tab stops can be apart. */
+#define EDITOR_SETTINGS_MAX_TAB_WIDTH TAB_STOPS_MAX_WIDTH
 
 /* The options: from BLITE_FLAGS, then the global and the project file's [settings], then the command line. */
 typedef struct EditorSettings

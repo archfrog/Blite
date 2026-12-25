@@ -112,11 +112,11 @@ static ParagraphLine take_apart(const ParagraphReader *self, const RuneList *lin
     result.text_end = line->length;
     while (result.text_end > result.text_start && line_start_is_blank(line->data[result.text_end - 1]))
         result.text_end--;
-    result.text_column = display_width_column_of(line->data, line->length, result.text_start, self->tab_width);
+    result.text_column = display_width_column_of(line->data, line->length, result.text_start, self->tabs);
     result.indentation = result.text_column;
     if (result.leader != LEADER_NONE)
     {
-        int after = display_width_column_of(line->data, line->length, result.leader_end, self->tab_width) + 1;
+        int after = display_width_column_of(line->data, line->length, result.leader_end, self->tabs) + 1;
         result.indentation = result.text_column > after ? result.text_column - after : 0;
     }
     result.marker_length = line_start_list_marker(line->data, result.text_start, result.text_end);
@@ -305,14 +305,14 @@ static void read_line(ParagraphReader *self)
     self->current = parts;
 }
 
-void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int line_count, int tab_width, bool is_markdown,
+void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int line_count, const TabStops *tabs, bool is_markdown,
                            int split_line)
 {
     static const ParagraphReader empty;
     *self = empty;
     self->lines = lines;
     self->line_count = line_count;
-    self->tab_width = tab_width;
+    self->tabs = tabs;
     self->is_markdown = is_markdown;
     self->split_line = split_line;
     self->is_after_empty = true;
@@ -394,7 +394,7 @@ static void make_rest_prefix(const ParagraphReader *self, int number, const Para
     if (first->marker_length > 0)
     {
         int text = line_start_skip_blanks(line->data, first->text_start + first->marker_length, first->text_end);
-        int column = display_width_column_of(line->data, line->length, text, self->tab_width);
+        int column = display_width_column_of(line->data, line->length, text, self->tabs);
         runelist_add_repeat(prefix, ' ', column - first->text_column);
     }
 }

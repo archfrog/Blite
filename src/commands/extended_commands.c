@@ -10,6 +10,7 @@
 
 #include "block_commands.h"
 #include "characters/character_class.h"
+#include "characters/tab_stops.h"
 #include "command_group.h"
 #include "core/file_names.h"
 #include "cursor_commands.h"
@@ -111,60 +112,111 @@ static bool parse_int(const char *text, int *value)
     return true;
 }
 
-/*
- * The current buffer's tab stops, which tabs sets by their columns (as in BRIEF: tabs 5 for 5, 9, 13 ...) and tab_width by their
- * distance: the columns first, as tabs takes them, then the width that --tab-width and tab_width take.
- */
+/* Shows the current buffer's tab stops: "Tab stops at 5, 9, 20, 31, 42 ... (then every 11)." */
 static void show_tab_stops(Editor *editor)
 {
-    int width = document_tab_width(command_document(editor));
     StringBuilder message;
     sb_init(&message);
-    sb_append_format(&message, "Tab stops at %d, %d, %d ... (tab width %d).", width + 1, 2 * width + 1, 3 * width + 1, width);
+    sb_append(&message, "Tab stops at ");
+    tab_stops_describe(document_tab_stops(command_document(editor)), &message);
+    sb_append(&message, ".");
     status_bar_show(&editor->status, sb_text(&message));
     sb_free(&message);
 }
 
-static void set_tabs(Editor *editor, const char *argument)
+/*
+ * Adds the columns in `text` to `columns`: numbers between spaces or commas ("5 9 20", "5,9,20", "5, 9, 20"), as users try both.
+ * Returns false if something else is there.
+ */
+static bool read_tab_columns(const char *text, IntList *columns)
 {
-    char *asked = NULL;
-    if (argument[0] == '\0')
+    char *copy = mem_strdup(text);
+    for (char *p = copy; *p != '\0'; p++)
     {
-        asked = prompter_ask(editor->prompter, "Enter tab stop (return terminates): ", "", "tabs", NULL);
-        if (asked == NULL)
-            return;
-        argument = asked;
+        if (*p == ',')
+            *p = ' ';
     }
     StringList words;
     strlist_init(&words);
-    split_words(argument, &words);
-    free(asked);
-    IntList stops;
-    intlist_init(&stops);
-    for (int i = 0; i < words.length; i++)
+    split_words(copy, &words);
+    free(copy);
+    bool valid = true;
+    for (int i = 0; i < words.length && valid; i++)
     {
-        int stop;
-        if (parse_int(words.data[i], &stop) && stop > 0)
-            intlist_add(&stops, stop);
+        int column;
+        valid = parse_int(words.data[i], &column);
+        if (valid)
+            intlist_add(columns, column);
     }
     strlist_free(&words);
-    if (stops.length == 0)
+    return valid;
+}
+
+/* Why F10 tabs can't use the columns given, for the status line. */
+static void show_tab_stops_problem(Editor *editor, TabStopsProblem problem)
+{
+    StringBuilder message;
+    sb_init(&message);
+    if (problem == TAB_STOPS_TOO_MANY)
+        sb_append_format(&message, "At most %d tab stops.", TAB_STOPS_MAX);
+    else if (problem == TAB_STOPS_TOO_FAR_APART)
+        sb_append_format(&message, "The tab stops can repeat at most %d apart.", TAB_STOPS_MAX_WIDTH);
+    else
+        sb_append_format(&message, "Tab stops must increase, from column 2 to %d.", TAB_STOPS_MAX_COLUMN);
+    status_bar_show_error(&editor->status, sb_text(&message));
+    sb_free(&message);
+}
+
+/*
+ * F10 tabs: the tab stops by their columns, as in BRIEF: tabs 5 9 20 gives 5, 9, 20, 31, 42 ..., the distance between the last
+ * two again and again. Without columns it asks for them as BRIEF does, a stop at a time (or several, as on the F10 line) until an
+ * empty answer; Esc forgets them all. For the current buffer.
+ */
+static void set_tabs(Editor *editor, const char *argument)
+{
+    IntList columns;
+    intlist_init(&columns);
+    bool valid = true;
+    if (argument[0] != '\0')
     {
-        intlist_free(&stops);
+        valid = read_tab_columns(argument, &columns);
+    }
+    else
+    {
+        for (;;)
+        {
+            char *asked = prompter_ask(editor->prompter, "Enter tab stop (return terminates): ", "", "tabs", NULL);
+            if (asked == NULL)
+            {
+                intlist_free(&columns);
+                return;
+            }
+            bool done = asked[0] == '\0';
+            if (!done)
+                valid = read_tab_columns(asked, &columns);
+            free(asked);
+            if (done || !valid || columns.length > TAB_STOPS_MAX)
+                break;
+        }
+    }
+    if (columns.length == 0 && valid)
+    {
+        intlist_free(&columns);
         return;
     }
-    int width = stops.length == 1 ? stops.data[0] - 1 : stops.data[stops.length - 1] - stops.data[stops.length - 2];
-    intlist_free(&stops);
-    if (width < 1 || width > EDITOR_SETTINGS_MAX_TAB_WIDTH)
+    TabStops stops = *document_tab_stops(command_document(editor));
+    TabStopsProblem problem = valid ? tab_stops_set_columns(&stops, columns.data, columns.length) : TAB_STOPS_OUT_OF_RANGE;
+    intlist_free(&columns);
+    if (problem != TAB_STOPS_VALID)
     {
-        status_bar_show_error(&editor->status, "Invalid tab stop.");
+        show_tab_stops_problem(editor, problem);
         return;
     }
-    document_set_tab_width(command_document(editor), width);
+    document_set_tab_stops(command_document(editor), &stops);
     show_tab_stops(editor);
 }
 
-/* F10 tab_width N: the distance between the tab stops, as --tab-width gives it; alone, shows it. For the current buffer. */
+/* F10 tab_width N: even stops N apart, as --tab-width gives them; alone, shows the stops. For the current buffer. */
 static void set_tab_width(Editor *editor, const char *argument)
 {
     if (argument[0] != '\0')
@@ -180,7 +232,9 @@ static void set_tab_width(Editor *editor, const char *argument)
             sb_free(&message);
             return;
         }
-        document_set_tab_width(command_document(editor), width);
+        TabStops stops;
+        tab_stops_init_width(&stops, width);
+        document_set_tab_stops(command_document(editor), &stops);
     }
     show_tab_stops(editor);
 }

@@ -196,7 +196,7 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3947];
+    char part0[3960];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -237,7 +237,7 @@ static const struct
     "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language |\n"
     "| `syntax_coloring [on\\|off]` | Syntax coloring on or off |\n"
     "| `tab_width [N]` | Show or set the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |\n"
-    "| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |\n"
+    "| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5 9 20` for stops at 5, 9, 20, 31, 42 ... |\n"
     "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
     "| `tolower` | Change the marked block or the line to lowercase |\n"
     "| `toupper` | Change the marked block or the line to uppercase |\n"
@@ -363,8 +363,8 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3952];
-    char part1[1537];
+    char part0[3991];
+    char part1[2143];
 } text5 =
 {
     "# Editing\n"
@@ -398,9 +398,16 @@ static const struct
     "[Blocks](blocks.md#indenting-and-columns).\n"
     "\n"
     "The tab stops are 8 apart unless `--tab-width N` (`-t N`) or `tab_width = N` says otherwise. For the current buffer, F10\n"
-    "`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF:\n"
-    "`tabs 5` or `tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance\n"
-    "apart: with several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.\n"
+    "`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF, with\n"
+    "spaces or commas between them: `tabs 5 9 20` (or `tabs 5,9,20`) gives stops at 5, 9 and 20, then the distance between the last\n"
+    "two again and again: 31, 42 and so on. `tabs 5` gives 5, 9, 13 ..., the same as `tab_width 4`. Without columns, `tabs` asks for\n"
+    "them a stop at a time, as BRIEF did, until you press Enter on an empty answer; Esc forgets them all. Up to 32 stops, from column 2\n"
+    "to 9999, can be given, and the last two can be at most 32 apart. Both commands show the stops, and `tab_width` alone shows them.\n"
+    "In a project, the session keeps the stops you set for a buffer.\n"
+    "\n"
+    "Tab, Shift+Tab, indenting a block and the tabs that fill virtual space all use the buffer's stops. A file keeps its tab\n"
+    "characters, so another program shows them at its own stops, usually 8 apart: with uneven stops, `--no-use-tabs` (or F10\n"
+    "`use_tabs off`) makes Tab insert spaces, which look the same everywhere.\n"
     "\n"
     "## Deleting characters\n"
     "<!-- keys: Bksp S-Bksp Del -->\n"
@@ -434,7 +441,7 @@ static const struct
     "steps.\n"
     "\n"
     "## Repeating a command\n"
-    "<!-- keys: C-r -->\n"
+    "<!-- keys: C-r -->\n",
     "Ctrl+R asks for a count (`Repeat count:`), and then runs the next key that many times: Ctrl+R, 10, Alt+D deletes ten lines.\n"
     "\n"
     "## Quoting a key\n"
@@ -445,7 +452,7 @@ static const struct
     "## Reformatting paragraphs\n"
     "F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they\n"
     "fit. They end before the ruler if there is one, else at column 70, as in BRIEF; `reform 100` uses column 100.\n"
-    "\n",
+    "\n"
     "- The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as\n"
     "  they are.\n"
     "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
@@ -924,7 +931,7 @@ static const struct
 static const struct
 {
     char part0[3902];
-    char part1[3251];
+    char part1[3456];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -1042,9 +1049,12 @@ static const struct
     "    column = 5\n"
     "    read-only = true\n"
     "    wrap = ruler\n"
+    "    tab_stops = \"5 9 20\"\n"
     "\n"
     "`read-only` is `true` when you made the buffer read-only and `disk` when its file could not be written; `wrap` is there when F10\n"
-    "`wrap` is on. A damaged section is skipped on its own, and a damaged window layout gives one window.\n"
+    "`wrap` is on; `tab_stops` is there when F10 `tabs` or `tab_width` set the buffer's tab stops, as `tabs` takes them (`\"5\"` for\n"
+    "`tab_width 4`), and a buffer without it has those of `--tab-width`. A damaged section is skipped on its own, and a damaged window\n"
+    "layout gives one window.\n"
     "\n"
     "`-n` (`--no-restore`), or `restore_session = no`, neither reads nor writes the session. Blite rewrites only the session's sections\n"
     "of the file, and keeps the others and the comments before them as they are. If you delete `.blite.cfg`, Blite doesn't create it\n"

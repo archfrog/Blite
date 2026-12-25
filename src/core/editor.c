@@ -325,6 +325,8 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
             if (entry->access == DOCUMENT_READ_ONLY)
                 document_set_access(document, DOCUMENT_READ_ONLY);
             document_set_wrap(document, entry->wraps, entry->wrap_margin);
+            if (entry->has_tab_stops)
+                document_set_tab_stops(document, &entry->tab_stops);
         }
         if (document != NULL && (current == NULL || file_names_same_path(entry->full_path, session_current_path(session))))
             current = document;

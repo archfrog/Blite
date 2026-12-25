@@ -99,7 +99,7 @@ static MarkedBlock current_block(BlockCommands *self)
 }
 
 /* The part of a line that covers display columns first..last, padded with spaces to the full width. */
-static void column_slice(const RuneList *line, int first, int last, int tab_width, LineList *lines)
+static void column_slice(const RuneList *line, int first, int last, const TabStops *tabs, LineList *lines)
 {
     RuneList slice;
     runelist_init(&slice);
@@ -107,7 +107,7 @@ static void column_slice(const RuneList *line, int first, int last, int tab_widt
     for (int i = 0; i < line->length; i++)
     {
         rune character = line->data[i];
-        int width = display_width_at(character, column, tab_width);
+        int width = display_width_at(character, column, tabs);
         if (width == 0)
         {
             if (column - 1 >= first && column - 1 <= last && slice.length > 0)
@@ -128,7 +128,7 @@ static void column_slice(const RuneList *line, int first, int last, int tab_widt
         if (column > last)
             break;
     }
-    while (display_width_of_line(slice.data, slice.length, tab_width) < last - first + 1)
+    while (display_width_of_line(slice.data, slice.length, tabs) < last - first + 1)
         runelist_add(&slice, ' ');
     linelist_add_moved(lines, &slice);
 }
@@ -159,7 +159,7 @@ static Scrap *scrap_of(BlockCommands *self, const MarkedBlock *block)
             if (block->kind == MARK_LINE)
                 linelist_add(&lines, text->data, text->length);
             else
-                column_slice(text, block->first_column, block->last_column, document_tab_width(document), &lines);
+                column_slice(text, block->first_column, block->last_column, document_tab_stops(document), &lines);
         }
         if (block->kind == MARK_LINE)
             return scrap_of_lines(&lines);
@@ -396,24 +396,24 @@ void blocks_indent_block(BlockCommands *self, int direction)
         return;
     int first = marked_block_first_line(&block);
     int last = last_whole_line(&block);
-    int tab = document_tab_width(document);
+    const TabStops *tabs = document_tab_stops(document);
     for (int line = first; line <= last; line++)
     {
         const RuneList *text = document_line(document, line);
         if (text->length == 0)
             continue;
         int blanks = character_leading_blanks(text->data, text->length);
-        int indent = display_width_column_of(text->data, text->length, blanks, tab);
+        int indent = display_width_column_of(text->data, text->length, blanks, tabs);
         int target;
         if (direction > 0)
         {
-            target = (indent / tab + 1) * tab;
+            target = tab_stops_next(tabs, indent);
         }
         else
         {
             if (indent == 0)
                 continue;
-            target = (indent - 1) / tab * tab;
+            target = tab_stops_previous(tabs, indent);
         }
         document_delete_range(document, line, 0, line, blanks, NULL);
         RuneList whitespace;
@@ -603,9 +603,9 @@ void blocks_change_case(BlockCommands *self, int to_upper)
         else if (block.kind == MARK_COLUMN)
         {
             const RuneList *text = document_line(document, line);
-            int tab = document_tab_width(document);
-            int start = display_width_locate(text->data, text->length, block.first_column, tab).index;
-            int end = display_width_locate(text->data, text->length, block.last_column + 1, tab).index;
+            const TabStops *tabs = document_tab_stops(document);
+            int start = display_width_locate(text->data, text->length, block.first_column, tabs).index;
+            int end = display_width_locate(text->data, text->length, block.last_column + 1, tabs).index;
             change_case_of_range(document, line, start, end, to_upper);
         }
         else

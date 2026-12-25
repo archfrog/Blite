@@ -29,7 +29,10 @@ typedef enum DocumentAccess
     DOCUMENT_READ_ONLY_DISK, /* because the file could not be written when it was opened */
 } DocumentAccess;
 
-/* A new, empty document; `line_ending` is what it gets, and a file without any line ending that it reads (--line-ending). */
+/*
+ * A new, empty document, with even tab stops `tab_width` apart; `line_ending` is what it gets, and a file without any line ending
+ * that it reads (--line-ending).
+ */
 Document *document_new(DocumentHost *host, int tab_width, bool use_tabs, LineEnding line_ending);
 void document_free(Document *self);
 
@@ -79,8 +82,12 @@ bool document_is_read_only(const Document *self);
 bool document_is_latin1(const Document *self);
 bool document_has_byte_order_mark(const Document *self);
 bool document_is_new(const Document *self);
-int document_tab_width(const Document *self);
-void document_set_tab_width(Document *self, int tab_width);
+/* The tab stops (F10 tabs and tab_width; --tab-width at first); valid while the document lives. */
+const TabStops *document_tab_stops(const Document *self);
+/* Sets the stops the user chose (F10 tabs and tab_width, or the session): from then on, the session keeps them. */
+void document_set_tab_stops(Document *self, const TabStops *stops);
+/* Whether the user chose the stops, rather than having those of --tab-width. */
+bool document_tab_stops_chosen(const Document *self);
 bool document_use_tabs(const Document *self);
 void document_set_use_tabs(Document *self, bool use_tabs);
 /* F10 wrap: whether typing breaks the lines of the paragraph at the margin, off for a new document. */

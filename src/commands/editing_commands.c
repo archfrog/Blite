@@ -154,7 +154,7 @@ static Indentation indentation_of(const Editor *editor, const Document *document
         return indentation;
     }
     runelist_add_range(&indentation.whitespace, text, blanks);
-    indentation.column = display_width_column_of(text, length, blanks, document_tab_width(document));
+    indentation.column = display_width_column_of(text, length, blanks, document_tab_stops(document));
     return indentation;
 }
 
@@ -239,8 +239,7 @@ void editing_tab(void *context)
         blocks_indent_block(editor->blocks, 1);
         return;
     }
-    int tab_width = document_tab_width(document);
-    int next_stop = (window->cursor_column / tab_width + 1) * tab_width;
+    int next_stop = tab_stops_next(document_tab_stops(document), window->cursor_column);
     if (!editor->insert_mode)
     {
         window->cursor_column = next_stop;
@@ -269,10 +268,7 @@ void editing_back_tab(void *context)
         return;
     }
     if (window->cursor_column > 0)
-    {
-        int tab_width = document_tab_width(document);
-        window->cursor_column = (window->cursor_column - 1) / tab_width * tab_width;
-    }
+        window->cursor_column = tab_stops_previous(document_tab_stops(document), window->cursor_column);
 }
 
 static void backspace_at_line_start(Editor *editor)
@@ -311,9 +307,8 @@ void editing_backspace(void *context)
     }
     ColumnLocation previous = document_locate(document, line, window->cursor_column - 1);
     int index = previous.index;
-    int tab_width = document_tab_width(document);
     if (text->data[index] == '\t' &&
-        previous.offset + 1 < display_width_at('\t', document_column_of(document, line, index), tab_width))
+        previous.offset + 1 < display_width_at('\t', document_column_of(document, line, index), document_tab_stops(document)))
     {
         /* Inside a tab. */
         if (!editor->insert_mode)

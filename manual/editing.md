@@ -29,9 +29,16 @@ With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab i
 [Blocks](blocks.md#indenting-and-columns).
 
 The tab stops are 8 apart unless `--tab-width N` (`-t N`) or `tab_width = N` says otherwise. For the current buffer, F10
-`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF:
-`tabs 5` or `tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance
-apart: with several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.
+`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF, with
+spaces or commas between them: `tabs 5 9 20` (or `tabs 5,9,20`) gives stops at 5, 9 and 20, then the distance between the last
+two again and again: 31, 42 and so on. `tabs 5` gives 5, 9, 13 ..., the same as `tab_width 4`. Without columns, `tabs` asks for
+them a stop at a time, as BRIEF did, until you press Enter on an empty answer; Esc forgets them all. Up to 32 stops, from column 2
+to 9999, can be given, and the last two can be at most 32 apart. Both commands show the stops, and `tab_width` alone shows them.
+In a project, the session keeps the stops you set for a buffer.
+
+Tab, Shift+Tab, indenting a block and the tabs that fill virtual space all use the buffer's stops. A file keeps its tab
+characters, so another program shows them at its own stops, usually 8 apart: with uneven stops, `--no-use-tabs` (or F10
+`use_tabs off`) makes Tab insert spaces, which look the same everywhere.
 
 ## Deleting characters
 <!-- keys: Bksp S-Bksp Del -->
