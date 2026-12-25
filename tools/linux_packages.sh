@@ -44,10 +44,11 @@ Suggests: wl-clipboard | xclip
 Section: editors
 Priority: optional
 Homepage: https://brief-editor.org
-Description: console text editor with the keys of BRIEF
- Blite is a small console text editor that uses the keymap and behavior of
- BRIEF 3.1, the DOS programmer's editor. It has multiple buffers, tiled
- windows, UTF-8, syntax coloring for more than 120 languages and sessions.
+Description: BRIEF-style portable console editor
+ Blite is a BRIEF-style portable console editor, for Linux and Windows, that
+ uses the keymap and behavior of BRIEF 3.1, the DOS programmer's editor. It
+ has multiple buffers, tiled windows, UTF-8, syntax coloring for more than 120
+ languages and sessions.
  .
  Copying to and pasting from other programs needs wl-clipboard (Wayland) or
  xclip (X11).

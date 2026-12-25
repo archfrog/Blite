@@ -1,5 +1,5 @@
 pkgbase = blite-bin
-	pkgdesc = A console text editor with the keys and behavior of BRIEF 3.1, the DOS programmer's editor
+	pkgdesc = A BRIEF-style portable console editor, with the keys and behavior of BRIEF 3.1, the DOS programmer's editor
 	pkgver = 2.2.1
 	pkgrel = 1
 	url = https://brief-editor.org

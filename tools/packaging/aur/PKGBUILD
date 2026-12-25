@@ -6,7 +6,7 @@
 pkgname=blite-bin
 pkgver=2.2.1
 pkgrel=1
-pkgdesc='A console text editor with the keys and behavior of BRIEF 3.1, the DOS programmer'"'"'s editor'
+pkgdesc='A BRIEF-style portable console editor, with the keys and behavior of BRIEF 3.1, the DOS programmer'"'"'s editor'
 arch=('x86_64' 'aarch64')
 url='https://brief-editor.org'
 # The home page above is not where the releases are: they are on GitHub.

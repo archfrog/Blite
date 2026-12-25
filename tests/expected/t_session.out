@@ -161,7 +161,7 @@ leftover files: []
 14 RO [('free.txt', ''), ('disk.txt', 'disk'), ('asked.txt', 'true')]
 14 RO RW [('free.txt', ''), ('disk.txt', ''), ('asked.txt', '')]
 15 ['-s', '--bad'] {} (2, 'blite: unknown option --bad (see blite --help)') created: False
-15 ['-s', '--help'] {} (0, 'Blite — a BRIEF-style console editor') created: False
+15 ['-s', '--help'] {} (0, 'Blite — a BRIEF-style portable console editor') created: False
 15 [] {'BLITE_FLAGS': '-s'} (2, 'blite: --new-session cannot be used in BLITE_FLAGS') created: False
 15 outer project: Ruler at column 40.
 15 new project: No ruler.
