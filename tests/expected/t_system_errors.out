@@ -7,3 +7,5 @@ popup 8: fclose failed for D/many-07.txt (platform/file_system.c:N): Input/outpu
 after 8 popups, no more: True
 raw mode: exit status 1 | blite: the terminal can't be put in raw mode
 restore: exit status 0 | blite: tcsetattr failed for restoring the terminal (terminals/unix/unix_terminal.c:N): Input/output error. Please report it at https://github.com/archfrog/Blite/issues
+--version to a full disk: exit status 2 | blite: the output could not be written
+--check-manual to a full disk: exit status 2 | blite: the output could not be written

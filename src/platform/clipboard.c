@@ -9,6 +9,7 @@
 
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/system_errors.h"
 #ifndef _WIN32
 #include "helper_program.h"
 #endif
@@ -30,6 +31,26 @@ static bool open_clipboard(void)
     return false;
 }
 
+/* GlobalUnlock gives 0 both when the memory is no longer locked and when it fails: GetLastError tells which. */
+static void unlock(HGLOBAL memory)
+{
+    SetLastError(NO_ERROR);
+    if (!GlobalUnlock(memory) && GetLastError() != NO_ERROR)
+        SYSTEM_ERROR_WINDOWS("GlobalUnlock", "the clipboard's text");
+}
+
+static void free_memory(HGLOBAL memory)
+{
+    if (GlobalFree(memory) != NULL)
+        SYSTEM_ERROR_WINDOWS("GlobalFree", "the clipboard's text");
+}
+
+static void close_clipboard(void)
+{
+    if (!CloseClipboard())
+        SYSTEM_ERROR_WINDOWS("CloseClipboard", NULL);
+}
+
 /* The text as UTF-16 with Windows line ends, in memory for the clipboard; NULL if there is not enough. */
 static HGLOBAL to_clipboard_memory(const char *text, size_t length)
 {
@@ -45,14 +66,17 @@ static HGLOBAL to_clipboard_memory(const char *text, size_t length)
     int size = MultiByteToWideChar(CP_UTF8, 0, source, -1, NULL, 0);
     HGLOBAL memory = size > 0 ? GlobalAlloc(GMEM_MOVEABLE, sizeof(wchar_t) * (size_t)size) : NULL;
     wchar_t *target = memory != NULL ? GlobalLock(memory) : NULL;
+    bool is_converted = false;
     if (target != NULL)
     {
-        MultiByteToWideChar(CP_UTF8, 0, source, -1, target, size);
-        GlobalUnlock(memory);
+        is_converted = MultiByteToWideChar(CP_UTF8, 0, source, -1, target, size) == size;
+        if (!is_converted)
+            SYSTEM_ERROR_WINDOWS("MultiByteToWideChar", "the text for the clipboard");
+        unlock(memory);
     }
-    else if (memory != NULL)
+    if (memory != NULL && !is_converted)
     {
-        GlobalFree(memory);
+        free_memory(memory);
         memory = NULL;
     }
     sb_free(&windows_text);
@@ -68,10 +92,10 @@ bool clipboard_write(const char *text, size_t length)
     if (open_clipboard())
     {
         is_written = EmptyClipboard() && SetClipboardData(CF_UNICODETEXT, memory) != NULL;
-        CloseClipboard();
+        close_clipboard();
     }
     if (!is_written)
-        GlobalFree(memory); /* Otherwise it belongs to the clipboard now. */
+        free_memory(memory); /* Otherwise it belongs to the clipboard now. */
     return is_written;
 }
 
@@ -88,11 +112,16 @@ char *clipboard_read(void)
         if (size > 0)
         {
             result = mem_alloc((size_t)size);
-            WideCharToMultiByte(CP_UTF8, 0, text, -1, result, size, NULL, NULL);
+            if (WideCharToMultiByte(CP_UTF8, 0, text, -1, result, size, NULL, NULL) != size)
+            {
+                SYSTEM_ERROR_WINDOWS("WideCharToMultiByte", "the clipboard's text");
+                free(result);
+                result = NULL;
+            }
         }
-        GlobalUnlock(memory);
+        unlock(memory);
     }
-    CloseClipboard();
+    close_clipboard();
     return result;
 }
 

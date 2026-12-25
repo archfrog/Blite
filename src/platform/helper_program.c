@@ -15,6 +15,7 @@ typedef int helper_program_is_for_posix; /* ISO C does not allow an empty file. 
 #include <unistd.h>
 
 #include "clock.h"
+#include "platform/system_errors.h"
 
 #define POLL_INTERVAL_MS 2
 #define MAX_INHERITED_FILES 256
@@ -29,7 +30,8 @@ static void close_end(int *end)
 {
     if (*end >= 0)
     {
-        close(*end);
+        if (close(*end) != 0)
+            SYSTEM_ERROR("close", errno, "a helper program's pipe");
         *end = -1;
     }
 }
@@ -50,7 +52,10 @@ static void close_pipe(Pipe *self)
     close_end(&self->write_end);
 }
 
-/* In the child process: becomes the program, in a session of its own so that it outlives the terminal's window. */
+/*
+ * In the child process: becomes the program, in a session of its own so that it outlives the terminal's window. Blite's memory is
+ * not the child's, so a failure can't be recorded: it ends the child with 127, and the parent treats the program as failed.
+ */
 static void become(const char *const arguments[], const Pipe *input, const Pipe *output)
 {
     int nothing = open("/dev/null", O_RDWR);
@@ -58,9 +63,12 @@ static void become(const char *const arguments[], const Pipe *input, const Pipe 
         dup2(output->write_end >= 0 ? output->write_end : nothing, STDOUT_FILENO) < 0 || dup2(nothing, STDERR_FILENO) < 0)
         _exit(127);
     for (int file = STDERR_FILENO + 1; file < MAX_INHERITED_FILES; file++)
-        close(file);
-    setsid();
-    signal(SIGPIPE, SIG_DFL);
+    {
+        if (close(file) != 0 && errno != EBADF) /* EBADF: not open, as most of them aren't */
+            _exit(127);
+    }
+    if (setsid() < 0 || signal(SIGPIPE, SIG_DFL) == SIG_ERR)
+        _exit(127);
     execvp(arguments[0], (char *const *)arguments);
     _exit(127);
 }
@@ -119,15 +127,25 @@ static bool wait_for(pid_t child, bool is_failed, long long deadline)
         if (ended == child)
             return !is_failed && WIFEXITED(status) && WEXITSTATUS(status) == 0;
         if (ended < 0 && errno != EINTR)
+        {
+            SYSTEM_ERROR("waitpid", errno, "a helper program");
             return false;
+        }
         if (is_failed || remaining(deadline) == 0)
             break;
         clock_sleep(POLL_INTERVAL_MS);
     }
-    kill(child, SIGKILL);
-    while (waitpid(child, &status, 0) < 0 && errno == EINTR)
+    if (kill(child, SIGKILL) != 0)
+    {
+        SYSTEM_ERROR("kill", errno, "a helper program"); /* then waiting could last for ever */
+        return false;
+    }
+    pid_t ended;
+    while ((ended = waitpid(child, &status, 0)) < 0 && errno == EINTR)
     {
     }
+    if (ended < 0)
+        SYSTEM_ERROR("waitpid", errno, "a helper program");
     return false;
 }
 
@@ -149,14 +167,26 @@ bool helper_program_run(const char *const arguments[], const char *input, size_t
     if (child > 0)
     {
         long long deadline = clock_milliseconds() + timeout_ms;
-        fcntl(to_child.write_end, F_SETFL, O_NONBLOCK); /* A program that does not read must not stop Blite. */
         struct sigaction ignored = { 0 };
         struct sigaction previous;
         ignored.sa_handler = SIG_IGN;
         sigemptyset(&ignored.sa_mask);
-        sigaction(SIGPIPE, &ignored, &previous); /* The program can end before it has read everything. */
-        bool is_transferred = transfer(&to_child, input, length, &from_child, output, deadline);
-        sigaction(SIGPIPE, &previous, NULL);
+        bool is_transferred = false;
+        /* A program that does not read must not stop Blite, and it can end before it has read everything (SIGPIPE). */
+        if (fcntl(to_child.write_end, F_SETFL, O_NONBLOCK) != 0)
+        {
+            SYSTEM_ERROR("fcntl", errno, "a helper program's pipe");
+        }
+        else if (sigaction(SIGPIPE, &ignored, &previous) != 0)
+        {
+            SYSTEM_ERROR("sigaction", errno, "SIGPIPE for a helper program");
+        }
+        else
+        {
+            is_transferred = transfer(&to_child, input, length, &from_child, output, deadline);
+            if (sigaction(SIGPIPE, &previous, NULL) != 0)
+                SYSTEM_ERROR("sigaction", errno, "SIGPIPE after a helper program");
+        }
         is_successful = wait_for(child, !is_transferred, deadline);
     }
     close_pipe(&to_child);

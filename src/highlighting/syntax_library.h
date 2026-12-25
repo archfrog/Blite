@@ -30,7 +30,8 @@ void syntax_library_names(const SyntaxLibrary *self, StringList *names);
 SyntaxDefinition *syntax_library_detect(const SyntaxLibrary *self, const char *file_name, const rune *first_line, int length);
 /*
  * Compiles every pattern and reports the ones that cannot be used, what was read from the folder given to syntax_library_load,
- * and the totals; returns 0 if all patterns are usable.
+ * and the totals, on `output`; returns 0 if all patterns are usable. A failed write stays in `output`'s error flag, for the caller
+ * to check (main does, at the end).
  */
 int syntax_library_check(const SyntaxLibrary *self, FILE *output);
 

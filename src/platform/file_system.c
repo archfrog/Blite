@@ -8,6 +8,7 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/system_errors.h"
+#include "platform/wide_text.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -63,47 +64,26 @@ bool fs_ignores_case(void)
 
 #ifdef _WIN32
 
-/* UTF-8 to a malloc'd UTF-16 string. */
-static wchar_t *wide(const char *text)
-{
-    int length = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
-    wchar_t *result = mem_alloc(sizeof(wchar_t) * (size_t)(length > 0 ? length : 1));
-    if (length <= 0)
-    {
-        result[0] = 0;
-        return result;
-    }
-    MultiByteToWideChar(CP_UTF8, 0, text, -1, result, length);
-    return result;
-}
-
-/* UTF-16 to a malloc'd UTF-8 string. */
-static char *narrow(const wchar_t *text)
-{
-    int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
-    char *result = mem_alloc((size_t)(length > 0 ? length : 1));
-    if (length <= 0)
-    {
-        result[0] = 0;
-        return result;
-    }
-    WideCharToMultiByte(CP_UTF8, 0, text, -1, result, length, NULL, NULL);
-    return result;
-}
-
 static FILE *open_file(const char *path, const char *mode)
 {
-    wchar_t *wide_path = wide(path);
-    wchar_t *wide_mode = wide(mode);
+    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_mode = wide_text_from_utf8(mode);
     FILE *file = _wfopen(wide_path, wide_mode);
     free(wide_path);
     free(wide_mode);
     return file;
 }
 
+/* Closes a file that was only looked at (`path`, or NULL when not at hand); a failure is reported. */
+static void close_handle(HANDLE file, const char *path)
+{
+    if (!CloseHandle(file))
+        SYSTEM_ERROR_WINDOWS("CloseHandle", path);
+}
+
 bool fs_file_exists(const char *path)
 {
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     DWORD attributes = GetFileAttributesW(wide_path);
     free(wide_path);
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
@@ -127,13 +107,13 @@ static bool is_read_only(const wchar_t *wide_path)
         DWORD error = GetLastError();
         return error == ERROR_ACCESS_DENIED || error == ERROR_WRITE_PROTECT;
     }
-    CloseHandle(file);
+    close_handle(file, NULL);
     return false;
 }
 
 bool fs_is_read_only(const char *path)
 {
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     bool read_only = is_read_only(wide_path);
     free(wide_path);
     return read_only;
@@ -141,7 +121,7 @@ bool fs_is_read_only(const char *path)
 
 bool fs_directory_exists(const char *path)
 {
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     DWORD attributes = GetFileAttributesW(wide_path);
     free(wide_path);
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
@@ -151,7 +131,7 @@ FileStamp fs_file_stamp(const char *path)
 {
     FileStamp stamp = { false, 0, 0 };
     WIN32_FILE_ATTRIBUTE_DATA data;
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     BOOL found = GetFileAttributesExW(wide_path, GetFileExInfoStandard, &data);
     free(wide_path);
     if (found && (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
@@ -165,8 +145,8 @@ FileStamp fs_file_stamp(const char *path)
 
 int fs_copy_file(const char *from, const char *to)
 {
-    wchar_t *wide_from = wide(from);
-    wchar_t *wide_to = wide(to);
+    wchar_t *wide_from = wide_text_from_utf8(from);
+    wchar_t *wide_to = wide_text_from_utf8(to);
     BOOL ok = CopyFileW(wide_from, wide_to, FALSE);
     free(wide_from);
     free(wide_to);
@@ -210,7 +190,11 @@ static int save_in_place(const wchar_t *wide_path, const char *path, const char 
     bool failed = !SetEndOfFile(file) || write_handle(file, data, length) != 0;
     if (failed)
         remember_windows_error("write", path);
-    CloseHandle(file);
+    if (!CloseHandle(file) && !failed) /* the text may not all be on the disk: the save failed */
+    {
+        remember_windows_error("close", path);
+        failed = true;
+    }
     return failed ? -1 : 0;
 }
 
@@ -225,7 +209,7 @@ static bool has_several_names(const wchar_t *wide_path)
         return false;
     BY_HANDLE_FILE_INFORMATION information;
     bool several = GetFileInformationByHandle(file, &information) && information.nNumberOfLinks > 1;
-    CloseHandle(file);
+    close_handle(file, NULL);
     return several;
 }
 
@@ -254,7 +238,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     sb_init(&temporary);
     sb_append(&temporary, path);
     sb_append(&temporary, name);
-    wchar_t *wide_temporary = wide(sb_text(&temporary));
+    wchar_t *wide_temporary = wide_text_from_utf8(sb_text(&temporary));
     HANDLE file = CreateFileW(wide_temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
     int result = 0;
     bool keeps_temporary = false; /* the only copy of the new text */
@@ -267,7 +251,11 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
         bool failed = write_handle(file, data, length) != 0;
         if (failed)
             remember_windows_error("write", sb_text(&temporary));
-        CloseHandle(file);
+        if (!CloseHandle(file) && !failed) /* the text may not all be on the disk: the save failed */
+        {
+            remember_windows_error("close", sb_text(&temporary));
+            failed = true;
+        }
         if (failed)
         {
             result = -1;
@@ -314,7 +302,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
 
 int fs_save_file(const char *path, const char *data, size_t length)
 {
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     int result = save_by_replacing(wide_path, path, data, length);
     if (result == 1)
         result = save_in_place(wide_path, path, data, length);
@@ -324,13 +312,13 @@ int fs_save_file(const char *path, const char *data, size_t length)
 
 char *fs_full_path(const char *path)
 {
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     wchar_t buffer[32768];
     DWORD length = GetFullPathNameW(wide_path, 32768, buffer, NULL);
     free(wide_path);
     if (length == 0 || length >= 32768)
         return mem_strdup(path);
-    return narrow(buffer);
+    return wide_text_to_utf8(buffer);
 }
 
 char *fs_current_directory(void)
@@ -339,7 +327,7 @@ char *fs_current_directory(void)
     DWORD length = GetCurrentDirectoryW(32768, buffer);
     if (length == 0 || length >= 32768)
         return mem_strdup(".");
-    return narrow(buffer);
+    return wide_text_to_utf8(buffer);
 }
 
 char *fs_executable_directory(void)
@@ -348,7 +336,7 @@ char *fs_executable_directory(void)
     DWORD length = GetModuleFileNameW(NULL, buffer, 32768);
     if (length == 0 || length >= 32768)
         return mem_strdup(".");
-    char *path = narrow(buffer);
+    char *path = wide_text_to_utf8(buffer);
     char *folder = fs_directory_name(path);
     free(path);
     return folder;
@@ -357,7 +345,7 @@ char *fs_executable_directory(void)
 bool fs_list_directory(const char *path, bool folders, StringList *names)
 {
     char *pattern = fs_join(path, "*");
-    wchar_t *wide_pattern = wide(pattern);
+    wchar_t *wide_pattern = wide_text_from_utf8(pattern);
     free(pattern);
     WIN32_FIND_DATAW data;
     HANDLE handle = FindFirstFileW(wide_pattern, &data);
@@ -370,11 +358,15 @@ bool fs_list_directory(const char *path, bool folders, StringList *names)
             continue;
         bool is_folder = (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
         if (is_folder == folders)
-            strlist_add_owned(names, narrow(data.cFileName));
+            strlist_add_owned(names, wide_text_to_utf8(data.cFileName));
     }
     while (FindNextFileW(handle, &data));
-    FindClose(handle);
-    return true;
+    bool is_complete = GetLastError() == ERROR_NO_MORE_FILES;
+    if (!is_complete)
+        SYSTEM_ERROR_WINDOWS("FindNextFileW", path);
+    if (!FindClose(handle))
+        SYSTEM_ERROR_WINDOWS("FindClose", path);
+    return is_complete;
 }
 
 bool fs_is_rooted(const char *path)
@@ -749,7 +741,7 @@ int fs_create_private_folder(const char *path)
     if (!parent_ok)
         return -1;
 #ifdef _WIN32
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     bool ok = CreateDirectoryW(wide_path, NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
     free(wide_path);
     if (!ok)
@@ -771,7 +763,7 @@ int fs_create_private_folder(const char *path)
 int fs_change_directory(const char *path)
 {
 #ifdef _WIN32
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     BOOL ok = SetCurrentDirectoryW(wide_path);
     free(wide_path);
     if (!ok)
@@ -793,7 +785,7 @@ int fs_change_directory(const char *path)
 int fs_delete_file(const char *path)
 {
 #ifdef _WIN32
-    wchar_t *wide_path = wide(path);
+    wchar_t *wide_path = wide_text_from_utf8(path);
     BOOL ok = DeleteFileW(wide_path);
     free(wide_path);
     if (!ok && GetLastError() != ERROR_FILE_NOT_FOUND)

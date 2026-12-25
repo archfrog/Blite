@@ -7,6 +7,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #elif defined(__linux__)
+#include <errno.h>
 #include <limits.h>
 #include <sys/inotify.h>
 #include <unistd.h>
@@ -15,6 +16,8 @@
 #include "clock.h"
 #include "file_system.h"
 #include "foundation/memory.h"
+#include "platform/system_errors.h"
+#include "platform/wide_text.h"
 
 /* Changes are reported after a pause this long, but not later than the limit after the first one. */
 #define PAUSE_MS 100
@@ -66,9 +69,7 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 {
     if (self->folder_count >= FILE_WATCHER_MAX_HANDLES)
         return false;
-    int length = MultiByteToWideChar(CP_UTF8, 0, folder->path, -1, NULL, 0);
-    wchar_t *path = mem_zalloc(sizeof(wchar_t) * (size_t)(length > 0 ? length : 1));
-    MultiByteToWideChar(CP_UTF8, 0, folder->path, -1, path, length);
+    wchar_t *path = wide_text_from_utf8(folder->path);
     folder->handle = FindFirstChangeNotificationW(path, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE |
                                                   FILE_NOTIFY_CHANGE_LAST_WRITE);
     free(path);
@@ -78,7 +79,8 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 static void stop_watching(FileWatcher *self, WatchedFolder *folder)
 {
     (void)self;
-    FindCloseChangeNotification(folder->handle);
+    if (!FindCloseChangeNotification(folder->handle))
+        SYSTEM_ERROR_WINDOWS("FindCloseChangeNotification", folder->path);
 }
 
 int file_watcher_handles(const FileWatcher *self, void **handles)
@@ -122,7 +124,9 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 static void stop_watching(FileWatcher *self, WatchedFolder *folder)
 {
 #ifdef __linux__
-    inotify_rm_watch(self->inotify, folder->descriptor);
+    /* EINVAL: the kernel has removed the watch already, as it does when the folder is deleted. */
+    if (inotify_rm_watch(self->inotify, folder->descriptor) != 0 && errno != EINVAL)
+        SYSTEM_ERROR("inotify_rm_watch", errno, folder->path);
 #else
     (void)self;
     (void)folder;
@@ -230,8 +234,8 @@ void file_watcher_free(FileWatcher *self)
     free(self->folders);
     strlist_free(&self->paths);
 #ifdef __linux__
-    if (self->inotify >= 0)
-        close(self->inotify);
+    if (self->inotify >= 0 && close(self->inotify) != 0)
+        SYSTEM_ERROR("close", errno, "the file watcher's inotify");
 #endif
     free(self);
 }

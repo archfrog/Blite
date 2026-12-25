@@ -426,9 +426,13 @@ Terminal *unix_terminal_open(const char **error)
             action.sa_handler = on_signal;
             sigemptyset(&action.sa_mask);
             action.sa_flags = SA_RESTART;
-            sigaction(SIGWINCH, &action, NULL);
-            sigaction(SIGHUP, &action, NULL);
-            sigaction(SIGTERM, &action, NULL);
+            /* Blite works on without them, but doesn't notice a resized window, or writes no recovery files when stopped. */
+            if (sigaction(SIGWINCH, &action, NULL) != 0)
+                SYSTEM_ERROR("sigaction", errno, "SIGWINCH");
+            if (sigaction(SIGHUP, &action, NULL) != 0)
+                SYSTEM_ERROR("sigaction", errno, "SIGHUP");
+            if (sigaction(SIGTERM, &action, NULL) != 0)
+                SYSTEM_ERROR("sigaction", errno, "SIGTERM");
         }
     }
     if (!apply_raw_mode(&original))

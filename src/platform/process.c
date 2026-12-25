@@ -15,6 +15,9 @@
 #include <unistd.h>
 #endif
 
+#include "platform/system_errors.h"
+#include "platform/wide_text.h"
+
 #ifdef _WIN32
 #include "foundation/memory.h"
 #endif
@@ -28,25 +31,8 @@ static BOOL WINAPI leave_interrupts_to_child(DWORD type)
 
 void process_leave_interrupts_to_child(bool is_child_running)
 {
-    SetConsoleCtrlHandler(leave_interrupts_to_child, is_child_running ? TRUE : FALSE);
-}
-
-/* UTF-8 to UTF-16; malloc'd. */
-static wchar_t *wide(const char *text)
-{
-    int length = MultiByteToWideChar(CP_UTF8, 0, text, -1, NULL, 0);
-    wchar_t *result = mem_zalloc(sizeof(wchar_t) * (size_t)(length > 0 ? length : 1));
-    MultiByteToWideChar(CP_UTF8, 0, text, -1, result, length);
-    return result;
-}
-
-/* UTF-16 to UTF-8; malloc'd. */
-static char *narrow(const wchar_t *text)
-{
-    int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
-    char *result = mem_zalloc((size_t)(length > 0 ? length : 1));
-    WideCharToMultiByte(CP_UTF8, 0, text, -1, result, length, NULL, NULL);
-    return result;
+    if (!SetConsoleCtrlHandler(leave_interrupts_to_child, is_child_running ? TRUE : FALSE))
+        SYSTEM_ERROR_WINDOWS("SetConsoleCtrlHandler", is_child_running ? "Ctrl+C for a command" : "Ctrl+C after a command");
 }
 
 /* The command line that starts a program without arguments: in quotes, as its path may have spaces in it. */
@@ -55,7 +41,7 @@ static wchar_t *command_line_of(const char *program)
     size_t size = strlen(program) + 3;
     char *quoted = mem_alloc(size);
     snprintf(quoted, size, "\"%s\"", program);
-    wchar_t *result = wide(quoted);
+    wchar_t *result = wide_text_from_utf8(quoted);
     free(quoted);
     return result;
 }
@@ -119,9 +105,10 @@ static char *shell_path_of(DWORD process, ULARGE_INTEGER *started, bool *is_pare
         wchar_t path[MAX_PATH * 4];
         DWORD length = sizeof path / sizeof path[0];
         if (QueryFullProcessImageNameW(handle, 0, path, &length) && is_shell(path))
-            result = narrow(path);
+            result = wide_text_to_utf8(path);
     }
-    CloseHandle(handle);
+    if (!CloseHandle(handle))
+        SYSTEM_ERROR_WINDOWS("CloseHandle", "a parent process");
     return result;
 }
 
@@ -142,27 +129,29 @@ char *process_user_shell(void)
                 break;
             result = shell_path_of(process, &started, &is_parent);
         }
-        CloseHandle(snapshot);
+        if (!CloseHandle(snapshot))
+            SYSTEM_ERROR_WINDOWS("CloseHandle", "the list of processes");
     }
     if (result == NULL)
     {
         const wchar_t *shell = _wgetenv(L"COMSPEC");
-        result = narrow(shell != NULL && shell[0] != L'\0' ? shell : L"cmd.exe");
+        result = wide_text_to_utf8(shell != NULL && shell[0] != L'\0' ? shell : L"cmd.exe");
     }
     return result;
 }
 
 #else
 
-/* In the child process: goes to the folder, if possible. PWD tells the shell the path by its own name, also through a link. */
+/*
+ * In the child process: goes to the folder, if possible. PWD tells the shell the path by its own name, also through a link. The
+ * child's failures can't be recorded in Blite's memory, so they are written in the terminal, which the shell has then.
+ */
 static void enter_folder(const char *folder)
 {
-    if (chdir(folder) == 0)
-    {
-        setenv("PWD", folder, 1);
-        return;
-    }
-    fprintf(stderr, "blite: cannot go to %s: %s\n", folder, strerror(errno));
+    if (chdir(folder) != 0)
+        fprintf(stderr, "blite: cannot go to %s: %s\n", folder, strerror(errno));
+    else if (setenv("PWD", folder, 1) != 0)
+        fprintf(stderr, "blite: cannot set PWD to %s: %s\n", folder, strerror(errno));
 }
 
 #endif
@@ -172,7 +161,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
 #ifdef _WIN32
     wchar_t *command = command_line_of(shell);
     /* CMD.EXE cannot start in a network folder (\\server\share) and would go to the Windows folder instead. */
-    wchar_t *start_folder = folder != NULL && strncmp(folder, "\\\\", 2) != 0 ? wide(folder) : NULL;
+    wchar_t *start_folder = folder != NULL && strncmp(folder, "\\\\", 2) != 0 ? wide_text_from_utf8(folder) : NULL;
     STARTUPINFOW startup;
     PROCESS_INFORMATION process;
     memset(&startup, 0, sizeof(startup));
@@ -190,10 +179,13 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
         snprintf(error, error_size, "cannot start %s (error %lu)", shell, (unsigned long)GetLastError());
         return -1;
     }
-    WaitForSingleObject(process.hProcess, INFINITE);
+    if (WaitForSingleObject(process.hProcess, INFINITE) == WAIT_FAILED)
+        SYSTEM_ERROR_WINDOWS("WaitForSingleObject", shell);
     process_leave_interrupts_to_child(false);
-    CloseHandle(process.hProcess);
-    CloseHandle(process.hThread);
+    if (!CloseHandle(process.hProcess))
+        SYSTEM_ERROR_WINDOWS("CloseHandle", "the shell's process");
+    if (!CloseHandle(process.hThread))
+        SYSTEM_ERROR_WINDOWS("CloseHandle", "the shell's thread");
     return 0;
 #else
     pid_t child = fork();
@@ -214,7 +206,10 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     while (waitpid(child, &status, 0) < 0)
     {
         if (errno != EINTR)
+        {
+            SYSTEM_ERROR("waitpid", errno, shell);
             break;
+        }
     }
     return 0;
 #endif
@@ -235,8 +230,13 @@ bool process_is_running(unsigned long id)
     HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, (DWORD)id);
     if (process == NULL)
         return GetLastError() == ERROR_ACCESS_DENIED; /* It exists, but belongs to somebody else. */
-    bool running = WaitForSingleObject(process, 0) == WAIT_TIMEOUT;
-    CloseHandle(process);
+    DWORD state = WaitForSingleObject(process, 0);
+    if (state == WAIT_FAILED)
+        SYSTEM_ERROR_WINDOWS("WaitForSingleObject", "a Blite that wrote recovery files");
+    /* Unknown counts as running, so that another Blite's recovery files are never taken from it. */
+    bool running = state != WAIT_OBJECT_0;
+    if (!CloseHandle(process))
+        SYSTEM_ERROR_WINDOWS("CloseHandle", "a Blite that wrote recovery files");
     return running;
 #else
     if (id == 0 || id > (unsigned long)0x7fffffff)

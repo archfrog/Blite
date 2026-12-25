@@ -32,12 +32,19 @@ static const char *const version_text =
 static void print_line(FILE *stream, const char *text)
 {
 #ifdef _WIN32
-    /* The console shows UTF-8 correctly only with the UTF-8 code page. */
+    /* The console shows UTF-8 correctly only with the UTF-8 code page. Without a console (0), there is none to set. */
     UINT previous = GetConsoleOutputCP();
-    SetConsoleOutputCP(65001);
+    if (previous == 0)
+    {
+        fprintf(stream, "%s\n", text);
+        return;
+    }
+    if (!SetConsoleOutputCP(65001))
+        SYSTEM_ERROR_WINDOWS("SetConsoleOutputCP", "UTF-8 output");
     fprintf(stream, "%s\n", text);
-    fflush(stream);
-    SetConsoleOutputCP(previous);
+    fflush(stream); /* before the code page is set back; a failure stays in ferror, which main checks at the end */
+    if (!SetConsoleOutputCP(previous))
+        SYSTEM_ERROR_WINDOWS("SetConsoleOutputCP", "restoring the console's code page");
 #else
     fprintf(stream, "%s\n", text);
 #endif
@@ -70,6 +77,24 @@ static void print_system_errors(void)
     }
 }
 
+/*
+ * The exit status, after the failed calls no popup showed are written and the output is checked: a write that failed (a full
+ * disk, a closed pipe) is in the stream's error flag, so that one check covers every printf. A failed write gives 2, as other
+ * failures do. When stderr itself fails, nothing can say so: then the exit status alone.
+ */
+static int finish_output(int result)
+{
+    print_system_errors();
+    if (fflush(stdout) != 0 || ferror(stdout))
+    {
+        fprintf(stderr, "blite: the output could not be written\n");
+        result = 2;
+    }
+    if (fflush(stderr) != 0 || ferror(stderr))
+        result = 2;
+    return result;
+}
+
 static int edit(CommandLine *command_line, const ConfigFile *project)
 {
     const char *error = NULL;
@@ -77,7 +102,6 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
     if (terminal == NULL)
     {
         fprintf(stderr, "blite: %s\n", error);
-        print_system_errors();
         return 1;
     }
     Editor *editor = editor_new(terminal, &command_line->settings);
@@ -95,7 +119,6 @@ static int edit(CommandLine *command_line, const ConfigFile *project)
         fprintf(stderr, "blite: the session was not saved: %s\n", session_error);
         free(session_error);
     }
-    print_system_errors();
     return 0;
 }
 
@@ -183,5 +206,5 @@ int main(int argc, char **argv)
     command_line_free(&command_line);
     config_file_free(project);
     config_file_free(global);
-    return result;
+    return finish_output(result);
 }

@@ -46,6 +46,7 @@ typedef struct WindowsConsole
     bool in_windows_terminal; /* which draws the cursor its profile says, whatever size the console API sets */
     bool has_cursor_shape;
     CursorShape cursor_shape; /* the last one set, for when the alternate screen is entered again (after Alt+Z) */
+    bool write_failed; /* A write to the console failed and was reported: once, as every later one would fail alike. */
     char cursor_color[16];
     char *shell;
     ConsoleKeyDecoder decoder;
@@ -67,18 +68,36 @@ static HANDLE stop_event = NULL;
 static BOOL WINAPI on_console_control(DWORD type)
 {
     (void)type;
-    SetEvent(stop_event);
+    if (!SetEvent(stop_event))
+        return FALSE; /* The main thread can't be told: Windows' own handler ends Blite at once, without recovery files. */
     Sleep(INFINITE);
     return TRUE;
+}
+
+/* Once, as every later write would fail alike; GetLastError must still be the failed call's. */
+static void report_write_failure(WindowsConsole *self, const char *call)
+{
+    if (!self->write_failed)
+        SYSTEM_ERROR_WINDOWS(call, "the console");
+    self->write_failed = true;
 }
 
 static void write_utf8(WindowsConsole *self, const char *text, size_t length)
 {
     int wide_length = MultiByteToWideChar(CP_UTF8, 0, text, (int)length, NULL, 0);
     if (wide_length <= 0)
+    {
+        if (length > 0)
+            report_write_failure(self, "MultiByteToWideChar");
         return;
+    }
     WCHAR *wide = mem_alloc(sizeof(WCHAR) * (size_t)wide_length);
-    MultiByteToWideChar(CP_UTF8, 0, text, (int)length, wide, wide_length);
+    if (MultiByteToWideChar(CP_UTF8, 0, text, (int)length, wide, wide_length) != wide_length)
+    {
+        report_write_failure(self, "MultiByteToWideChar");
+        free(wide);
+        return;
+    }
     int offset = 0;
     while (offset < wide_length)
     {
@@ -91,7 +110,10 @@ static void write_utf8(WindowsConsole *self, const char *text, size_t length)
                 count--; /* Don't split a surrogate pair. */
         }
         if (!WriteConsoleW(self->output, wide + offset, (DWORD)count, &written, NULL) || written == 0)
+        {
+            report_write_failure(self, "WriteConsoleW");
             break;
+        }
         offset += (int)written;
     }
     free(wide);
@@ -463,9 +485,12 @@ Terminal *windows_console_open(const char **error)
     }
     if (stop_event == NULL)
     {
+        /* Without them, closing the window ends Blite at once, without recovery files: reported, as Blite works on. */
         stop_event = CreateEventW(NULL, TRUE, FALSE, NULL); /* Manual reset: every later wait sees it too. */
-        if (stop_event != NULL)
-            SetConsoleCtrlHandler(on_console_control, TRUE);
+        if (stop_event == NULL)
+            SYSTEM_ERROR_WINDOWS("CreateEventW", "the console's stop event");
+        else if (!SetConsoleCtrlHandler(on_console_control, TRUE))
+            SYSTEM_ERROR_WINDOWS("SetConsoleCtrlHandler", "closing the console");
     }
     enter_screen(self);
     write_cursor_color(self);

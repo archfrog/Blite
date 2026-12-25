@@ -88,3 +88,9 @@ e = Ed(ARGS + ['a.txt'], cwd=d, cols=100, rows=16, env=failing('tcsetattr=2'))
 e.send(alt('x'))
 status, text = ended(e)
 print('restore: exit status', status, '|', text)
+
+# Output that can't be written (a full disk): checked once at the end, so that a failed printf is never taken for success.
+for option in ['--version', '--check-manual']:
+    with open('/dev/full', 'w') as full:
+        run = subprocess.run([binary, option], stdout=full, stderr=subprocess.PIPE, text=True)
+    print(option, 'to a full disk: exit status', run.returncode, '|', run.stderr.strip())

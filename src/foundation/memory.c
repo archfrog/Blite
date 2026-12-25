@@ -6,7 +6,8 @@
 
 static void out_of_memory(void)
 {
-    fputs("blite: out of memory\n", stderr);
+    /* The only way left to say why; whether it works or not, abort tells the system that Blite failed. */
+    (void)fputs("blite: out of memory\n", stderr);
     abort();
 }
 

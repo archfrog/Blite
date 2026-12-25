@@ -48,7 +48,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_complete.py` | Tab at the prompts: completing file names and F10 commands, and the list to choose from |
 | `t_line.py` | The highlight of the current line: where it is drawn, and what is drawn over it |
 | `t_tabs.py` | Visible tabs: how they are drawn, their colors in every theme, and that the text is the same; Tab and Shift+Tab on a block |
-| `t_system_errors.py` | Failed system calls, made to fail by `extra/fail_calls.c` (loaded with `LD_PRELOAD`): the popup after a folder flush or an `fclose` that fails, at most 8 kept and the rest counted, raw mode that can't be set at the start, and a terminal that can't be restored at the end. Skipped for a static executable, which ignores `LD_PRELOAD`: `run_suites.sh` then compares with `expected/t_system_errors.skipped.out` |
+| `t_system_errors.py` | Failed system calls, made to fail by `extra/fail_calls.c` (loaded with `LD_PRELOAD`): the popup after a folder flush or an `fclose` that fails, at most 8 kept and the rest counted, raw mode that can't be set at the start, a terminal that can't be restored at the end, and output to a full disk (`/dev/full`). Skipped for a static executable, which ignores `LD_PRELOAD`: `run_suites.sh` then compares with `expected/t_system_errors.skipped.out` |
 | `t_reform.py` | F10 `reform`: margins, lists, comments, Markdown, every kind of block, the cursor, undo, random text; F10 `wrap` while typing |
 | `t_sort.py` | F10 `sort`: the buffer and every kind of block, `nocase`, `reverse`, undo, bookmarks |
 | `t_win.py` | Splitting, resizing, deleting and moving between windows |
