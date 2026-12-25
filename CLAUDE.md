@@ -323,13 +323,13 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   before. `BLITE_FLAGS` comes first because the global file is meant to replace it. Both files use named keys read by
   `editor_settings_read_section`. Blite never writes or creates the global file, and it holds no session. No per-file-type
   settings yet. Blite writes configuration files with LF only.
-- **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-s` new session, `-n`
-  no restore, `-t` tab width, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values follow a space or `=`. The
-  settings have the same names with `_` for `-` (`restore_session` for `--restore-session`, which has `--restore` and `-n` for
-  short), and so do the F10 commands that change them (`use_tabs`, `auto_indent`; the older F10 names, BRIEF's `use_tab_char` among
-  them, still work without being listed), so that they can be names in a macro language someday. The names with `-` (Blite 2.0) are
-  still read, but only mentioned in the changelog and the manual's Settings section (`manual/settings.md`); `on`/`off` mean
-  `yes`/`no`. `--new-session` is refused in `BLITE_FLAGS`.
+- **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-w` not read-only,
+  `-s` new session, `-n` no restore, `-t` tab width, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values
+  follow a space or `=`. The settings have the same names with `_` for `-` (`restore_session` for `--restore-session`, which has
+  `--restore` and `-n` for short), and so do the F10 commands that change them (`use_tabs`, `auto_indent`; the older F10 names,
+  BRIEF's `use_tab_char` among them, still work without being listed), so that they can be names in a macro language someday. The
+  names with `-` (Blite 2.0) are still read, but only mentioned in the changelog and the manual's Settings section
+  (`manual/settings.md`); `on`/`off` mean `yes`/`no`. `--new-session` is refused in `BLITE_FLAGS`.
 - **`--syntax-folder DIR`** (`syntax_folder`) reads a tree of nano syntax files, so that users can update the syntaxes should
   Blite no longer be maintained. The setting is only read from the global file: a project from somebody else must not point Blite
   at other files.

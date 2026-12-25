@@ -14,6 +14,18 @@ Alt+O, read-only -r: Output file changed; the buffer can be changed now. | RW | 
   copy.txt: 'new xalpha beta' | ro.txt unchanged: True
 Alt+O, read-only on disk: Output file changed; the buffer can be changed now. | RW | D/copy.txt*
   copy.txt: 'new xalpha beta' | ro.txt unchanged: True
+-r/-w p.txt -r q.txt  -> ['p.txt RW', 'q.txt RO']
+-r/-w -r p.txt -w q.txt  -> ['p.txt RO', 'q.txt RW']
+-r/-w -r p.txt --no-readonly q.txt  -> ['p.txt RO', 'q.txt RW']
+-r/-w --readonly *.md -w p.txt  -> ['p.txt RW', 's.md RO', 't.md RO']
+-r/-w p.txt q.txt | BLITE_FLAGS=-r -> ['p.txt RO', 'q.txt RO']
+-r/-w -w p.txt q.txt | BLITE_FLAGS=-r -> ['p.txt RW', 'q.txt RW']
+-r/-w -r new.txt p.txt  -> ['new.txt RW', 'p.txt RO']
+-r/-w -w locked.txt  -> ['locked.txt RO']
+-r/-w -r -- p.txt -w  -> ['-w RW', 'p.txt RO']
+message -w locked.txt -> "locked.txt is read-only on disk, so -w can't make it writable."
+message locked.txt -> 'Blite 2.2.1.  Alt+H for help.'
+message -r locked.txt -> 'Blite 2.2.1.  Alt+H for help.'
 ok read-only buffers
 Alt+O asks: Enter new output file name: o.txt
 unchanged name: 'UTF-8  LF  RW  Line: 1  Char: 1' /tmp/t8/o.txt

@@ -6,7 +6,7 @@ d = '/tmp/t_reform'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
 def start(text, *keys, name='r.txt', args=[]):
     global e, file
     file = d + '/' + name; open(file, 'w', newline='').write(text)
-    e = Ed(['--no-restore', '--no-strip-empty-lines', name] + args, cwd=d, cols=110, rows=40); e.send(*keys)
+    e = Ed(['--no-restore', '--no-strip-empty-lines'] + args + [name], cwd=d, cols=110, rows=40); e.send(*keys)
 def f10(command): e.send('f10'); e.type(command); e.send('enter'); return e.status().split('   ')[0].strip()
 def saved(): e.send('esc', alt('w')); e.wait_status('Write successful.'); e.close(); return open(file, newline='').read()
 def place(): y, x = e.cursor(); return y, x + 1

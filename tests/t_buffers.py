@@ -127,6 +127,25 @@ for how, args in (('-r', ['-r']), ('on disk', [])):
     print('Alt+O, read-only ' + how + ':', message, '|', field(), '|', title_of().replace(d, 'D'))
     e.type('new '); e.send(alt('w')); e.wait_status('Write successful'); e.close(); os.chmod(d+'/ro.txt', 0o644)
     print('  copy.txt:', repr(open(copy).read()[:15]), '| ro.txt unchanged:', open(d+'/ro.txt').read() == before)
+# -r makes the files named after it read-only, until -w (--no-readonly); a wildcard's files get the state of its place, -r in
+# BLITE_FLAGS comes before every file, a new file stays writable, and -w doesn't make a file writable that can't be written.
+for name in 'p.txt', 'q.txt', 's.md', 't.md', 'locked.txt': open(d + '/' + name, 'w').write(name + '\n')
+os.chmod(d + '/locked.txt', 0o444)
+def access(args, flags=''):
+    global e
+    e = Ed(['--no-backups', '--no-restore'] + args, cwd=d, env={'BLITE_FLAGS': flags}); states = []
+    for _ in range(len(args) + 3):  # more than the buffers: Alt+N comes round again
+        states.append(title_of().replace(d + '/', '') + ' ' + re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1))
+        e.send(alt('n'))
+    e.close(); return sorted(set(states))
+for args, flags in ((['p.txt', '-r', 'q.txt'], ''), (['-r', 'p.txt', '-w', 'q.txt'], ''), (['-r', 'p.txt', '--no-readonly', 'q.txt'], ''),
+                    (['--readonly', '*.md', '-w', 'p.txt'], ''), (['p.txt', 'q.txt'], '-r'), (['-w', 'p.txt', 'q.txt'], '-r'),
+                    (['-r', 'new.txt', 'p.txt'], ''), (['-w', 'locked.txt'], ''), (['-r', '--', 'p.txt', '-w'], '')):
+    print('-r/-w', ' '.join(args), '| BLITE_FLAGS=' + flags if flags else '', '->', access(args, flags))
+# -w on a file that can't be written says so; without -w, such a file just opens read-only, as always.
+for args in ['-w', 'locked.txt'], ['locked.txt'], ['-r', 'locked.txt']:
+    e = Ed(['--no-backups', '--no-restore'] + args, cwd=d); print('message', ' '.join(args), '->', repr(e.status().split('   ')[0].strip())); e.close()
+os.chmod(d + '/locked.txt', 0o644)
 print("ok read-only buffers")
 
 # Alt+O: a new name changes the output file; the name the question shows, left as it is, ends the command without a message.

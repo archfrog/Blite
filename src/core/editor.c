@@ -470,10 +470,21 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
         char *error = NULL;
         if (!document_list_open_matching(self->documents, file_specifications->data[i], &opened, &messages, &error))
             strlist_add_owned(&messages, error);
-        for (int j = 0; command_line->read_only && j < opened.length; j++)
+        AccessRequest access = command_line_file_access(command_line, i);
+        for (int j = 0; j < opened.length; j++)
         {
-            if (!document_is_new(opened.data[j]))
+            if (access == ACCESS_READ_ONLY && !document_is_new(opened.data[j]))
+            {
                 document_set_access(opened.data[j], DOCUMENT_READ_ONLY);
+            }
+            else if (access == ACCESS_WRITABLE && document_access(opened.data[j]) == DOCUMENT_READ_ONLY_DISK)
+            {
+                StringBuilder message;
+                sb_init(&message);
+                sb_append_format(&message, "%s is read-only on disk, so -w can't make it writable.",
+                                 document_file_name(opened.data[j]));
+                strlist_add_owned(&messages, sb_take(&message));
+            }
         }
         if (first_named == NULL && opened.length > 0)
             first_named = opened.data[0];

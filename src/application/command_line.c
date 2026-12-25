@@ -27,11 +27,12 @@ const char *const command_line_usage =
     "  -h, --help             this help\n"
     "  -n, --no-restore       don't restore or save the project's session (short for\n"
     "                         --no-restore-session)\n"
-    "  -r, --readonly         open the files named here read-only\n"
+    "  -r, --readonly         open the files named after it read-only\n"
     "  -s, --new-session      make the current folder a project that keeps a session:\n"
     "                         create .blite.cfg in it, unless it has one\n"
     "  -t, --tab-width N      tab width (default 8: stops at 9, 17, 25 ...)\n"
     "  -v, --version          version\n"
+    "  -w, --no-readonly      open the files named after it writable, as without -r\n"
     "\n"
     "  --autosave N           after N seconds without a key, keep the changes of\n"
     "                         modified buffers in recovery files (default 30;\n"
@@ -264,6 +265,13 @@ static bool parse_switch(EditorSettings *settings, const char *argument)
     return false;
 }
 
+/* Adds a file named on the command line, with what the last -r or -w before it asked. */
+static void add_file(CommandLine *self, const char *name)
+{
+    intlist_add(&self->file_access, (int)self->access);
+    strlist_add(&self->files, name);
+}
+
 static bool is_option(const char *argument, const char *short_form, const char *long_form)
 {
     return strcmp(argument, short_form) == 0 || strcmp(argument, long_form) == 0;
@@ -280,7 +288,7 @@ static bool parse_argument(CommandLine *self, const char *argument)
     }
     if (argument[0] != '-' || argument[1] == '\0')
     {
-        strlist_add(&self->files, argument);
+        add_file(self, argument);
         return true;
     }
     if (is_option(argument, "-h", "--help"))
@@ -303,9 +311,9 @@ static bool parse_argument(CommandLine *self, const char *argument)
         self->action = START_CHECK_SYNTAX;
         return true; /* --syntax-folder may follow */
     }
-    if (is_option(argument, "-r", "--readonly"))
+    if (is_option(argument, "-r", "--readonly") || is_option(argument, "-w", "--no-readonly"))
     {
-        self->read_only = true;
+        self->access = is_option(argument, "-r", "--readonly") ? ACCESS_READ_ONLY : ACCESS_WRITABLE;
         return true;
     }
     if (is_option(argument, "-s", "--new-session"))
@@ -328,7 +336,7 @@ static bool parse_arguments(CommandLine *self, const StringList *arguments)
         if (strcmp(argument, "--") == 0)
         {
             for (int j = i + 1; j < arguments->length; j++)
-                strlist_add(&self->files, arguments->data[j]);
+                add_file(self, arguments->data[j]);
             return true;
         }
         const ValueOption *option = find_value_option(argument);
@@ -483,10 +491,11 @@ void command_line_parse(CommandLine *self, const StringList *arguments, const Co
     self->action = START_EDIT;
     editor_settings_init(&self->settings);
     strlist_init(&self->files);
+    intlist_init(&self->file_access);
     strlist_init(&self->messages);
     strlist_init(&self->startup);
     self->start_line = 0;
-    self->read_only = false;
+    self->access = ACCESS_UNSPECIFIED;
     self->new_session = false;
     self->error_message[0] = '\0';
     if (!parse_flags(self))
@@ -502,6 +511,12 @@ void command_line_free(CommandLine *self)
 {
     editor_settings_free(&self->settings);
     strlist_free(&self->files);
+    intlist_free(&self->file_access);
     strlist_free(&self->messages);
     strlist_free(&self->startup);
+}
+
+AccessRequest command_line_file_access(const CommandLine *self, int index)
+{
+    return (AccessRequest)self->file_access.data[index];
 }

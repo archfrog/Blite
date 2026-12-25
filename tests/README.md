@@ -26,7 +26,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_saving.py` | Trailing whitespace shown and removed on save, CR line endings, files of a single line ending, empty files |
 | `t_empty_lines.py` | Empty lines at the end of the file removed on save |
 | `t_status.py` | Block size and the other status line fields, the window title |
-| `t_buffers.py` | Deleting buffers, read-only buffers |
+| `t_buffers.py` | Deleting buffers, read-only buffers, `-r` and `-w` file by file |
 | `t_borders.py` | Borders on all sides: layouts and junctions, the current window, zoom, Alt+F1, small terminals, text and cursor inside them |
 | `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, saving, the setting |
 | `t_watch.py` | Files changed while Blite waits for input: every way to write a file, slow and constant writing, links, deleted folders, typing meanwhile |

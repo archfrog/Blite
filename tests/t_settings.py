@@ -171,7 +171,7 @@ def option_error(args, flags=''):
                        env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS=flags))
     return r.returncode, r.stderr.strip()
 for args in (['--ruler'], ['--ruler=x'], ['--ruler', '10000'], ['--ruler='], ['--tab-width', '0'], ['--tab-width=99999999999'],
-             ['--theme=zz'], ['--colors', '24'], ['--no-ruler'], ['--backups=no'], ['--no-readonly'], ['--rulers=5'],
+             ['--theme=zz'], ['--colors', '24'], ['--no-ruler'], ['--backups=no'], ['--readonly=yes'], ['--rulers=5'],
              ['-b'], ['-T4'], ['--no-session'], ['--mono']):
     print('11', args, option_error(args))
 print('11 BLITE_FLAGS', option_error([], '-T4'))

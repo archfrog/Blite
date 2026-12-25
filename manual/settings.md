@@ -14,7 +14,8 @@ On Linux, put a pattern with `**` in quotes, as in `blite 'src/**/*.c'`. Otherwi
 | :-- | :-- |
 | `-h`, `--help` | Lists the options |
 | `-v`, `--version` | Shows the version |
-| `-r`, `--readonly` | Opens the files named here read-only |
+| `-r`, `--readonly` | Opens the files named after it read-only |
+| `-w`, `--no-readonly` | Opens the files named after it writable again, as without `-r` |
 | `-n`, `--no-restore` | Neither restores nor saves the project's session (short for `--no-restore-session`) |
 | `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |
 | `-t N`, `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |

@@ -35,7 +35,7 @@
 11 ['--colors', '24'] (2, 'blite: --colors must be 16 or 256')
 11 ['--no-ruler'] (2, 'blite: unknown option --no-ruler (see blite --help)')
 11 ['--backups=no'] (2, 'blite: unknown option --backups=no (see blite --help)')
-11 ['--no-readonly'] (2, 'blite: unknown option --no-readonly (see blite --help)')
+11 ['--readonly=yes'] (2, 'blite: unknown option --readonly=yes (see blite --help)')
 11 ['--rulers=5'] (2, 'blite: unknown option --rulers=5 (see blite --help)')
 11 ['-b'] (2, 'blite: unknown option -b (see blite --help)')
 11 ['-T4'] (2, 'blite: unknown option -T4 (see blite --help)')
