@@ -1,4 +1,55 @@
 # Changelog
+## Blite 2.3.0 (not released yet) C99
+- Every line keeps its own line ending, so a file with mixed LF, CRLF and CR is saved as it was read; 2.2.1 made them all CRLF.
+  CR LF, LF and CR all end a line in every file (a lone CR was a character in a file with LFs). New lines get the ending of the
+  line they come from, undo and redo restore endings exactly, and the status line shows `MIXED` for more than one kind; F10
+  `line_ending` converts every line as one undoable change. `--line-ending lf|crlf|cr` (`line_ending`) decides what new files,
+  and files without any line ending, get: LF, or CRLF on Windows.
+- A file in a folder that doesn't exist (also a network share or drive that isn't there) opens no buffer, as it could never be
+  saved: an error popup says so, for the files named at the start and at Alt+E. Before, it became a new file.
+- Errors that put text at risk are shown in a popup that only Enter and Esc close: a save that fails (Enter then asks for
+  another name and saves again, as BRIEF did), a marked block that can't be written, a file that can't be opened, and an
+  autosave that can't write a recovery file. The question whether to restore a recovery file is asked in such a popup too;
+  only y, n, d and Esc answer it. Alt+O now works in a read-only buffer: the new name is a file of its own.
+- Failed system calls that nothing else reports (closing a file, flushing a folder after a save, restoring a file's
+  attributes on Windows) are shown in the error popup, with the call and its place in the source, and a request to report
+  them. Blite refuses to start when the terminal's raw mode can't be set, and output that can't be written (`blite --version
+  > /dev/full`) gives exit status 2. F10 `run` no longer says "exit 0" when the command's status couldn't be read.
+- Line and column blocks keep their lines below the end of the file, as in BRIEF: they are copied, cut and written as empty
+  lines, and a block entirely below the end is left alone by commands that change text (cutting one used to delete the file's
+  last line). The cursor goes at most a window's height below the end, and no scrolling takes the end of the file out of sight.
+- Alt+G says when a line is past the end (it goes to the last line), or "Invalid number specified." for what isn't a line
+  number, as in BRIEF; a huge number no longer wraps around to line 1.
+- An empty answer ends a command, as Esc does: Alt+O with its name left as it is, and an emptied F5 or F6 question, no longer
+  go on. An empty replacement in F6 still deletes the matches.
+- The routine list (Ctrl+G) shows each routine's line number, its name, a little brighter, its parameters and `→` with the
+  type it returns, then its modifiers in brackets, such as `[static, proto]`. In C and C++ it also lists typedefs and
+  prototypes, and functions whose type starts with `const`. Typing filters the list by the names, ignoring case.
+- Typing filters the buffer list (Alt+B) the same way, by the names, or by the paths once a `/` is typed.
+- Paths in the home folder are shown with `~` in the window title, the buffer list and Alt+F: `~/notes/TODO.md`, or
+  `~\notes\TODO.md` on Windows. As before, `~` can be typed on Windows too, for the user's profile folder (`%USERPROFILE%`),
+  with `~/` or `~\` alike: at the prompts, on the command line (where `cmd.exe` leaves it to Blite) and in the configuration
+  files. `~` is the home folder only alone or before a separator: `~notes.txt` is a file of that name.
+- F10 `tabs` takes uneven tab stops, as in BRIEF: `tabs 5 9 20` gives 5, 9, 20, 31, 42 and so on; without columns it asks
+  for one stop at a time. F10 `tab_width N` sets the distance between the stops. Both say where the stops are. The session
+  keeps a buffer's stops, and `-t` is short for `--tab-width`.
+- `-r` makes only the files named after it read-only, and `-w` (`--no-readonly`) ends it: `blite -r old.c -w new.c`. A
+  file made read-only or writable by another program (`chmod`, `attrib`) changes its buffer's `RO` or `RW`.
+- The F10 commands that change a setting have the setting's name (`use_tabs`, `auto_indent`, `syntax_coloring`); the old
+  names still work. `--restore-session` and `--no-restore-session` are the options' long names.
+- The help: Alt+H in every popup shows its keys, one a line, in a small Keys popup, and every popup writes its keys as
+  `key=action`, such as `Esc=close`. Esc in the help goes back one step, from a page to its menu, or from key-specific help
+  to its question. The manual's code blocks are shown line by line.
+- Error messages are white on red in every theme, also `brief` in 16 colors, where they were red on the cyan status line.
+- Keys: in rxvt and urxvt, Shift+F5, Shift+F6 and Shift+F7 (search again, translate again, pause), Shift+arrows, Ctrl+arrows,
+  and Shift+Ins, Shift+Del, Shift+Home and Shift+End now work; on the Linux console, the shifted F keys are read as its
+  keymap sends them. Modifiers sent as `ESC O 1 ; 5 P` are read right (that was Ctrl+Alt+F1, not Ctrl+F1). Key-specific
+  help calls Ctrl+Space by its name.
+- Blite calls itself "a BRIEF-style portable console editor" in `--help`, Alt+V and the packages' descriptions.
+- For contributors: braces only where a body needs them, with astyle and `make style` (also lines of at most 131
+  characters); a new suite, `t_keys`, and tests for wildcards, the commands no test ran, the manual's and the syntaxes'
+  checks, and the regex engine's backreferences against .NET.
+
 ## Blite 2.2.1 (2026.12.24) C99
 - Saving a Latin-1 file no longer writes `?` for the characters Latin-1 can't hold, such as `€`: it asks whether to save the file
   as UTF-8 instead, and saves nothing if not. Writing a marked block asks the same, and recovery files keep such text in UTF-8.
