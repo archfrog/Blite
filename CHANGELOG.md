@@ -1,5 +1,4 @@
 # Changelog
-
 ## Blite 2.2.1 (2026.12.24) C99
 - Saving a Latin-1 file no longer writes `?` for the characters Latin-1 can't hold, such as `€`: it asks whether to save the file
   as UTF-8 instead, and saves nothing if not. Writing a marked block asks the same, and recovery files keep such text in UTF-8.

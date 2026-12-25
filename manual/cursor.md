@@ -1,8 +1,6 @@
 # Moving the cursor
-
 ## Characters and lines
 <!-- keys: Up Down Left Right Home End -->
-
 The arrows move the cursor one character or one line. Up and Down keep the column, and the cursor moves freely past the end of a
 line and into the space a tab takes. This is BRIEF's *virtual space*: nothing changes until you type there, and then the gap is
 filled with tabs and spaces (spaces only with `--no-use-tabs`). In virtual space the cursor stops blinking.
@@ -19,7 +17,6 @@ every window, and let PgDn scroll the file out of sight.)
 
 ## Pages and the buffer
 <!-- keys: PgUp PgDn C-PgUp C-PgDn -->
-
 | Key | Moves to |
 | :-- | :-- |
 | PgUp, PgDn | The page above or below; PgDn goes on below the end of the file, keeping its last line in the window |
@@ -27,7 +24,6 @@ every window, and let PgDn scroll the file out of sight.)
 
 ## The window
 <!-- keys: C-Home C-End S-Home S-End M-Home M-End -->
-
 | Key | Moves to |
 | :-- | :-- |
 | Ctrl+Home, Ctrl+End | The top or the bottom line of the window, in the same column |
@@ -35,14 +31,12 @@ every window, and let PgDn scroll the file out of sight.)
 
 ## Words
 <!-- keys: C-Left C-Right -->
-
 Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`, `]++;` or
 `----`, as BRIEF does in C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace delete to the
 same stops: see [Editing](keys.md#editing) in the quick reference.
 
 ## Brackets
 <!-- keys: M-Left M-Right -->
-
 On an opening bracket, `(`, `[` or `{`, Alt+Right goes to the one that closes it, and on a closing bracket Alt+Left goes back to
 the one that opens it. Elsewhere they go to the brackets of the pair the cursor is in, such as the `{` and `}` of a block.
 
@@ -51,7 +45,6 @@ passed over.
 
 ## Go to a line or a routine
 <!-- keys: M-g C-g -->
-
 Alt+G asks for a line number and goes there. A number past the end of the file goes to the last line, and the status line
 says so; an empty answer does nothing, as Esc.
 
@@ -89,7 +82,6 @@ see [Syntax coloring](screen.md#syntax-coloring).
 
 ## Scrolling
 <!-- keys: C-d C-e C-t C-b C-c -->
-
 | Key | What it does |
 | :-- | :-- |
 | Ctrl+D, Ctrl+E | Scroll the buffer down or up in the window, one line |

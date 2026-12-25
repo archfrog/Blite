@@ -1,8 +1,6 @@
 # Editing
-
 ## Insert and overstrike
 <!-- keys: M-i -->
-
 Typing inserts text at the cursor. Alt+I switches to overstrike, where typing replaces the text, and back; the status line shows
 `Ovr` while it is on. The insert cursor is a thick underline and the overstrike cursor a block, as in BRIEF.
 
@@ -11,7 +9,6 @@ spaces only with `--no-use-tabs`.
 
 ## New lines
 <!-- keys: Enter S-Enter C-Enter C-m -->
-
 | Key | What it does |
 | :-- | :-- |
 | Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line |
@@ -25,7 +22,6 @@ Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J also works.
 
 ## Tabs
 <!-- keys: Tab S-Tab -->
-
 Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tab_char off`). In overstrike it
 moves to the next tab stop instead. Shift+Tab moves back to the previous tab stop.
 
@@ -37,7 +33,6 @@ BRIEF: `tabs 5` (or `tabs 5 9`) gives stops at 5, 9, 13 and so on.
 
 ## Deleting characters
 <!-- keys: Bksp S-Bksp Del -->
-
 | Key | Deletes |
 | :-- | :-- |
 | Backspace | The character before the cursor (also Shift+Backspace) |
@@ -48,7 +43,6 @@ file, the keys that delete do nothing.
 
 ## Deleting words and lines
 <!-- keys: M-d M-k C-k C-Bksp M-Bksp -->
-
 | Key | Deletes |
 | :-- | :-- |
 | Alt+D | The line |
@@ -61,7 +55,6 @@ The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md
 
 ## Undo and redo
 <!-- keys: M-u Pad* C-u -->
-
 Alt+U, or Keypad \*, takes back the last change. Typing is taken back word by word, and every other change one at a time. Moves of
 the cursor (also PgDn, Go to line and searches) and setting or removing a mark are steps too, as in BRIEF, so you can look at
 another place in the file and undo your way back. The latest moves are undone one at a time, older ones five at a time.
@@ -71,17 +64,14 @@ steps.
 
 ## Repeating a command
 <!-- keys: C-r -->
-
 Ctrl+R asks for a count (`Repeat count:`), and then runs the next key that many times: Ctrl+R, 10, Alt+D deletes ten lines.
 
 ## Quoting a key
 <!-- keys: M-q -->
-
 Alt+Q inserts the next key as it is, instead of running its command: Alt+Q and then Tab inserts a tab character, also with
 `--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed.
 
 ## Reformatting paragraphs
-
 F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they
 fit. They end before the ruler if there is one, else at column 70, as in BRIEF; `reform 100` uses column 100.
 
@@ -98,7 +88,6 @@ what you want. Each buffer has its own, kept in the session. As with `reform`, a
 wrapping is meant for text, comments and Markdown.
 
 ## Case and sorting
-
 F10 `toupper` and `tolower` change the marked block, or the current line, to uppercase or lowercase.
 
 F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the whole lines by the

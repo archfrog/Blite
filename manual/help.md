@@ -1,7 +1,5 @@
 # Help on help
-
 <!-- keys: M-h -->
-
 Alt+H opens the help menu. Choose a topic with Up and Down and press Enter; repeat until a page of help appears. Typing a letter
 selects the next entry that starts with it.
 

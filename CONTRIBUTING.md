@@ -1,11 +1,9 @@
 # Contributing to Blite
-
 This is for those who want to build Blite, change it, or know how it is made. Using Blite is described in the
 [manual](manual/README.md), which is also its help (Alt+H). Problems and ideas are welcome on
 <https://github.com/archfrog/Blite/issues>.
 
 ## Building
-
 Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman -S base-devel git`.
 
     git clone https://github.com/archfrog/Blite blite
@@ -29,7 +27,6 @@ On Windows itself it also builds with MinGW-w64 or clang (`cc -std=c99 -O2 -Isrc
 files.
 
 ## Development
-
     make test        # regression tests: drive ./blite in a pseudo-terminal (Python 3 + pyte)
     make expected    # record the tests' new expected output after an intended change
     make style       # the layout (astyle, with .astylerc), the braces and the line width; needs astyle
@@ -50,7 +47,6 @@ The screenshots in `images/` show the real Blite on its own source code, drawn c
 `tools/screenshots.py` of the website's repository (<https://github.com/archfrog/brief-editor.org>), as the website's are.
 
 ## Source map
-
 The code follows the C# version's structure: one "class" per `.c`/`.h` pair, in folders by area. A class is a struct plus functions
 prefixed with its name (`document_insert_text(document, ...)`); structs whose state is private are opaque (declared in the `.h`,
 defined in the `.c`). Interfaces are structs of function pointers (`Terminal`, `DocumentHost`, `PopupColoring`), and commands are
@@ -85,7 +81,6 @@ more than one line (and on every branch of an `if`/`else` chain where one needs 
 files into C.
 
 ## History
-
 I, Mikael Egevig, designed Blite, and Claude Opus 5.5, an AI model made by Anthropic, wrote it. Claude Opus 5.6, a newer model from
 Anthropic, reviews the project now and then as a second opinion. I decide how Blite behaves, set the rules for the code, and test
 it on real machines. I sometimes edit the documentation, but I haven't written a single line of the code: I wanted to see what
@@ -119,7 +114,6 @@ while providing ample friendly guidance to the agent.  Also, ask the agent to wo
 production-quality code instead of leaving something so important to chance.
 
 ## C compared with C#
-
 Blite was first written in Go, then in C# for .NET, then ported to C. The C version behaves the same: the same keys, screens,
 colors, syntax files and session format (Blite 1.6's `.blite-session`; 2.0 changed both).
 

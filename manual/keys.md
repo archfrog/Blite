@@ -1,7 +1,5 @@
 # Quick reference
-
 ### Cursor movement
-
 | Key | What it does |
 | :-- | :-- |
 | Arrows | Move; the column is kept, and the cursor may go past the end of a line |
@@ -20,7 +18,6 @@
 | Ctrl+T, Ctrl+B, Ctrl+C | The current line to the top, bottom or center of the window |
 
 ### Editing
-
 | Key | What it does |
 | :-- | :-- |
 | Alt+I | Insert or overstrike |
@@ -36,7 +33,6 @@
 | Ctrl+R | Repeat the next command N times |
 
 ### Blocks and the scrap
-
 | Key | What it does |
 | :-- | :-- |
 | Alt+M, Alt+A | Mark (inclusive), non-inclusive mark |
@@ -51,7 +47,6 @@
 | Alt+J | Jump to a bookmark |
 
 ### Search and translate
-
 | Key | What it does |
 | :-- | :-- |
 | F5, Alt+S, Alt+F5 | Search forward, or backward |
@@ -64,7 +59,6 @@ With a marked block, search and translate stay inside it, and the block stays as
 `? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`, and `\0` to `\9` in the replacement.
 
 ### Buffers and files
-
 | Key | What it does |
 | :-- | :-- |
 | Alt+E | Edit a file (Tab completes or lists; wildcards such as `*.c`) |
@@ -81,7 +75,6 @@ With a marked block, search and translate stay inside it, and the block stays as
 | Alt+Z | A shell, in the folder of the current file |
 
 ### Windows
-
 | Key | What it does |
 | :-- | :-- |
 | F1 and an arrow | Change window (also Shift and an arrow) |
@@ -92,7 +85,6 @@ With a marked block, search and translate stay inside it, and the block stays as
 | Alt+F1 | Borders on all sides of the windows on or off |
 
 ### Other keys
-
 | Key | What it does |
 | :-- | :-- |
 | F7, Shift+F7, F8 | Remember, pause, play back keystrokes |
@@ -102,7 +94,6 @@ With a marked block, search and translate stay inside it, and the block stays as
 | Alt+V | Version |
 
 ### Commands (F10)
-
 | Command | What it does |
 | :-- | :-- |
 | `tabs N`, `use_tab_char`, `autoindent` | Tab stops, tab characters, indentation |

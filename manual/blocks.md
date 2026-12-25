@@ -1,8 +1,6 @@
 # Blocks and the scrap
-
 ## Marking
 <!-- keys: M-m M-a M-l M-c Esc -->
-
 A mark starts a block, and the cursor is its other end. There are four marks, as in BRIEF:
 
 | Key | Mark | The block |
@@ -20,7 +18,6 @@ F10 `swap_anchor` moves the cursor to the other end of the block.
 
 ## Copy, cut and paste
 <!-- keys: Pad+ C-Ins Pad- S-Del Ins S-Ins -->
-
 | Key | What it does |
 | :-- | :-- |
 | Keypad +, Ctrl+Ins | Copies the block to the scrap, or the current line if nothing is marked |
@@ -38,7 +35,6 @@ Keypad + and − need a terminal that sends them differently from the main keybo
 Shift+Del and Shift+Ins. See [the terminal](screen.md#the-terminal).
 
 ## The system's clipboard
-
 What you copy or cut also goes to the system's clipboard, and Ins pastes what was copied last, in Blite or in another program.
 Blocks copied in the same Blite are pasted as what they were.
 
@@ -47,7 +43,6 @@ reaches your own computer's clipboard if the terminal supports OSC 52, but pasti
 `clipboard = no` in a `[settings]` section, keeps the scrap to Blite itself.
 
 ## Indenting and columns
-
 With a marked block, Tab indents its lines by one tab stop and Shift+Tab outdents them, as long as auto-indent is on (it is by
 default; F10 `autoindent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that
 no line ends up with a mixture of the two; lines without indentation move too, and empty lines stay empty. Blite differs from
@@ -59,6 +54,5 @@ lines: see [Case and sorting](editing.md#case-and-sorting).
 
 ## Bookmarks
 <!-- keys: M-0 M-1 M-2 M-3 M-4 M-5 M-6 M-7 M-8 M-9 M-j -->
-
 Alt+1 to Alt+9 drop bookmarks 1 to 9 at the cursor, and Alt+0 drops bookmark 10. Alt+J asks for a bookmark's number
 (`Go to bookmark [1-10]:`) and goes to it, in its buffer. The bookmarks are kept in the project's session.

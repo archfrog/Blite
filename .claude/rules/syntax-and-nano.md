@@ -8,7 +8,6 @@ paths:
 ---
 
 # Syntax coloring and nano
-
 - Blite reads nano's `.nanorc` format. The order: the user's folder (`~/.config/blite/syntax`; on Windows also `syntax` next to
   `blite.exe` and `%APPDATA%\blite\syntax`), then the tree given with `--syntax-folder` (reversed name order, at most three levels
   of folders below it, hidden folders skipped), then the files embedded in the executable (`tools/gen_builtin.py` decides their

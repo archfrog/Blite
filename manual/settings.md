@@ -1,7 +1,5 @@
 # Settings and sessions
-
 ## Starting Blite
-
     blite [options] [+line] [file ...]
 
 `+N` goes to line N of the first file. The files may be wildcard patterns: `*.c`, `src/**/*.h`, `file?.txt`, `[a-c]*.md`. Blite
@@ -49,7 +47,6 @@ A value can follow a space or `=`: `--ruler 132` or `--ruler=132`. Options can a
 variable.
 
 ## Configuration files
-
 Blite reads two files, both plain text with `[section]` lines and `key = value` lines; `#` and `;` start comments. Blite never
 creates them on its own.
 
@@ -63,7 +60,6 @@ Paths in the files always use `/`, on Windows too, and `~` for your home folder.
 reads CRLF too. Settings are read when Blite starts.
 
 ## Settings
-
 A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones
 before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names
 with `-` of Blite 2.0, such as `tab-width`, still work.
@@ -93,7 +89,6 @@ An unknown setting or a bad value is reported on the status line when Blite star
 `syntax_folder` is read only from the global file, so that a project from somebody else cannot point Blite at other files.
 
 ## Files to open at every start
-
 A `[startup]` section in the global file names files that Blite opens every time it starts, whatever else it opens, such as a to-do
 list:
 
@@ -103,7 +98,6 @@ list:
 A path must start with `~/` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.
 
 ## Sessions
-
 In a project, Blite writes the session into `.blite.cfg` when you exit: the open buffers and which one was current, the windows and
 where they were in their files, and the bookmarks. Start `blite` anywhere in the project to get it all back. Files you name on the
 command line are added to the session's buffers, and the first one is shown.

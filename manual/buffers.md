@@ -1,8 +1,6 @@
 # Buffers and files
-
 ## Editing a file
 <!-- keys: M-e -->
-
 Alt+E asks for a file's name and opens it in a buffer of its own, or shows its buffer if it is open already. A file that doesn't
 exist yet gives an empty buffer, and is created when you save it. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h`
 or `file?.txt`, which opens every file it matches.
@@ -10,7 +8,6 @@ or `file?.txt`, which opens every file it matches.
 Blite can have any number of buffers, and each one remembers where its cursor was.
 
 ## Questions about files
-
 At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree. When it can't get any further, it
 opens a list:
 
@@ -33,7 +30,6 @@ matches. Alt+O ends too when you leave the name as it is.
 
 ## The buffer list
 <!-- keys: M-b -->
-
 Alt+B lists the buffers, with the current one selected.
 
 | Key | What it does |
@@ -55,24 +51,20 @@ the other, stopping to ask about modified ones.
 
 ## Changing buffers
 <!-- keys: M-n M-- -->
-
 Alt+N shows the next buffer in the current window, and Alt+Minus the previous one.
 
 ## Deleting a buffer
 <!-- keys: C-- -->
-
 Ctrl+Minus deletes the current buffer, not its file. For a modified buffer it asks first:
 `This buffer has not been saved.  Delete [ynw]?`, where w writes it first. Deleting the last buffer leaves an empty one without a
 file.
 
 ## Reading a file into a buffer
 <!-- keys: M-r -->
-
 Alt+R asks for a file's name and inserts the file at the cursor.
 
 ## Writing
 <!-- keys: M-w M-o -->
-
 Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a
 column block). See [Saving](files.md#saving) for how Blite writes files.
 
@@ -81,20 +73,17 @@ In a read-only buffer it works too, and the buffer can then be changed, as the n
 
 ## The file's name
 <!-- keys: M-f -->
-
 Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is
 modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.
 
 ## Backups
 <!-- keys: C-w -->
-
 With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`. They are off by
 default. Ctrl+W turns them on and off while Blite runs; so does F10 `backups on|off`, and `--backups` or `backups = yes` starts
 with them on.
 
 ## Exiting
 <!-- keys: M-x C-x -->
-
 Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]?`, where y exits without
 saving them and w writes them first. Ctrl+X writes all modified buffers and exits.
 

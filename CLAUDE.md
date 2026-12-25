@@ -1,11 +1,9 @@
 # CLAUDE.md: working on Blite
-
 This file is for Claude (and other coding agents) working in this repository. It records how the project is built and tested, the
 conventions the code follows, and the decisions already made, so that a new session doesn't have to rediscover them. Read it fully
 before changing anything.
 
 ## The project and its owner
-
 Blite is a small console text editor for Linux and Windows that uses the keymap and behavior of **BRIEF 3.1**, the DOS
 programmer's editor. It has multiple buffers, tiled windows, BRIEF's virtual cursor, UTF-8, nano-compatible syntax coloring,
 256-color themes, Go to routine (Ctrl+G) and per-project sessions. It has no macro language, on purpose.
@@ -39,7 +37,6 @@ Please always adhere to these wishes by Mikael:
 * Use meaningful type names instead of simple scalar types like `int` in future code; don't change existing code until asked to.
 
 ## Build, test, check
-
     make -j$(nproc)      # ./blite (gcc or clang; about 800 KB, 730 KB stripped); plain -j has no limit, so don't use it
     make test            # regression tests (needs Python 3 + pyte, see below)
     make style           # layout (astyle, .astylerc), braces and line width (tests/extra/cstyle.py; also Markdown's width)
@@ -78,7 +75,6 @@ breaks. Pass extra flags through `CC` instead: `make CC="gcc -Werror"`.
 with a system zig use `make release ZIG="zig cc"`. Release builds are stripped (`-s`).
 
 ### The tests
-
 `tests/` drives the real editor in a pseudo-terminal and reads the screen with pyte. Mikael uses uv, with the venv in the
 repository's `.venv` (never a global folder, never plain pip):
 
@@ -105,7 +101,6 @@ repository's `.venv` (never a global folder, never plain pip):
   `~/.wine`) and without `DISPLAY` and `WAYLAND_DISPLAY`. Blite itself doesn't draw properly under Wine in the test pty.
 
 ## Code conventions (C99)
-
 These are Mikael's rules; follow them exactly.
 
 - **Write production code, as a senior developer would.** Clear and maintainable over clever: no tricks or shortcuts, inputs
@@ -130,6 +125,8 @@ These are Mikael's rules; follow them exactly.
 - **No tuples in spirit**: don't return several values through ad-hoc out-parameters when a small named struct says what they are.
 - **Maximum line width is 131 characters**, in code, comments and docs (not 78, 79 or 80): don't wrap earlier than that.
   `make style` checks it, in the C source and the Markdown files (apart from tables and code blocks).
+- **Markdown: no empty line after a heading** (Mikael's choice): its text starts on the next line, also below a `<!-- keys: -->`
+  comment. GitHub and Blite's help read it alike. `make style` checks it in the repository's Markdown files.
 - Comments are `/* ... */` only, never `//`. Headers say what a function does and who owns what it returns; don't narrate the
   obvious.
 - Header guards: `BLITE_<FILE>_H`. Includes: the file's own header first, then `<system>` headers, then project headers
@@ -156,7 +153,6 @@ These are Mikael's rules; follow them exactly.
   `#ifndef _WIN32` and Windows code behind `#ifdef _WIN32`; the Windows-only files compile to an empty unit elsewhere.
 
 ### Generated files: don't edit by hand
-
 - `src/characters/unicode_tables.c`, from `tools/gen_unicode.py` (`make unicode`; the result depends on the Python's Unicode
   version).
 - `src/highlighting/builtin_syntaxes.c` and `LICENSE-SYNTAXES.md`, from `builtin_syntaxes.nanorc`, `nano-syntax/`, `more-syntax/`
@@ -170,7 +166,6 @@ Adding or changing a command or key: see `.claude/rules/commands.md` (loads when
 manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lists when it is a new feature.
 
 ## Decisions already made (don't undo without asking)
-
 - **Status line:** messages on the left, fields on the right, every field followed by two spaces and none padded to a fixed width,
   in this order: `Ovr`, then `Rec`/`Paused` (only while on), the syntax (`Markdown`; names in `syntax_title.c`; nothing for nano's
   `default` syntax or with coloring off, and left out first when the screen is too narrow), the encoding (`UTF-8`, `UTF-8 BOM` or
@@ -344,7 +339,6 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   Windows.
 
 ## Syntax files and the regex engine
-
 Details are in `.claude/rules/syntax-and-nano.md` and `.claude/rules/regex-engine.md`, which load when you work on the matching
 files. In short: `nano-syntax/` is an unmodified copy of GNU nano 9.4's syntax files (GPL-3) and must stay that way, with no local
 additions; `more-syntax/` is an unmodified selection from another collection (GPL-3), read last; both are embedded in the
@@ -352,7 +346,6 @@ executable, never read at run time; the built-in syntaxes are Blite's own; and `
 must stay identical to .NET's (`tests/regex/run.sh .`).
 
 ## Releases
-
 1. Add a section at the top of `CHANGELOG.md` with a heading such as `## Blite 1.6.1 (2026.12.12) C99`: "Blite", the version, the
    date and the language. `tools/release_notes.sh` finds the section by the version alone.
 2. Set `EDITOR_VERSION` in `src/core/editor.h` (`tools/version.sh` prints it).
@@ -367,7 +360,6 @@ must stay identical to .NET's (`tests/regex/run.sh .`).
 Don't push, tag or publish without Mikael asking for it.
 
 ## Licensing
-
 Blite is under the GPL, version 3 or later (`LICENSE`, copyright Mikael Egevig; BSD 3-Clause before 2.0), so that it can embed the
 syntax files of `nano-syntax/` (GNU nano's) and `more-syntax/` (Galen Guyer's collection), which are under the same license.
 Anything new that is embedded or linked must be compatible with it. The authors' notices must come with every copy: the embedded
@@ -375,7 +367,6 @@ files have no comments, so `LICENSE-SYNTAXES.md` is in every release archive. RE
 accurate when the folders change.
 
 ## Where things are
-
 README.md is short on purpose (Mikael's choice): what Blite is, its feature lists, installing, where the manual is, the license and
 the credits. Everything about using Blite is in `manual/`; building, the tests, the source map and the project's story are in
 CONTRIBUTING.md. CHANGELOG.md has the history. `tests/README.md` describes every test.

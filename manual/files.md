@@ -1,7 +1,5 @@
 # Files on disk
-
 ## Unicode and line endings
-
 Files are read as UTF-8, including combining marks, and double-width CJK and emoji are laid out correctly. A file that is not valid
 UTF-8 is read as Latin-1 and written back byte for byte. Latin-1 holds only the first 256 characters, so when such a buffer gets
 others, such as `€`, saving asks whether to save it as UTF-8 instead; no saves nothing. Writing a marked block asks the same, and a
@@ -18,7 +16,6 @@ the lines have more than one kind. F10 `line_ending lf`, `line_ending crlf` or `
 buffer that ending, as one change that Alt+U undoes (`crlf on` and `crlf off` also work).
 
 ## Saving
-
 Saving never leaves half a file. Blite writes the text to a new file in the same folder, flushes it to the disk, and then puts it
 in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The
 file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.
@@ -33,7 +30,6 @@ under, as Alt+O does and as BRIEF did; keeping the name tries the same one again
 doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.
 
 ## Trailing spaces and empty lines
-
 Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With
 `--strip-trailing` or `strip_trailing = yes` (F10 `strip_trailing on|off` while Blite runs), saving removes them, except in
 Markdown files, where two trailing spaces are a line break, and diff or patch files, where an unchanged empty line is a single
@@ -46,7 +42,6 @@ lines with only spaces and tabs count as empty if `strip_trailing` is on too. Th
 Undo (Alt+U) brings both back into the buffer.
 
 ## Read-only buffers
-
 Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still
 move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and
 the buffer can then be changed and saved, as that is a file of its own.
@@ -55,7 +50,6 @@ the buffer can then be changed and saved, as that is a file of its own.
 F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified buffer must be saved first.
 
 ## Files changed by other programs
-
 When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A buffer
 you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to
 Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its
@@ -66,7 +60,6 @@ drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at tho
 terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.
 
 ## Recovery files
-
 When Blite is stopped from outside with changes that are not saved, it keeps them in recovery files: when its terminal window is
 closed, an ssh connection drops, the system shuts down, or its console window is closed on Windows. It also writes them after 30
 seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave did; `--autosave N` (or `autosave = N`) sets

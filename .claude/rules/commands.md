@@ -7,7 +7,6 @@ paths:
 ---
 
 # Adding a command
-
 Commands live in `src/commands/` in groups (`cursor_commands`, `block_commands`, ...). A group is a struct whose first field is the
 `Editor *`. Its commands are `static void name(void *context)` functions, bound in the group's `x_register(group, keymap)` with
 `keymap_bind(keymap, "M-j", function, group)`. Groups are created, registered and freed in `src/core/editor.c`. Extended commands

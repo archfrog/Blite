@@ -4,7 +4,8 @@ The rule: a body of if, else, for, while and do that is a single statement on on
 them, each brace on a line of its own (Allman). In an if/else chain, when one branch needs braces, every branch has them. A body
 never shares the line of its if, for or while, and a switch always has braces. No line is wider than 131 characters (not
 bytes: "→" is one character), and neither is a line of the repository's Markdown files, apart from tables and code blocks,
-which can't be wrapped, and the syntax folders, which are kept as their authors wrote them.
+which can't be wrapped, and the syntax folders, which are kept as their authors wrote them. In those Markdown files, no empty line
+follows a heading (or a comment right below one).
 
     python3 tests/extra/cstyle.py [folder]      (src by default)
 """
@@ -145,11 +146,16 @@ def markdown_problems(top):
         if path.startswith(('nano-syntax/', 'more-syntax/')):
             continue
         in_code = False
+        after_heading = False
         for number, line in enumerate(open(os.path.join(top, path), encoding='utf-8').read().split('\n'), 1):
             if line.startswith('```'):
                 in_code = not in_code
             elif not in_code and not line.startswith(('    ', '|')) and len(line) > MAX_WIDTH:
                 problems.append('%s:%d: %d characters, more than %d' % (path, number, len(line), MAX_WIDTH))
+            if not in_code and after_heading and line.strip() == '':
+                problems.append('%s:%d: an empty line after a heading' % (path, number))
+            is_comment = line.startswith('<!--') and line.rstrip().endswith('-->')
+            after_heading = not in_code and (re.match(r'#{1,6}( |$)', line) is not None or (after_heading and is_comment))
     return problems
 
 

@@ -4,11 +4,10 @@
 /* manual/README.md */
 static const struct
 {
-    char part0[764];
+    char part0[763];
 } text0 =
 {
     "# The Blite manual\n"
-    "\n"
     "Blite is a console text editor for Linux and Windows with the keys and the behavior of BRIEF 3.1, the DOS programmer's editor.\n"
     "This manual is also its help: Alt+H shows these pages in Blite, and the menu there lists them in the order below.\n"
     "\n"
@@ -32,14 +31,12 @@ static const struct
 /* manual/blocks.md */
 static const struct
 {
-    char part0[3602];
+    char part0[3596];
 } text1 =
 {
     "# Blocks and the scrap\n"
-    "\n"
     "## Marking\n"
     "<!-- keys: M-m M-a M-l M-c Esc -->\n"
-    "\n"
     "A mark starts a block, and the cursor is its other end. There are four marks, as in BRIEF:\n"
     "\n"
     "| Key | Mark | The block |\n"
@@ -57,7 +54,6 @@ static const struct
     "\n"
     "## Copy, cut and paste\n"
     "<!-- keys: Pad+ C-Ins Pad- S-Del Ins S-Ins -->\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Keypad +, Ctrl+Ins | Copies the block to the scrap, or the current line if nothing is marked |\n"
@@ -75,7 +71,6 @@ static const struct
     "Shift+Del and Shift+Ins. See [the terminal](screen.md#the-terminal).\n"
     "\n"
     "## The system's clipboard\n"
-    "\n"
     "What you copy or cut also goes to the system's clipboard, and Ins pastes what was copied last, in Blite or in another program.\n"
     "Blocks copied in the same Blite are pasted as what they were.\n"
     "\n"
@@ -84,7 +79,6 @@ static const struct
     "`clipboard = no` in a `[settings]` section, keeps the scrap to Blite itself.\n"
     "\n"
     "## Indenting and columns\n"
-    "\n"
     "With a marked block, Tab indents its lines by one tab stop and Shift+Tab outdents them, as long as auto-indent is on (it is by\n"
     "default; F10 `autoindent`). Each line's indentation is written anew, with tabs, or with spaces only under `--no-use-tabs`, so that\n"
     "no line ends up with a mixture of the two; lines without indentation move too, and empty lines stay empty. Blite differs from\n"
@@ -96,7 +90,6 @@ static const struct
     "\n"
     "## Bookmarks\n"
     "<!-- keys: M-0 M-1 M-2 M-3 M-4 M-5 M-6 M-7 M-8 M-9 M-j -->\n"
-    "\n"
     "Alt+1 to Alt+9 drop bookmarks 1 to 9 at the cursor, and Alt+0 drops bookmark 10. Alt+J asks for a bookmark's number\n"
     "(`Go to bookmark [1-10]:`) and goes to it, in its buffer. The bookmarks are kept in the project's session.\n",
 };
@@ -104,15 +97,13 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3899];
-    char part1[1074];
+    char part0[4001];
+    char part1[961];
 } text2 =
 {
     "# Buffers and files\n"
-    "\n"
     "## Editing a file\n"
     "<!-- keys: M-e -->\n"
-    "\n"
     "Alt+E asks for a file's name and opens it in a buffer of its own, or shows its buffer if it is open already. A file that doesn't\n"
     "exist yet gives an empty buffer, and is created when you save it. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h`\n"
     "or `file\?.txt`, which opens every file it matches.\n"
@@ -120,7 +111,6 @@ static const struct
     "Blite can have any number of buffers, and each one remembers where its cursor was.\n"
     "\n"
     "## Questions about files\n"
-    "\n"
     "At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree. When it can't get any further, it\n"
     "opens a list:\n"
     "\n"
@@ -143,7 +133,6 @@ static const struct
     "\n"
     "## The buffer list\n"
     "<!-- keys: M-b -->\n"
-    "\n"
     "Alt+B lists the buffers, with the current one selected.\n"
     "\n"
     "| Key | What it does |\n"
@@ -165,46 +154,39 @@ static const struct
     "\n"
     "## Changing buffers\n"
     "<!-- keys: M-n M-- -->\n"
-    "\n"
     "Alt+N shows the next buffer in the current window, and Alt+Minus the previous one.\n"
     "\n"
     "## Deleting a buffer\n"
     "<!-- keys: C-- -->\n"
-    "\n"
     "Ctrl+Minus deletes the current buffer, not its file. For a modified buffer it asks first:\n"
     "`This buffer has not been saved.  Delete [ynw]\?`, where w writes it first. Deleting the last buffer leaves an empty one without a\n"
     "file.\n"
     "\n"
     "## Reading a file into a buffer\n"
     "<!-- keys: M-r -->\n"
-    "\n"
     "Alt+R asks for a file's name and inserts the file at the cursor.\n"
     "\n"
     "## Writing\n"
     "<!-- keys: M-w M-o -->\n"
-    "\n"
     "Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a\n"
     "column block). See [Saving](files.md#saving) for how Blite writes files.\n"
     "\n"
-    "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n",
-    "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
+    "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n"
+    "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n",
     "\n"
     "## The file's name\n"
     "<!-- keys: M-f -->\n"
-    "\n"
     "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n"
     "modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.\n"
     "\n"
     "## Backups\n"
     "<!-- keys: C-w -->\n"
-    "\n"
     "With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`. They are off by\n"
     "default. Ctrl+W turns them on and off while Blite runs; so does F10 `backups on|off`, and `--backups` or `backups = yes` starts\n"
     "with them on.\n"
     "\n"
     "## Exiting\n"
     "<!-- keys: M-x C-x -->\n"
-    "\n"
     "Alt+X leaves Blite. If buffers are modified, it asks first: `2 buffers have not been saved. Exit [ynw]\?`, where y exits without\n"
     "saving them and w writes them first. Ctrl+X writes all modified buffers and exits.\n"
     "\n"
@@ -214,14 +196,12 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3479];
+    char part0[3475];
 } text3 =
 {
     "# Commands (F10)\n"
-    "\n"
     "## Running a command\n"
     "<!-- keys: F10 -->\n"
-    "\n"
     "F10 asks for a command, as BRIEF's Execute command did, and runs it: `theme dark`, `ruler 132`, `sort reverse`. Tab completes the\n"
     "command's name, and what can follow it, such as the themes after `theme`; F10 and then Tab lists all commands with what they do.\n"
     "Up brings back the earlier commands.\n"
@@ -229,7 +209,6 @@ static const struct
     "A command that takes `on` or `off`, such as `show_tabs`, toggles the setting without it.\n"
     "\n"
     "## The commands\n"
-    "\n"
     "| Command | What it does |\n"
     "| :-- | :-- |\n"
     "| `auto_reload [on\\|off]` | Read files changed by other programs again |\n"
@@ -265,7 +244,6 @@ static const struct
     "[colors and themes](screen.md#themes-and-colors) and [the ruler](screen.md#the-ruler-tabs-and-the-current-line).\n"
     "\n"
     "## Running a program\n"
-    "\n"
     "F10 `run` followed by a command, such as `run make` or `run diff -r old new`, runs it with the system's shell (`/bin/sh`, or\n"
     "`cmd.exe` on Windows) in Blite's current folder (F10 `cd` shows it). Blite steps aside as for Alt+Z, so you see the output as it\n"
     "comes, and Ctrl+C stops the command, not Blite.\n"
@@ -281,15 +259,13 @@ static const struct
 /* manual/cursor.md */
 static const struct
 {
-    char part0[3946];
-    char part1[1475];
+    char part0[3996];
+    char part1[1417];
 } text4 =
 {
     "# Moving the cursor\n"
-    "\n"
     "## Characters and lines\n"
     "<!-- keys: Up Down Left Right Home End -->\n"
-    "\n"
     "The arrows move the cursor one character or one line. Up and Down keep the column, and the cursor moves freely past the end of a\n"
     "line and into the space a tab takes. This is BRIEF's *virtual space*: nothing changes until you type there, and then the gap is\n"
     "filled with tabs and spaces (spaces only with `--no-use-tabs`). In virtual space the cursor stops blinking.\n"
@@ -306,7 +282,6 @@ static const struct
     "\n"
     "## Pages and the buffer\n"
     "<!-- keys: PgUp PgDn C-PgUp C-PgDn -->\n"
-    "\n"
     "| Key | Moves to |\n"
     "| :-- | :-- |\n"
     "| PgUp, PgDn | The page above or below; PgDn goes on below the end of the file, keeping its last line in the window |\n"
@@ -314,7 +289,6 @@ static const struct
     "\n"
     "## The window\n"
     "<!-- keys: C-Home C-End S-Home S-End M-Home M-End -->\n"
-    "\n"
     "| Key | Moves to |\n"
     "| :-- | :-- |\n"
     "| Ctrl+Home, Ctrl+End | The top or the bottom line of the window, in the same column |\n"
@@ -322,14 +296,12 @@ static const struct
     "\n"
     "## Words\n"
     "<!-- keys: C-Left C-Right -->\n"
-    "\n"
     "Ctrl+Left and Ctrl+Right stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`, `]++;` or\n"
     "`----`, as BRIEF does in C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace delete to the\n"
     "same stops: see [Editing](keys.md#editing) in the quick reference.\n"
     "\n"
     "## Brackets\n"
     "<!-- keys: M-Left M-Right -->\n"
-    "\n"
     "On an opening bracket, `(`, `[` or `{`, Alt+Right goes to the one that closes it, and on a closing bracket Alt+Left goes back to\n"
     "the one that opens it. Elsewhere they go to the brackets of the pair the cursor is in, such as the `{` and `}` of a block.\n"
     "\n"
@@ -338,7 +310,6 @@ static const struct
     "\n"
     "## Go to a line or a routine\n"
     "<!-- keys: M-g C-g -->\n"
-    "\n"
     "Alt+G asks for a line number and goes there. A number past the end of the file goes to the last line, and the status line\n"
     "says so; an empty answer does nothing, as Esc.\n"
     "\n"
@@ -357,9 +328,9 @@ static const struct
     "| `EditorWindow *command_window(const Editor *editor)` | `command_window(const Editor *editor) \342\206\222 EditorWindow *` |\n"
     "| `public static async Task<int> LoadAsync(string path)` | `LoadAsync(string path) \342\206\222 Task<int> [public, static, async]` |\n"
     "| `public function find($id): \?User` | `find($id) \342\206\222 \?User [public]` |\n"
-    "| `void editor_free(Editor *self);` | `editor_free(Editor *self) \342\206\222 void [proto]` |\n",
+    "| `void editor_free(Editor *self);` | `editor_free(Editor *self) \342\206\222 void [proto]` |\n"
     "| `def second(a, b) -> int:` | `second(a, b) \342\206\222 int` |\n"
-    "\n"
+    "\n",
     "In C and C++, prototypes (at the start of a line, outside of bodies) and typedefs are listed too. The constants of an `enum`\n"
     "are not, as they are its body.\n"
     "\n"
@@ -376,7 +347,6 @@ static const struct
     "\n"
     "## Scrolling\n"
     "<!-- keys: C-d C-e C-t C-b C-c -->\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Ctrl+D, Ctrl+E | Scroll the buffer down or up in the window, one line |\n"
@@ -388,15 +358,13 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3907];
-    char part1[1292];
+    char part0[3994];
+    char part1[1194];
 } text5 =
 {
     "# Editing\n"
-    "\n"
     "## Insert and overstrike\n"
     "<!-- keys: M-i -->\n"
-    "\n"
     "Typing inserts text at the cursor. Alt+I switches to overstrike, where typing replaces the text, and back; the status line shows\n"
     "`Ovr` while it is on. The insert cursor is a thick underline and the overstrike cursor a block, as in BRIEF.\n"
     "\n"
@@ -405,7 +373,6 @@ static const struct
     "\n"
     "## New lines\n"
     "<!-- keys: Enter S-Enter C-Enter C-m -->\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line |\n"
@@ -419,7 +386,6 @@ static const struct
     "\n"
     "## Tabs\n"
     "<!-- keys: Tab S-Tab -->\n"
-    "\n"
     "Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tab_char off`). In overstrike it\n"
     "moves to the next tab stop instead. Shift+Tab moves back to the previous tab stop.\n"
     "\n"
@@ -431,7 +397,6 @@ static const struct
     "\n"
     "## Deleting characters\n"
     "<!-- keys: Bksp S-Bksp Del -->\n"
-    "\n"
     "| Key | Deletes |\n"
     "| :-- | :-- |\n"
     "| Backspace | The character before the cursor (also Shift+Backspace) |\n"
@@ -442,7 +407,6 @@ static const struct
     "\n"
     "## Deleting words and lines\n"
     "<!-- keys: M-d M-k C-k C-Bksp M-Bksp -->\n"
-    "\n"
     "| Key | Deletes |\n"
     "| :-- | :-- |\n"
     "| Alt+D | The line |\n"
@@ -455,7 +419,6 @@ static const struct
     "\n"
     "## Undo and redo\n"
     "<!-- keys: M-u Pad* C-u -->\n"
-    "\n"
     "Alt+U, or Keypad \\*, takes back the last change. Typing is taken back word by word, and every other change one at a time. Moves of\n"
     "the cursor (also PgDn, Go to line and searches) and setting or removing a mark are steps too, as in BRIEF, so you can look at\n"
     "another place in the file and undo your way back. The latest moves are undone one at a time, older ones five at a time.\n"
@@ -465,24 +428,21 @@ static const struct
     "\n"
     "## Repeating a command\n"
     "<!-- keys: C-r -->\n"
-    "\n"
     "Ctrl+R asks for a count (`Repeat count:`), and then runs the next key that many times: Ctrl+R, 10, Alt+D deletes ten lines.\n"
     "\n"
     "## Quoting a key\n"
     "<!-- keys: M-q -->\n"
-    "\n"
     "Alt+Q inserts the next key as it is, instead of running its command: Alt+Q and then Tab inserts a tab character, also with\n"
     "`--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed.\n"
     "\n"
     "## Reformatting paragraphs\n"
-    "\n"
     "F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they\n"
     "fit. They end before the ruler if there is one, else at column 70, as in BRIEF; `reform 100` uses column 100.\n"
     "\n"
     "- The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as\n"
     "  they are.\n"
-    "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n",
-    "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n"
+    "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
+    "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n",
     "- Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).\n"
     "- Text without spaces between the words, such as Chinese, is not broken.\n"
     "\n"
@@ -492,7 +452,6 @@ static const struct
     "wrapping is meant for text, comments and Markdown.\n"
     "\n"
     "## Case and sorting\n"
-    "\n"
     "F10 `toupper` and `tolower` change the marked block, or the current line, to uppercase or lowercase.\n"
     "\n"
     "F10 `sort` sorts the marked lines, or the whole buffer if nothing is marked. With a column block it sorts the whole lines by the\n"
@@ -504,14 +463,12 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3934];
-    char part1[2259];
+    char part0[3929];
+    char part1[2257];
 } text6 =
 {
     "# Files on disk\n"
-    "\n"
     "## Unicode and line endings\n"
-    "\n"
     "Files are read as UTF-8, including combining marks, and double-width CJK and emoji are laid out correctly. A file that is not valid\n"
     "UTF-8 is read as Latin-1 and written back byte for byte. Latin-1 holds only the first 256 characters, so when such a buffer gets\n"
     "others, such as `\342\202\254`, saving asks whether to save it as UTF-8 instead; no saves nothing. Writing a marked block asks the same, and a\n"
@@ -528,7 +485,6 @@ static const struct
     "buffer that ending, as one change that Alt+U undoes (`crlf on` and `crlf off` also work).\n"
     "\n"
     "## Saving\n"
-    "\n"
     "Saving never leaves half a file. Blite writes the text to a new file in the same folder, flushes it to the disk, and then puts it\n"
     "in the old file's place in one step, so that a full disk, a power cut or a crash leaves either the old file or the new one. The\n"
     "file keeps its permissions, owner and extended attributes (on Windows its attributes and security), and a link to it stays a link.\n"
@@ -543,7 +499,6 @@ static const struct
     "doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.\n"
     "\n"
     "## Trailing spaces and empty lines\n"
-    "\n"
     "Spaces and tabs at the ends of lines are always shown on a green background, also with syntax coloring off. With\n"
     "`--strip-trailing` or `strip_trailing = yes` (F10 `strip_trailing on|off` while Blite runs), saving removes them, except in\n"
     "Markdown files, where two trailing spaces are a line break, and diff or patch files, where an unchanged empty line is a single\n"
@@ -556,7 +511,6 @@ static const struct
     "Undo (Alt+U) brings both back into the buffer.\n"
     "\n"
     "## Read-only buffers\n"
-    "\n"
     "Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still\n"
     "move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and\n"
     "the buffer can then be changed and saved, as that is a file of its own.\n"
@@ -565,7 +519,6 @@ static const struct
     "F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified buffer must be saved first.\n"
     "\n"
     "## Files changed by other programs\n"
-    "\n"
     "When another program changes a file that is open in Blite, Blite reads it again at once, and the cursor stays on its text. A buffer\n"
     "you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to\n"
     "Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its\n"
@@ -576,7 +529,6 @@ static const struct
     "terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.\n"
     "\n"
     "## Recovery files\n"
-    "\n"
     "When Blite is stopped from outside with changes that are not saved, it keeps them in recovery files: when its terminal window is\n"
     "closed, an ssh connection drops, the system shuts down, or its console window is closed on Windows. It also writes them after 30\n"
     "seconds without a key, which covers crashes and power cuts too, as BRIEF's autosave did; `--autosave N` (or `autosave = N`) sets\n"
@@ -595,13 +547,11 @@ static const struct
 /* manual/help.md */
 static const struct
 {
-    char part0[918];
+    char part0[916];
 } text7 =
 {
     "# Help on help\n"
-    "\n"
     "<!-- keys: M-h -->\n"
-    "\n"
     "Alt+H opens the help menu. Choose a topic with Up and Down and press Enter; repeat until a page of help appears. Typing a letter\n"
     "selects the next entry that starts with it.\n"
     "\n"
@@ -630,14 +580,12 @@ static const struct
 /* manual/keys.md */
 static const struct
 {
-    char part0[3981];
-    char part1[1751];
+    char part0[3973];
+    char part1[1750];
 } text8 =
 {
     "# Quick reference\n"
-    "\n"
     "### Cursor movement\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Arrows | Move; the column is kept, and the cursor may go past the end of a line |\n"
@@ -656,7 +604,6 @@ static const struct
     "| Ctrl+T, Ctrl+B, Ctrl+C | The current line to the top, bottom or center of the window |\n"
     "\n"
     "### Editing\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Alt+I | Insert or overstrike |\n"
@@ -672,7 +619,6 @@ static const struct
     "| Ctrl+R | Repeat the next command N times |\n"
     "\n"
     "### Blocks and the scrap\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Alt+M, Alt+A | Mark (inclusive), non-inclusive mark |\n"
@@ -687,7 +633,6 @@ static const struct
     "| Alt+J | Jump to a bookmark |\n"
     "\n"
     "### Search and translate\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| F5, Alt+S, Alt+F5 | Search forward, or backward |\n"
@@ -700,7 +645,6 @@ static const struct
     "`\? * @ + | < % > $ { } [ ] [~ ] \\c \\t \\n \\xHH`, and `\\0` to `\\9` in the replacement.\n"
     "\n"
     "### Buffers and files\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Alt+E | Edit a file (Tab completes or lists; wildcards such as `*.c`) |\n"
@@ -717,7 +661,6 @@ static const struct
     "| Alt+Z | A shell, in the folder of the current file |\n"
     "\n"
     "### Windows\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| F1 and an arrow | Change window (also Shift and an arrow) |\n"
@@ -728,7 +671,6 @@ static const struct
     "| Alt+F1 | Borders on all sides of the windows on or off |\n"
     "\n"
     "### Other keys\n"
-    "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n",
     "| F7, Shift+F7, F8 | Remember, pause, play back keystrokes |\n"
@@ -738,7 +680,6 @@ static const struct
     "| Alt+V | Version |\n"
     "\n"
     "### Commands (F10)\n"
-    "\n"
     "| Command | What it does |\n"
     "| :-- | :-- |\n"
     "| `tabs N`, `use_tab_char`, `autoindent` | Tab stops, tab characters, indentation |\n"
@@ -765,33 +706,28 @@ static const struct
 /* manual/other.md */
 static const struct
 {
-    char part0[1146];
+    char part0[1141];
 } text9 =
 {
     "# Other keys\n"
-    "\n"
     "## Keystroke macros\n"
     "<!-- keys: F7 S-F7 F8 -->\n"
-    "\n"
     "F7 starts remembering keystrokes (`Defining keystroke macro.`), and F7 again stops (`Keystroke macro defined.`). Shift+F7 pauses\n"
     "and resumes the remembering. F8 plays the keystrokes back. The status line shows `Rec` or `Paused` while F7 is on. There is one\n"
     "keystroke macro, which lasts while Blite runs.\n"
     "\n"
     "## A shell\n"
     "<!-- keys: M-z -->\n"
-    "\n"
     "Alt+Z suspends Blite and starts a shell in the folder of the current file; type `exit` to return. The shell is `$SHELL` on Linux;\n"
     "on Windows it is the one Blite was started from, such as PowerShell, or else `cmd.exe`. Files that changed meanwhile are read\n"
     "again; for modified buffers, Blite asks.\n"
     "\n"
     "## The version\n"
     "<!-- keys: M-v -->\n"
-    "\n"
     "Alt+V shows Blite's version on the status line.\n"
     "\n"
     "## What Blite doesn't do\n"
     "<!-- keys: M-p F9 M-F10 -->\n"
-    "\n"
     "These keys of BRIEF only say that Blite doesn't do what they did:\n"
     "\n"
     "| Key | In BRIEF |\n"
@@ -804,14 +740,12 @@ static const struct
 /* manual/screen.md */
 static const struct
 {
-    char part0[3956];
-    char part1[3218];
+    char part0[3953];
+    char part1[3215];
 } text10 =
 {
     "# The screen\n"
-    "\n"
     "## Themes and colors\n"
-    "\n"
     "`--theme` picks one of four color themes:\n"
     "\n"
     "| Theme | Look |\n"
@@ -834,7 +768,6 @@ static const struct
     "make sure their `TERM` is a `256color` one.\n"
     "\n"
     "## Syntax coloring\n"
-    "\n"
     "Files are colored by nano-style syntax definitions (`.nanorc`), chosen by the file's name or its first line (such as `#!/bin/sh`).\n"
     "The status line shows the syntax's name. All of these are part of the executable, so no files are needed; when more than one\n"
     "source has a language, the first one here is used:\n"
@@ -873,7 +806,6 @@ static const struct
     "    extendsyntax rust routine \"^[[:blank:]]*macro_rules![[:blank:]]+(\?P<name>[[:word:]]+)\"\n"
     "\n"
     "## The ruler, tabs and the current line\n"
-    "\n"
     "`--ruler N` draws a vertical ruler at column N, so you can see where to break long lines: with `--ruler 132`, text in column 132 or\n"
     "beyond is past it. F10 `ruler 132`, `ruler off` or `ruler` (shows the column) changes it while editing, and `ruler = 132` in\n"
     "`[settings]` keeps it. `reform` and `wrap` end the lines before it.\n"
@@ -887,14 +819,12 @@ static const struct
     "Spaces and tabs at the ends of lines always have a green background.\n"
     "\n"
     "## The cursor\n"
-    "\n"
     "The insert cursor is a thick underline and the overstrike cursor a full block, as in BRIEF. They blink over the text and stop\n"
     "blinking in virtual space (past the end of a line, inside a tab and below the end of the file), so that you see where typing would\n"
     "first add spaces or lines. On the Linux console, whose cursor always blinks, the cell around it is light gray there instead. Most\n"
     "terminal emulators draw the underline thin, and one set never to blink its cursor shows no difference in virtual space.\n"
     "\n"
     "## The terminal\n"
-    "\n"
     "- **Linux:** any xterm-compatible terminal, also the Linux console. Alt must send Esc, as it does almost everywhere; in xterm set\n"
     "  `metaSendsEscape`.\n"
     "- **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work.\n"
@@ -910,14 +840,12 @@ static const struct
 /* manual/search.md */
 static const struct
 {
-    char part0[2471];
+    char part0[2465];
 } text11 =
 {
     "# Search and translate\n"
-    "\n"
     "## Searching\n"
     "<!-- keys: F5 M-s M-F5 S-F5 -->\n"
-    "\n"
     "F5, or Alt+S, asks for a pattern and searches forward from the cursor; Alt+F5 searches backward. Shift+F5 searches again, in the\n"
     "direction of the last search. The match is highlighted and the cursor goes to its start.\n"
     "\n"
@@ -926,7 +854,6 @@ static const struct
     "\n"
     "## Translating\n"
     "<!-- keys: F6 M-t M-F6 S-F6 -->\n"
-    "\n"
     "F6, or Alt+T, asks for a pattern and a replacement, and then for each match: `Change [Yes|No|Global|One]\?`. Yes changes it and goes\n"
     "on, No goes on without changing it, Global changes this one and all the others without asking, and One changes this one and\n"
     "stops. Alt+F6 translates backward, and Shift+F6 translates again. As in searching, an emptied pattern ends the command, but an\n"
@@ -937,12 +864,10 @@ static const struct
     "\n"
     "## Case and regular expressions\n"
     "<!-- keys: C-F5 C-F6 -->\n"
-    "\n"
     "Searches tell capital letters from small ones, and the pattern is a regular expression, as in BRIEF. Ctrl+F5 turns case\n"
     "sensitivity off and on, and Ctrl+F6 regular expressions; without them the pattern is the text itself.\n"
     "\n"
     "## Regular expressions\n"
-    "\n"
     "Blite uses BRIEF's regular expressions:\n"
     "\n"
     "| Pattern | Matches |\n"
@@ -964,7 +889,6 @@ static const struct
     "Matching is minimal, as in BRIEF: `a*b` matches from an `a` to the nearest `b`.\n"
     "\n"
     "## In a marked block\n"
-    "\n"
     "With a marked block, search and translate stay inside it; without a mark they use the whole buffer. The first search or translate\n"
     "locks the block: it stays the same when the cursor moves, so you can search it again, also after a mistake. Press Esc to remove\n"
     "it.\n",
@@ -973,14 +897,12 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[3961];
-    char part1[3115];
+    char part0[3957];
+    char part1[3113];
 } text12 =
 {
     "# Settings and sessions\n"
-    "\n"
     "## Starting Blite\n"
-    "\n"
     "    blite [options] [+line] [file ...]\n"
     "\n"
     "`+N` goes to line N of the first file. The files may be wildcard patterns: `*.c`, `src/**/*.h`, `file\?.txt`, `[a-c]*.md`. Blite\n"
@@ -1028,7 +950,6 @@ static const struct
     "variable.\n"
     "\n"
     "## Configuration files\n"
-    "\n"
     "Blite reads two files, both plain text with `[section]` lines and `key = value` lines; `#` and `;` start comments. Blite never\n"
     "creates them on its own.\n"
     "\n"
@@ -1042,7 +963,6 @@ static const struct
     "reads CRLF too. Settings are read when Blite starts.\n"
     "\n"
     "## Settings\n"
-    "\n"
     "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n"
     "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n",
     "with `-` of Blite 2.0, such as `tab-width`, still work.\n"
@@ -1072,7 +992,6 @@ static const struct
     "`syntax_folder` is read only from the global file, so that a project from somebody else cannot point Blite at other files.\n"
     "\n"
     "## Files to open at every start\n"
-    "\n"
     "A `[startup]` section in the global file names files that Blite opens every time it starts, whatever else it opens, such as a to-do\n"
     "list:\n"
     "\n"
@@ -1082,7 +1001,6 @@ static const struct
     "A path must start with `~/` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.\n"
     "\n"
     "## Sessions\n"
-    "\n"
     "In a project, Blite writes the session into `.blite.cfg` when you exit: the open buffers and which one was current, the windows and\n"
     "where they were in their files, and the bookmarks. Start `blite` anywhere in the project to get it all back. Files you name on the\n"
     "command line are added to the session's buffers, and the first one is shown.\n"
@@ -1110,41 +1028,34 @@ static const struct
 /* manual/windows.md */
 static const struct
 {
-    char part0[2235];
+    char part0[2227];
 } text13 =
 {
     "# Windows\n"
-    "\n"
     "## Changing window\n"
     "<!-- keys: F1 S-Up S-Down S-Left S-Right -->\n"
-    "\n"
     "F1 and then an arrow goes to the window the arrow points to (`Point to destination (use cursor keys).`), as in BRIEF. Shift and an\n"
     "arrow does the same at once; that is Blite's own.\n"
     "\n"
     "## Creating a window\n"
     "<!-- keys: F3 -->\n"
-    "\n"
     "F3 and then an arrow splits the current window toward the arrow, and the new window shows the same buffer. Any window can be split\n"
     "again, either way, as often as you like.\n"
     "\n"
     "## Resizing a window\n"
     "<!-- keys: F2 -->\n"
-    "\n"
     "F2 and then an arrow picks the edge to move; then the arrows move it, and Enter finishes.\n"
     "\n"
     "## Deleting a window\n"
     "<!-- keys: F4 -->\n"
-    "\n"
     "F4 and then an arrow deletes the window on the other side of that edge, and the current window takes its place.\n"
     "\n"
     "## Zooming\n"
     "<!-- keys: M-F2 C-z -->\n"
-    "\n"
     "Alt+F2, or Ctrl+Z, zooms the current window to the whole screen, and back.\n"
     "\n"
     "## Borders\n"
     "<!-- keys: M-F1 -->\n"
-    "\n"
     "Each window has a border on all sides, shared with its neighbors, and the current window's is a double line. Alt+F1 turns the\n"
     "borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for\n"
     "text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.\n"
@@ -1154,7 +1065,6 @@ static const struct
     "the last ones as fit, with `\342\200\246` for the rest: `~/\342\200\246/src/main.c`.\n"
     "\n"
     "## The status line\n"
-    "\n"
     "The status line shows messages on the left and these fields on the right. An error message, such as `Pattern not found.`, is\n"
     "white on red (in the `mono` theme bold and in reverse video), so that it is not missed. The fields are:\n"
     "\n"

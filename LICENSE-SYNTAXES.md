@@ -1,5 +1,4 @@
 # Syntax files in Blite
-
 Blite's executable holds syntax files by others, next to Blite's own. They are part of its [source
 code](https://github.com/archfrog/Blite), unchanged, in the folders
 [`nano-syntax`](https://github.com/archfrog/Blite/tree/main/nano-syntax) and
@@ -10,7 +9,6 @@ They are free software, distributed under the **GNU General Public License**, ve
 Blite is; see [LICENSE](LICENSE). Some files name another license that is compatible with it.
 
 ## GNU nano
-
 The files in `nano-syntax` are the syntax-highlighting definitions of [GNU nano](https://nano-editor.org/) 9.4, from the `syntax`
 folder of its [source code](https://nano-editor.org/dist/). `debian.nanorc` is not in nano itself; it comes from Debian's nano
 package.
@@ -19,7 +17,6 @@ package.
 - Copyright (C) 2014-2026 The contributors to GNU nano
 
 ## Improved Nano Syntax Highlighting Files
-
 The files in `more-syntax` are a selection from [Improved Nano Syntax Highlighting
 Files](https://github.com/galenguyer/nano-syntax-highlighting) by Galen Guyer and many contributors, version 2026.12.01. It
 continues [the collection](https://github.com/scopatz/nanorc) that Anthony Scopatz started in 2010.
@@ -28,7 +25,6 @@ continues [the collection](https://github.com/scopatz/nanorc) that Anthony Scopa
 - Copyright (C) 2014+ Anthony Scopatz et al.
 
 ## BSD licenses
-
 Two files name a BSD license without its text, which is below:
 
 - `more-syntax/kotlin.nanorc` comes from [kotkit](https://github.com/bjarneh/kotkit), under the BSD 2-Clause License: conditions 1
@@ -52,7 +48,6 @@ Two files name a BSD license without its text, which is below:
 > OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## Authors
-
 These files name their original authors. Those without a license are under the license of their collection.
 
 | File | Syntax highlighting for | Original author | License |
@@ -88,17 +83,14 @@ These files name their original authors. Those without a license are under the l
 | `nano-syntax/yaml.nanorc` | YAML files | Benno Schulenberg | GPL version 3 or newer |
 
 ## Other notices
-
 These files have longer notices.
 
 ### `more-syntax/Brewfile.nanorc`
-
 > - Brewfile.nanorc
 > - Syntax highlighting for Homebrew Brewfiles
 > - Author: tomkyle (https://github.com/tomkyle)
 
 ### `more-syntax/git.nanorc`
-
 > This code is free software; you can redistribute it and/or modify it under the terms of the new BSD License.
 >
 > Copyright (c) 2010, Sebastian Staudt
@@ -107,7 +99,6 @@ These files have longer notices.
 > (http://www.nano-editor.org)
 
 ### `more-syntax/hcl.nanorc`
-
 > Syntax highlighting for Hashicorp Terraform / HCL files.
 >
 > - See: https://github.com/hashicorp/hcl
@@ -115,7 +106,6 @@ These files have longer notices.
 > - License: GPLv3 or newer
 
 ### `more-syntax/jrnl.nanorc`
-
 > Syntax highlighting for Jrnl/Markdown files.
 >
 > - Original authors: Ryan Westlund and Benno Schulenberg
@@ -123,7 +113,6 @@ These files have longer notices.
 > - License: GPL version 3 or newer
 
 ### `more-syntax/kotlin.nanorc`
-
 > - Nano syntax file
 > - Language: Kotlin
 > - Maintainer: Bjarne Holen <bjarneholen@gmail.com>
@@ -132,7 +121,6 @@ These files have longer notices.
 > - Copyright (c) 2014, Bjarne Holen
 
 ### `more-syntax/toml.nanorc`
-
 > MIT License
 >
 > Copyright (c) 2017 Uninteresting Account
@@ -150,7 +138,6 @@ These files have longer notices.
 > CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### `more-syntax/x11basic.nanorc`
-
 > Sytax highlighting for nano and pico for X11-Basic. (c) Markus Hoffmann 2019
 >
 > This file is part of X11-Basic, the basic interpreter for Unix/X
@@ -158,7 +145,6 @@ These files have longer notices.
 > X11-Basic is free software and comes with NO WARRANTY - read the file COPYING for details
 
 ### `nano-syntax/extra/ada.nanorc`
-
 > Syntax highlighting for Ada.
 >
 > - Original author: Andreas K. Foerster
@@ -167,7 +153,6 @@ These files have longer notices.
 > Language reference: http://www.ada-auth.org/standards/12rm/html/RM-TTL.html
 
 ### `nano-syntax/rust.nanorc`
-
 > Syntax highlighting for Rust.
 >
 > - Copyright 2015 Luke Francl.

@@ -98,7 +98,6 @@ The home page of Blite is <https://brief-editor.org>. The source code, new versi
 <https://github.com/archfrog/Blite>.
 
 ## Installation
-
 Everything is on the [Releases page](https://github.com/archfrog/Blite/releases), for x64 and ARM64.
 
 | System | File | How to install it |
@@ -127,7 +126,6 @@ tmux only with `set -g set-clipboard on`, and only up to 75,000 bytes, and what 
 with the terminal's own key, often Ctrl+Shift+V. Windows needs nothing for the clipboard.
 
 ## Using Blite
-
     blite file.c             # edit a file
     blite 'src/**/*.c'       # edit every .c file below src
     blite -s                 # make the current folder a project, which keeps its session
@@ -146,7 +144,6 @@ Its pages:
 * [Files on disk](manual/files.md), [The screen](manual/screen.md), [Settings and sessions](manual/settings.md)
 
 ## Building
-
 Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman -S base-devel git`.
 
     git clone https://github.com/archfrog/Blite blite
@@ -158,7 +155,6 @@ Any C99 compiler and `make`. On Arch-based systems such as CachyOS: `sudo pacman
 [CONTRIBUTING.md](CONTRIBUTING.md) has the rest: cross-compiling, the tests, the source map, and how Blite came to be.
 
 ## How Blite is tested
-
 The tests run before every commit, and again in GitHub's CI for every push and pull request:
 
 * **The editor itself:** 30 test suites start Blite in a pseudo-terminal, press keys, and read the screen back, text and colors
@@ -186,7 +182,6 @@ What isn't automated:
 [tests/README.md](tests/README.md) describes every test.
 
 ## License
-
 Blite is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License** as
 published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is
 distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see `LICENSE` for the details.
@@ -198,14 +193,12 @@ their authors and notices; keep it and `LICENSE` with the executable when you pa
 BSD 3-Clause License.
 
 ## Credits
-
 Blite was designed by Mikael Egevig and written by Claude Opus 5.5, an AI model made by Anthropic, in stages: first in Go, then
 in C#, and finally in C99.
 
 Claude Opus 5.5 writes the code.  Mikael guides and tests.  Claude Opus 5.6 reviews the project now and then.
 
 ### Improved Nano Syntax Highlighting Files
-
 The `more-syntax` folder of the source code holds 95 files from this collection
 (<https://github.com/galenguyer/nano-syntax-highlighting>, version 2026.12.01), unchanged. Galen Guyer maintains it; Anthony
 Scopatz started it in 2010 (<https://github.com/scopatz/nanorc>), and at least a hundred people have contributed. Its copyright
@@ -218,7 +211,6 @@ It is distributed under the **GNU General Public License, version 3 or later**; 
 licenses. `more-syntax/README.txt` says which files were left out, and why. Thanks to all of them.
 
 ### GNU nano
-
 Blite's syntax coloring is built on the work of the **GNU nano** project (<https://nano-editor.org/>). Blite reads nano's `.nanorc`
 syntax format, its color names and its 256-color shade numbers. The `dark` theme copies nano's default look.
 

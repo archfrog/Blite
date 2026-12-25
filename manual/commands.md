@@ -1,8 +1,6 @@
 # Commands (F10)
-
 ## Running a command
 <!-- keys: F10 -->
-
 F10 asks for a command, as BRIEF's Execute command did, and runs it: `theme dark`, `ruler 132`, `sort reverse`. Tab completes the
 command's name, and what can follow it, such as the themes after `theme`; F10 and then Tab lists all commands with what they do.
 Up brings back the earlier commands.
@@ -10,7 +8,6 @@ Up brings back the earlier commands.
 A command that takes `on` or `off`, such as `show_tabs`, toggles the setting without it.
 
 ## The commands
-
 | Command | What it does |
 | :-- | :-- |
 | `auto_reload [on\|off]` | Read files changed by other programs again |
@@ -46,7 +43,6 @@ More about [reform and wrap](editing.md#reformatting-paragraphs), [sort](editing
 [colors and themes](screen.md#themes-and-colors) and [the ruler](screen.md#the-ruler-tabs-and-the-current-line).
 
 ## Running a program
-
 F10 `run` followed by a command, such as `run make` or `run diff -r old new`, runs it with the system's shell (`/bin/sh`, or
 `cmd.exe` on Windows) in Blite's current folder (F10 `cd` shows it). Blite steps aside as for Alt+Z, so you see the output as it
 comes, and Ctrl+C stops the command, not Blite.

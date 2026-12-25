@@ -1,11 +1,9 @@
 # Blite tests
-
 These tests drive the real editor in a pseudo-terminal, send it keys, and read the screen with
 [pyte](https://github.com/selectel/pyte), a terminal emulator written in Python. They run on Linux and other Unix systems, not on
 Windows (they need `pty`).
 
 ## Setup
-
 Python 3 and pyte, in a virtual environment in the repository's `.venv`, made with [uv](https://docs.astral.sh/uv/):
 
     uv venv
@@ -21,7 +19,6 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 `/tmp`.
 
 ## What's here
-
 | File | What it does |
 |:--|:--|
 | `run_suites.sh [blite]` | Runs the regression suites, all at the same time, and compares their output with `expected/`. Prints `ok`, or where the diff is. With `--record` first, records the output instead (`make expected`), except for a suite that failed to finish. A new suite goes in the list at its top, and needs a folder of its own in `/tmp`; then `make generate` updates the number of suites in README.md |
@@ -67,10 +64,9 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `extra/cellcmp.py` | One screen with a theme and color depth, dumped cell by cell |
 | `extra/sesscmp.py` | Wildcard opening, a session save, and restoring it |
 | `extra/bench.py` | Start-up time, memory, and an 18 MB / 200,000-line file |
-| `extra/cstyle.py [src]` | Checks the braces: none around a single statement on one line, on every other body, and on every branch of an `if`/`else` chain where one branch needs them; and that no line of the C source or the Markdown files (apart from tables and code blocks) is wider than 131 characters (`make style`, after astyle has checked the layout) |
+| `extra/cstyle.py [src]` | Checks the braces: none around a single statement on one line, on every other body, and on every branch of an `if`/`else` chain where one branch needs them; and that no line of the C source or the Markdown files (apart from tables and code blocks) is wider than 131 characters, and that no empty line follows a Markdown heading (`make style`, after astyle has checked the layout) |
 
 ## Examples
-
     tests/run_suites.sh /usr/local/bin/blite
 
     # the installed blite against a new build, before installing it
@@ -80,12 +76,10 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
     python3 tests/extra/bench.py ./blite
 
 ## When a change is intended
-
 If you change what Blite shows (a message, the status line), the suites report the difference. Check that the diff in
 `/tmp/<suite>.diff` is what you meant, then record the new output with `make expected`.
 
 ## Notes
-
 After each key, and after starting Blite, the harness waits until Blite's output has been quiet for 30 ms (`BL_QUIET`, in seconds),
 at most 0.12 s for a key (`BL_WAIT`); a fixed wait (`pump`) is only for what takes time on purpose, such as autosave. On a slow or
 busy machine a rare spurious difference can come from reading the screen before Blite finished drawing; run it again before

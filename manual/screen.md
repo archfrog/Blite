@@ -1,7 +1,5 @@
 # The screen
-
 ## Themes and colors
-
 `--theme` picks one of four color themes:
 
 | Theme | Look |
@@ -24,7 +22,6 @@ Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `
 make sure their `TERM` is a `256color` one.
 
 ## Syntax coloring
-
 Files are colored by nano-style syntax definitions (`.nanorc`), chosen by the file's name or its first line (such as `#!/bin/sh`).
 The status line shows the syntax's name. All of these are part of the executable, so no files are needed; when more than one
 source has a language, the first one here is used:
@@ -63,7 +60,6 @@ routine's name:
     extendsyntax rust routine "^[[:blank:]]*macro_rules![[:blank:]]+(?P<name>[[:word:]]+)"
 
 ## The ruler, tabs and the current line
-
 `--ruler N` draws a vertical ruler at column N, so you can see where to break long lines: with `--ruler 132`, text in column 132 or
 beyond is past it. F10 `ruler 132`, `ruler off` or `ruler` (shows the column) changes it while editing, and `ruler = 132` in
 `[settings]` keeps it. `reform` and `wrap` end the lines before it.
@@ -77,14 +73,12 @@ than `mono`. `--no-highlight-line`, `highlight_line = no` or F10 `highlight_line
 Spaces and tabs at the ends of lines always have a green background.
 
 ## The cursor
-
 The insert cursor is a thick underline and the overstrike cursor a full block, as in BRIEF. They blink over the text and stop
 blinking in virtual space (past the end of a line, inside a tab and below the end of the file), so that you see where typing would
 first add spaces or lines. On the Linux console, whose cursor always blinks, the cell around it is light gray there instead. Most
 terminal emulators draw the underline thin, and one set never to blink its cursor shows no difference in virtual space.
 
 ## The terminal
-
 - **Linux:** any xterm-compatible terminal, also the Linux console. Alt must send Esc, as it does almost everywhere; in xterm set
   `metaSendsEscape`.
 - **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work.

@@ -159,14 +159,13 @@ def write_notices(files):
             cells = [usual.get('purpose', ''), usual['author'], usual.get('license', '')]
             rows.append('| `%s` | %s |' % (path, ' | '.join(markdown(cell) for cell in cells)))
         elif lines:
-            sections.append('### `%s`\n\n%s' % (path, quotation(lines)))
+            sections.append('### `%s`\n%s' % (path, quotation(lines)))
     with open('tools/syntaxes_intro.md', encoding='utf-8') as file:
         out = [file.read().rstrip('\n')]
-    out.append('## Authors')
-    out.append('These files name their original authors. Those without a license are under the license of their collection.')
+    out.append('## Authors\n'
+               'These files name their original authors. Those without a license are under the license of their collection.')
     out.append('\n'.join(['| File | Syntax highlighting for | Original author | License |', '| :-- | :-- | :-- | :-- |'] + rows))
-    out.append('## Other notices')
-    out.append('These files have longer notices.')
+    out.append('## Other notices\nThese files have longer notices.')
     with open(NOTICES, 'w', encoding='utf-8', newline='\n') as file:
         file.write('\n\n'.join(out + sections) + '\n')
 
