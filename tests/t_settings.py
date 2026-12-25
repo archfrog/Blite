@@ -197,8 +197,7 @@ print('12', problems('[settings]  # mine\ntab_width = 7 # a = b\nruler = 33\t; t
                      'use_tabs = no#x\ncolors = # nothing\nbackups = "no" x\n'))
 print('12 still set:', f10('ruler'), '|', f10('theme')); e.close()
 manual = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'manual', 'settings.md')
-example = re.search(r'^    \[settings\]\n(    .*\n)+', open(manual).read(), re.M).group(0)
-example = re.sub('^    ', '', example, flags=re.M)
+example = re.search(r'^```\n(\[settings\]\n.*?\n)```$', open(manual).read(), re.M | re.S).group(1)
 assert '#' in example, example
 print('12 manual example:', problems(example)[:40], '|', f10('ruler'), '|', f10('theme')); e.close()
 # Saving with comments and trailing blanks after every value, as in the report: the setting applies, also to the settings file.

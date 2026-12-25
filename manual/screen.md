@@ -57,8 +57,10 @@ up to date without a new Blite. As in nano, the last syntax in the folder that f
 A `routine` line adds patterns for Go to routine (Ctrl+G), used along with the language's own; the group named `name` is the
 routine's name:
 
-    routine "^[[:blank:]]*(?:public[[:blank:]]+)?function[[:blank:]]+(?P<name>[[:word:]]+)"
-    extendsyntax rust routine "^[[:blank:]]*macro_rules![[:blank:]]+(?P<name>[[:word:]]+)"
+```
+routine "^[[:blank:]]*(?:public[[:blank:]]+)?function[[:blank:]]+(?P<name>[[:word:]]+)"
+extendsyntax rust routine "^[[:blank:]]*macro_rules![[:blank:]]+(?P<name>[[:word:]]+)"
+```
 
 ## The ruler, tabs and the current line
 `--ruler N` draws a vertical ruler at column N, so you can see where to break long lines: with `--ruler 132`, text in column 132 or

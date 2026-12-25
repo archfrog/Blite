@@ -1,6 +1,8 @@
 # Settings and sessions
 ## Starting Blite
-    blite [options] [+line] [file ...]
+```
+blite [options] [+line] [file ...]
+```
 
 `+N` goes to line N of the first file. The files may be wildcard patterns: `*.c`, `src/**/*.h`, `file?.txt`, `[a-c]*.md`. Blite
 expands them itself, the same on Linux and Windows; names starting with a dot only match patterns that start with one.
@@ -64,25 +66,27 @@ A `[settings]` section has the options, named with `_` instead of `-`. They are 
 before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names
 with `-` of Blite 2.0, such as `tab-width`, still work.
 
-    [settings]
-    tab_width = 4
-    use_tabs = no            # insert spaces instead of tab characters
-    line_ending = lf         # for new files and files without any; the others keep theirs
-    auto_indent = yes        # indent a new line as the one above
-    backups = yes            # .bak files (off by default)
-    auto_reload = yes        # read files changed by other programs again
-    clipboard = yes          # copy to and paste from the system's clipboard
-    strip_trailing = yes     # remove trailing whitespace when saving
-    strip_empty_lines = yes  # remove empty lines at the end of the file when saving
-    show_tabs = yes          # tab characters as an arrow and dots
-    highlight_line = yes     # a background of its own for the line with the cursor
-    syntax_coloring = yes
-    borders = yes            # on all sides of the windows; no: only the titles
-    restore_session = yes    # no: neither restore nor save the project's session (--no-restore-session)
-    ruler = 132              # off for none
-    autosave = 30            # seconds without a key before changes go to recovery files; off for never
-    theme = dark
-    colors = 256
+```
+[settings]
+tab_width = 4
+use_tabs = no            # insert spaces instead of tab characters
+line_ending = lf         # for new files and files without line endings
+auto_indent = yes        # indent a new line as the one above
+backups = yes            # .bak files (off by default)
+auto_reload = yes        # read files changed by other programs again
+clipboard = yes          # copy to and paste from the system's clipboard
+strip_trailing = yes     # remove trailing whitespace when saving
+strip_empty_lines = yes  # remove empty lines at the end when saving
+show_tabs = yes          # tab characters as an arrow and dots
+highlight_line = yes     # a background of its own for the cursor's line
+syntax_coloring = yes
+borders = yes            # on all sides of the windows; no: titles only
+restore_session = yes    # no: neither restore nor save the session
+ruler = 132              # off for none
+autosave = 30            # idle seconds before writing recovery files
+theme = dark
+colors = 256
+```
 
 Leave out what you don't want to change.
 An unknown setting or a bad value is reported on the status line when Blite starts, and the other settings still apply.
@@ -92,8 +96,10 @@ An unknown setting or a bad value is reported on the status line when Blite star
 A `[startup]` section in the global file names files that Blite opens every time it starts, whatever else it opens, such as a to-do
 list:
 
-    [startup]
-    open = "~/notes/TODO.md"
+```
+[startup]
+open = "~/notes/TODO.md"
+```
 
 A path must start with `~/` or be a full path, and wildcards work. A file that doesn't exist is reported, not created.
 
@@ -107,13 +113,15 @@ someone else's project cannot open your other files. The paths are relative to t
 
 The session is one section for each item, such as a buffer:
 
-    [buffer]
-    path = "src/main.c"
-    line = 120
-    column = 5
-    read-only = true
-    wrap = ruler
-    tab_stops = "5 9 20"
+```
+[buffer]
+path = "src/main.c"
+line = 120
+column = 5
+read-only = true
+wrap = ruler
+tab_stops = "5 9 20"
+```
 
 `read-only` is `true` when you made the buffer read-only and `disk` when its file could not be written; `wrap` is there when F10
 `wrap` is on; `tab_stops` is there when F10 `tabs` or `tab_width` set the buffer's tab stops, as `tabs` takes them (`"5"` for

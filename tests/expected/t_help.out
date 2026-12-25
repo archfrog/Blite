@@ -96,5 +96,6 @@
 5 cut short: ['╚══ Keys: Ctrl+D, Ctrl+E, Ctrl+T, C… ══╝']
 5 too small: The screen is too small f
 6 home page: ['Home page: https://brief-editor.org', 'https://github.com/archfrog/Blite']
+6b code: ['[settings]', 'tab_width = 4', 'use_tabs = no            # insert spaces instead of tab characters']
 7 exit 0 | 0 problems | other than keys: []
 ok help

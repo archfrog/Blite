@@ -82,6 +82,15 @@ e.send(alt('h'), 'enter'); print('5 too small:', e.status().strip()); e.close()
 start()
 e.send(alt('h'), 'enter', 'end'); print('6 home page:', [l for l in inside() if 'Home page' in l or 'github' in l]); e.close()
 
+# 6b. Code between fences keeps its lines: the sample [settings] file shows a setting a line, not run together as a paragraph.
+def choose(name):
+    items = [l.strip() for l in inside()]
+    e.send(*['down'] * items.index(name), 'enter')
+start(rows=40)
+e.send(alt('h')); choose('Settings and sessions'); choose('Settings')
+print('6b code:', [l for l in inside() if l.lstrip().startswith(('[settings]', 'tab_width', 'use_tabs'))])
+e.close()
+
 # 7. --check-manual: every key is described and nothing else is wrong, so the exit status is 0.
 r = subprocess.run([BLITE, '--check-manual'], capture_output=True, text=True)
 lines = r.stdout.splitlines()

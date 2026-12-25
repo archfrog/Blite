@@ -452,6 +452,10 @@ static void read_line(PageReader *self)
         if (*content == '>')
             problem(self, self->at + 1, "block quotes (>) are not shown as such");
         close_items(self, indentation);
+        /* GitHub shows this as code, the help as a paragraph that runs its lines together. */
+        int text_column = self->item_count > 0 ? self->items[self->item_count - 1].content_column : 0;
+        if (indentation >= text_column + 4)
+            problem(self, self->at + 1, "indented code is not shown as code: put it between fences (```)");
         MarkdownBlock *block = add_block(self, MARKDOWN_PARAGRAPH, self->item_count);
         open_block(self, block, content);
     }
