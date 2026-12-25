@@ -270,8 +270,8 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   changes. Only those three may ask: a watched change can come while the user types, so it only shows a message for a modified
   buffer. A reload is one undo step. On by default; `--no-auto-reload` and `auto_reload = no` turn off all of it.
 - **Other editors:** open-source projects (brief.el, GNU nano) may be credited; ask before naming a commercial editor in anything
-  checked in. Notes about where an idea came from belong in WISHES.md, which is not checked in.
-- **Task lists** (TODO.md, WISHES.md and the like, not checked in): every task is a heading of its own, such as
+  checked in. Notes about where an idea came from belong in TODO.md, which is not checked in.
+- **Task lists** (TODO.md, not checked in): every task is a heading of its own, such as
   `### BLOCK-INDENT: Tab on a block keeps the whitespace`, with a short name in capitals, never a table row or a `- [ ]` item, so
   that Ctrl+G (Go to routine, which lists a Markdown file's headings) finds them all. A finished task's heading is removed.
 - **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
