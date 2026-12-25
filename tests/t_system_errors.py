@@ -1,5 +1,5 @@
 from harness import *
-import os, re, shutil, struct, subprocess, sys, time
+import os, re, shlex, shutil, struct, subprocess, sys, time
 
 # Blite reports every failed system call (Mikael's rule): one that no command can report gets an error popup with the call and its
 # place in the source, and one that fails while the screen is not Blite's is written in the terminal. Calls are made to fail by
@@ -25,7 +25,10 @@ if is_static(binary):
     print('skipped: a static executable ignores LD_PRELOAD')
     sys.exit(0)
 library = d + '/fail_calls.so'
-subprocess.run([os.environ.get('CC', 'cc'), '-shared', '-fPIC', '-o', library, here + '/extra/fail_calls.c', '-ldl'], check=True)
+# The compiler alone: CC can hold flags too (make passes its CC on), and a preloaded library built with the sanitizers would come
+# before their runtime, which they refuse.
+compiler = shlex.split(os.environ.get('CC', 'cc'))[0]
+subprocess.run([compiler, '-shared', '-fPIC', '-o', library, here + '/extra/fail_calls.c', '-ldl'], check=True)
 
 ARGS = ['--no-restore', '--no-backups', '--no-auto-reload']
 # A sanitizer's runtime must come first among the libraries, which LD_PRELOAD changes: it is told not to mind.

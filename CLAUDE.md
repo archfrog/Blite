@@ -58,7 +58,8 @@ and UBSan, cross-compiles, and runs the static ARM64 build and both Windows .exe
 CI does it:
 
     make clean && make -j$(nproc) CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
-    ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan make test
+    ASAN_OPTIONS=log_path=/tmp/asan:detect_leaks=1 UBSAN_OPTIONS=log_path=/tmp/asan \
+        make test CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
     ls /tmp/asan.*       # nothing = no reports
 
 Also run them with the static musl build that the releases use (`make linux-x64`, zig): C libraries differ in edge cases
