@@ -1,4 +1,6 @@
 1 a.txt has changed on disk and was reloaded. False
+1b a.txt is now read-only on disk.
+1b a.txt can be written again.
 2 a.txt no longer exists on disk. one
 2 Write successful.
 3 a.txt changed on disk and in Blite.

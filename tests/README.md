@@ -28,8 +28,8 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_status.py` | Block size and the other status line fields, the window title |
 | `t_buffers.py` | Deleting buffers, read-only buffers, `-r` and `-w` file by file |
 | `t_borders.py` | Borders on all sides: layouts and junctions, the current window, zoom, Alt+F1, small terminals, text and cursor inside them |
-| `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, saving, the setting |
-| `t_watch.py` | Files changed while Blite waits for input: every way to write a file, slow and constant writing, links, deleted folders, typing meanwhile |
+| `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, files made read-only or writable, saving, the setting |
+| `t_watch.py` | Files changed while Blite waits for input: every way to write a file, chmod, slow and constant writing, links, deleted folders, typing meanwhile |
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, Alt+Z, F10 `run`, exit |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, case, and very long answers |
 | `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |

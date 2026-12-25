@@ -32,3 +32,13 @@
 12 ['--auto-reload'] ['two']
 13 ['changed']
 13 ['far']
+14 read-only: a.txt is now read-only on disk. RO
+14 writable: a.txt can be written again. RW
+14 modified: a.txt is now read-only on disk: save it under another name (Alt+O). RW
+14 told once: 'UTF-8  LF  RW  Line: 1  Char: 1' RW
+14 modified, writable: a.txt can be written again. RW
+14 -r a.txt: RO RO RO | message: 'Blite 2.2.1.  Alt+H for help.'
+14 --no-auto-reload a.txt: RW RW RW | message: 'Blite 2.2.1.  Alt+H for help.'
+14 Alt+W, read-only on disk: Buffer is read-only.
+14 Alt+W, modified: ['Write failed: Permission denied. The', 'buffer is not saved.'] True
+14 Enter asks: Enter new output file name: a.txt

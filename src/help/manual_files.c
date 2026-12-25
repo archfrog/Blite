@@ -478,7 +478,7 @@ static const struct
 static const struct
 {
     char part0[3881];
-    char part1[3078];
+    char part1[3465];
 } text6 =
 {
     "# Files on disk\n"
@@ -545,6 +545,10 @@ static const struct
     "you have changed yourself is not touched: Blite tells you on the status line, and asks whether to reload it when you come back to\n"
     "Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its\n"
     "buffer keeps the text.\n"
+    "\n"
+    "A file made read-only by another program (`chmod a-w`, `attrib +r`) makes its buffer `RO`, and one made writable again makes it\n"
+    "`RW`, with a message for each. A buffer you have changed stays `RW`, so that you can go on typing, and Blite tells you to save it\n"
+    "under another name (Alt+O), as saving it there fails. A buffer you made read-only yourself (`-r`, F10 `read_only on`) stays so.\n"
     "\n"
     "`--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network\n"
     "drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the\n"

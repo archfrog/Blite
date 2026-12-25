@@ -169,6 +169,36 @@ static bool handle_changed(FileReloader *self, Document *document, AskMode mode)
     return false;
 }
 
+/*
+ * Notices a file made read-only, or writable, by another program (chmod, attrib), which changes neither its contents nor its time.
+ * An unmodified buffer follows its file: RO, or RW again. A modified one stays RW, so that typing goes on, and is told to save
+ * under another name (Mikael's choice; saving there would fail in the error popup, which asks for one). A buffer the user made
+ * read-only (-r, F10 read_only, the session) stays so.
+ */
+static void check_access(Editor *editor, Document *document)
+{
+    if (document_is_new(document) || document_disk_path(document)[0] == '\0' || document_access(document) == DOCUMENT_READ_ONLY)
+        return;
+    bool read_only = fs_is_read_only(document_disk_path(document));
+    if (read_only == document_file_is_read_only(document))
+        return;
+    document_set_file_read_only(document, read_only);
+    if (read_only && document_is_modified(document))
+    {
+        show_message(editor, document, " is now read-only on disk: save it under another name (Alt+O).", true);
+    }
+    else if (read_only)
+    {
+        document_set_access(document, DOCUMENT_READ_ONLY_DISK);
+        show_message(editor, document, " is now read-only on disk.", false);
+    }
+    else
+    {
+        document_set_access(document, DOCUMENT_READ_WRITE);
+        show_message(editor, document, " can be written again.", false);
+    }
+}
+
 static void check_all(FileReloader *self, AskMode mode)
 {
     Editor *editor = self->editor;
@@ -188,6 +218,7 @@ static void check_all(FileReloader *self, AskMode mode)
             show_message(editor, document, " no longer exists on disk.", true);
             continue;
         }
+        check_access(editor, document);
         if (state == DOCUMENT_FILE_SAME)
             continue;
         bool was_modified = document_is_modified(document);

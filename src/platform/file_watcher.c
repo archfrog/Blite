@@ -70,8 +70,9 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
     if (self->folder_count >= FILE_WATCHER_MAX_HANDLES)
         return false;
     wchar_t *path = wide_text_from_utf8(folder->path);
+    /* FILE_NOTIFY_CHANGE_ATTRIBUTES: a file made read-only or writable (attrib), which changes neither contents nor time. */
     folder->handle = FindFirstChangeNotificationW(path, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE |
-                                                  FILE_NOTIFY_CHANGE_LAST_WRITE);
+                                                  FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_ATTRIBUTES);
     free(path);
     return folder->handle != INVALID_HANDLE_VALUE;
 }
@@ -111,8 +112,9 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 #ifdef __linux__
     if (self->inotify < 0)
         return false;
-    folder->descriptor = inotify_add_watch(self->inotify, folder->path, IN_MODIFY | IN_CLOSE_WRITE | IN_CREATE | IN_DELETE |
-                                           IN_MOVED_FROM | IN_MOVED_TO | IN_ONLYDIR);
+    /* IN_ATTRIB: a file made read-only or writable (chmod), which changes neither its contents nor its time. */
+    folder->descriptor = inotify_add_watch(self->inotify, folder->path, IN_MODIFY | IN_CLOSE_WRITE | IN_ATTRIB | IN_CREATE |
+                                           IN_DELETE | IN_MOVED_FROM | IN_MOVED_TO | IN_ONLYDIR);
     return folder->descriptor >= 0;
 #else
     (void)self;

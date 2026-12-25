@@ -117,3 +117,23 @@ assert read('a.txt') == 'xone\n' and os.listdir(d + '/sub') == [], os.listdir(d 
 write('a.txt', 'changed\n'); e.send(FOCUS); print('13', lines(1)); e.close()
 os.makedirs(d + '/far/away'); os.symlink(d + '/far/away', d + '/link'); write('far/f.txt', 'far\n')
 start(['link/../f.txt']); print('13', lines(1)); e.close()
+
+# 14. A file made read-only, or writable, by another program (chmod) changes neither its contents nor its time: the checks look at
+# its permissions too. An unmodified buffer follows its file; a modified one stays RW and is told to save under another name, once;
+# a buffer the user made read-only stays so; --no-auto-reload checks nothing.
+def access(): return re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1)
+def chmod(mode): os.chmod(d + '/a.txt', mode); e.send(FOCUS)
+start(['a.txt'], 'one\n')
+chmod(0o444); print('14 read-only:', message(), access())
+chmod(0o644); print('14 writable:', message(), access())
+e.type('x'); chmod(0o444); print('14 modified:', message(), access())
+e.send('left'); e.send(FOCUS); print('14 told once:', repr(message()), access())
+chmod(0o644); print('14 modified, writable:', message(), access()); e.close()
+for args in ['-r', 'a.txt'], ['--no-auto-reload', 'a.txt']:
+    start(args, 'one\n'); before = access(); chmod(0o444); after = access(); chmod(0o644)
+    print('14', ' '.join(args) + ':', before, after, access(), '| message:', repr(message())); e.close()
+start(['a.txt'], 'one\n'); chmod(0o444); e.send(alt('w')); print('14 Alt+W, read-only on disk:', message()); e.close()
+os.chmod(d + '/a.txt', 0o644); start(['a.txt'], 'one\n'); e.type('x'); chmod(0o444); e.send(alt('w'))
+print('14 Alt+W, modified:', [l.strip(' ║') for l in e.screen.display if '║' in l and l.strip(' ║')][:2], read('a.txt') == 'one\n')
+e.send('enter'); print('14 Enter asks:', message()); e.send('esc'); e.close()
+os.chmod(d + '/a.txt', 0o644)

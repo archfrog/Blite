@@ -63,7 +63,7 @@ other keys do nothing: xone True
 Enter asks: Enter new output file name: locked/f.txt
 saved under it: Write successful.
 another.txt: 'xone\n' | f.txt: 'one\n'
-Esc: [] UTF-8  LF  RW  Line: 1  Char: 2 | modified: True
+Esc: [] f.txt is now read-only on disk: save it  | modified: True
 Enter, then no name: [] | modified: True
 the same name again: the popup is back: True
   Esc: [] | modified: True

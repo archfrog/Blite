@@ -32,6 +32,7 @@ struct Document
     bool missing_final_newline;
     bool keeps_empty_line;      /* The file was one blank line with its line ending, not an empty file. */
     bool is_new;
+    bool file_read_only;   /* the file could not be written when Blite last looked (document_file_is_read_only) */
     TabStops tab_stops;
     bool tab_stops_chosen; /* by F10 tabs or tab_width, or the session: the session keeps them */
     bool use_tabs;
@@ -214,6 +215,7 @@ void document_rename(Document *self, const char *file_name)
     self->disk_path = file_name[0] == '\0' ? mem_strdup("") : fs_fixed_path(file_name);
     memset(&self->file_stamp, 0, sizeof(self->file_stamp)); /* Nothing is known about the new file. */
     self->file_hash = 0;
+    self->file_read_only = self->disk_path[0] != '\0' && fs_is_read_only(self->disk_path);
 }
 
 /* Whether the last line's ending is written: not after a file that ends without one, nor in an empty buffer (an empty file). */
@@ -271,6 +273,16 @@ DocumentAccess document_access(const Document *self)
 void document_set_access(Document *self, DocumentAccess access)
 {
     self->access = access;
+}
+
+bool document_file_is_read_only(const Document *self)
+{
+    return self->file_read_only;
+}
+
+void document_set_file_read_only(Document *self, bool read_only)
+{
+    self->file_read_only = read_only;
 }
 
 bool document_is_read_only(const Document *self)
@@ -983,8 +995,9 @@ static void take_file_properties(Document *self, const FileText *text)
     self->file_stamp = text->stamp;
     self->file_hash = text->hash;
     self->is_new = false;
+    self->file_read_only = fs_is_read_only(self->disk_path);
     if (self->access != DOCUMENT_READ_ONLY)
-        self->access = fs_is_read_only(self->disk_path) ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
+        self->access = self->file_read_only ? DOCUMENT_READ_ONLY_DISK : DOCUMENT_READ_WRITE;
 }
 
 /* Replaces the lines, and their endings, with the text's, without undo. */

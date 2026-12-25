@@ -63,6 +63,10 @@ you have changed yourself is not touched: Blite tells you on the status line, an
 Blite's window or from the Alt+Z shell, or save it. Alt+U takes any reload back. A file that has been deleted is reported, and its
 buffer keeps the text.
 
+A file made read-only by another program (`chmod a-w`, `attrib +r`) makes its buffer `RO`, and one made writable again makes it
+`RW`, with a message for each. A buffer you have changed stays `RW`, so that you can go on typing, and Blite tells you to save it
+under another name (Alt+O), as saving it there fails. A buffer you made read-only yourself (`-r`, F10 `read_only on`) stays so.
+
 `--no-auto-reload`, `auto_reload = no`, or F10 `auto_reload off` turns this off. Blite cannot be told of changes on some network
 drives, nor under WSL of files on the Windows drives (`/mnt/c`); it looks at those when you come back to its window, if the
 terminal reports that. Most do, but tmux only with `set -g focus-events on`, and the Linux console not at all.

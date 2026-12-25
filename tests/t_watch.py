@@ -26,6 +26,9 @@ os.remove(d + '/a.txt'); write('a.txt', 'four\n'); wait_line('four')
 write('more', 'five\n'); shutil.copy(d + '/more', d + '/a.txt'); wait_line('five')
 e.send(alt('u')); assert e.line(1) == 'four', e.line(1)
 e.close()
+# 1b. A file made read-only, and writable again (chmod), is noticed without a focus report too.
+start(['a.txt'], 'one\n'); os.chmod(d + '/a.txt', 0o444); e.wait_status('read-only on disk'); print('1b', message())
+os.chmod(d + '/a.txt', 0o644); e.wait_status('written again'); print('1b', message()); e.close()
 # 2. A deleted file is reported; a file that Blite saves itself is not "changed".
 start(['a.txt'], 'one\n'); os.remove(d + '/a.txt'); e.wait_status('no longer exists'); print('2', message(), e.line(1))
 e.type('x'); e.send(alt('w')); e.wait_status('Write successful.'); e.pump(0.5); print('2', message()); e.close()

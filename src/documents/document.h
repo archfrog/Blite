@@ -79,6 +79,12 @@ void document_set_line_ending(Document *self, LineEnding line_ending);
 DocumentAccess document_access(const Document *self);
 void document_set_access(Document *self, DocumentAccess access);
 bool document_is_read_only(const Document *self);
+/*
+ * Whether the file could not be written when Blite last looked: when it was read, named, or checked for changes by others. A
+ * modified buffer keeps its access when its file becomes read-only, so this is what tells a new change from one already reported.
+ */
+bool document_file_is_read_only(const Document *self);
+void document_set_file_read_only(Document *self, bool read_only);
 bool document_is_latin1(const Document *self);
 bool document_has_byte_order_mark(const Document *self);
 bool document_is_new(const Document *self);
