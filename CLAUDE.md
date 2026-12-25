@@ -19,7 +19,7 @@ well, and wants:
   Blite should ultimately behave: ask Mikael.
 - Thorough testing before something is called done, and honest reports: say what was tested, what wasn't, and what can't be tested
   here.
-- He tests on real machines (CachyOS and Ubuntu Server on x64, Windows on x64/ARM64) and reports back.
+- He tests on real machines (CachyOS and Ubuntu Server on x64, Windows on x64) and reports back.
 
 The project history: Blite was written first in Go, then in C# (.NET), and is now C99. The C version started as a line-by-line port
 of C# 1.5.2 and behaved identically, cell for cell. The C version is the only one now - the other two have been abandoned.
