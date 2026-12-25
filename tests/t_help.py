@@ -46,7 +46,8 @@ e.send('esc'); print('1 Esc in the help menu:', repr(title()), repr(e.line(1)))
 
 # 2. A section, and a page without sections, which opens at once; the long one scrolls, with arrows on the frame.
 e.send(alt('h'), 'm', 'enter', 'enter'); report('2 first section')
-e.send('esc'); e.send(alt('h'), 'down', 'enter'); print('2 quick reference:', repr(title()), inside()[:3])
+e.send('esc'); print('2 Esc, the page menu again:', repr(title()))
+e.send('esc', 'esc'); e.send(alt('h'), 'down', 'enter'); print('2 quick reference:', repr(title()), inside()[:3])
 frame = [l for l in e.screen.display if '\u2551' in l or '\u2554' in l or '\u255a' in l]
 print('2 more below:', '\u25bc' in frame[-1], 'more above:', '\u25b2' in frame[0])
 e.send('pgdn', 'pgdn'); frame = [l for l in e.screen.display if '\u2554' in l or '\u255a' in l]
@@ -73,10 +74,11 @@ e.send(alt('h'), 'down', 'down', 'enter'); print('4 asks:', e.status().strip())
 e.send('\x1b[1;3C'); print('4 Alt+Right:', repr(title()))
 print('4 keys:', [l.strip(' #a-z') for l in e.screen.display if '\u255a' in l])
 e.send(alt('h')); print('4 Alt+H there:', keys()); e.send('esc'); print('4 Esc, the page again:', repr(title()))
-e.send('esc')
-e.send(alt('h'), 'down', 'down', 'enter', '\x1b[1;3A'); print('4 Alt+Up:', e.status().strip())
+e.send('esc'); print('4 Esc on the page asks again, as BRIEF:', e.status().strip(), '|', repr(title()))
+e.send('\x1b[1;3A'); print('4 Alt+Up:', e.status().strip())
 e.send('esc'); print('4 Esc:', repr(title()))
 e.send('esc'); e.send(alt('h'), 'down', 'down', 'enter', alt('h')); print('4 Alt+H:', repr(title()))
+e.send('kp-'); print('4 Keypad minus on the page:', repr(title()))
 e.send('esc')
 print('4 after the help:', repr(e.line(1)), e.cursor())
 e.close()

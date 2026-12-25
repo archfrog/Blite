@@ -16,7 +16,7 @@
 
 /* The keys the status line lists while a help page is shown. */
 static const char *const keys_hint =
-    "\xE2\x86\x91\xE2\x86\x93=scroll  Tab=link  Enter=follow  Bksp=back  Keypad \xE2\x88\x92=menu  Esc=close";
+    "\xE2\x86\x91\xE2\x86\x93=scroll  Tab=link  Enter=follow  Bksp=back  Keypad \xE2\x88\x92=menu  Esc=back";
 
 /* The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen. */
 #define MAX_WIDTH 80
@@ -299,13 +299,14 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
     self->here.link = -1;
     self->history_count = 0;
     self->layout_width = 0;
-    HelpViewerExit result = HELP_VIEWER_CLOSE;
+    HelpViewerExit result = HELP_VIEWER_BACK;
     for (;;)
     {
         HelpFrame frame = frame_of(self->editor->screen);
         if (frame.width < 24 || frame.height < 6)
         {
             status_bar_show_error(&self->editor->status, "The screen is too small for the help.");
+            result = HELP_VIEWER_CLOSE;
             break;
         }
         lay_out(self, frame.text_width);

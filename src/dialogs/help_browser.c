@@ -116,19 +116,22 @@ static int run_menu(HelpBrowser *self, const char *title, HelpMenu *menu, int se
     return menu->chosen;
 }
 
-/* A page's sections in a menu, each shown in the viewer; returns how the user left the last one. */
+/*
+ * Shows a page of the manual: its sections in a menu, each shown in the viewer, or the page itself if it has none. Returns
+ * HELP_VIEWER_CLOSE if the help must be left.
+ */
 static HelpViewerExit open_page(HelpBrowser *self, int page)
 {
     IntList sections;
     intlist_init(&sections);
     manual_sections(self->manual, page, &sections);
-    HelpViewerExit result = HELP_VIEWER_MENU;
     if (sections.length == 0)
     {
-        result = help_viewer_show(self->viewer, self->manual, manual_whole_page(self->manual, page));
+        HelpViewerExit shown = help_viewer_show(self->viewer, self->manual, manual_whole_page(self->manual, page));
         intlist_free(&sections);
-        return result;
+        return shown;
     }
+    HelpViewerExit result = HELP_VIEWER_BACK;
     HelpMenu menu;
     strlist_init(&menu.labels);
     for (int i = 0; i < sections.length; i++)
@@ -143,11 +146,9 @@ static HelpViewerExit open_page(HelpBrowser *self, int page)
         int chosen = run_menu(self, page_title, &menu, selection,
                               "\xE2\x86\x91\xE2\x86\x93=choose  Enter=show  Esc=back to the help menu");
         if (chosen < 0)
-        {
-            result = HELP_VIEWER_MENU;
             break;
-        }
         selection = chosen;
+        /* Esc and Keypad minus alike come back to this menu */
         result = help_viewer_show(self->viewer, self->manual, manual_section(self->manual, page, sections.data[chosen]));
         if (result == HELP_VIEWER_CLOSE)
             break;
@@ -172,11 +173,15 @@ static void show_status(HelpBrowser *self, const char *message)
     screen_flush(screen, editor->terminal);
 }
 
-/* Key-specific help: asks for keys and shows what describes them, until Esc or until the user leaves the help. */
+/*
+ * Key-specific help: asks for keys and shows what describes them, until Esc at the question. Esc on a page asks again, as in
+ * BRIEF; Keypad minus there goes back to the Help Menu.
+ */
 static HelpViewerExit key_specific_help(HelpBrowser *self)
 {
-    char *message = mem_strdup("Press the key you want help on, Esc to go back.");
-    HelpViewerExit result = HELP_VIEWER_MENU;
+    HelpViewerExit result = HELP_VIEWER_BACK;
+    const char *question = "Press the key you want help on, Esc to go back.";
+    char *message = mem_strdup(question);
     for (;;)
     {
         show_status(self, message);
@@ -195,7 +200,11 @@ static HelpViewerExit key_specific_help(HelpBrowser *self)
         if (manual_find_key(self->manual, name, &topic))
         {
             result = help_viewer_show(self->viewer, self->manual, topic);
-            break;
+            if (result != HELP_VIEWER_BACK)
+                break;
+            free(message);
+            message = mem_strdup(question);
+            continue;
         }
         char *display = key_names_display_name(name);
         StringBuilder text;

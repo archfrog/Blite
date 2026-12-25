@@ -43,7 +43,8 @@
     ─────────────────────────────────────────────────────────────
     Home  Start of the line  Top of the window  Top of the buffer
     End   End of the line    End of the window  End of the buffer
-    status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=close
+    status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=back
+2 Esc, the page menu again: 'Moving the cursor'
 2 quick reference: 'Quick reference' ['Cursor movement', '', 'Key                              What it does']
 2 more below: True more above: False
 2 after PgDn PgDn: character (Del: the block) | above: True
@@ -51,7 +52,7 @@
 2 Home: Cursor movement
 3 Keypad minus: 'Help Menu'
 3 section: 'Words'
-3 link selected: True | status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=close
+3 link selected: True | status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=back
 3 followed: 'Editing' 16 lines
     Key                            What it does
     ────────────────────────────────────────────────────────────────────────
@@ -69,17 +70,19 @@
     Alt+U, Keypad *                Undo (also cursor moves and marks)
     Ctrl+U                         Redo
     Ctrl+R                         Repeat the next command N times
-    status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=close
+    status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=back
 3 back: 'Words'
 3 back again: 'Moving the cursor'
 4 asks: Press the key you want help on, Esc to go back.
 4 Alt+Right: 'Brackets'
 4 keys: ['╚═══════════════════════ Keys: Alt+Left, Alt+Right ════════════════════════╝']
-4 Alt+H there: ['↑↓ scroll', 'Tab link', 'Enter follow', 'Bksp back', 'Keypad − menu', 'Esc close', 'Enter/Esc=close']
+4 Alt+H there: ['↑↓ scroll', 'Tab link', 'Enter follow', 'Bksp back', 'Keypad − menu', 'Esc back', 'Enter/Esc=close']
 4 Esc, the page again: 'Brackets'
+4 Esc on the page asks again, as BRIEF: Press the key you want help on, Esc to go back. | None
 4 Alt+Up: The help doesn't describe Alt+Up. Press another key, or Esc to go back.
 4 Esc: 'Help Menu'
 4 Alt+H: 'Help on help'
+4 Keypad minus on the page: 'Help Menu'
 4 after the help: 'int main(void)' (1, 0)
 5 narrow: 'Brackets' 12 lines
     On an opening bracket, (, [ or {,

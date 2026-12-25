@@ -574,7 +574,7 @@ static const struct
 /* manual/help.md */
 static const struct
 {
-    char part0[1254];
+    char part0[1431];
 } text7 =
 {
     "# Help on help\n"
@@ -598,7 +598,9 @@ static const struct
     "| Backspace | Go back to the page before |\n"
     "| Keypad \342\210\222 | Back to the menu |\n"
     "| Alt+H | Show these keys |\n"
-    "| Esc | Leave the help |\n"
+    "| Esc | Back one step: to the menu, or to the question of key-specific help |\n"
+    "\n"
+    "Esc goes back one step at a time, so that Esc in the Help Menu leaves the help. (BRIEF left the help from a page at once.)\n"
     "\n"
     "The bottom of the frame lists the keys that the page describes.\n"
     "\n"

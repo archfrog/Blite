@@ -19,7 +19,9 @@ On a page of help:
 | Backspace | Go back to the page before |
 | Keypad − | Back to the menu |
 | Alt+H | Show these keys |
-| Esc | Leave the help |
+| Esc | Back one step: to the menu, or to the question of key-specific help |
+
+Esc goes back one step at a time, so that Esc in the Help Menu leaves the help. (BRIEF left the help from a page at once.)
 
 The bottom of the frame lists the keys that the page describes.
 
