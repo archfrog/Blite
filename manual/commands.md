@@ -32,7 +32,8 @@ A command that takes `on` or `off`, such as `show_tabs`, toggles the setting wit
 | `strip_trailing [on\|off]` | Remove trailing spaces and tabs when saving |
 | `swap_anchor` | Go to the other end of the marked block |
 | `syntax [on\|off\|NAME]` | Syntax coloring on or off, or another language |
-| `tabs [STOPS]` | Set the tab stops, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |
+| `tab_width [N]` | Show or set the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |
+| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |
 | `theme [brief\|dark\|light\|mono]` | Show or change the color theme |
 | `tolower` | Change the marked block or the line to lowercase |
 | `toupper` | Change the marked block or the line to uppercase |

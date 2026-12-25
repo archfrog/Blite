@@ -40,6 +40,14 @@ for theme in 'brief', 'dark', 'light', 'mono':
 # The ruler keeps the arrow or the dot.
 start('a.c', None, '--show-tabs', '--ruler', '2', '--colors', '256'); assert e.line(1).startswith('→·······') and color(1)[1] != color(2)[1] and color(1)[0] == color(2)[0]; e.close()
 print('ok visible tabs')
+# F10 tabs takes the columns of the stops, as in BRIEF ("a first column of 4 would put in 3 space tabs"; with several, the last
+# two give the distance); F10 tab_width the distance, as --tab-width does. Both show the stops first, then the width, and both
+# change only the current buffer. The line '\tx' shows where its first stop is.
+start('t.txt', '\tx\n', '--show-tabs', cols=100)
+for command in ['tabs 4', 'tabs 5 9', 'tab_width 2', 'tab_width', 'tabs 2 12', 'tab_width 0', 'tab_width 33', 'tab_width x',
+                'tab_width 32', 'tabs 34']:
+    f10(command); message = e.status().split('UTF-8')[0].strip(); print('%-13s %-66s %r' % (command, message, e.line(1)[:12]))
+e.send(alt('e')); e.type('u.txt'); e.send('enter'); f10('tab_width'); print('another buffer:', e.status().split('UTF-8')[0].strip()); e.close()
 # Tab and Shift+Tab on a marked block rewrite each line's whole indentation in the style use_tabs asks for, never a mixture of tabs
 # and spaces, and also shift lines without indentation (both unlike BRIEF, on purpose). Empty lines stay empty.
 block = '    a\n\tb\n \t c\n\nd\n'                       # spaces, a tab, both, an empty line, no indentation (tab width 4)

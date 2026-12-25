@@ -42,7 +42,8 @@ strip_empty_lines  Remove empty lines at the end when saving
 strip_trailing  Remove trailing spaces and tabs when saving
 swap_anchor  Go to the other end of the marked block
 syntax  Syntax coloring on or off, or another language
-tabs  Set the tab stops
+tab_width  Show or set the distance between the tab stops
+tabs  Set the tab stops by their columns, as in BRIEF
 theme  Show or change the color theme
 tolower  Change the marked block or the line to lowercase
 toupper  Change the marked block or the line to uppercase
@@ -58,7 +59,7 @@ write_buffer  Save the buffer, or write the marked block
 'use' Command: use_tab_char
 'ex' Command: exit
 's' ('Command: s', ['show_tabs  Show tabs as an arrow and dots', 'sort  Sort the marked lines or the whole buffer', 'strip_empty_lines  Remove empty lines at the end when saving', 'strip_trailing  Remove trailing spaces and tabs when saving', 'swap_anchor  Go to the other end of the marked block', 'syntax  Syntax coloring on or off, or another language'])
-'t' ('Command: t', ['tabs  Set the tab stops', 'theme  Show or change the color theme', 'tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
+'t' ('Command: t', ['tab_width  Show or set the distance between the tab stops', 'tabs  Set the tab stops by their columns, as in BRIEF', 'theme  Show or change the color theme', 'tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
 'to' ('Command: to', ['tolower  Change the marked block or the line to lowercase', 'toupper  Change the marked block or the line to uppercase'])
 'theme ' ('Command: theme', ['brief  white and light gray on BRIEF blue', 'dark  light gray on black', 'light  black on white', "mono  the terminal's own colors"])
 'theme x' Command: theme x

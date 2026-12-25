@@ -118,7 +118,8 @@ With a marked block, search and translate stay inside it, and the block stays as
 | `strip_trailing [on\|off]` | Saving removes trailing spaces and tabs |
 | `swap_anchor` | Go to the other end of the marked block |
 | `syntax [on\|off\|NAME]` | Syntax coloring on or off, or another language; Alt+F shows the current one |
-| `tabs [STOPS]` | Set the tab stops |
+| `tab_width [N]` | Show or set the distance between the tab stops |
+| `tabs [STOPS]` | Set the tab stops by their columns |
 | `theme [brief\|dark\|light\|mono]` | Show or change the color theme |
 | `tolower` | Change the marked block or the line to lowercase |
 | `toupper` | Change the marked block or the line to uppercase |

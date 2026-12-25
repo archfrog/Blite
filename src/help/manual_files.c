@@ -196,7 +196,7 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3516];
+    char part0[3643];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -233,7 +233,8 @@ static const struct
     "| `strip_trailing [on\\|off]` | Remove trailing spaces and tabs when saving |\n"
     "| `swap_anchor` | Go to the other end of the marked block |\n"
     "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language |\n"
-    "| `tabs [STOPS]` | Set the tab stops, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |\n"
+    "| `tab_width [N]` | Show or set the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |\n"
+    "| `tabs [STOPS]` | Set the tab stops by their columns, as in BRIEF: `tabs 5` for stops at 5, 9, 13 ... |\n"
     "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
     "| `tolower` | Change the marked block or the line to lowercase |\n"
     "| `toupper` | Change the marked block or the line to uppercase |\n"
@@ -359,8 +360,8 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3994];
-    char part1[1194];
+    char part0[3946];
+    char part1[1537];
 } text5 =
 {
     "# Editing\n"
@@ -393,8 +394,10 @@ static const struct
     "With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see\n"
     "[Blocks](blocks.md#indenting-and-columns).\n"
     "\n"
-    "The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. F10 `tabs` sets them for the buffer, as in\n"
-    "BRIEF: `tabs 5` (or `tabs 5 9`) gives stops at 5, 9, 13 and so on.\n"
+    "The tab stops are 8 apart unless `--tab-width N` or `tab_width = N` says otherwise. For the current buffer, F10 `tab_width` sets\n"
+    "the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF: `tabs 5` or\n"
+    "`tabs 5 9` gives stops at 5, 9, 13 and so on, the same as `tab_width 4`. The stops are always the same distance apart: with\n"
+    "several columns, the last two give it. Both commands show the stops and the width, and `tab_width` alone shows them.\n"
     "\n"
     "## Deleting characters\n"
     "<!-- keys: Bksp S-Bksp Del -->\n"
@@ -439,11 +442,11 @@ static const struct
     "## Reformatting paragraphs\n"
     "F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they\n"
     "fit. They end before the ruler if there is one, else at column 70, as in BRIEF; `reform 100` uses column 100.\n"
-    "\n"
+    "\n",
     "- The first line of a paragraph keeps its indentation and the other lines get that of the second one, so list items stay as\n"
     "  they are.\n"
     "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
-    "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n",
+    "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n"
     "- Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).\n"
     "- Text without spaces between the words, such as Chinese, is not broken.\n"
     "\n"
@@ -587,7 +590,7 @@ static const struct
 static const struct
 {
     char part0[3973];
-    char part1[2313];
+    char part1[2399];
 } text8 =
 {
     "# Quick reference\n"
@@ -710,7 +713,8 @@ static const struct
     "| `strip_trailing [on\\|off]` | Saving removes trailing spaces and tabs |\n"
     "| `swap_anchor` | Go to the other end of the marked block |\n"
     "| `syntax [on\\|off\\|NAME]` | Syntax coloring on or off, or another language; Alt+F shows the current one |\n"
-    "| `tabs [STOPS]` | Set the tab stops |\n"
+    "| `tab_width [N]` | Show or set the distance between the tab stops |\n"
+    "| `tabs [STOPS]` | Set the tab stops by their columns |\n"
     "| `theme [brief\\|dark\\|light\\|mono]` | Show or change the color theme |\n"
     "| `tolower` | Change the marked block or the line to lowercase |\n"
     "| `toupper` | Change the marked block or the line to uppercase |\n"

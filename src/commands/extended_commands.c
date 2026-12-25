@@ -111,6 +111,20 @@ static bool parse_int(const char *text, int *value)
     return true;
 }
 
+/*
+ * The current buffer's tab stops, which tabs sets by their columns (as in BRIEF: tabs 5 for 5, 9, 13 ...) and tab_width by their
+ * distance: the columns first, as tabs takes them, then the width that --tab-width and tab_width take.
+ */
+static void show_tab_stops(Editor *editor)
+{
+    int width = document_tab_width(command_document(editor));
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "Tab stops at %d, %d, %d ... (tab width %d).", width + 1, 2 * width + 1, 3 * width + 1, width);
+    status_bar_show(&editor->status, sb_text(&message));
+    sb_free(&message);
+}
+
 static void set_tabs(Editor *editor, const char *argument)
 {
     char *asked = NULL;
@@ -141,15 +155,34 @@ static void set_tabs(Editor *editor, const char *argument)
     }
     int width = stops.length == 1 ? stops.data[0] - 1 : stops.data[stops.length - 1] - stops.data[stops.length - 2];
     intlist_free(&stops);
-    if (width < 1 || width > 32)
+    if (width < 1 || width > EDITOR_SETTINGS_MAX_TAB_WIDTH)
     {
         status_bar_show_error(&editor->status, "Invalid tab stop.");
         return;
     }
     document_set_tab_width(command_document(editor), width);
-    char message[96];
-    snprintf(message, sizeof(message), "Tab width %d (stops at %d, %d, %d...).", width, width + 1, 2 * width + 1, 3 * width + 1);
-    status_bar_show(&editor->status, message);
+    show_tab_stops(editor);
+}
+
+/* F10 tab_width N: the distance between the tab stops, as --tab-width gives it; alone, shows it. For the current buffer. */
+static void set_tab_width(Editor *editor, const char *argument)
+{
+    if (argument[0] != '\0')
+    {
+        int width;
+        if (!parse_int(argument, &width) || width < 1 || width > EDITOR_SETTINGS_MAX_TAB_WIDTH)
+        {
+            StringBuilder message;
+            sb_init(&message);
+            sb_append_format(&message, "Use tab_width N (1 to %d), or tabs with the columns of the stops.",
+                             EDITOR_SETTINGS_MAX_TAB_WIDTH);
+            status_bar_show_error(&editor->status, sb_text(&message));
+            sb_free(&message);
+            return;
+        }
+        document_set_tab_width(command_document(editor), width);
+    }
+    show_tab_stops(editor);
 }
 
 /* Moves the cursor to the beginning of a locked block, or to its end if it is at the beginning. */
@@ -673,7 +706,8 @@ static const ExtendedCommand commands[] =
     { "strip_trailing", "Remove trailing spaces and tabs when saving", set_strip_trailing, on_off_values, NULL },
     { "swap_anchor", "Go to the other end of the marked block", swap_anchor, NULL, NULL },
     { "syntax", "Syntax coloring on or off, or another language", set_syntax, NULL, complete_syntax },
-    { "tabs", "Set the tab stops", set_tabs, NULL, NULL },
+    { "tab_width", "Show or set the distance between the tab stops", set_tab_width, NULL, NULL },
+    { "tabs", "Set the tab stops by their columns, as in BRIEF", set_tabs, NULL, NULL },
     { "theme", "Show or change the color theme", set_theme, theme_values, NULL },
     { "tolower", "Change the marked block or the line to lowercase", change_to_lower_case, NULL, NULL },
     { "toupper", "Change the marked block or the line to uppercase", change_to_upper_case, NULL, NULL },

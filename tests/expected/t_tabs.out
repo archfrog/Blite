@@ -21,4 +21,15 @@ light 16 tab ('brightblack', 'white') text ('black', 'white') trailing ('black',
 mono 256 tab ('default', 'default') text ('default', 'default') trailing ('default', 'green') in comment True
 mono 16 tab ('default', 'default') text ('default', 'default') trailing ('default', 'green') in comment True
 ok visible tabs
+tabs 4        Tab stops at 4, 7, 10 ... (tab width 3).                           '→··x'
+tabs 5 9      Tab stops at 5, 9, 13 ... (tab width 4).                           '→···x'
+tab_width 2   Tab stops at 3, 5, 7 ... (tab width 2).                            '→·x'
+tab_width     Tab stops at 3, 5, 7 ... (tab width 2).                            '→·x'
+tabs 2 12     Tab stops at 11, 21, 31 ... (tab width 10).                        '→·········x'
+tab_width 0   Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→·········x'
+tab_width 33  Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→·········x'
+tab_width x   Use tab_width N (1 to 32), or tabs with the columns of the stops.  '→·········x'
+tab_width 32  Tab stops at 33, 65, 97 ... (tab width 32).                        '→···········'
+tabs 34       Invalid tab stop.                                                  '→···········'
+another buffer: Tab stops at 9, 17, 25 ... (tab width 8).
 ok indenting a block
