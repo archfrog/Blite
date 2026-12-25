@@ -161,8 +161,9 @@ The tests run before every commit, and again in GitHub's CI for every push and p
   alike ([pyte](https://github.com/selectel/pyte)). They cover editing, blocks, search and replace, undo, windows, the buffer
   list, sessions, saving and recovery files, and compare everything Blite shows with the recorded output, so that a change nobody
   meant shows up.
-* **The regular expressions:** Blite has an engine of its own. 999 patterns, from the syntax files it embeds, search 3,245 sample
-  lines, and the 164,229 lines of results (every match, where it starts and how long it is) must be identical to .NET's.
+* **The regular expressions:** Blite has an engine of its own. 1,016 patterns, from the syntax files it embeds and some for what
+  they don't use (backreferences, `\x` and `\u`), search 3,251 sample lines, and the 172,833 lines of results (every match, where
+  it starts and how long it is) must be identical to .NET's.
 * **Memory errors and undefined behavior:** the suites run again under AddressSanitizer and UndefinedBehaviorSanitizer, which must
   report nothing.
 * **Compilers and platforms:** gcc and clang with `-Wall -Wextra -pedantic` and warnings as errors, and zig for the static release

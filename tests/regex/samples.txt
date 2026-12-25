@@ -3243,3 +3243,9 @@ if [ -x /usr/lib/command-not-found -o -x /usr/share/command-not-found/command-no
 		fi
 	}
 fi
+aab aaab abab ABab Abab xyx y yy
+say 'hello' and "world" or 'mixed" end
+the the cat sat sat on the mat The the
+A+B A+ AAA é x4 x41 \x41 [A]
+bookkeeper aa bb cc Aa aA abba otto
+ab ba aab aa bab

@@ -42,7 +42,7 @@ Please always adhere to these wishes by Mikael:
     make style           # layout (astyle, .astylerc), braces and line width (tests/extra/cstyle.py; also Markdown's width)
     make format          # let astyle fix the layout; braces are yours to fix
     make expected        # record new expected test output (only for intended changes)
-    tests/regex/run.sh . # regex engine against .NET's results (164,229 lines)
+    tests/regex/run.sh . # regex engine against .NET's results (172,833 lines)
     make release         # static Linux x64/ARM64 + Windows x64/ARM64 in dist/ (zig)
     make windows-tests   # Windows test programs in dist/tests/ (zig; CI runs them on Windows)
     make generate        # after changing a .nanorc file, manual/ or the number of tests (CI checks it)
