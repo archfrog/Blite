@@ -26,14 +26,26 @@ static int choose_escape_timeout(void)
     return 60;
 }
 
+FunctionKeyLayout function_key_layout_for(const char *term)
+{
+    if (term == NULL)
+        return FUNCTION_KEYS_XTERM;
+    if (strcmp(term, "linux") == 0)
+        return FUNCTION_KEYS_LINUX_CONSOLE;
+    if (strncmp(term, "rxvt", 4) == 0)
+        return FUNCTION_KEYS_RXVT;
+    return FUNCTION_KEYS_XTERM;
+}
+
 void escape_parser_init(EscapeSequenceParser *self, ByteReader read, void *read_context, EventSink emit,
-                        void *emit_context, unsigned char erase_character)
+                        void *emit_context, unsigned char erase_character, FunctionKeyLayout function_keys)
 {
     self->read = read;
     self->read_context = read_context;
     self->emit = emit;
     self->emit_context = emit_context;
     self->erase_character = erase_character;
+    self->function_keys = function_keys;
     self->escape_timeout_ms = choose_escape_timeout();
     self->lone_escape_time = NEVER;
 }
@@ -413,6 +425,27 @@ static void read_paste(EscapeSequenceParser *self)
     self->emit(self->emit_context, input_event_paste(sb_take(&text)));
 }
 
+/*
+ * Emits the key that ESC [ number ~ stands for when number is one of VT220's F13 to F20 (25, 26, 28, 29, 31 to 34), which
+ * terminals send for shifted function keys, each counting in its own way (FunctionKeyLayout); nothing where they are F13 to F20.
+ */
+static void emit_shifted_function_key(EscapeSequenceParser *self, int number, int modifiers)
+{
+    static const int numbers[] = { 25, 26, 28, 29, 31, 32, 33, 34 };
+    int index = -1;
+    for (int i = 0; i < (int)(sizeof(numbers) / sizeof(numbers[0])) && index < 0; i++)
+    {
+        if (numbers[i] == number)
+            index = i;
+    }
+    if (index < 0)
+        return;
+    if (self->function_keys == FUNCTION_KEYS_RXVT)
+        emit_key(self, (KeyCode)(KEY_F3 + index), modifiers | MODIFIER_SHIFT);
+    else if (self->function_keys == FUNCTION_KEYS_LINUX_CONSOLE)
+        emit_key(self, (KeyCode)(KEY_F1 + index), modifiers | MODIFIER_SHIFT);
+}
+
 static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequence *sequence, unsigned char final_byte,
                                     int modifiers)
 {
@@ -463,6 +496,16 @@ static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequenc
         case 24:
             emit_key(self, (KeyCode)(KEY_F11 + (number - 23)), modifiers);
             break;
+        case 25:
+        case 26:
+        case 28:
+        case 29:
+        case 31:
+        case 32:
+        case 33:
+        case 34:
+            emit_shifted_function_key(self, number, modifiers);
+            break;
         case 27:
             /* xterm modifyOtherKeys: ESC [ 27 ; modifiers ; code ~ */
             emit_from_key_code(self, csi_sequence_number(sequence, 2, 0), modifiers);
@@ -473,6 +516,13 @@ static void dispatch_tilde_sequence(EscapeSequenceParser *self, const CsiSequenc
         default:
             break;
     }
+}
+
+/* The arrow that rxvt's lowercase final byte stands for: 'a' to 'd' are Up, Down, Right and Left, as 'A' to 'D'. */
+static KeyCode rxvt_arrow(unsigned char letter)
+{
+    static const KeyCode arrows[] = { KEY_UP, KEY_DOWN, KEY_RIGHT, KEY_LEFT };
+    return arrows[letter - 'a'];
 }
 
 static void dispatch_csi(EscapeSequenceParser *self, const CsiSequence *sequence)
@@ -513,6 +563,14 @@ static void dispatch_csi(EscapeSequenceParser *self, const CsiSequence *sequence
         case 'S':
             emit_key(self, (KeyCode)(KEY_F1 + (final_byte - 'P')), modifiers);
             return;
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+            /* rxvt's Shift+Up, Down, Right and Left; with parameters these are other sequences (a reply, for 'c'). */
+            if (sequence->parameter_count == 0)
+                emit_key(self, rxvt_arrow(final_byte), MODIFIER_SHIFT);
+            return;
         case 'Z':
             emit_key(self, KEY_TAB, MODIFIER_SHIFT);
             return;
@@ -552,7 +610,8 @@ static void handle_late_csi(EscapeSequenceParser *self)
 {
     CsiSequence sequence;
     read_csi(self, &sequence);
-    bool is_key = sequence.is_complete && sequence.final_byte != 0 && strchr("ABCDHFIOPQRSZ~u^$@", sequence.final_byte) != NULL;
+    bool is_key = sequence.is_complete && sequence.final_byte != 0
+                  && strchr("ABCDHFIOPQRSZ~u^$@abcd", sequence.final_byte) != NULL;
     if (!is_key)
     {
         emit_character(self, '[', MODIFIER_NONE);
@@ -572,7 +631,7 @@ static void handle_late_ss3(EscapeSequenceParser *self)
         emit_character(self, 'O', MODIFIER_NONE);
         return;
     }
-    if (b == 0 || strchr("ABCDHFPQRSkmjM", b) == NULL)
+    if (b == 0 || strchr("ABCDHFPQRSkmjMabcd", b) == NULL)
     {
         emit_character(self, 'O', MODIFIER_NONE);
         escape_parser_handle(self, b, MODIFIER_NONE);
@@ -635,6 +694,12 @@ static void dispatch_ss3(EscapeSequenceParser *self, unsigned char b, int modifi
         case 'R':
         case 'S':
             emit_key(self, (KeyCode)(KEY_F1 + (b - 'P')), modifiers);
+            return;
+        case 'a':
+        case 'b':
+        case 'c':
+        case 'd':
+            emit_key(self, rxvt_arrow(b), modifiers | MODIFIER_CTRL); /* rxvt's Ctrl+arrows */
             return;
         case 'k':
             emit_key(self, KEY_KEYPAD_PLUS, modifiers);

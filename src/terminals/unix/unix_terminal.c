@@ -409,7 +409,7 @@ Terminal *unix_terminal_open(const char **error)
     self->shell = mem_strdup(shell != NULL && shell[0] != '\0' ? shell : "/bin/sh");
     self->base.shell_path = self->shell;
     strcpy(self->cursor_color, "#ffffff");
-    escape_parser_init(&self->parser, next_byte, self, queue_event, self, original.c_cc[VERASE]);
+    escape_parser_init(&self->parser, next_byte, self, queue_event, self, original.c_cc[VERASE], function_key_layout_for(term));
 
     if (signal_pipe[0] < 0)
     {

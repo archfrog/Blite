@@ -66,4 +66,18 @@ help names Shift+F3 as ESC O 2 R -> Shift+F3
 help names Ctrl+Tab, modifyOtherKeys (CSI 27 ; 5 ; 9 ~) -> Ctrl+Tab
 help names Ctrl+Alt+Up (CSI 1 ; 7 A) -> Ctrl+Alt+Up
 help names Meta+Up (CSI 1 ; 9 A) counts as Alt -> Alt+Up
+rxvt Shift+Up, Shift+Down (ESC [ a, b): to the window above and back: True True
+ESC [ 1 ; 2 c (a reply, not a key): nothing: True True
+rxvt Shift+Left, Shift+Right (ESC [ d, c): to the window on the left and back: True True
+rxvt Ctrl+Right, Ctrl+Left (ESC O c, d): word by word: (1, 6) (1, 6)
+rxvt Ctrl+Up, Ctrl+Down (ESC O a, b): Ctrl+Up / Ctrl+Down
+TERM=rxvt-unicode-256color, ESC [ 23 ~ to 34 ~: F11 | F12 | Shift+F3 | Shift+F4 | its section, Searching | its section, Translating | its section, Keystroke macros | Shift+F8 | Shift+F9 | Shift+F10
+TERM=rxvt-unicode-256color, ESC [ 28 ^: Ctrl+Shift+F5
+TERM=linux, ESC [ 23 ~ to 34 ~: F11 | F12 | Shift+F1 | Shift+F2 | Shift+F3 | Shift+F4 | its section, Searching | its section, Translating | its section, Keystroke macros | Shift+F8
+TERM=linux, ESC [ 28 ^: Ctrl+Shift+F3
+TERM=xterm-256color, ESC [ 23 ~ to 34 ~: F11 | F12 | nothing | nothing | nothing | nothing | nothing | nothing | nothing | nothing
+TERM=xterm-256color, ESC [ 28 ^: nothing
+TERM=rxvt-unicode-256color, Shift+F5 as '\x1b[28~' searches again: (1, 9) -> (2, 9)
+TERM=linux, Shift+F5 as '\x1b[31~' searches again: (1, 9) -> (2, 9)
+TERM=xterm-256color, Shift+F5 as '\x1b[28~' searches again: (1, 9) -> (1, 9)
 done

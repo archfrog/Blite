@@ -109,7 +109,11 @@ e = Ed(['--no-restore'], cols=100, rows=30)
 e.send(alt('h'), 'down', 'down', '\r')
 assert 'Press the key' in e.status(), e.status()
 def help_name(sequence):
+    """The key's name as the key-specific help gives it; "nothing" if Blite ignored it (the marker's name is still shown)."""
+    e.send('\x1b[24;7~')  # the marker: Ctrl+Alt+F12, a key without a command that nothing here tests
     e.send(sequence)
+    if e.status().strip().startswith("The help doesn't describe Ctrl+Alt+F12."):
+        return 'nothing'
     found = re.search(r"doesn't describe (.*)\. Press another key", e.status())
     if found:
         return found.group(1)
@@ -127,4 +131,38 @@ for name, sequence in [
         ('Ctrl+Alt+Up (CSI 1 ; 7 A)', '\x1b[1;7A'), ('Meta+Up (CSI 1 ; 9 A) counts as Alt', '\x1b[1;9A')]:
     print('help names', name, '->', help_name(sequence))
 e.close()
+
+# rxvt's own keys (urxvt's manual, "Key Codes"): Shift+arrows are ESC [ a to d and Ctrl+arrows ESC O a to d, in every terminal (as
+# nothing else sends them); ESC [ c with parameters is a reply, not a key. VT220's F13 to F20 (ESC [ 25 ~ to 34 ~) are the shifted
+# function keys, counted by TERM: Shift+F3 to F10 in rxvt (whose Shift+F1 and F2 are F11 and F12), Shift+F1 to F8 on the Linux
+# console, and F13 to F20, which Blite doesn't use, elsewhere. ^ adds Ctrl, as for the other keys.
+e = Ed(['--no-restore', lines_file], cols=100, rows=30, options='--no-borders')
+e.send('f3', 'down')  # a window below: Shift+Up and Shift+Down move between the two
+row = e.cursor()[0]; e.send('\x1b[a'); up = e.cursor()[0]; e.send('\x1b[b')
+print('rxvt Shift+Up, Shift+Down (ESC [ a, b): to the window above and back:', up < row, e.cursor()[0] == row)
+e.send('\x1b[1;2c'); print('ESC [ 1 ; 2 c (a reply, not a key): nothing:', e.cursor()[0] == row, '*' not in e.screen.display[0])
+e.close()
+e = Ed(['--no-restore', lines_file], cols=100, rows=30)
+e.send('f3', 'right')  # a window to the right: Shift+Left and Shift+Right
+column = e.cursor()[1]; e.send('\x1b[d'); left = e.cursor()[1]; e.send('\x1b[c')
+print('rxvt Shift+Left, Shift+Right (ESC [ d, c): to the window on the left and back:', left < column, e.cursor()[1] == column)
+e.close()
+e = Ed(['--no-restore', lines_file], cols=100, rows=30)
+e.send('\x1bOc'); right = position(e); e.send('\x1bOc', '\x1bOd')
+print('rxvt Ctrl+Right, Ctrl+Left (ESC O c, d): word by word:', right, position(e))
+e.send(alt('h'), 'down', 'down', '\r')
+print('rxvt Ctrl+Up, Ctrl+Down (ESC O a, b):', help_name('\x1bOa'), '/', help_name('\x1bOb'))
+e.close()
+for term in ('rxvt-unicode-256color', 'linux', 'xterm-256color'):
+    e = Ed(['--no-restore'], cols=100, rows=30, env={'TERM': term})
+    e.send(alt('h'), 'down', 'down', '\r')
+    names = [help_name('\x1b[%d~' % n) for n in (23, 24, 25, 26, 28, 29, 31, 32, 33, 34)]
+    print('TERM=%s, ESC [ 23 ~ to 34 ~:' % term, ' | '.join(names))
+    print('TERM=%s, ESC [ 28 ^:' % term, help_name('\x1b[28^'))
+    e.close()
+for term, sequence in (('rxvt-unicode-256color', '\x1b[28~'), ('linux', '\x1b[31~'), ('xterm-256color', '\x1b[28~')):
+    e = Ed(['--no-restore', lines_file], cols=100, rows=30, env={'TERM': term})
+    e.send('f5'); e.type('of the\r'); first = position(e); e.send(sequence)
+    print('TERM=%s, Shift+F5 as %r searches again:' % (term, sequence), first, '->', position(e))
+    e.close()
 print('done')
