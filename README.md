@@ -1,7 +1,7 @@
 # Blite
 Blite stands for "BRIEF Lite" and is a BRIEF-style portable console editor in C99 with many enhancements.
 
-Blite is a small console editor for Linux and Windows.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
+Blite is a small console editor.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
 Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is, and because Mikael has missed BRIEF deeply
 ever since Borland purchased it and killed it off.  He even talked to the CEO of Borland once about porting BRIEF to 32-bit
 systems, but the talks didn't lead to anything useful.  Now, Blite offers true 64-bit editing and much more.  Claude and Mikael
