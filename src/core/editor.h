@@ -102,6 +102,7 @@ typedef struct Editor
     bool quit_requested;
     bool autosave_failed;        /* a recovery file could not be written, and the popup has said so: not again until one can */
     bool shows_autosave_failure; /* the main loop shows that popup between commands, not inside the wait for input */
+    StringList open_errors;      /* files named at the start that could not be opened: the main loop shows each in a popup */
     int command_sequence;
     CursorPosition command_start_cursor;
     /* Where the command sequence started, for undo; only valid while that window shows that document. */

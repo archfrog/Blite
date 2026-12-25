@@ -35,3 +35,8 @@ title in the home folder: ~/notes/todo.txt | outside: D/outside.txt
 buffer list: ['1)   outside.txt D/outside.txt', '2)   todo.txt    ~/notes/todo.txt']
 Alt+F: File: ~/notes/todo.txt  (1 lin
 modified: ~/notes/todo.txt*
+missing folder at the start: nosuch/a.txt can't be opened: the folder nosuch doesn't exist.
+its buffers: ['plain.txt', 'brand_new.txt']
+at Alt+E, a file as the folder: plain.txt/b.txt can't be opened: plain.txt is a file, not a folder.
+after Esc: D/plain.txt | buffers: ['plain.txt', 'brand_new.txt']
+only a missing one: an empty buffer: '' True | status: UTF-8  LF  RW  Line:

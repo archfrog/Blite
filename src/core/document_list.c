@@ -1,6 +1,7 @@
 #include "document_list.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "file_names.h"
 #include "foundation/memory.h"
@@ -109,12 +110,52 @@ static void note_line_endings(const Document *document, const char *file_name, S
     strlist_add_owned(messages, sb_take(&message));
 }
 
+/*
+ * Why a file that doesn't exist can't be a new file: its folder doesn't exist, or is a file (malloc'd), or NULL if it can be, as
+ * BRIEF refused such a name ("Invalid path specification."). Else a missing folder, network share or drive gave a buffer that
+ * can never be saved.
+ */
+static char *missing_folder_error(const char *file_name)
+{
+    char *full_path = fs_full_path(file_name);
+    char *error = NULL;
+    if (!fs_file_exists(full_path) && !fs_directory_exists(full_path))
+    {
+        char *folder = fs_is_root(full_path) ? mem_strdup(full_path) : fs_folder_of(full_path);
+        if (!fs_directory_exists(folder))
+        {
+            /* The names as the user gave them, so that a relative one stays short ("nosuch/a.txt"), "~" for the home folder */
+            char *given_folder = fs_folder_of(file_name);
+            char *shown_file = file_names_for_display(file_name);
+            char *shown_folder = file_names_for_display(given_folder[0] != '\0' ? given_folder : folder);
+            free(given_folder);
+            StringBuilder message;
+            sb_init(&message);
+            if (strcmp(folder, full_path) == 0)
+                sb_append_format(&message, "%s doesn't exist or can't be reached.", shown_file);
+            else if (fs_file_exists(folder))
+                sb_append_format(&message, "%s can't be opened: %s is a file, not a folder.", shown_file, shown_folder);
+            else
+                sb_append_format(&message, "%s can't be opened: the folder %s doesn't exist.", shown_file, shown_folder);
+            error = sb_take(&message);
+            free(shown_file);
+            free(shown_folder);
+        }
+        free(folder);
+    }
+    free(full_path);
+    return error;
+}
+
 Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, StringList *messages, char **error)
 {
     *new_file = false;
     Document *open = document_list_find(self, file_name);
     if (open != NULL)
         return open;
+    *error = missing_folder_error(file_name);
+    if (*error != NULL)
+        return NULL;
     Document *document = new_document(self);
     const char *reason = NULL;
     if (document_load(document, file_name, &reason) != 0)

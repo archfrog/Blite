@@ -2,8 +2,9 @@
 ## Editing a file
 <!-- keys: M-e -->
 Alt+E asks for a file's name and opens it in a buffer of its own, or shows its buffer if it is open already. A file that doesn't
-exist yet gives an empty buffer, and is created when you save it. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h`
-or `file?.txt`, which opens every file it matches.
+exist yet gives an empty buffer, and is created when you save it, but only in a folder that exists: a name in a folder that doesn't
+(also a network share or a drive that can't be reached) opens no buffer, and an error popup says so, as for a file named on the
+command line. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h` or `file?.txt`, which opens every file it matches.
 
 Blite can have any number of buffers, and each one remembers where its cursor was.
 

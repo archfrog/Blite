@@ -128,6 +128,17 @@ static void show_autosave_failure(Editor *self)
                      "Enter/Esc=close");
 }
 
+/*
+ * The files named at the start (command line, [startup], session) that could not be opened, each in a popup (Mikael's choice),
+ * as no buffer shows them: a missing folder, a folder in place of a file, a file that can't be read.
+ */
+static void show_open_errors(Editor *self)
+{
+    for (int i = 0; i < self->open_errors.length; i++)
+        error_popup_show(self, self->open_errors.data[i], "Enter/Esc=close");
+    strlist_clear(&self->open_errors);
+}
+
 /* The failed system calls that could not be reported where they happened, each in a popup, so that the user can report them. */
 static void show_system_errors(Editor *self)
 {
@@ -225,6 +236,7 @@ Editor *editor_new(Terminal *terminal, EditorSettings *settings)
     input_host.on_stop = host_on_stop;
     input_queue_set_host(&self->input, &input_host);
     status_bar_init(&self->status);
+    strlist_init(&self->open_errors);
     self->renderer = editor_renderer_new(self);
     self->prompter = prompter_new(self);
     self->popup = popup_list_new(self);
@@ -264,6 +276,7 @@ void editor_free(Editor *self)
 {
     if (self == NULL)
         return;
+    strlist_free(&self->open_errors);
     cursor_commands_free(self->cursor);
     editing_commands_free(self->editing);
     block_commands_free(self->blocks);
@@ -315,7 +328,7 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
         char *error = NULL;
         Document *document = document_list_open(self->documents, relative, &new_file, messages, &error);
         if (error != NULL)
-            strlist_add_owned(messages, error);
+            strlist_add_owned(&self->open_errors, error);
         free(relative);
         if (document != NULL)
         {
@@ -434,7 +447,7 @@ static Document *open_startup_files(Editor *self, const StringList *startup, Str
         ptrlist_init(&opened);
         char *error = NULL;
         if (!document_list_open_matching(self->documents, name, &opened, messages, &error))
-            strlist_add_owned(messages, error);
+            strlist_add_owned(&self->open_errors, error);
         if (first == NULL && opened.length > 0)
             first = opened.data[0];
         ptrlist_free(&opened);
@@ -469,7 +482,7 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
         ptrlist_init(&opened);
         char *error = NULL;
         if (!document_list_open_matching(self->documents, file_specifications->data[i], &opened, &messages, &error))
-            strlist_add_owned(&messages, error);
+            strlist_add_owned(&self->open_errors, error);
         AccessRequest access = command_line_file_access(command_line, i);
         for (int j = 0; j < opened.length; j++)
         {
@@ -576,6 +589,7 @@ int editor_save_session(Editor *self, char **error)
 void editor_run(Editor *self)
 {
     editor_renderer_render(self->renderer);
+    show_open_errors(self);
     files_offer_all_recovery(self->files);
     while (!self->quit_requested)
     {

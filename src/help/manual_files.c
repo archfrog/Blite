@@ -97,16 +97,17 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[4001];
-    char part1[961];
+    char part0[3972];
+    char part1[1198];
 } text2 =
 {
     "# Buffers and files\n"
     "## Editing a file\n"
     "<!-- keys: M-e -->\n"
     "Alt+E asks for a file's name and opens it in a buffer of its own, or shows its buffer if it is open already. A file that doesn't\n"
-    "exist yet gives an empty buffer, and is created when you save it. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h`\n"
-    "or `file\?.txt`, which opens every file it matches.\n"
+    "exist yet gives an empty buffer, and is created when you save it, but only in a folder that exists: a name in a folder that doesn't\n"
+    "(also a network share or a drive that can't be reached) opens no buffer, and an error popup says so, as for a file named on the\n"
+    "command line. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h` or `file\?.txt`, which opens every file it matches.\n"
     "\n"
     "Blite can have any number of buffers, and each one remembers where its cursor was.\n"
     "\n"
@@ -170,9 +171,9 @@ static const struct
     "<!-- keys: M-w M-o -->\n"
     "Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a\n"
     "column block). See [Saving](files.md#saving) for how Blite writes files.\n"
-    "\n"
+    "\n",
     "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n"
-    "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n",
+    "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
     "\n"
     "## The file's name\n"
     "<!-- keys: M-f -->\n"

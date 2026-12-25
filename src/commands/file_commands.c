@@ -110,7 +110,7 @@ void files_edit(FileCommands *self, const char *file_name)
     char *error = NULL;
     if (!document_list_open_matching(editor->documents, file_name, &opened, &messages, &error))
     {
-        status_bar_show_error(&editor->status, error);
+        error_popup_show(editor, error, "Enter/Esc=close"); /* as at the start: no buffer would show it */
         free(error);
     }
     else if (opened.length == 0)

@@ -164,3 +164,19 @@ print('title in the home folder:', title_of(), '| outside:', end=' '); e.send(al
 e.send(alt('b')); print('buffer list:', [l.strip(' ║').replace(d, 'D') for l in e.screen.display if ') ' in l]); e.send('esc')
 e.send(alt('n'), alt('f')); print('Alt+F:', re.sub(r'\s{3,}.*$', '', e.status().strip())[:30])
 e.send('x'); print('modified:', title_of()); e.close()
+
+# A file in a folder that doesn't exist opens no buffer, as BRIEF refused it ("Invalid path specification."): an error popup says
+# so, with the names as given, at the start and at Alt+E; a folder that is a file too. Files beside it still open; the start
+# without any gives the empty buffer. A file that doesn't exist in a folder that does is still a new file.
+def error_popup():
+    return ' '.join(l.strip('║ ') for l in e.screen.display if l.count('\u2551') == 2 and l.strip('║ '))
+open(d + '/plain.txt', 'w').write('plain\n')
+e = Ed(['--no-restore', 'plain.txt', 'nosuch/a.txt', 'brand_new.txt'], cwd=d, cols=80, rows=12)
+print('missing folder at the start:', error_popup())
+e.send('enter'); e.send(alt('b')); print('its buffers:', buffers()); e.send('esc')
+e.send(alt('e')); e.type('plain.txt/b.txt\r'); print('at Alt+E, a file as the folder:', error_popup())
+e.send('esc'); print('after Esc:', title_of().replace(d, 'D'), '| buffers:', end=' '); e.send(alt('b')); print(buffers()); e.send('esc')
+e.close()
+e = Ed(['--no-restore', 'nosuch/a.txt'], cwd=d, cols=80, rows=12)
+e.send('esc'); print('only a missing one: an empty buffer:', repr(title_of()), e.line(1) == '', '| status:', e.status().strip()[:20])
+e.close()
