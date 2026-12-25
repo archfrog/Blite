@@ -479,7 +479,7 @@ static const struct
 static const struct
 {
     char part0[3881];
-    char part1[3465];
+    char part1[3484];
 } text6 =
 {
     "# Files on disk\n"
@@ -535,7 +535,7 @@ static const struct
     "move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and\n"
     "the buffer can then be changed and saved, as that is a file of its own.\n"
     "\n"
-    "`--readonly` (`-r`) opens the files named after it on the command line read-only, until `--no-readonly` (`-w`):\n"
+    "`--readonly` (`-r`) opens the files named after it on the command line read-only, until `--writable` (`-w`, also `--no-readonly`):\n"
     "`blite -r old.c -w new.c` views `old.c` and edits `new.c`. `-r` in `BLITE_FLAGS` comes before every file, so it makes them all\n"
     "read-only unless `-w` follows. A file you may not write opens read-only by itself, also after `-w`, which only undoes `-r`;\n"
     "Blite then says so. F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified\n"
@@ -947,8 +947,8 @@ static const struct
 /* manual/settings.md */
 static const struct
 {
-    char part0[4001];
-    char part1[3267];
+    char part0[3893];
+    char part1[3395];
 } text12 =
 {
     "# Settings and sessions\n"
@@ -968,7 +968,7 @@ static const struct
     "| `-h`, `--help` | Lists the options |\n"
     "| `-v`, `--version` | Shows the version |\n"
     "| `-r`, `--readonly` | Opens the files named after it read-only |\n"
-    "| `-w`, `--no-readonly` | Opens the files named after it writable again, as without `-r` |\n"
+    "| `-w`, `--writable` | Opens the files named after it writable again, as without `-r` (also `--no-readonly`) |\n"
     "| `-n`, `--no-restore` | Neither restores nor saves the project's session (short for `--no-restore-session`) |\n"
     "| `-s`, `--new-session` | Makes the current folder a project: creates `.blite.cfg` in it, unless it has one |\n"
     "| `-t N`, `--tab-width N` | The tab width (8: stops at 9, 17, 25 ...) |\n"
@@ -1015,8 +1015,8 @@ static const struct
     "Paths in the files always use `/`, on Windows too, and `~` for your home folder. Blite writes them with LF line endings only, and\n"
     "reads CRLF too. Settings are read when Blite starts.\n"
     "\n"
-    "## Settings\n"
-    "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n",
+    "## Settings\n",
+    "A `[settings]` section has the options, named with `_` instead of `-`. They are applied in this order, each overriding the ones\n"
     "before: `BLITE_FLAGS`, the global file, the project file, and the command line. `on` and `off` mean `yes` and `no`, and the names\n"
     "with `-` of Blite 2.0, such as `tab-width`, still work.\n"
     "\n"

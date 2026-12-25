@@ -332,7 +332,7 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   before. `BLITE_FLAGS` comes first because the global file is meant to replace it. Both files use named keys read by
   `editor_settings_read_section`. Blite never writes or creates the global file, and it holds no session. No per-file-type
   settings yet. Blite writes configuration files with LF only.
-- **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-w` not read-only,
+- **Options** are GNU style: long names, with a short form only for what is typed routinely (`-r` readonly, `-w` writable,
   `-s` new session, `-n` no restore, `-t` tab width, `-h`, `-v`). On/off options have a `--no-` form and never toggle; values
   follow a space or `=`. The settings have the same names with `_` for `-` (`restore_session` for `--restore-session`, which has
   `--restore` and `-n` for short), and so do the F10 commands that change them (`use_tabs`, `auto_indent`; the older F10 names,

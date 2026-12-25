@@ -127,8 +127,9 @@ for how, args in (('-r', ['-r']), ('on disk', [])):
     print('Alt+O, read-only ' + how + ':', message, '|', field(), '|', title_of().replace(d, 'D'))
     e.type('new '); e.send(alt('w')); e.wait_status('Write successful'); e.close(); os.chmod(d+'/ro.txt', 0o644)
     print('  copy.txt:', repr(open(copy).read()[:15]), '| ro.txt unchanged:', open(d+'/ro.txt').read() == before)
-# -r makes the files named after it read-only, until -w (--no-readonly); a wildcard's files get the state of its place, -r in
-# BLITE_FLAGS comes before every file, a new file stays writable, and -w doesn't make a file writable that can't be written.
+# -r makes the files named after it read-only, until -w (--writable, --no-readonly); a wildcard's files get the state of its
+# place, -r in BLITE_FLAGS comes before every file, a new file stays writable, and -w doesn't make a file writable that can't be
+# written.
 for name in 'p.txt', 'q.txt', 's.md', 't.md', 'locked.txt': open(d + '/' + name, 'w').write(name + '\n')
 os.chmod(d + '/locked.txt', 0o444)
 def access(args, flags=''):
@@ -139,6 +140,7 @@ def access(args, flags=''):
         e.send(alt('n'))
     e.close(); return sorted(set(states))
 for args, flags in ((['p.txt', '-r', 'q.txt'], ''), (['-r', 'p.txt', '-w', 'q.txt'], ''), (['-r', 'p.txt', '--no-readonly', 'q.txt'], ''),
+                    (['-r', 'p.txt', '--writable', 'q.txt'], ''), (['p.txt', 'q.txt'], '-r --writable'),
                     (['--readonly', '*.md', '-w', 'p.txt'], ''), (['p.txt', 'q.txt'], '-r'), (['-w', 'p.txt', 'q.txt'], '-r'),
                     (['-r', 'new.txt', 'p.txt'], ''), (['-w', 'locked.txt'], ''), (['-r', '--', 'p.txt', '-w'], '')):
     print('-r/-w', ' '.join(args), '| BLITE_FLAGS=' + flags if flags else '', '->', access(args, flags))

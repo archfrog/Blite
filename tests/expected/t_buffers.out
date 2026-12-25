@@ -17,6 +17,8 @@ Alt+O, read-only on disk: Output file changed; the buffer can be changed now. | 
 -r/-w p.txt -r q.txt  -> ['p.txt RW', 'q.txt RO']
 -r/-w -r p.txt -w q.txt  -> ['p.txt RO', 'q.txt RW']
 -r/-w -r p.txt --no-readonly q.txt  -> ['p.txt RO', 'q.txt RW']
+-r/-w -r p.txt --writable q.txt  -> ['p.txt RO', 'q.txt RW']
+-r/-w p.txt q.txt | BLITE_FLAGS=-r --writable -> ['p.txt RW', 'q.txt RW']
 -r/-w --readonly *.md -w p.txt  -> ['p.txt RW', 's.md RO', 't.md RO']
 -r/-w p.txt q.txt | BLITE_FLAGS=-r -> ['p.txt RO', 'q.txt RO']
 -r/-w -w p.txt q.txt | BLITE_FLAGS=-r -> ['p.txt RW', 'q.txt RW']

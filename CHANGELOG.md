@@ -33,8 +33,8 @@
 - F10 `tabs` takes uneven tab stops, as in BRIEF: `tabs 5 9 20` gives 5, 9, 20, 31, 42 and so on; without columns it asks
   for one stop at a time. F10 `tab_width N` sets the distance between the stops. Both say where the stops are. The session
   keeps a buffer's stops, and `-t` is short for `--tab-width`.
-- `-r` makes only the files named after it read-only, and `-w` (`--no-readonly`) ends it: `blite -r old.c -w new.c`. A
-  file made read-only or writable by another program (`chmod`, `attrib`) changes its buffer's `RO` or `RW`.
+- `-r` makes only the files named after it read-only, and `-w` (`--writable`, also `--no-readonly`) ends it: `blite -r old.c
+  -w new.c`. A file made read-only or writable by another program (`chmod`, `attrib`) changes its buffer's `RO` or `RW`.
 - The F10 commands that change a setting have the setting's name (`use_tabs`, `auto_indent`, `syntax_coloring`); the old
   names still work. `--restore-session` and `--no-restore-session` are the options' long names.
 - The help: Alt+H in every popup shows its keys, one a line, in a small Keys popup, and every popup writes its keys as

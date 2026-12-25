@@ -51,7 +51,7 @@ Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes
 move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and
 the buffer can then be changed and saved, as that is a file of its own.
 
-`--readonly` (`-r`) opens the files named after it on the command line read-only, until `--no-readonly` (`-w`):
+`--readonly` (`-r`) opens the files named after it on the command line read-only, until `--writable` (`-w`, also `--no-readonly`):
 `blite -r old.c -w new.c` views `old.c` and edits `new.c`. `-r` in `BLITE_FLAGS` comes before every file, so it makes them all
 read-only unless `-w` follows. A file you may not write opens read-only by itself, also after `-w`, which only undoes `-r`;
 Blite then says so. F10 `read_only off` makes the current buffer writable and `read_only on` makes it read-only; a modified

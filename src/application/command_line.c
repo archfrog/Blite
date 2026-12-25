@@ -32,7 +32,8 @@ const char *const command_line_usage =
     "                         create .blite.cfg in it, unless it has one\n"
     "  -t, --tab-width N      tab width (default 8: stops at 9, 17, 25 ...)\n"
     "  -v, --version          version\n"
-    "  -w, --no-readonly      open the files named after it writable, as without -r\n"
+    "  -w, --writable         open the files named after it writable, as without -r\n"
+    "                         (also --no-readonly)\n"
     "\n"
     "  --autosave N           after N seconds without a key, keep the changes of\n"
     "                         modified buffers in recovery files (default 30;\n"
@@ -311,9 +312,11 @@ static bool parse_argument(CommandLine *self, const char *argument)
         self->action = START_CHECK_SYNTAX;
         return true; /* --syntax-folder may follow */
     }
-    if (is_option(argument, "-r", "--readonly") || is_option(argument, "-w", "--no-readonly"))
+    bool asks_read_only = is_option(argument, "-r", "--readonly");
+    /* --writable is -w's name; --no-readonly, the --no- form every on/off option has, means the same. */
+    if (asks_read_only || is_option(argument, "-w", "--writable") || strcmp(argument, "--no-readonly") == 0)
     {
-        self->access = is_option(argument, "-r", "--readonly") ? ACCESS_READ_ONLY : ACCESS_WRITABLE;
+        self->access = asks_read_only ? ACCESS_READ_ONLY : ACCESS_WRITABLE;
         return true;
     }
     if (is_option(argument, "-s", "--new-session"))
