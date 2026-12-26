@@ -122,3 +122,22 @@ for command in 'toupper', 'tolower':
     case('lines', [alt('l'), 'down'], command)
     case('columns', ['right', alt('c'), 'down', 'down', 'right', 'right'], command)
 case('read-only', ['down'], 'toupper', ['-r'])
+
+# F10 swap_anchor goes to the other end of the block and back, for every kind of block and one marked upward: the marked cells
+# stay the same. Without a block it says so; in a locked block (after a search in it) it goes to the block's start, then its end.
+def swap(): e.send('f10'); e.type('swap_anchor'); e.send('enter'); return place()
+words = 'one two three\nfour five six\nseven eight nine\n'
+for label, mark in [('lines', ['down', 'right', alt('l'), 'down', 'right', 'right']),
+                    ('inclusive', ['down', 'right', alt('m'), 'down', 'right', 'right']),
+                    ('non-inclusive', ['down', 'right', alt('a'), 'down', 'right', 'right']),
+                    ('columns', ['down', 'right', alt('c'), 'down', 'right', 'right']),
+                    ('columns, marked upward', ['down', 'down', 'right', 'right', 'right', alt('c'), 'up', 'left', 'left']),
+                    ('inclusive, marked upward', ['down', 'down', 'right', 'right', 'right', alt('m'), 'up', 'left', 'left'])]:
+    start_marked(words, mark); cells = marked(); size = e.status().split('Size:')[1].split()[0]
+    places = [place(), swap(), swap()]
+    print('swap_anchor', label + ':', ' -> '.join(places), '| same block:', marked() == cells and size in e.status(), cells); e.close()
+start_marked(words, []); print('swap_anchor without a block:', swap(), repr(message())); e.close()
+start_marked(words, ['down', alt('m'), 'down', 'end']); found = search('i'); print('swap_anchor, locked:', found, repr(message()), '->', swap(), '->', swap(),
+      '->', swap(), '| locked still:', 'Size:' in e.status(), marked()); e.close()
+start_marked(words, ['down', alt('c'), 'down', 'right', 'right', 'right']); found = search('e')
+print('swap_anchor, locked columns:', found, repr(message()), '->', swap(), '->', swap(), '->', swap(), marked()); e.close()

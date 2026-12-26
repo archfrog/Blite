@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### ANCHOR-TESTS: F10 swap_anchor
-Test every kind of block, twice in a row (the cursor comes back and the size stays), a block marked upward, no block, and a locked
-block, whose own code (`go_to_other_end`) no test runs. The locked block was not tried.
-
 ### PROMPT-HISTORY: Up's first press seems to do nothing, and Down loses what was typed
 Up and Down go through the earlier answers at every prompt (`prompter_ask`, `manual/buffers.md`). Two things in it are awkward:
 
