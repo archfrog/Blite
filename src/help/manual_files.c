@@ -369,7 +369,7 @@ static const struct
 static const struct
 {
     char part0[3991];
-    char part1[2143];
+    char part1[2291];
 } text5 =
 {
     "# Editing\n"
@@ -452,7 +452,8 @@ static const struct
     "## Quoting a key\n"
     "<!-- keys: M-q -->\n"
     "Alt+Q inserts the next key as it is, instead of running its command: Alt+Q and then Tab inserts a tab character, also with\n"
-    "`--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed.\n"
+    "`--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed. A key without a character of its own, such as an arrow, runs its command\n"
+    "as usual, and a paste can't be quoted (Blite says so and inserts nothing).\n"
     "\n"
     "## Reformatting paragraphs\n"
     "F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they\n"

@@ -80,4 +80,19 @@ TERM=xterm-256color, ESC [ 28 ^: nothing
 TERM=rxvt-unicode-256color, Shift+F5 as '\x1b[28~' searches again: (1, 9) -> (2, 9)
 TERM=linux, Shift+F5 as '\x1b[31~' searches again: (1, 9) -> (2, 9)
 TERM=xterm-256color, Shift+F5 as '\x1b[28~' searches again: (1, 9) -> (1, 9)
+Alt+Q Ctrl+A: 'Quote:' -> '', (1, 3), b'a\x01b\ncd\n'
+Alt+Q Ctrl+Z: 'Quote:' -> '', (1, 3), b'a\x1ab\ncd\n'
+Alt+Q Ctrl+\: 'Quote:' -> '', (1, 3), b'a\x1cb\ncd\n'
+Alt+Q Ctrl+]: 'Quote:' -> '', (1, 3), b'a\x1db\ncd\n'
+Alt+Q Ctrl+^: 'Quote:' -> '', (1, 3), b'a\x1eb\ncd\n'
+Alt+Q Ctrl+-: 'Quote:' -> '', (1, 3), b'a\x1fb\ncd\n'
+Alt+Q Ctrl+Space: 'Quote:' -> '', (1, 3), b'a\x00b\ncd\n'
+Alt+Q Tab: 'Quote:' -> '', (1, 9), b'a\tb\ncd\n'
+Alt+Q Enter: 'Quote:' -> '', (1, 3), b'a\rb\ncd\n'
+Alt+Q Esc: 'Quote:' -> '', (1, 3), b'a\x1bb\ncd\n'
+Alt+Q Backspace: 'Quote:' -> '', (1, 3), b'a\x08b\ncd\n'
+Alt+Q x: 'Quote:' -> '', (1, 3), b'axb\ncd\n'
+Alt+Q Down: 'Quote:' -> '', (2, 2), b'ab\ncd\n'
+Alt+Q Alt+U: 'Quote:' -> 'Undone.', (1, 1), b'ab\ncd\n'
+Alt+Q a paste: 'Quote:' -> "A paste can't be quoted.", (1, 2), b'ab\ncd\n'
 done

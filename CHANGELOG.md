@@ -21,6 +21,7 @@
 - Up at a question skips an earlier answer equal to the one shown, so the first Up at F5 (which opens with the last pattern)
   now shows the one before it, and Down past the newest answer brings back what was there before the first Up (the answer
   filled in, or text begun to type) instead of emptying the question.
+- A paste right after Alt+Q says "A paste can't be quoted." instead of vanishing without a word.
 - Alt+W no longer overwrites an existing file without asking: "Write as:" (in a buffer without a file) and writing a marked
   block ask "old.txt already exists.  Overwrite it [yn]?", and only y replaces the file. "Write as:" also refuses the name of a
   file that another buffer has, as Alt+O does. Before, the old file was lost.

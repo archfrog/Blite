@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### QUOTE-TESTS: Alt+Q with control keys
-No test covers the control characters it types, `Ctrl+\`, `Ctrl+]`, `Ctrl+^` and `Ctrl+-` among them, nor a paste after Alt+Q.
-Removing the line that draws the "Quote:" message went unnoticed too. Only Ctrl+A, an arrow key and Tab were tried.
-
 ### OVERSTRIKE-TESTS: Backspace, Enter and tabs in overstrike mode
 Much of `editing_backspace` never runs (18 of 35 lines do), and neither does Enter on the last line in overstrike mode. Test
 Backspace after and inside a tab, on wide and combining characters, and in virtual space; also in insert mode where the cursor is

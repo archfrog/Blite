@@ -567,6 +567,9 @@ void editing_quote(void *context)
     status_bar_clear(&editor->status);
     if (!input_event_is_key(&input))
     {
+        /* Only a paste gets here (the input queue handles the other events), and it is refused out loud, not lost unseen. */
+        if (input.kind == INPUT_PASTE)
+            status_bar_show_error(&editor->status, "A paste can't be quoted.");
         input_event_dispose(&input);
         return;
     }

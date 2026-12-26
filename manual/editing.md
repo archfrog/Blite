@@ -78,7 +78,8 @@ Ctrl+R asks for a count (`Repeat count:`), and then runs the next key that many 
 ## Quoting a key
 <!-- keys: M-q -->
 Alt+Q inserts the next key as it is, instead of running its command: Alt+Q and then Tab inserts a tab character, also with
-`--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed.
+`--no-use-tabs`, and Alt+Q, Ctrl+L inserts a form feed. A key without a character of its own, such as an arrow, runs its command
+as usual, and a paste can't be quoted (Blite says so and inserts nothing).
 
 ## Reformatting paragraphs
 F10 `reform` breaks the lines of the marked paragraphs, or of the paragraph with the cursor if nothing is marked, so that they

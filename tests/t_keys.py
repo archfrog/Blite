@@ -165,4 +165,18 @@ for term, sequence in (('rxvt-unicode-256color', '\x1b[28~'), ('linux', '\x1b[31
     e.send('f5'); e.type('of the\r'); first = position(e); e.send(sequence)
     print('TERM=%s, Shift+F5 as %r searches again:' % (term, sequence), first, '->', position(e))
     e.close()
+# Alt+Q shows "Quote:" and puts the next key in as its character: Ctrl+letter, Ctrl+\ ] ^ - and Ctrl+Space as the control
+# characters 0x01-0x1F and NUL, Tab, Enter (CR), Esc and Backspace as theirs, saved as they are. A key without a character runs
+# its command (Down, Alt+U), and a paste is refused out loud.
+def quoted(label, keys):
+    open(d + '/q.txt', 'wb').write(b'ab\ncd\n')
+    e = Ed(['--no-restore', '--no-backups', 'q.txt'], cwd=d); e.send('right', alt('q')); asked = e.status().split('   ')[0].strip()
+    e.send(*keys); message = e.status().split('   ')[0].strip(); cursor = position(e)
+    e.send(alt('w')); e.wait_status('Write'); e.close()
+    print('Alt+Q %s: %r -> %r, %s, %r' % (label, asked, message, cursor, open(d + '/q.txt', 'rb').read()))
+for label, keys in [('Ctrl+A', ['\x01']), ('Ctrl+Z', ['\x1a']), ('Ctrl+\\', ['\x1c']), ('Ctrl+]', ['\x1d']), ('Ctrl+^', ['\x1e']),
+                    ('Ctrl+-', ['\x1f']), ('Ctrl+Space', ['\x00']), ('Tab', ['tab']), ('Enter', ['enter']), ('Esc', ['esc']),
+                    ('Backspace', ['bksp']), ('x', ['x']), ('Down', ['down']), ('Alt+U', [alt('u')]),
+                    ('a paste', ['\x1b[200~pasted\x1b[201~'])]:
+    quoted(label, keys)
 print('done')
