@@ -229,11 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### OVERSTRIKE-TESTS: Backspace, Enter and tabs in overstrike mode
-Much of `editing_backspace` never runs (18 of 35 lines do), and neither does Enter on the last line in overstrike mode. Test
-Backspace after and inside a tab, on wide and combining characters, and in virtual space; also in insert mode where the cursor is
-inside a tab.
-
 ### WRONG-ANSWERS: messages for values that Blite doesn't know
 No test gives an unknown `theme` or `syntax`, a wrong `colors` or `ruler` value, or the old `block_search`; nor writes a column
 block to a file, reads a file into itself, or reads one that doesn't exist with Alt+R.

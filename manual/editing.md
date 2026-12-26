@@ -47,8 +47,11 @@ characters, so another program shows them at its own stops, usually 8 apart: wit
 | Backspace | The character before the cursor (also Shift+Backspace) |
 | Del | The character at the cursor, or the marked block |
 
-At the start of a line, Backspace joins it to the line above, except in the window's top line, as in BRIEF. Below the end of the
-file, the keys that delete do nothing.
+A tab goes as a whole, also with the cursor inside it, and past the end of a line Backspace only goes to the line's end, as in
+BRIEF. In overstrike, Backspace turns the character into a space (the line's last character is deleted), and over a tab only moves
+the cursor left. At the start of a line, Backspace joins it to the line above (in overstrike it only goes to the end of that
+line), except in the window's top line. BRIEF did nothing there; joining is Blite's own. Below the end of the file, the keys that
+delete do nothing.
 
 ## Deleting words and lines
 <!-- keys: M-d M-k C-k C-Bksp M-Bksp -->

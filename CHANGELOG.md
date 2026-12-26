@@ -21,6 +21,9 @@
 - Up at a question skips an earlier answer equal to the one shown, so the first Up at F5 (which opens with the last pattern)
   now shows the one before it, and Down past the newest answer brings back what was there before the first Up (the answer
   filled in, or text begun to type) instead of emptying the question.
+- Backspace works as in BRIEF in three more places: past the end of a line it goes to the line's end, a tab goes as a whole
+  also with the cursor inside it (it was split into spaces), and in overstrike the line's last character is deleted instead of
+  leaving a trailing space. At the start of a line it still joins the line to the one above, which BRIEF didn't.
 - A paste right after Alt+Q says "A paste can't be quoted." instead of vanishing without a word.
 - Alt+W no longer overwrites an existing file without asking: "Write as:" (in a buffer without a file) and writing a marked
   block ask "old.txt already exists.  Overwrite it [yn]?", and only y replaces the file. "Write as:" also refuses the name of a

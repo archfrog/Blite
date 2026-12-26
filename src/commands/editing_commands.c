@@ -300,40 +300,34 @@ void editing_backspace(void *context)
     }
     int line = window->cursor_line;
     const RuneList *text = document_line(document, line);
-    if (window->cursor_column > document_line_width(document, line))
+    int line_width = document_line_width(document, line);
+    if (window->cursor_column > line_width)
     {
-        window->cursor_column--; /* in virtual space */
+        window->cursor_column = line_width; /* In virtual space: to the end of the line, as in BRIEF. */
         return;
     }
-    ColumnLocation previous = document_locate(document, line, window->cursor_column - 1);
-    int index = previous.index;
-    if (text->data[index] == '\t' &&
-        previous.offset + 1 < display_width_at('\t', document_column_of(document, line, index), document_tab_stops(document)))
-    {
-        /* Inside a tab. */
-        if (!editor->insert_mode)
-        {
-            window->cursor_column--;
-            return;
-        }
-        document_expand_tab(document, line, index);
-        text = document_line(document, line);
-        index = document_locate(document, line, window->cursor_column - 1).index;
-    }
+    int index = document_locate(document, line, window->cursor_column - 1).index;
+    int end = display_width_cluster_end(text->data, text->length, index);
+    bool is_last = end >= text->length;
     if (!editor->insert_mode)
     {
+        /* BRIEF: a tab only moves the cursor left; another character becomes a space, but the line's last one is deleted. */
         if (text->data[index] == '\t')
         {
             window->cursor_column--;
             return;
         }
-        document_delete_range(document, line, index, line, display_width_cluster_end(text->data, text->length, index), NULL);
-        rune space = ' ';
-        document_insert_at(document, line, index, &space, 1);
+        document_delete_range(document, line, index, line, end, NULL); /* `text` is not valid after this */
+        if (!is_last)
+        {
+            rune space = ' ';
+            document_insert_at(document, line, index, &space, 1);
+        }
         window->cursor_column = document_column_of(document, line, index);
         return;
     }
-    document_delete_range(document, line, index, line, display_width_cluster_end(text->data, text->length, index), NULL);
+    /* In insert mode a tab goes as a whole, also with the cursor inside it, as in BRIEF. */
+    document_delete_range(document, line, index, line, end, NULL);
     window->cursor_column = document_column_of(document, line, index);
 }
 

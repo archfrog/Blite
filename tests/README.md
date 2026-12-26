@@ -22,7 +22,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | File | What it does |
 |:--|:--|
 | `run_suites.sh [blite]` | Runs the regression suites, all at the same time, and compares their output with `expected/`. Prints `ok`, or where the diff is. With `--record` first, records the output instead (`make expected`), except for a suite that failed to finish. A suite that can't run with some executables prints the text of its `expected/<suite>.skipped.out` then, and is reported as `skipped`. A new suite goes in the list at its top, and needs a folder of its own in `/tmp`; then `make generate` updates the number of suites in README.md |
-| `t_edit.py` | Virtual space, line paste, undo, indentation, scrap, kitty keyboard protocol keys |
+| `t_edit.py` | Virtual space, line paste, undo, indentation, scrap, kitty keyboard protocol keys; Backspace and Enter in insert and overstrike, against BRIEF |
 | `t_saving.py` | Trailing whitespace shown and removed on save, CR line endings, files of a single line ending, empty files |
 | `t_empty_lines.py` | Empty lines at the end of the file removed on save |
 | `t_status.py` | Block size and the other status line fields, the window title |

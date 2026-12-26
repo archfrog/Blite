@@ -49,3 +49,32 @@ assert 'save' in e.status().lower(), e.status()
 e.send('\x1b[27u'); assert 'save' not in e.status().lower(), e.status()  # Esc cancels
 e.close()
 print("ok kitty keyboard protocol")
+
+# Backspace and Enter in both modes, as BRIEF 3.1 (tried in it), except at a line's start, where insert mode joins the lines
+# (BRIEF did nothing there; Mikael's choice). Overstrike: a character becomes a space, but the line's last one is deleted; a tab
+# only moves the cursor left, also from inside it; Enter goes to the next line, and on the last one adds a line. Insert: a tab
+# goes as a whole, also from inside it. In virtual space, Backspace goes to the end of the line. Wide and combining characters go
+# as one.
+def keys_on(label, text, keys, overstrike):
+    global e
+    open(d + '/o.txt', 'w', encoding='utf-8').write(text)
+    e = Ed(['--no-restore', '--no-backups', '--no-strip-empty-lines', 'o.txt'], cwd=d)
+    if overstrike: e.send(alt('i'))
+    e.send(*keys); cursor = e.cursor()
+    e.send(alt('w')); e.wait_status('Write'); e.close()
+    print('%s, %s: line %d, column %d, %r' % ('overstrike' if overstrike else 'insert', label, cursor[0], cursor[1] + 1,
+                                               open(d + '/o.txt', encoding='utf-8').read()))
+TAB = 'a\tb\n'
+for overstrike in True, False:
+    keys_on('Backspace in the middle', 'abc\n', ['right', 'right', 'bksp'], overstrike)
+    keys_on('Backspace on the last character', 'abc\n', ['end', 'bksp'], overstrike)
+    keys_on('Backspace twice at the end', 'abc\n', ['end', 'bksp', 'bksp'], overstrike)
+    keys_on('Backspace after a tab', TAB, ['end', 'left', 'bksp'], overstrike)
+    keys_on('Backspace after a tab, twice', TAB, ['end', 'left', 'bksp', 'bksp'], overstrike)
+    keys_on('Backspace inside a tab', TAB, ['right'] * 4 + ['bksp'], overstrike)
+    keys_on('Backspace after a wide character', 'a\u4e2db\n', ['right', 'right', 'bksp'], overstrike)
+    keys_on('Backspace after a combining mark', 'ae\u0301b\n', ['right', 'right', 'bksp'], overstrike)
+    keys_on('Backspace in virtual space', 'ab\n', ['end', 'right', 'right', 'right', 'bksp'], overstrike)
+    keys_on('Backspace at a line\'s start', 'ab\ncd\n', ['down', 'bksp'], overstrike)
+    keys_on('Enter in the middle', 'ab\ncd\n', ['right', 'enter'], overstrike)
+    keys_on('Enter on the last line, then x', 'ab\ncd', ['down', 'right', 'enter', 'x'], overstrike)

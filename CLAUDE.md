@@ -199,6 +199,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   and every run of punctuation (`->`, `]++;`) being one stop; Ctrl+Right stays on the last word of the file. It is BRIEF's rule
   for C files (`.c_next_word` in SEARCH.CB), checked against BRIEF 3.1 itself, and agrees with the example in its manual (page
   39). BRIEF used white space alone in other files; Blite has one rule for all files, as Mikael chose.
+- **Backspace at the start of a line joins it to the line above** in insert mode (in overstrike it goes to the end of that
+  line), except in the window's top line. BRIEF 3.1 did nothing there in either mode (tried in it): Mikael found that one of its
+  only annoyances, so never repeat it. Elsewhere Backspace is BRIEF's: a tab goes as a whole, past the end of a line it goes to
+  the line's end, and in overstrike a character becomes a space, the line's last one is deleted, and a tab only moves left.
 - **Tab and Shift+Tab on a marked block** (`blocks_indent_block`) write each line's whole indentation anew, with tabs or (with
   `--no-use-tabs`) spaces only, so a line never mixes the two, and they also move lines without indentation; empty lines stay
   empty. BRIEF added a tab after the indentation there and moved only indented lines (HELP.TXT, `slide_in`). Mikael chose Blite's

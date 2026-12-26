@@ -368,8 +368,8 @@ static const struct
 /* manual/editing.md */
 static const struct
 {
-    char part0[3991];
-    char part1[2291];
+    char part0[3931];
+    char part1[2715];
 } text5 =
 {
     "# Editing\n"
@@ -421,8 +421,11 @@ static const struct
     "| Backspace | The character before the cursor (also Shift+Backspace) |\n"
     "| Del | The character at the cursor, or the marked block |\n"
     "\n"
-    "At the start of a line, Backspace joins it to the line above, except in the window's top line, as in BRIEF. Below the end of the\n"
-    "file, the keys that delete do nothing.\n"
+    "A tab goes as a whole, also with the cursor inside it, and past the end of a line Backspace only goes to the line's end, as in\n"
+    "BRIEF. In overstrike, Backspace turns the character into a space (the line's last character is deleted), and over a tab only moves\n"
+    "the cursor left. At the start of a line, Backspace joins it to the line above (in overstrike it only goes to the end of that\n"
+    "line), except in the window's top line. BRIEF did nothing there; joining is Blite's own. Below the end of the file, the keys that\n"
+    "delete do nothing.\n"
     "\n"
     "## Deleting words and lines\n"
     "<!-- keys: M-d M-k C-k C-Bksp M-Bksp -->\n"
@@ -438,7 +441,7 @@ static const struct
     "\n"
     "## Undo and redo\n"
     "<!-- keys: M-u Pad* C-u -->\n"
-    "Alt+U, or Keypad \\*, takes back the last change. Typing is taken back word by word, and every other change one at a time. Moves of\n"
+    "Alt+U, or Keypad \\*, takes back the last change. Typing is taken back word by word, and every other change one at a time. Moves of\n",
     "the cursor (also PgDn, Go to line and searches) and setting or removing a mark are steps too, as in BRIEF, so you can look at\n"
     "another place in the file and undo your way back. The latest moves are undone one at a time, older ones five at a time.\n"
     "\n"
@@ -446,7 +449,7 @@ static const struct
     "steps.\n"
     "\n"
     "## Repeating a command\n"
-    "<!-- keys: C-r -->\n",
+    "<!-- keys: C-r -->\n"
     "Ctrl+R asks for a count (`Repeat count:`), and then runs the next key that many times: Ctrl+R, 10, Alt+D deletes ten lines.\n"
     "\n"
     "## Quoting a key\n"
