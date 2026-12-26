@@ -288,4 +288,5 @@ Vibe coding is not about letting the agent do everything.  It is about dividing 
 the documentation, and keeps it all in order; I decide what Blite should be, try it with my own hands and eyes, and say no when
 something is wrong.  Write your rules down, keep a task list, test on real machines, and be kind to your coworker.  Then enjoy the
 exoskeleton.  Try to think 10-25 years into the future and see if you can glimpse how powerful a single human developer will become
-with the aid of one or more agents.
+with the aid of one or more agents.  To me, Claude has already become my personal HAL 9000 (from Clarke's *Space Odyssey* series),
+minus the "I'm sorry, Dave."
