@@ -76,6 +76,7 @@ are the ones to know about:
 * Search and translate in a marked block lock it: its ends stay where they are when the cursor moves, until Esc or the mark key
   removes it. So a search can't extend a block, but a stray key can't cost you the block either.
 * Undo: redo still works after moving the cursor (in BRIEF, any move ended it), and typing is undone a word at a time.
+* Backspace at the start of a line joins it to the line above in insert mode, as in most editors; BRIEF did nothing there.
 * The cursor goes at most a window's height below the end of the file, and no scrolling takes the end of the file out of the
   window. BRIEF's limit was the screen's height, and its PgDn could scroll the whole file out of sight.
 * Ctrl+Left, Ctrl+Right and the keys that delete words use BRIEF's word stops for C files in every file; BRIEF used white space
