@@ -86,3 +86,11 @@ F10 exit, p1.txt modified: 1 buffer has not been saved. Exit [ynw]?
 answered n, stays: True
 answered y, leaves without saving: True p1 line 1
 --check-syntax: ['D/syntax/broken.nanorc: syntax broken: cannot use "(unclosed"'] True exit 1
+del gone.txt: 'File deleted.'
+del nope.txt: "nope.txt doesn't exist."
+del no/such/dir/x.txt: "no/such/dir/x.txt can't be deleted: the folder no/such/dir doesn't exist."
+del folder: 'Is a directory'
+del locked/kept.txt: 'Permission denied'
+del ~/home.txt: 'File deleted.'
+del ~/nope.txt: "~/nope.txt doesn't exist."
+left: ['folder', 'locked'] ['kept.txt']

@@ -782,26 +782,37 @@ int fs_change_directory(const char *path)
 #endif
 }
 
-int fs_delete_file(const char *path)
+/* Deletes a file; returns 0, or -1 (see fs_last_error). A file that doesn't exist counts as deleted if `missing_is_deleted`. */
+static int delete_file(const char *path, bool missing_is_deleted)
 {
 #ifdef _WIN32
     wchar_t *wide_path = wide_text_from_utf8(path);
     BOOL ok = DeleteFileW(wide_path);
     free(wide_path);
-    if (!ok && GetLastError() != ERROR_FILE_NOT_FOUND)
+    if (!ok && !(missing_is_deleted && GetLastError() == ERROR_FILE_NOT_FOUND))
     {
-        snprintf(last_error, sizeof(last_error), "cannot delete %s (error %lu)", path, (unsigned long)GetLastError());
+        remember_windows_error("delete", path);
         return -1;
     }
     return 0;
 #else
-    if (unlink(path) != 0 && errno != ENOENT)
+    if (unlink(path) != 0 && !(missing_is_deleted && errno == ENOENT))
     {
         remember_error(errno);
         return -1;
     }
     return 0;
 #endif
+}
+
+int fs_delete_file(const char *path)
+{
+    return delete_file(path, false);
+}
+
+int fs_delete_file_if_present(const char *path)
+{
+    return delete_file(path, true);
 }
 
 char *fs_fixed_path(const char *path)

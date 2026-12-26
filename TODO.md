@@ -42,16 +42,6 @@ Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This s
 very useful to be able to see embedded control characters and most importantly tabs, trailing spaces, and line endings.  Blite
 already supports enabling the display of tabs, but this should be generalized to all non-printable characters (ASCII? UTF-32?).
 
-### DEL-MISSING: F10 del says "File deleted." for a file that doesn't exist
-`del nope.txt` and `del no/such/dir/x` both answer "File deleted.". `fs_delete_file` (`src/platform/file_system.c`) takes `ENOENT`
-on Linux, and `ERROR_FILE_NOT_FOUND` on Windows, for success. That is right for `recovery_store.c`, but not for `delete_file` in
-`extended_commands.c`, where the user typed the name.
-
-- Keep the lenient behavior for recovery files, and give `del` an error naming the file. Say in `file_system.h` which is which.
-- Test: `del` on a file (it is gone), a missing file, a missing folder, a folder (now "Is a directory"), a file in a folder that
-  takes no changes, and a name with `~`.
-- It loses no data, so it needs no release of its own: it goes into 2.3.0.
-
 ### REGEX-README: README.md says the regex test covers every embedded syntax file
 Found by checking the review's REGEX-DRIFT (2026-12-26): README.md's regex paragraph says "1,016 patterns, from the syntax files it
 embeds", but 1,225 of `more-syntax`'s 1,289 different patterns and 12 of the built-in syntaxes' 173 are not compared (all of

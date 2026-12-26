@@ -371,3 +371,15 @@ checked = subprocess.run([os.environ.get('BL_BIN', 'blite'), '--check-syntax', '
                          capture_output=True, text=True)
 print('--check-syntax:', [line.replace(d, 'D') for line in checked.stdout.splitlines() if 'cannot use' in line],
       checked.stdout.strip().endswith(', 1 unusable'), 'exit', checked.returncode)
+
+# F10 del deletes a file and says so; a name that doesn't exist, or whose folder doesn't, gets an error naming it (it said "File
+# deleted." before); a folder and a file the user may not delete get the system's reason. `~` is the home folder, here a test one.
+os.makedirs(d + '/del/locked'); os.makedirs(d + '/del/folder')
+for name in 'gone.txt', 'home.txt', 'locked/kept.txt': open(d + '/del/' + name, 'w').write('x\n')
+os.chmod(d + '/del/locked', 0o555)
+e = Ed(['--no-backups', '--no-restore'], cwd=d + '/del', env={'HOME': d + '/del'})
+for name in 'gone.txt', 'nope.txt', 'no/such/dir/x.txt', 'folder', 'locked/kept.txt', '~/home.txt', '~/nope.txt':
+    e.send('f10'); e.type('del ' + name); e.send('enter')
+    print('del %s:' % name, repr(e.status().split('   ')[0].strip()))
+e.close(); os.chmod(d + '/del/locked', 0o755)
+print('left:', sorted(os.listdir(d + '/del')), os.listdir(d + '/del/locked'))

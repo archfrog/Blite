@@ -297,19 +297,53 @@ static void change_directory(Editor *editor, const char *argument)
     free(current);
 }
 
+/*
+ * Why `path` (as the user typed it: `given`) can't be deleted when it doesn't exist (malloc'd): its folder is missing too, or only
+ * the file is; NULL if it exists after all, and the system's reason says more. The names are shown as typed, `~` included.
+ */
+static char *missing_file_error(const char *given, const char *path)
+{
+    if (fs_file_exists(path) || fs_directory_exists(path))
+        return NULL;
+    char *full_path = fs_full_path(path);
+    char *folder = fs_folder_of(full_path);
+    char *shown_file = file_names_for_display(given);
+    StringBuilder message;
+    sb_init(&message);
+    if (!fs_is_root(full_path) && !fs_directory_exists(folder))
+    {
+        char *given_folder = fs_folder_of(given);
+        char *shown_folder = file_names_for_display(given_folder[0] != '\0' ? given_folder : folder);
+        sb_append_format(&message, "%s can't be deleted: the folder %s doesn't exist.", shown_file, shown_folder);
+        free(shown_folder);
+        free(given_folder);
+    }
+    else
+    {
+        sb_append_format(&message, "%s doesn't exist.", shown_file);
+    }
+    free(shown_file);
+    free(folder);
+    free(full_path);
+    return sb_take(&message);
+}
+
 static void delete_file(Editor *editor, const char *argument)
 {
     if (argument[0] == '\0')
         return;
     char *path = file_names_expand_home(argument);
-    bool failed = fs_delete_file(path) != 0;
-    free(path);
-    if (failed)
+    if (fs_delete_file(path) == 0)
     {
-        status_bar_show_error(&editor->status, fs_last_error());
-        return;
+        status_bar_show(&editor->status, "File deleted.");
     }
-    status_bar_show(&editor->status, "File deleted.");
+    else
+    {
+        char *missing = missing_file_error(argument, path);
+        status_bar_show_error(&editor->status, missing != NULL ? missing : fs_last_error());
+        free(missing);
+    }
+    free(path);
 }
 
 /*

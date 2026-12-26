@@ -18,6 +18,8 @@
 - Line and column blocks keep their lines below the end of the file, as in BRIEF: they are copied, cut and written as empty
   lines, and a block entirely below the end is left alone by commands that change text (cutting one used to delete the file's
   last line). The cursor goes at most a window's height below the end, and no scrolling takes the end of the file out of sight.
+- F10 `del` says when the file it is given doesn't exist, or its folder doesn't (`nope.txt doesn't exist.`), where it said "File
+  deleted.".
 - Alt+G says when a line is past the end (it goes to the last line), or "Invalid number specified." for what isn't a line
   number, as in BRIEF; a huge number no longer wraps around to line 1.
 - An empty answer ends a command, as Esc does: Alt+O with its name left as it is, and an emptied F5 or F6 question, no longer

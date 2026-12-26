@@ -57,8 +57,13 @@ char *fs_fixed_path(const char *path);
 int fs_create_private_folder(const char *path);
 /* Changes the current folder; returns 0 or -1 (see fs_last_error). */
 int fs_change_directory(const char *path);
-/* Deletes a file; returns 0 or -1 (see fs_last_error). */
+/* Deletes a file; returns 0 or -1 (see fs_last_error), also when there is no such file. For a name the user gave. */
 int fs_delete_file(const char *path);
+/*
+ * Deletes a file if there is one; returns 0 also when there was none, else -1 (see fs_last_error). For files that Blite keeps
+ * itself, such as recovery files, which another Blite may have deleted already.
+ */
+int fs_delete_file_if_present(const char *path);
 /* The current folder; malloc'd. */
 char *fs_current_directory(void);
 /* The folder of the running executable; malloc'd. */

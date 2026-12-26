@@ -114,7 +114,7 @@ static int write_entry(RecoveryStore *self, RecoveryEntry *entry, const Document
 static void remove_entry_at(RecoveryStore *self, int index)
 {
     RecoveryEntry *entry = ptrlist_remove_at(&self->entries, index);
-    fs_delete_file(entry->path);
+    fs_delete_file_if_present(entry->path);
     free_entry(entry);
 }
 
@@ -323,7 +323,7 @@ void recovery_store_find(const RecoveryStore *self, const char *file_path, Point
 
 int recovery_store_delete(const RecoveredText *found)
 {
-    return fs_delete_file(found->recovery_path);
+    return fs_delete_file_if_present(found->recovery_path);
 }
 
 void recovery_store_adopt(RecoveryStore *self, const Document *document, const RecoveredText *found)
