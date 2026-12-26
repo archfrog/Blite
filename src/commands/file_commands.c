@@ -674,17 +674,27 @@ static bool read_text(FileCommands *self, const char *name, RuneList *text)
         }
         return true;
     }
+    char *shown = file_names_for_display(name);
+    StringBuilder message;
+    sb_init(&message);
     size_t length;
-    char *data = fs_directory_exists(name) ? NULL : fs_read_all(name, &length);
+    char *data = NULL;
+    char *missing = file_names_missing_message(name, name, "read");
+    if (missing != NULL)
+        sb_append(&message, missing);
+    else if (fs_directory_exists(name))
+        sb_append_format(&message, "%s is a folder.", shown);
+    else if ((data = fs_read_all(name, &length)) == NULL)
+        sb_append_format(&message, "Unable to read %s: %s.", shown, fs_last_error());
+    free(missing);
+    free(shown);
     if (data == NULL)
     {
-        StringBuilder message;
-        sb_init(&message);
-        sb_append_format(&message, "Unable to read %s.", name);
         status_bar_show_error(&editor->status, sb_text(&message));
         sb_free(&message);
         return false;
     }
+    sb_free(&message);
     DecodedText decoded = file_codec_decode(data, length);
     free(data);
     for (int i = 0; i < decoded.length; i++) /* CR LF, LF and CR all end a line, as when a file is opened */

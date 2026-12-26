@@ -383,3 +383,19 @@ for name in 'gone.txt', 'nope.txt', 'no/such/dir/x.txt', 'folder', 'locked/kept.
     print('del %s:' % name, repr(e.status().split('   ')[0].strip()))
 e.close(); os.chmod(d + '/del/locked', 0o755)
 print('left:', sorted(os.listdir(d + '/del')), os.listdir(d + '/del/locked'))
+
+# Wrong answers get a message that says what is known or allowed: F10 theme, syntax, colors and ruler with values Blite doesn't
+# know, the old block_search, an unknown command; Alt+W of a column block; Alt+R of the buffer's own file, a file or folder that
+# doesn't exist, a folder, and a file that can't be read.
+os.makedirs(d + '/wrong'); w = d + '/wrong'
+open(w + '/a.txt', 'w').write('one\ntwo\n'); open(w + '/locked.txt', 'w').write('secret\n'); os.chmod(w + '/locked.txt', 0)
+e = Ed(['--no-restore', '--no-backups', 'a.txt'], cwd=w)
+def said(): return e.status().split('   ')[0].strip()
+for command in ['theme nosuch', 'syntax nosuch', 'colors 17', 'colors abc', 'ruler abc', 'ruler -5', 'ruler 99999999999', 'ruler 0',
+                'block_search', 'block_search on', 'nosuchcommand']:
+    e.send('f10'); e.type(command); e.send('enter'); print('wrong answer, %s: %r' % (command, said())); e.send('esc')
+e.send(alt('c'), 'down', 'right', alt('w')); print('wrong answer, Alt+W of a column block:', repr(said())); e.send('esc', 'esc')
+for name in 'a.txt', 'missing.txt', 'no/dir/x.txt', '.', 'locked.txt':
+    e.send(alt('r')); e.type(name); e.send('enter'); print('wrong answer, Alt+R %s: %r' % (name, said())); e.send('esc')
+print('  the text:', [e.line(i) for i in (1, 2, 3)], '| modified:', '*' in e.line(0)); e.close()
+os.chmod(w + '/locked.txt', 0o644)

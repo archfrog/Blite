@@ -21,6 +21,12 @@ char *file_names_from_portable(const char *path);
  */
 char *file_names_for_display(const char *full_path);
 /*
+ * Why the file `given` (as the user typed it, `~` expanded; `path` the name to look it up by) can't be found, for a command that
+ * would have `verb` it ("deleted", "read"): "notes.txt doesn't exist." or "old/notes.txt can't be read: the folder old doesn't
+ * exist." (malloc'd). NULL if a file or folder of that name exists, so that the failure has another reason.
+ */
+char *file_names_missing_message(const char *given, const char *path, const char *verb);
+/*
  * A full path the way Blite's configuration files write it (malloc'd): "~/..." for a path in the home folder, and "/"
  * separators on every system.
  */

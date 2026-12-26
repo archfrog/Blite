@@ -94,3 +94,21 @@ del locked/kept.txt: 'Permission denied'
 del ~/home.txt: 'File deleted.'
 del ~/nope.txt: "~/nope.txt doesn't exist."
 left: ['folder', 'locked'] ['kept.txt']
+wrong answer, theme nosuch: 'Unknown theme. Known: brief, dark, light, mono'
+wrong answer, syntax nosuch: 'Unknown syntax: nosuch. Tab lists the syntaxes.'
+wrong answer, colors 17: 'Use colors 16 or colors 256.'
+wrong answer, colors abc: 'Use colors 16 or colors 256.'
+wrong answer, ruler abc: 'Use ruler N (a column from 1 to 9999) or ruler off.'
+wrong answer, ruler -5: 'Use ruler N (a column from 1 to 9999) or ruler off.'
+wrong answer, ruler 99999999999: 'Use ruler N (a column from 1 to 9999) or ruler off.'
+wrong answer, ruler 0: 'No ruler.'
+wrong answer, block_search: 'Search and translate always stay inside a marked block.'
+wrong answer, block_search on: 'Search and translate always stay inside a marked block.'
+wrong answer, nosuchcommand: 'Unknown command: nosuchcommand'
+wrong answer, Alt+W of a column block: "Can't write column blocks."
+wrong answer, Alt+R a.txt: "Can't read a file into itself."
+wrong answer, Alt+R missing.txt: "missing.txt doesn't exist."
+wrong answer, Alt+R no/dir/x.txt: "no/dir/x.txt can't be read: the folder no/dir doesn't exist."
+wrong answer, Alt+R .: '. is a folder.'
+wrong answer, Alt+R locked.txt: 'Unable to read locked.txt: Permission denied.'
+  the text: ['one', 'two', ''] | modified: False

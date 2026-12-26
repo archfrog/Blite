@@ -297,36 +297,6 @@ static void change_directory(Editor *editor, const char *argument)
     free(current);
 }
 
-/*
- * Why `path` (as the user typed it: `given`) can't be deleted when it doesn't exist (malloc'd): its folder is missing too, or only
- * the file is; NULL if it exists after all, and the system's reason says more. The names are shown as typed, `~` included.
- */
-static char *missing_file_error(const char *given, const char *path)
-{
-    if (fs_file_exists(path) || fs_directory_exists(path))
-        return NULL;
-    char *full_path = fs_full_path(path);
-    char *folder = fs_folder_of(full_path);
-    char *shown_file = file_names_for_display(given);
-    StringBuilder message;
-    sb_init(&message);
-    if (!fs_is_root(full_path) && !fs_directory_exists(folder))
-    {
-        char *given_folder = fs_folder_of(given);
-        char *shown_folder = file_names_for_display(given_folder[0] != '\0' ? given_folder : folder);
-        sb_append_format(&message, "%s can't be deleted: the folder %s doesn't exist.", shown_file, shown_folder);
-        free(shown_folder);
-        free(given_folder);
-    }
-    else
-    {
-        sb_append_format(&message, "%s doesn't exist.", shown_file);
-    }
-    free(shown_file);
-    free(folder);
-    free(full_path);
-    return sb_take(&message);
-}
 
 static void delete_file(Editor *editor, const char *argument)
 {
@@ -339,7 +309,7 @@ static void delete_file(Editor *editor, const char *argument)
     }
     else
     {
-        char *missing = missing_file_error(argument, path);
+        char *missing = file_names_missing_message(argument, path, "deleted");
         status_bar_show_error(&editor->status, missing != NULL ? missing : fs_last_error());
         free(missing);
     }
@@ -419,20 +389,12 @@ static void set_syntax(Editor *editor, const char *argument)
         SyntaxDefinition *syntax = syntax_library_find(syntax_highlighter_library(highlighter), argument);
         if (syntax == NULL)
         {
-            StringList names;
-            strlist_init(&names);
-            syntax_library_names(syntax_highlighter_library(highlighter), &names);
+            /* The names are too many for the status line; Tab lists them (complete_syntax). */
             StringBuilder message;
             sb_init(&message);
-            sb_append(&message, "Unknown syntax. Known:");
-            for (int i = 0; i < names.length; i++)
-            {
-                sb_append_char(&message, ' ');
-                sb_append(&message, names.data[i]);
-            }
+            sb_append_format(&message, "Unknown syntax: %s. Tab lists the syntaxes.", argument);
             status_bar_show_error(&editor->status, sb_text(&message));
             sb_free(&message);
-            strlist_free(&names);
             return;
         }
         highlight_state_attach(document_highlight(document), syntax);

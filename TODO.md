@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### WRONG-ANSWERS: messages for values that Blite doesn't know
-No test gives an unknown `theme` or `syntax`, a wrong `colors` or `ruler` value, or the old `block_search`; nor writes a column
-block to a file, reads a file into itself, or reads one that doesn't exist with Alt+R.
-
 ### RECOLOR-TESTS: trailing whitespace after changing theme or colors
 `syntax_highlighter_recolor` forgets the cached color of trailing whitespace; an injected bug that kept it went unnoticed. Show
 trailing spaces, change the theme and the color depth with F10, and compare the color with that of a fresh start.

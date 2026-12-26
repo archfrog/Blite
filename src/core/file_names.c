@@ -188,3 +188,30 @@ char *file_names_shorten(const char *path, int max_width)
     }
     return end_of(name, max_width);
 }
+
+char *file_names_missing_message(const char *given, const char *path, const char *verb)
+{
+    if (fs_file_exists(path) || fs_directory_exists(path))
+        return NULL;
+    char *full_path = fs_full_path(path);
+    char *folder = fs_folder_of(full_path);
+    char *shown_file = file_names_for_display(given);
+    StringBuilder message;
+    sb_init(&message);
+    if (!fs_is_root(full_path) && !fs_directory_exists(folder))
+    {
+        char *given_folder = fs_folder_of(given);
+        char *shown_folder = file_names_for_display(given_folder[0] != '\0' ? given_folder : folder);
+        sb_append_format(&message, "%s can't be %s: the folder %s doesn't exist.", shown_file, verb, shown_folder);
+        free(shown_folder);
+        free(given_folder);
+    }
+    else
+    {
+        sb_append_format(&message, "%s doesn't exist.", shown_file);
+    }
+    free(shown_file);
+    free(folder);
+    free(full_path);
+    return sb_take(&message);
+}
