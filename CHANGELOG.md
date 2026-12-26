@@ -18,6 +18,9 @@
 - Line and column blocks keep their lines below the end of the file, as in BRIEF: they are copied, cut and written as empty
   lines, and a block entirely below the end is left alone by commands that change text (cutting one used to delete the file's
   last line). The cursor goes at most a window's height below the end, and no scrolling takes the end of the file out of sight.
+- Alt+W no longer overwrites an existing file without asking: "Write as:" (in a buffer without a file) and writing a marked
+  block ask "old.txt already exists.  Overwrite it [yn]?", and only y replaces the file. "Write as:" also refuses the name of a
+  file that another buffer has, as Alt+O does. Before, the old file was lost.
 - F10 `del` says when the file it is given doesn't exist, or its folder doesn't (`nope.txt doesn't exist.`), where it said "File
   deleted.".
 - Alt+G says when a line is past the end (it goes to the last line), or "Invalid number specified." for what isn't a line

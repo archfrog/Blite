@@ -73,3 +73,16 @@ Alt+X w, another name: exited: True | kept.txt: 'xone\n'
 block: ['╔═══════════════ Error ════════════════╗', '║                                      ║', '║ Write failed: Permission denied. The ║', '║ block is not written.                ║', '║                                      ║', '╚══════════ Enter/Esc=close ═══════════╝']
   closed: []
 ok error popups
+unnamed, Alt+W: 'Write as:'
+  new.c: 'Write successful.' | syntax: True | title: new.c | 'int x;\n'
+  Esc: '' | modified: * | files: ['new.c']
+  empty: '' | modified: * | files: ['new.c']
+  ~/home.c: 'Write successful.' True
+  old.txt, n: 'old.txt already exists.  Overwrite it [yn]?' -> 'Not written.' | old.txt: 'precious\n'
+  old.txt, esc: 'old.txt already exists.  Overwrite it [yn]?' -> 'Not written.' | old.txt: 'precious\n'
+  old.txt, y: 'old.txt already exists.  Overwrite it [yn]?' -> 'Write successful.' | old.txt: 'int x;\n'
+  another buffer's file: 'That file is already in the buffer list.' | old.txt: 'precious\n'
+  missing folder: 'Write failed: No such file or directory. The buffer is not saved.'
+block over block.txt, n: 'block.txt already exists.  Overwrite it [yn]?' -> 'Not written.' | 'kept\n'
+block over block.txt, y: 'block.txt already exists.  Overwrite it [yn]?' -> 'Write successful.' | 'precious\n'
+ok writing a buffer without a file

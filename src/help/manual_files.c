@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3972];
-    char part1[1198];
+    char part0[3897];
+    char part1[1513];
 } text2 =
 {
     "# Buffers and files\n"
@@ -169,9 +169,11 @@ static const struct
     "\n"
     "## Writing\n"
     "<!-- keys: M-w M-o -->\n"
-    "Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a\n"
-    "column block). See [Saving](files.md#saving) for how Blite writes files.\n"
-    "\n",
+    "Alt+W writes the buffer to its file. A buffer without a file asks for a name first (\"Write as:\"), and the syntax follows the\n",
+    "name; not that of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead\n"
+    "(not a column block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing.\n"
+    "See [Saving](files.md#saving) for how Blite writes files.\n"
+    "\n"
     "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n"
     "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
     "\n"

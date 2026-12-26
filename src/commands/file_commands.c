@@ -409,6 +409,27 @@ static bool agree_to_utf8(Editor *editor, const char *what, const char *verb)
 }
 
 /*
+ * For a name the user gave to write to (`path`, `~` expanded; `given` as typed, for the question): true if no file has it, or the
+ * user agrees to replace the file (y); false for n or Esc, with "Not written." on the status line. BRIEF 3.1 replaced it without
+ * asking; Blite asks, as the old file is lost otherwise (Mikael's choice).
+ */
+static bool may_write_over(Editor *editor, const char *path, const char *given)
+{
+    if (!fs_file_exists(path))
+        return true;
+    char *shown = file_names_for_display(given);
+    StringBuilder question;
+    sb_init(&question);
+    sb_append_format(&question, "%s already exists.  Overwrite it [yn]? ", shown);
+    free(shown);
+    bool agreed = prompter_ask_letter(editor->prompter, sb_text(&question), "yn") == 'y';
+    sb_free(&question);
+    if (!agreed)
+        status_bar_show(&editor->status, "Not written.");
+    return agreed;
+}
+
+/*
  * For a Latin-1 document with characters Latin-1 can't hold: asks, and makes it UTF-8 if the user agrees. False to save nothing.
  */
 static bool ready_for_encoding(Editor *editor, Document *document)
@@ -466,9 +487,24 @@ bool files_save(FileCommands *self, Document *document)
         if (name == NULL)
             return false;
         char *expanded = file_names_expand_home(name);
+        bool may_write = true;
+        if (document_list_find(editor->documents, expanded) != NULL)
+        {
+            status_bar_show_error(&editor->status, "That file is already in the buffer list.");
+            may_write = false;
+        }
+        else
+        {
+            may_write = may_write_over(editor, expanded, name);
+        }
+        free(name);
+        if (!may_write)
+        {
+            free(expanded);
+            return false;
+        }
         document_rename(document, expanded);
         free(expanded);
-        free(name);
         syntax_highlighter_attach(editor->highlighter, document);
     }
     else
@@ -506,6 +542,14 @@ static void write_marked_block(FileCommands *self)
     char *name = ask_file_name(self, "Write marked area as: ", "", FILE_TO_WRITE);
     if (name == NULL)
         return;
+    char *expanded = file_names_expand_home(name);
+    bool may_write = may_write_over(editor, expanded, name);
+    free(name);
+    if (!may_write)
+    {
+        free(expanded);
+        return;
+    }
     BlockLines block;
     blocks_lines_of_block(editor->blocks, &block);
     bool final_line_ending = block.ends_with_line_ending || block.lines.length > 0;
@@ -526,7 +570,7 @@ static void write_marked_block(FileCommands *self)
             linelist_free(&block.lines);
             free(endings);
             sb_free(&data);
-            free(name);
+            free(expanded);
             return;
         }
         sb_truncate(&data, 0);
@@ -535,8 +579,6 @@ static void write_marked_block(FileCommands *self)
     }
     linelist_free(&block.lines);
     free(endings);
-    char *expanded = file_names_expand_home(name);
-    free(name);
     bool failed = fs_write_all(expanded, data.data != NULL ? data.data : "", data.length) != 0;
     free(expanded);
     sb_free(&data);

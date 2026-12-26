@@ -207,8 +207,9 @@ ties = [(b'a\r\nb\nc', b'a\r\nb\nc\nx'), (b'a\r\nb\rc', b'a\r\nb\rc\r\nx'), (b'a
 for data, expected in ties:
     field, saved_data = endings(data, 'cpgdn', 'end', 'enter', 'x'); print('tie %r:' % data, saved_data)
     assert saved_data == expected, (data, saved_data)
-# Alt+W writes a block's lines with their own endings.
+# Alt+W writes a block's lines with their own endings (to a new file: one that exists is replaced only after a question).
 open(d + '/p.txt', 'wb').write(M); e = Ed(['--no-backups', 'p.txt'], cwd=d)
+if os.path.exists(d + '/w.txt'): os.remove(d + '/w.txt')
 e.send(alt('l'), 'down', alt('w')); e.type('w.txt'); e.send('enter'); e.wait_status('Write successful.'); e.close()
 assert open(d + '/w.txt', 'rb').read() == b'a\r\nb\n', open(d + '/w.txt', 'rb').read()
 # A reload that changes only the line endings, and back.
@@ -255,3 +256,39 @@ e.close(); unlock()
 locked_buffer('home', alt('l'), alt('w')); e.type('locked/b.txt'); e.send('enter'); print('block:', popup()); e.send('enter')
 print('  closed:', popup()); e.close(); unlock()
 print('ok error popups')
+
+# Alt+W in a buffer without a file asks "Write as:": a name saves there and the syntax follows it; Esc and an empty answer save
+# nothing; `~` is the home folder (a test one). An existing file is replaced only after y; a file open in another buffer is
+# refused, as by Alt+O; a folder that doesn't exist gives the error popup. Writing a block over an existing file asks too.
+os.makedirs(d + '/unnamed'); u = d + '/unnamed'
+def unnamed_buffer(*args):
+    global e
+    e = Ed(['--no-backups', '--no-restore'] + list(args), cwd=u, env={'HOME': u}); e.type('int x;')
+def message(): return e.status().split('   ')[0].strip()
+def popup_text(): return ' '.join(' '.join(l.strip(' ║') for l in e.screen.display if '║' in l).split())
+unnamed_buffer(); e.send(alt('w')); print('unnamed, Alt+W:', repr(message()))
+e.type('new.c'); e.send('enter'); e.wait_status('Write')
+print('  new.c:', repr(message()), '| syntax:', 'C  UTF-8' in e.status(), '| title:', e.line(0).strip(' ─═').split('/')[-1],
+      '|', repr(open(u + '/new.c').read())); e.close()
+for answer in ['esc'], [ctrl('u'), 'enter']:
+    unnamed_buffer(); e.send(alt('w')); e.send(*answer)
+    print('  %s:' % ('Esc' if answer == ['esc'] else 'empty'), repr(message()), '| modified:', e.line(0).strip(' ─═'), '| files:', sorted(os.listdir(u)))
+    e.close()
+unnamed_buffer(); e.send(alt('w')); e.type('~/home.c'); e.send('enter'); e.wait_status('Write')
+print('  ~/home.c:', repr(message()), os.path.exists(u + '/home.c')); e.close()
+open(u + '/old.txt', 'w').write('precious\n')
+for key in 'n', 'esc', 'y':
+    unnamed_buffer(); e.send(alt('w')); e.type('old.txt'); e.send('enter'); question = message(); e.send(key)
+    print('  old.txt, %s:' % key, repr(question), '->', repr(message()), '| old.txt:', repr(open(u + '/old.txt').read())); e.close()
+    open(u + '/old.txt', 'w').write('precious\n')
+unnamed_buffer(); e.send(alt('e')); e.type('old.txt'); e.send('enter', alt('n'))  # back to the buffer without a file
+e.send(alt('w')); e.type('old.txt'); e.send('enter')
+print('  another buffer\'s file:', repr(message()), '| old.txt:', repr(open(u + '/old.txt').read())); e.close()
+unnamed_buffer(); e.send(alt('w')); e.type('no/such/x.c'); e.send('enter'); e.pump(0.3)
+print('  missing folder:', repr(popup_text()[:70])); e.send('esc'); e.close()
+for key in 'n', 'y':
+    open(u + '/block.txt', 'w').write('kept\n')
+    e = Ed(['--no-backups', '--no-restore', 'old.txt'], cwd=u); e.send(alt('l'), alt('w')); e.type('block.txt'); e.send('enter')
+    question = message(); e.send(key)
+    print('block over block.txt, %s:' % key, repr(question), '->', repr(message()), '|', repr(open(u + '/block.txt').read())); e.close()
+print("ok writing a buffer without a file")

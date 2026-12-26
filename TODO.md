@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### SAVE-UNNAMED: saving a buffer without a file name
-Alt+W in a new buffer asks "Write as:"; no suite answers it. This is the most important gap, as it is about the user's text. Test:
-a name, Esc, an empty answer, a name with `~`, a name that exists, a folder that doesn't, and that the syntax follows the new name.
-
 ### CASE-TESTS: F10 toupper and tolower
 `toupper` runs only in places where it changes nothing, and `tolower` not at all. Test the current line and all four kinds of
 block, with letters outside ASCII (`å`, `Æ`), undo, and a read-only buffer.

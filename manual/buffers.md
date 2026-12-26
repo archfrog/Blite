@@ -66,8 +66,10 @@ Alt+R asks for a file's name and inserts the file at the cursor.
 
 ## Writing
 <!-- keys: M-w M-o -->
-Alt+W writes the buffer to its file. With a marked block, it asks for a file's name and writes the block there instead (not a
-column block). See [Saving](files.md#saving) for how Blite writes files.
+Alt+W writes the buffer to its file. A buffer without a file asks for a name first ("Write as:"), and the syntax follows the
+name; not that of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead
+(not a column block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing.
+See [Saving](files.md#saving) for how Blite writes files.
 
 Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.
 In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.
