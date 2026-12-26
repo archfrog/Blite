@@ -22,9 +22,9 @@ paths:
 - **Updating nano-syntax:** copy in the new release's files (dereference symlinks, drop duplicates), keep `COPYING` and update
   `README.txt`, the README's credits section (version, copyright years) and CHANGELOG. Then `python3 tests/regex/extract.py
   nano-syntax src/highlighting/builtin_syntaxes.nanorc` to collect the patterns, merge them with the existing `patterns.txt` (keep
-  the old ones too), regenerate `tests/regex/expected.out` with the .NET program in `tests/regex/cs/` if .NET and the C# source
-  are available (without the C# source, give .NET the patterns as converted by `posix_regex_convert`, and check that it reproduces
-  the old results first), and run `tests/regex/run.sh .`. Run `make generate` and check `./blite --check-syntax`.
+  the old ones too), regenerate `tests/regex/expected.out` with the .NET program in `tests/regex/cs/` (it holds the C# files it
+  needs; check first that it reproduces the old results), and run `tests/regex/run.sh .`. Run `make generate` and check `./blite
+  --check-syntax`.
 - `more-syntax/` is a selection from <https://github.com/galenguyer/nano-syntax-highlighting> (release 2026.12.01), files
   unchanged; its `README.txt` lists what was left out and why. It is read in reversed order of names because nano uses the last
   syntax that fits a file, Blite the first (`nginx` must beat `conf`). When updating: copy the same files plus new ones that add

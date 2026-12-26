@@ -63,7 +63,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `fixtures/` | Files used by `t_compare.py` |
 | `regex/run.sh <repo>` | Builds a small driver and checks the regex engine: 999 patterns (the syntax files of nano 7.2, 9.2 and 9.4, and the built-in ones) on 3,245 sample lines, compared with the results of .NET's regex engine in `expected.out` |
 | `regex/extract.py` | Collects the patterns of syntax files into `patterns.txt` |
-| `regex/cs/` | The .NET program that produced `expected.out`, using the `PosixRegex` class of Blite's earlier C# version (`dotnet run -p:BliteSource=path/to/csharp-source -- ../patterns.txt ../samples.txt out.txt`) |
+| `regex/cs/` | The .NET program that produced `expected.out`, with the two files it needs of Blite's last C# version, 1.5.2: `PosixRegex.cs`, which converts nano's patterns for .NET's engine, and `CodePoints.cs` (`dotnet run -- ../patterns.txt ../samples.txt out.txt`) |
 | `extra/cellcmp.py` | One screen with a theme and color depth, dumped cell by cell |
 | `extra/sesscmp.py` | Wildcard opening, a session save, and restoring it |
 | `extra/bench.py` | Start-up time, memory, and an 18 MB / 200,000-line file |

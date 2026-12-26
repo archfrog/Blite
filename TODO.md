@@ -363,11 +363,8 @@ Each needs only a line or two in an existing suite:
 Of the 1,968 different patterns in the syntax files, 1,237 are not in `tests/regex/patterns.txt`: 1,225 of `more-syntax`'s 1,289
 and 12 of `builtin_syntaxes.nanorc`'s 173. All of `nano-syntax`'s are there. `--check-syntax` only proves that a pattern compiles.
 
-- Mikael has the C# source, and commit 1d69010 used it on December 25: its `PosixRegex` first gave the old `expected.out` exactly.
-  Do the same check again before adding anything.
-- `rx.csproj` needs only two files of it, `Highlighting/PosixRegex.cs` and `Characters/CodePoints.cs`. Put both in
-  `tests/regex/cs/`, so that the results can be made again from this repository alone, and change `rx.csproj` and `tests/README.md`
-  to match.
+- Done on 2026-12-26: the two C# files `rx.csproj` needs, `PosixRegex.cs` and `CodePoints.cs`, are in `tests/regex/cs/`, and the
+  program built from them alone gave `expected.out` exactly, so the results can be made again from this repository.
 - `extract.py` overwrites `patterns.txt`, and would drop the 17 patterns for backreferences, `\x` and `\u`: keep those in a file of
   their own first.
 - Then add the missing patterns, with sample lines for their languages, and drop repeated ones (1,016 lines hold 868 different
