@@ -37,3 +37,14 @@ copied after a search: ['two', 'three', 'one', 'two', 'three', 'four']
 lines, changed: [{2: '1-110', 3: '1-110', 4: '1-110'}, {3: '1-110', 4: '1-110', 5: '1-110'}, {2: '1-110', 3: '1-110', 4: '1-110'}, {2: '1-110', 3: '1-110'}, {1: '1-110', 2: '1-110'}, {1: '1-110'}, {}] False
 characters, changed: [{2: '5-7'}, {2: '5-9'}, {2: '7-11'}, {3: '7-11'}, {3: '7-11'}, {1: '20-24'}]
 search without a block: 2:1 4:7 Pattern not found.
+case toupper line: ['abc åæø ßx', 'ÆØÅ DEF GHI', 'mixed Ünïcode'] '' | undone: True
+case toupper inclusive: ['abC ÅÆØ ßX', 'ÆØÅ Def GHI', 'mixed Ünïcode'] '' | undone: True
+case toupper non-inclusive: ['abC ÅÆØ ßX', 'ÆØÅ Def GHI', 'mixed Ünïcode'] '' | undone: True
+case toupper lines: ['ABC ÅÆØ ßX', 'ÆØÅ DEF GHI', 'mixed Ünïcode'] '' | undone: True
+case toupper columns: ['aBC åæø ßx', 'ÆØÅ Def GHI', 'mIXEd Ünïcode'] '' | undone: True
+case tolower line: ['abc åæø ßx', 'æøå def ghi', 'mixed Ünïcode'] '' | undone: True
+case tolower inclusive: ['abc åæø ßx', 'æøå def GHI', 'mixed Ünïcode'] '' | undone: True
+case tolower non-inclusive: ['abc åæø ßx', 'æøå Def GHI', 'mixed Ünïcode'] '' | undone: True
+case tolower lines: ['abc åæø ßx', 'æøå def ghi', 'mixed Ünïcode'] '' | undone: True
+case tolower columns: ['abc åæø ßx', 'Æøå Def GHI', 'mixed Ünïcode'] '' | undone: True
+case toupper read-only: ['abc åæø ßx', 'ÆØÅ Def GHI', 'mixed Ünïcode'] 'Buffer is read-only.' | undone: True

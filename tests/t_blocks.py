@@ -103,3 +103,22 @@ e.send('cpgup', 'down', 'down', 'home', 'bksp', 'bksp'); changes.append(marked()
 print('characters, changed:', changes); e.close()
 # Without a mark, everything is searched.
 start_marked(aa, ['down']); print('search without a block:', search('aa'), again(9)[-1], message()); e.close()
+
+# F10 toupper and tolower: the current line without a mark, or every kind of block, only inside it; letters outside ASCII too
+# (ß has no single capital and stays), undone in one step, and refused in a read-only buffer.
+text = 'abc åæø ßx\nÆØÅ Def GHI\nmixed Ünïcode\n'
+def case(label, keys, command, args=[]):
+    global e
+    open(d + '/c.txt', 'w').write(text)
+    e = Ed(['--no-restore', '--no-backups'] + args + ['c.txt'], cwd=d, cols=80, rows=10)
+    e.send(*keys, 'f10'); e.type(command); e.send('enter')
+    shown = [e.line(i) for i in range(1, 4)]; message = e.status().split('   ')[0].strip()
+    e.send(alt('u')); undone = [e.line(i) for i in range(1, 4)] == text.split('\n')[:3]
+    print('case', command, label + ':', shown, repr(message), '| undone:', undone); e.close()
+for command in 'toupper', 'tolower':
+    case('line', ['down'], command)
+    case('inclusive', ['right', 'right', alt('m'), 'down', 'right', 'right'], command)
+    case('non-inclusive', ['right', 'right', alt('a'), 'down', 'right', 'right'], command)
+    case('lines', [alt('l'), 'down'], command)
+    case('columns', ['right', alt('c'), 'down', 'down', 'right', 'right'], command)
+case('read-only', ['down'], 'toupper', ['-r'])

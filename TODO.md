@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### CASE-TESTS: F10 toupper and tolower
-`toupper` runs only in places where it changes nothing, and `tolower` not at all. Test the current line and all four kinds of
-block, with letters outside ASCII (`å`, `Æ`), undo, and a read-only buffer.
-
 ### ANCHOR-TESTS: F10 swap_anchor
 Test every kind of block, twice in a row (the cursor comes back and the size stays), a block marked upward, no block, and a locked
 block, whose own code (`go_to_other_end`) no test runs. The locked block was not tried.
