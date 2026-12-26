@@ -30,6 +30,10 @@ bool fs_same_stamp(const FileStamp *a, const FileStamp *b);
 char *fs_read_all(const char *path, size_t *length);
 /* Writes a whole file; an existing file keeps its permissions. Returns 0 on success, else an errno-style code. */
 int fs_write_all(const char *path, const char *data, size_t length);
+/*
+ * Copies a file as fs_save_file saves one: a failure leaves `to` as it was, never half written. The copy gets the
+ * original's permissions (outside Windows). Returns 0, or -1 (see fs_last_error).
+ */
 int fs_copy_file(const char *from, const char *to);
 /*
  * Saves a whole file so that a failure (a full disk, a power cut, Blite being killed) never leaves it half written: the data goes

@@ -143,21 +143,6 @@ FileStamp fs_file_stamp(const char *path)
     return stamp;
 }
 
-int fs_copy_file(const char *from, const char *to)
-{
-    wchar_t *wide_from = wide_text_from_utf8(from);
-    wchar_t *wide_to = wide_text_from_utf8(to);
-    BOOL ok = CopyFileW(wide_from, wide_to, FALSE);
-    free(wide_from);
-    free(wide_to);
-    if (!ok)
-    {
-        snprintf(last_error, sizeof(last_error), "cannot copy (error %lu)", (unsigned long)GetLastError());
-        return -1;
-    }
-    return 0;
-}
-
 static void remember_windows_error(const char *what, const char *path)
 {
     snprintf(last_error, sizeof(last_error), "cannot %s %s (error %lu)", what, path, (unsigned long)GetLastError());
@@ -413,26 +398,6 @@ FileStamp fs_file_stamp(const char *path)
     return stamp;
 }
 
-int fs_copy_file(const char *from, const char *to)
-{
-    size_t length;
-    char *data = fs_read_all(from, &length);
-    if (data == NULL)
-        return -1;
-    int result = fs_write_all(to, data, length);
-    free(data);
-    if (result == 0)
-    {
-        /* The copy has the text; if it can't get the original's permissions, that is reported, but the copy is kept. */
-        struct stat info;
-        if (stat(from, &info) != 0)
-            SYSTEM_ERROR("stat", errno, from);
-        else if (chmod(to, info.st_mode & 07777) != 0)
-            SYSTEM_ERROR("chmod", errno, to);
-    }
-    return result;
-}
-
 /* Writes all of `data` to an open file, going on after a short write or a signal; returns 0 or an errno code. */
 static int write_descriptor(int descriptor, const char *data, size_t length)
 {
@@ -559,6 +524,12 @@ static int save_by_replacing(const char *target, const char *data, size_t length
         return -1;
     }
     char *folder = fs_directory_name(target);
+    if (folder[0] == '\0')
+    {
+        /* A name without a folder ("notes.txt", as typed at a prompt) is in the current one, not in "/". */
+        free(folder);
+        folder = mem_strdup(".");
+    }
     StringBuilder temporary;
     sb_init(&temporary);
     sb_append(&temporary, folder);
@@ -880,6 +851,29 @@ int fs_write_all(const char *path, const char *data, size_t length)
         return -1;
     }
     return 0;
+}
+
+int fs_copy_file(const char *from, const char *to)
+{
+    size_t length;
+    char *data = fs_read_all(from, &length);
+    if (data == NULL)
+        return -1;
+    /* Saved as a file is: a failure (a full disk) leaves no half copy, and an earlier copy stays whole until this one is done. */
+    int result = fs_save_file(to, data, length);
+    free(data);
+#ifndef _WIN32
+    if (result == 0)
+    {
+        /* The copy has the text; if it can't get the original's permissions, that is reported, but the copy is kept. */
+        struct stat info;
+        if (stat(from, &info) != 0)
+            SYSTEM_ERROR("stat", errno, from);
+        else if (chmod(to, info.st_mode & 07777) != 0)
+            SYSTEM_ERROR("chmod", errno, to);
+    }
+#endif
+    return result;
 }
 
 char *fs_join(const char *folder, const char *name)

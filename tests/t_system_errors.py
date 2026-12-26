@@ -111,15 +111,32 @@ def failed_save(label, what, args=('--no-backups',)):
     else:
         shown = wait_popup(e)
     e.send('esc'); e.close()
-    print('save, %s: %s | a.txt %r, mode %o | files: %s' % (label, shown, open(saves + '/a.txt').read(),
-                                                         os.stat(saves + '/a.txt').st_mode & 0o777, sorted(os.listdir(saves))))
+    backup = saves + '/a.txt.bak'
+    print('save, %s: %s | a.txt %r, mode %o | files: %s%s' % (label, shown, open(saves + '/a.txt').read(),
+                                                           os.stat(saves + '/a.txt').st_mode & 0o777, sorted(os.listdir(saves)),
+                                                           ' | a.txt.bak %r' % open(backup).read() if os.path.exists(backup) else ''))
     for name in os.listdir(saves):
         if name != 'a.txt': os.remove(saves + '/' + name)
 failed_save('write fails (a full disk)', 'write=.blite-')
 failed_save('close fails', 'close=.blite-')
 failed_save('rename fails', 'rename=.blite-')
 failed_save('fchmod fails', 'fchmod')
-failed_save('the backup can\'t be closed', 'fclose=a.txt.bak', args=('--backups',))
+failed_save('the backup can\'t be written', 'write=.bak.blite-', args=('--backups',))
+open(saves + '/a.txt.bak', 'w').write('earlier backup\n')
+failed_save('the backup can\'t be written, with an earlier one', 'write=.bak.blite-', args=('--backups',))
+
+# A marked block written to a file (Alt+W) on a full disk: no half file is left, and a file the user agreed to replace is whole.
+for exists in False, True:
+    open(saves + '/a.txt', 'w').write('one\ntwo\n')
+    if exists: open(saves + '/b.txt', 'w').write('kept\n')
+    e = Ed(ARGS + ['a.txt'], cwd=saves, cols=100, rows=16, env=failing('write=.blite-'))
+    e.send(alt('l'), alt('w')); e.type('b.txt'); e.send('enter')
+    if exists: e.send('y')
+    print('block to %s file:' % ('an existing' if exists else 'a new'), wait_popup(e), '| b.txt:',
+          repr(open(saves + '/b.txt').read()) if os.path.exists(saves + '/b.txt') else 'none', '| files:', sorted(os.listdir(saves)))
+    e.send('esc'); e.close()
+    for name in os.listdir(saves):
+        if name != 'a.txt': os.remove(saves + '/' + name)
 
 # A recovery file that can't be deleted after the save is reported (it was ignored before).
 state = d + '/state'

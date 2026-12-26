@@ -13,7 +13,10 @@ save, write fails (a full disk): Write failed: No space left on device. The buff
 save, close fails: Write failed: Input/output error. The buffer is not saved. | a.txt 'old\n', mode 640 | files: ['a.txt']
 save, rename fails: Write failed: Input/output error. The buffer is not saved. | a.txt 'old\n', mode 640 | files: ['a.txt']
 save, fchmod fails: Write successful. | a.txt 'new old\n', mode 640 | files: ['a.txt']
-save, the backup can't be closed: Write failed: cannot create backup: Input/output error. The buffer is not saved. | a.txt 'old\n', mode 640 | files: ['a.txt', 'a.txt.bak']
+save, the backup can't be written: Write failed: cannot create backup: No space left on device. The buffer is not saved. | a.txt 'old\n', mode 640 | files: ['a.txt']
+save, the backup can't be written, with an earlier one: Write failed: cannot create backup: No space left on device. The buffer is not saved. | a.txt 'old\n', mode 640 | files: ['a.txt', 'a.txt.bak'] | a.txt.bak 'earlier backup\n'
+block to a new file: Write failed: No space left on device. The block is not written. | b.txt: none | files: ['a.txt']
+block to an existing file: Write failed: No space left on device. The block is not written. | b.txt: 'kept\n' | files: ['a.txt', 'b.txt']
 recovery files after autosave: 1
 unlink: unlink failed for D/state/ blite/recovery/a.txt-PID-1.recovery (sessions/recovery_store.c:N): Permission denied. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
 recovery files left: 1

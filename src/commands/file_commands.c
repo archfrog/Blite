@@ -579,7 +579,8 @@ static void write_marked_block(FileCommands *self)
     }
     linelist_free(&block.lines);
     free(endings);
-    bool failed = fs_write_all(expanded, data.data != NULL ? data.data : "", data.length) != 0;
+    /* Saved as a buffer is, so that a full disk leaves no half file, and a file the user agreed to replace whole if it fails. */
+    bool failed = fs_save_file(expanded, data.data != NULL ? data.data : "", data.length) != 0;
     free(expanded);
     sb_free(&data);
     if (failed)
