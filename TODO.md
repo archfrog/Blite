@@ -406,6 +406,12 @@ the rest by hand.
 ### TRY-IT-OUT: Let a few old BRIEF users try Blite before adding many more features
 Mikael and Claude know how it is meant to work, so they don't notice what confuses others.
 
+### QUOTED-CR: Alt+Q, Enter puts a lone CR in a line, which reading the file turns into a line break
+Alt+Q, Enter inserts a CR as a character, and saving writes it as it is (`a\rb`). But since 2.3.0 a lone CR always ends a line
+when a file is read, so after reopening, the line has become two and the status line shows `MIXED`. Mikael (2026-12-26): CR line
+endings matter more than a lone CR inside a line, which hardly anyone meets nowadays, so reading stays as it is. If anything is
+done, it is at Alt+Q's end: say what a quoted Enter will become, or leave it out.
+
 ## Commands BRIEF had
 ### COMPILE-KEY: Compile the buffer
 BRIEF's key: Alt+F10. Needs a setting for the command of each language (see COMPILE); the key now says that it is not supported.
