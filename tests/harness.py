@@ -72,6 +72,9 @@ class Ed:
             e['XDG_STATE_HOME'] = STATE_FOLDER
             # Nor the user's clipboard: without these two, Blite doesn't run wl-copy or xclip (t_clipboard has stand-ins for them).
             for name in ('WAYLAND_DISPLAY', 'DISPLAY'): e.pop(name, None)
+            # The same wait after a lone Esc everywhere (ESC_DELAY): Blite waits longer over SSH, or as BLITE_ESCDELAY says, and
+            # the tests would then read the screen before Esc had done anything.
+            for name in ('SSH_CONNECTION', 'SSH_TTY', 'BLITE_ESCDELAY'): e.pop(name, None)
             if env: e.update(env)
             e['BLITE_FLAGS'] = (options + ' ' + e['BLITE_FLAGS']).strip()
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)
@@ -115,6 +118,10 @@ class Ed:
     # How long to wait for a key's first output, as not every key gives any. A machine where Blite needs longer than that needs a
     # larger BL_WAIT, or the next key or check comes too early.
     WAIT = float(os.environ.get('BL_WAIT', '0.12'))
+    # How long Blite waits after a lone Esc before taking it for the Esc key, not the start of a longer key's sequence
+    # (choose_escape_timeout in escape_sequence_parser.c, outside SSH and without BLITE_ESCDELAY, which Ed removes): Esc can't
+    # draw anything sooner, so send() waits that much longer after it.
+    ESC_DELAY = 0.06
 
     def settle(self, t, quiet_now=False):
         """
@@ -145,7 +152,7 @@ class Ed:
         for k in keys:
             s = K.get(k, k)
             os.write(self.fd, s.encode())
-            self.settle(wait)
+            self.settle(wait + (self.ESC_DELAY if s == '\x1b' else 0))
 
     def type(self, text, wait=WAIT):
         os.write(self.fd, text.encode())
@@ -194,6 +201,14 @@ class Ed:
         end = time.time() + t
         while text not in self.status():
             assert time.time() < end, 'no %r on the status line: %r' % (text, self.status())
+            self.pump(0.05)
+
+    def wait_screen(self, condition, what, t=5):
+        """Waits until condition(self) holds for the screen, such as a popup having closed after a key, however slow the
+        machine is; fails after t seconds, saying `what` was awaited."""
+        end = time.time() + t
+        while not condition(self):
+            assert time.time() < end, 'waited %d seconds for %s' % (t, what)
             self.pump(0.05)
 
     def wait_exit(self, t=2):

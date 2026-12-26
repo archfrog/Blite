@@ -110,13 +110,15 @@ import stat
 start(rows=30)
 for label, keys_before in [('buffer list', [alt('b')]), ('routines', [ctrl('g')]), ('Tab list', ['f10', 'tab']),
                            ('help menu', [alt('h')])]:
-    e.send(*keys_before); e.send(alt('h')); shown = keys(); e.send('enter'); back = keys() is None and title() is not None
+    e.send(*keys_before); e.send(alt('h')); shown = keys(); e.send('enter')
+    e.wait_screen(lambda ed: keys() is None, 'the Keys popup to close'); back = title() is not None
     print('6c', label + ':', shown, '| closed, the popup is back:', back); e.send('esc', 'esc')
 e.close()
 locked = d + '/locked'; os.makedirs(locked, exist_ok=True); open(locked + '/f.txt', 'w').write('one\n')
 e = Ed(['--no-restore', '--no-backups', 'locked/f.txt'], cwd=d, cols=80, rows=20)
 os.chmod(locked + '/f.txt', 0o444); os.chmod(locked, 0o555); e.type('x'); e.send(alt('w'))
-e.send(alt('h')); print('6c error popup:', keys()); e.send('esc'); print('6c error popup still there:', title())
+e.send(alt('h')); print('6c error popup:', keys()); e.send('esc')
+e.wait_screen(lambda ed: keys() is None, 'the Keys popup to close'); print('6c error popup still there:', title())
 e.send('esc'); e.close(); os.chmod(locked, 0o755); os.chmod(locked + '/f.txt', 0o644)
 
 # 7. --check-manual: every key is described and nothing else is wrong, so the exit status is 0.

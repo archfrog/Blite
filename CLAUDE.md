@@ -97,9 +97,12 @@ repository's `.venv` (never a global folder, never plain pip):
   escape sequences), `pump()`, then read `screen.display`. Writing a short script with it is the best way to look at what a change
   does on screen.
 - After a key, the harness waits until Blite's output has been quiet for 30 ms (`settle`; `BL_QUIET`), not a fixed time, so the
-  whole run takes about 25 s; use `pump(t)` only for what takes time on purpose (autosave, file watching), and `wait_status` for
-  a message that can come late. A rare spurious diff on a busy machine can be a screen read before drawing finished. Rerun
-  before suspecting a bug.
+  whole run takes about 30 s; use `pump(t)` only for what takes time on purpose (autosave, file watching), `wait_status` for
+  a message that can come late, and `wait_screen(condition, what)` for anything else that must have happened before the next
+  read, such as a popup closing. A lone Esc acts only after Blite's escape delay: the harness fixes it at 60 ms (removing
+  `SSH_CONNECTION`, `SSH_TTY` and `BLITE_ESCDELAY`, which make it longer) and waits that much longer after Esc. A rare spurious
+  diff on a busy machine can be a screen read before drawing finished: rerun before suspecting a bug, then make the test wait
+  for what it reads.
 - The tests can't run on Windows (they need `pty`). Windows behavior (console input, AltGr, keypad, Windows paths) can only be
   checked by Mikael on a real Windows machine: say so when a change touches `src/terminals/windows/`, `src/platform/` or anything
   `#ifdef _WIN32`. What needs no console can be a small C program in `tests/windows/` (`make windows-tests`), which CI runs on

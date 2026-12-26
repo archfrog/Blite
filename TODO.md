@@ -226,16 +226,6 @@ the same day). Its coverage: the 32 suites and `check_test.c` on Linux, without 
 before each kill: 92% of lines, 78% of branches. Of 45 random one-line bugs injected into lines the suites run, 34 made a suite
 fail (at least one of those probably by a random failure) and 11 went unnoticed.
 
-### HELP-FLAKY: t_help fails at random
-Part 6c ("error popup still there") printed `Keys` instead of `Error` in 1 of 6 normal runs: the screen was read before the Keys
-popup had closed. `t_help` also failed once more in a later run of unchanged code; its diff was not kept.
-
-- Add a harness function that waits until a condition on the screen holds, as `wait_status` does for the status line, and use it
-  after closing a popup. A longer `BL_WAIT` only makes the failure rarer.
-- Look for the same pattern (a key that closes something, then a read at once) in the other suites. `t_more` once failed for an
-  injected bug in `recovery_store.c` that it seems to have nothing to do with, which may be a second flaky test.
-- Done when 20 runs in a row pass.
-
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
