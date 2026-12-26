@@ -42,24 +42,6 @@ Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This s
 very useful to be able to see embedded control characters and most importantly tabs, trailing spaces, and line endings.  Blite
 already supports enabling the display of tabs, but this should be generalized to all non-printable characters (ASCII? UTF-32?).
 
-### REGEX-README: README.md says the regex test covers every embedded syntax file
-Found by checking the review's REGEX-DRIFT (2026-12-26): README.md's regex paragraph says "1,016 patterns, from the syntax files it
-embeds", but 1,225 of `more-syntax`'s 1,289 different patterns and 12 of the built-in syntaxes' 173 are not compared (all of
-`nano-syntax`'s are). Claude wrote that sentence in 1d69010. Say what is compared (nano's and most built-in patterns) until
-REGEX-DRIFT makes the sentence true; `make generate` keeps the numbers.
-
-### README-ARM64: README says that Mikael tests Windows on ARM64
-He has only x64 machines, as CLAUDE.md says. Correct README.md's "What isn't automated" (line 181): Mikael tests on Windows 11 on
-x64, and the ARM64 programs are only tested automatically, by CI.
-
-### README-NUMBERS: tests/README.md has old numbers
-It says 999 patterns and 3,245 sample lines; there are 1,016 and 3,251. Correct them, and add the file to `PLACES` in
-`tools/gen_test_counts.py`, so that `make generate` keeps them true.
-
-### SAVING-COMMENTS: old comments in t_saving.py
-Lines 56, 71, 158 and 159 describe the line endings before 2.3.0: stray CRs that stay characters, and LF lines that become CRLF
-when saved. Every line keeps its own ending now, and a CR always ends one.
-
 ### MULTIPLE-ERRORS: Several errors need one Enter each
 Mikael (2026-12-25): each error at the start gets a popup of its own, one after the other (`show_open_errors` in `editor.c`). That
 works, but it is annoying when many names point at the same missing share or drive: one Enter per file. Blite should probably show

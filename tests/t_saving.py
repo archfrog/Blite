@@ -53,7 +53,7 @@ e.close()
 assert open(d+'/u.c').read() == 'int x;\n'
 print("ok trailing whitespace")
 
-# Line endings: a file with CRs and no LF has CR line ends; all kinds are written back as they were.
+# Line endings: CR, LF and CR LF all end a line, and every line is written back with its own ending.
 def line_endings(data, keys=[]):
     open(d+'/e.txt','wb').write(data)
     e = Ed(['--no-backups', '--no-strip-empty-lines', 'e.txt'], cwd=d)
@@ -68,7 +68,7 @@ lines, status, written = line_endings(b'one\rtwo\r')
 assert lines == ['one', 'two'] and '  CR  RW  Line:' in status and written == b'one\rtwo\r', (lines, status, written)
 assert line_endings(b'one\rtwo', keys=['X'])[2] == b'Xone\rtwo'  # no final line end
 assert line_endings(b'caf\xe9\r\r', keys=['X'])[2] == b'Xcaf\xe9\r\r'  # Latin-1, an empty last line
-for data in (b'one\rtwo\n', b'one\r\ntwo\r\n', b'a\rb\r\nc\r\n', b''):  # stray CRs stay characters
+for data in (b'one\rtwo\n', b'one\r\ntwo\r\n', b'a\rb\r\nc\r\n', b''):  # mixed endings are written back unchanged
     lines, status, written = line_endings(data)
     assert written == data and '  CR  RW  Line:' not in status, (data, status, written)
 for name, ending in (('lf', b'\n'), ('crlf', b'\r\n'), ('CR', b'\r')):
@@ -155,8 +155,8 @@ e.send(alt('l'), 'up', alt('l'), 'down', alt('w')); e.type('block.txt'); e.send(
 print('block y:', file_bytes('block.txt'), '| buffer still', encoding(), file_bytes()); e.close()
 print("ok Latin-1")
 
-# Mixed line endings: with at least half CRLF, saving gives the lines that end in LF alone CRLF too, so opening the file says so
-# (from the command line and with Alt+E). With more LF, a CRLF line keeps its CR as text and is saved unchanged: nothing to say.
+# Mixed line endings: every line keeps its own, so saving writes the file back unchanged, and opening it says how many lines end
+# in each way (from the command line and with Alt+E). One kind alone, or a last line without an ending, says nothing.
 def mixed(data, keys=[]):
     open(d + '/m.txt', 'wb').write(data)
     e = Ed(['--no-backups', '--no-strip-empty-lines', 'm.txt'], cwd=d)

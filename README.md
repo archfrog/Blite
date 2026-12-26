@@ -161,9 +161,10 @@ The tests run before every commit, and again in GitHub's CI for every push and p
   alike ([pyte](https://github.com/selectel/pyte)). They cover editing, blocks, search and replace, undo, windows, the buffer
   list, sessions, saving and recovery files, and compare everything Blite shows with the recorded output, so that a change nobody
   meant shows up.
-* **The regular expressions:** Blite has an engine of its own. 1,016 patterns, from the syntax files it embeds and some for what
-  they don't use (backreferences, `\x` and `\u`), search 3,251 sample lines, and the 172,833 lines of results (every match, where
-  it starts and how long it is) must be identical to .NET's.
+* **The regular expressions:** Blite has an engine of its own. 1,016 patterns, from the syntax files of GNU nano and nearly all
+  of Blite's own, and some for what they don't use (backreferences, `\x` and `\u`), search 3,251 sample lines, and
+  the 172,833 lines of results (every match, where it starts and how long it is) must be identical to .NET's. The patterns of
+  the other collection Blite embeds aren't compared yet.
 * **Memory errors and undefined behavior:** the suites run again under AddressSanitizer and UndefinedBehaviorSanitizer, which must
   report nothing.
 * **Compilers and platforms:** gcc and clang with `-Wall -Wextra -pedantic` and warnings as errors, and zig for the static release
@@ -178,7 +179,8 @@ What isn't automated:
 * **BRIEF 3.1:** where Blite follows BRIEF, it is compared with BRIEF 3.1 itself, running in a DOS emulator (dosemu2); this is not
   part of CI.
 * **The Windows console:** keys, AltGr, the keypad and drawing can't be tested by the suites, which need a Unix pseudo-terminal.
-  Mikael tests them on Windows 11, x64 and ARM64, as well as Linux on CachyOS and Ubuntu Server.
+  Mikael tests them on Windows 11 on x64, as well as Linux on CachyOS and Ubuntu Server. The ARM64 programs are tested only by
+  CI.
 
 [tests/README.md](tests/README.md) describes every test.
 

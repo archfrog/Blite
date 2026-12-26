@@ -44,6 +44,8 @@ PLACES = [
     ('CONTRIBUTING.md', 'suites', r'with (\d[\d,]*) test suites'),
     ('CONTRIBUTING.md', 'results', r'(\d[\d,]*) regex tests'),
     ('CLAUDE.md', 'results', r"against \.NET's results \((\d[\d,]*) lines\)"),
+    ('tests/README.md', 'patterns', r'checks the regex engine: (\d[\d,]*) patterns'),
+    ('tests/README.md', 'samples', r'on (\d[\d,]*) sample lines'),
 ]
 
 
@@ -60,7 +62,8 @@ def main():
     for path, text in documents.items():
         before = read(path).splitlines()
         for number, line in enumerate(text.splitlines(), 1):
-            if line != before[number - 1] and len(line) > MAX_WIDTH:
+            # A table's rows may be wider, as in `make style`.
+            if line != before[number - 1] and len(line) > MAX_WIDTH and not line.startswith('|'):
                 sys.exit('gen_test_counts.py: %s:%d is now wider than %d characters; wrap it' % (path, number, MAX_WIDTH))
         if text != read(path):
             with open(path, 'w', encoding='utf-8', newline='\n') as file:
