@@ -229,24 +229,9 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### PROMPT-HISTORY: Up's first press seems to do nothing, and Down loses what was typed
-Up and Down go through the earlier answers at every prompt (`prompter_ask`, `manual/buffers.md`). Two things in it are awkward:
-
-- The search prompt opens with the last answer in it, and the first Up shows that same answer again. After searching for `one`,
-  `two` and `three`: F5 shows `three`, Up `three`, Up `two`. F10's prompt opens empty, so its first Up works as expected.
-- Down past the newest answer always empties the prompt, instead of bringing back what was there before Up: the filled-in answer,
-  or text the user had begun to type.
-
-Suggested: Up skips an answer equal to the text shown, and Down past the newest one restores the text from before the first Up. See
-first what BRIEF 3.1 does, as that is the default answer, and let Mikael decide if it differs.
-
-### PROMPT-TESTS: history, pasting and quoting at the prompts
-In `prompter.c` no test runs Up and Down through earlier answers, a bracketed paste (only its first line is used), or quoting a key
-at a prompt (`insert_quoted_key`; not tried). For the history, do PROMPT-HISTORY first, then test:
-
-- a prompt that opens with an answer (search) and one that opens empty (F10); Up at the oldest answer and Down at the newest
-- text typed before Up, and an earlier answer that is edited before Enter
-- each kind of question keeping its own answers, and a repeated answer
+### PROMPT-TESTS: pasting and quoting at the prompts
+In `prompter.c` no test runs a bracketed paste (only its first line is used), or quoting a key at a prompt (`insert_quoted_key`;
+not tried). (Up and Down through earlier answers are tested in `t_complete` since PROMPT-HISTORY.)
 
 ### QUOTE-TESTS: Alt+Q with control keys
 No test covers the control characters it types, `Ctrl+\`, `Ctrl+]`, `Ctrl+^` and `Ctrl+-` among them, nor a paste after Alt+Q.

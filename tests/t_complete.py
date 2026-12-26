@@ -101,3 +101,19 @@ start(); e.send(alt('e')); e.type('ma'); e.send('tab'); print('width:', width(),
 e.send('esc', 'esc', alt('e')); e.type('wide/'); e.send('tab'); print('width:', width(), popup()); e.send('esc', 'esc'); e.close()
 shutil.rmtree(d + '/wide')
 print('ok completion')
+
+# Up and Down at the prompts go through earlier answers of the same kind. The first Up skips an answer equal to the one shown
+# (the search prompt opens with the last pattern), Up stops at the oldest, and Down past the newest brings back what was there
+# before the first Up: the answer filled in, or text begun. An earlier answer can be edited before Enter; a repeated answer is
+# kept once; and each kind of question has its own list.
+start('main.c')
+def prompt(): return e.status().split('   ')[0].strip()
+def walk(*keys): return ' | '.join([prompt()] + [(e.send(key), prompt())[1] for key in keys])
+for pattern in 'main', 'one', 'two', 'two':
+    e.send('f5'); e.type(pattern); e.send('enter')
+e.send('f5'); print('history, search:', walk('up', 'up', 'up', 'up', 'down', 'down', 'down'))
+e.send('esc', 'f5'); e.type('begun'); print('history, typed:', walk('up', 'up', 'down', 'down', 'down'))
+e.send('up', 'up', 'end', 'bksp'); e.type('ce'); print('history, edited:', walk('enter'))
+e.send('f5'); print('  then:', walk('up', 'up'))
+e.send('esc', 'f10'); e.type('swap_anchor'); e.send('enter', 'f10'); print('history, F10:', walk('up', 'up', 'down', 'down'))
+e.send('esc', alt('e')); print('history, file names:', walk('up')); e.send('esc'); e.close()

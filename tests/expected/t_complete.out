@@ -109,3 +109,9 @@ Alt+O: Enter new output file name: source/one.c None
 width: 20 ('File: ma', ['main.c', 'main.h', 'make.txt'])
 width: 37 ('File: wide/', ['../', 'a_rather_long_name_for_a_file.txt', 'b.txt'])
 ok completion
+history, search: ↓ Search for: two | ↓ Search for: one | ↓ Search for: main | ↓ Search for: main | ↓ Search for: main | ↓ Search for: one | ↓ Search for: two | ↓ Search for: two
+history, typed: ↓ Search for: begun | ↓ Search for: two | ↓ Search for: one | ↓ Search for: two | ↓ Search for: begun | ↓ Search for: begun
+history, edited: ↓ Search for: once | Pattern not found.
+  then: ↓ Search for: once | ↓ Search for: two | ↓ Search for: one
+history, F10: Command: | Command: swap_anchor | Command: swap_anchor | Command: | Command:
+history, file names: File: | File:

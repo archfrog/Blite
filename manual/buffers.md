@@ -22,9 +22,11 @@ opens a list:
 In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\` on Windows): `~/notes/TODO.md`. A name
 such as `~notes.txt` is a file of that name in the current folder.
 
-At any question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes forward again. File
-names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts
-while Blite runs.
+At any question, Up brings back the earlier answers to that kind of question, the newest first, and stops at the oldest; an
+answer equal to the one shown is skipped, so the first Up at F5, which opens with the last pattern, shows the one before it. Down
+goes forward again, and past the newest answer brings back what the question showed before the first Up: the answer filled in, or
+what you had begun to type. File names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each
+have their own list, which lasts while Blite runs.
 
 An empty answer ends the command, as Esc does, at every question but one: an empty replacement in F6 deletes what the pattern
 matches. Alt+O ends too when you leave the name as it is.

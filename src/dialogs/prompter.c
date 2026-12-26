@@ -9,6 +9,7 @@
 #include "foundation/memory.h"
 #include "foundation/utf8.h"
 #include "prompt_answer.h"
+#include "prompt_history_walk.h"
 #include "rendering/color_attributes.h"
 #include "rendering/editor_renderer.h"
 
@@ -115,8 +116,8 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
     Screen *screen = editor->screen;
     PromptAnswer answer;
     prompt_answer_init(&answer, default_answer);
-    StringList *history = prompt_history_for(&self->history, history_kind);
-    int history_index = history->length;
+    PromptHistoryWalk walk;
+    prompt_history_walk_init(&walk, prompt_history_for(&self->history, history_kind));
     const char *note = "";
     char *result = NULL;
     for (;;)
@@ -161,26 +162,24 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
                 prompt_history_add(&self->history, history_kind, result);
                 goto done;
             case KEY_UP:
-                if (history_index > 0)
-                {
-                    history_index--;
-                    prompt_answer_replace(&answer, history->data[history_index]);
-                }
-                prompt_answer_keep_editing(&answer);
-                break;
             case KEY_DOWN:
-                if (history_index < history->length - 1)
+            {
+                const char *text;
+                if (input.key == KEY_UP)
                 {
-                    history_index++;
-                    prompt_answer_replace(&answer, history->data[history_index]);
+                    char *shown = prompt_answer_text(&answer);
+                    text = prompt_history_walk_older(&walk, shown);
+                    free(shown);
                 }
                 else
                 {
-                    history_index = history->length;
-                    prompt_answer_replace(&answer, "");
+                    text = prompt_history_walk_newer(&walk);
                 }
+                if (text != NULL)
+                    prompt_answer_replace(&answer, text);
                 prompt_answer_keep_editing(&answer);
                 break;
+            }
             case KEY_TAB:
                 if (completer != NULL)
                 {
@@ -221,6 +220,7 @@ char *prompter_ask(Prompter *self, const char *label, const char *default_answer
         prompt_answer_edit(&answer, &input);
     }
 done:
+    prompt_history_walk_free(&walk);
     prompt_answer_free(&answer);
     return result;
 }

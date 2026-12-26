@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3897];
-    char part1[1513];
+    char part0[3959];
+    char part1[1738];
 } text2 =
 {
     "# Buffers and files\n"
@@ -125,9 +125,11 @@ static const struct
     "In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\\` on Windows): `~/notes/TODO.md`. A name\n"
     "such as `~notes.txt` is a file of that name in the current folder.\n"
     "\n"
-    "At any question, Up brings back the earlier answers to that kind of question, the newest first, and Down goes forward again. File\n"
-    "names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have their own list, which lasts\n"
-    "while Blite runs.\n"
+    "At any question, Up brings back the earlier answers to that kind of question, the newest first, and stops at the oldest; an\n"
+    "answer equal to the one shown is skipped, so the first Up at F5, which opens with the last pattern, shows the one before it. Down\n"
+    "goes forward again, and past the newest answer brings back what the question showed before the first Up: the answer filled in, or\n"
+    "what you had begun to type. File names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each\n"
+    "have their own list, which lasts while Blite runs.\n"
     "\n"
     "An empty answer ends the command, as Esc does, at every question but one: an empty replacement in F6 deletes what the pattern\n"
     "matches. Alt+O ends too when you leave the name as it is.\n"
@@ -164,12 +166,12 @@ static const struct
     "file.\n"
     "\n"
     "## Reading a file into a buffer\n"
-    "<!-- keys: M-r -->\n"
+    "<!-- keys: M-r -->\n",
     "Alt+R asks for a file's name and inserts the file at the cursor.\n"
     "\n"
     "## Writing\n"
     "<!-- keys: M-w M-o -->\n"
-    "Alt+W writes the buffer to its file. A buffer without a file asks for a name first (\"Write as:\"), and the syntax follows the\n",
+    "Alt+W writes the buffer to its file. A buffer without a file asks for a name first (\"Write as:\"), and the syntax follows the\n"
     "name; not that of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead\n"
     "(not a column block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing.\n"
     "See [Saving](files.md#saving) for how Blite writes files.\n"

@@ -18,6 +18,9 @@
 - Line and column blocks keep their lines below the end of the file, as in BRIEF: they are copied, cut and written as empty
   lines, and a block entirely below the end is left alone by commands that change text (cutting one used to delete the file's
   last line). The cursor goes at most a window's height below the end, and no scrolling takes the end of the file out of sight.
+- Up at a question skips an earlier answer equal to the one shown, so the first Up at F5 (which opens with the last pattern)
+  now shows the one before it, and Down past the newest answer brings back what was there before the first Up (the answer
+  filled in, or text begun to type) instead of emptying the question.
 - Alt+W no longer overwrites an existing file without asking: "Write as:" (in a buffer without a file) and writing a marked
   block ask "old.txt already exists.  Overwrite it [yn]?", and only y replaces the file. "Write as:" also refuses the name of a
   file that another buffer has, as Alt+O does. Before, the old file was lost.
