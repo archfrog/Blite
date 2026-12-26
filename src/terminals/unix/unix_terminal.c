@@ -17,6 +17,7 @@
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "platform/clock.h"
+#include "platform/leak_check.h"
 #include "platform/system_errors.h"
 
 /*
@@ -48,15 +49,16 @@ typedef struct UnixTerminal
 } UnixTerminal;
 
 /*
- * The self-pipe of the signal handlers: 'r' for SIGWINCH (a resize), 's' for SIGHUP and SIGTERM (stop). Global, as a signal
- * handler can reach nothing else.
+ * The self-pipe of the signal handlers: 'r' for SIGWINCH (a resize), 's' for SIGHUP and SIGTERM (stop), and 'l' for SIGUSR1 in
+ * a build with AddressSanitizer (the tests' leak check, platform/leak_check.h). Global, as a signal handler can reach nothing
+ * else.
  */
 static int signal_pipe[2] = { -1, -1 };
 
 static void on_signal(int signal_number)
 {
     int saved = errno;
-    char byte = signal_number == SIGWINCH ? 'r' : 's';
+    char byte = signal_number == SIGWINCH ? 'r' : signal_number == SIGUSR1 ? 'l' : 's';
     if (write(signal_pipe[1], &byte, 1) < 0)
     {
         /* Nothing to do: the pipe is full, so the same news is already waiting. */
@@ -207,17 +209,25 @@ static void queue_event(void *context, InputEvent event)
     self->events[self->event_count++] = event;
 }
 
-/* Empties the signal pipe; returns true if a stop signal was in it. */
+/*
+ * Empties the signal pipe; returns true if a stop signal was in it. A leak check asked for (SIGUSR1) is done here, outside the
+ * signal handler, and ends Blite.
+ */
 static bool drain_signal_pipe(void)
 {
     char drain[64];
     ssize_t count;
     bool stop = false;
+    bool check_leaks = false;
     while ((count = read(signal_pipe[0], drain, sizeof(drain))) > 0)
     {
         if (memchr(drain, 's', (size_t)count) != NULL)
             stop = true;
+        if (memchr(drain, 'l', (size_t)count) != NULL)
+            check_leaks = true;
     }
+    if (check_leaks)
+        leak_check_and_exit();
     return stop;
 }
 
@@ -433,6 +443,8 @@ Terminal *unix_terminal_open(const char **error)
                 SYSTEM_ERROR("sigaction", errno, "SIGHUP");
             if (sigaction(SIGTERM, &action, NULL) != 0)
                 SYSTEM_ERROR("sigaction", errno, "SIGTERM");
+            if (leak_check_available() && sigaction(SIGUSR1, &action, NULL) != 0)
+                SYSTEM_ERROR("sigaction", errno, "SIGUSR1");
         }
     }
     if (!apply_raw_mode(&original))

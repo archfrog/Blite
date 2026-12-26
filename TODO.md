@@ -141,9 +141,9 @@ counts otherwise), then all suites, `--check-syntax` and `--check-manual`, and `
 programs measured on their own (`tests/regex/rxtest.c`, `tests/windows/paste_test.c`). The slower Blite made two suites time out.
 Make it `tools/coverage.sh`: a summary per file and the functions no test calls, without touching the repository's own build.
 
-The review (below) asks for the same as `make coverage`, to keep its gaps from coming back. It needs LEAK-CHECK's signal, so that
-a Blite ended by the harness writes its counters (`__gcov_dump()`) instead of the patch in the copy: else 66% instead of 92%. Do
-LEAK-CHECK first.
+The review (below) asks for the same as `make coverage`, to keep its gaps from coming back. It can use LEAK-CHECK's signal (done on
+2026-12-26: the harness sends SIGUSR1, and `platform/leak_check.c` acts on it in sanitizer builds), so that a Blite ended by the
+harness writes its counters (`__gcov_dump()`) instead of the patch in the copy: else 66% instead of 92%.
 
 ### WINDOWS-SLASHES: Forward slashes everywhere on Windows
 Mikael (2026-12-26): it must be possible to use Blite on Windows with `/` alone, at Alt+E, Alt+R, Alt+O, Alt+W, on the command line
@@ -225,19 +225,6 @@ From Claude Opus 5.6's review of the tests (2026-12-26, at 7bed4a3, on Ubuntu 24
 the same day). Its coverage: the 32 suites and `check_test.c` on Linux, without the regex comparison, with the counters written
 before each kill: 92% of lines, 78% of branches. Of 45 random one-line bugs injected into lines the suites run, 34 made a suite
 fail (at least one of those probably by a random failure) and 11 went unnoticed.
-
-### LEAK-CHECK: the sanitizer job sees no leaks in a Blite that is killed
-`Ed.close()` in `tests/harness.py` sends SIGKILL, so LeakSanitizer, which reports at exit, never runs there. Only about 66% of the
-lines run in a process that exits normally, against 92% in all. (Other AddressSanitizer errors are reported at once, killed or
-not.)
-
-- Shown by: a leak planted in `line_sorter_sort` gave no report in the whole sanitizer run. With a leak check just before the kill,
-  `t_sort` alone gave 23 reports.
-- What worked: a signal handler for SIGUSR1 that calls `__lsan_do_recoverable_leak_check()` and then `_exit(0)`; `Ed.close()` sends
-  the signal, waits up to 3 seconds, and only then kills. It must be compiled only into sanitizer builds, never into a release.
-- Don't use SIGTERM for it: that writes recovery files.
-- The real source had no leaks with this check, so CI should stay green.
-- Done when a leak planted in the sort code makes the sanitizer job fail.
 
 ### HELP-FLAKY: t_help fails at random
 Part 6c ("error popup still there") printed `Keys` instead of `Error` in 1 of 6 normal runs: the screen was read before the Keys

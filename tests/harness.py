@@ -175,7 +175,15 @@ class Ed:
         self.settle(0.3)
 
     def close(self):
+        """Ends Blite: SIGUSR1 first, so that a build with AddressSanitizer reports its memory leaks before it exits (any other
+        build ends at once, as SIGUSR1 does by default); SIGKILL if it hasn't ended within 3 seconds, as it may be busy."""
         try:
+            os.kill(self.pid, signal.SIGUSR1)
+            end = time.time() + 3
+            while time.time() < end:
+                if os.waitpid(self.pid, os.WNOHANG)[0]:
+                    return
+                self.pump(0.05)
             os.kill(self.pid, signal.SIGKILL)
             os.waitpid(self.pid, 0)
         except Exception:

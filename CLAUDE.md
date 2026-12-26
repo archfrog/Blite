@@ -62,6 +62,9 @@ CI does it:
         make test CC="gcc -g -fsanitize=address,undefined -fno-omit-frame-pointer"
     ls /tmp/asan.*       # nothing = no reports
 
+The harness ends Blite with SIGUSR1, which in a build with AddressSanitizer runs LeakSanitizer's check before Blite exits
+(`platform/leak_check.h`), so that leaks are reported although no Blite exits normally; SIGKILL follows after 3 seconds.
+
 Also run them with the static musl build that the releases use (`make linux-x64`, zig): C libraries differ in edge cases
 (`strtol`'s overflow did once), and CI tests a release build only on ARM64, so a difference shows up there first:
 
