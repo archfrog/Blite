@@ -81,7 +81,8 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 
 ## When a change is intended
 If you change what Blite shows (a message, the status line), the suites report the difference. Check that the diff in
-`/tmp/<suite>.diff` is what you meant, then record the new output with `make expected`.
+`<suite>.diff`, in the folder that `run_suites.sh` names when a suite fails, is what you meant, then record the new output with
+`make expected`.
 
 ## Notes
 After each key, and after starting Blite, the harness waits until Blite's output has been quiet for 30 ms (`BL_QUIET`, in seconds),

@@ -2,7 +2,7 @@ from harness import *
 import base64, os, shutil, time
 
 # The shared clipboard, with stand-ins for wl-copy, wl-paste and xclip that use a file: the real clipboard is never touched.
-d='/tmp/t_clipboard'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d+'/bin'); os.makedirs(d+'/x11'); os.makedirs(d+'/broken')
+d = suite_folder(); os.makedirs(d+'/bin'); os.makedirs(d+'/x11'); os.makedirs(d+'/broken')
 CLIP = d + '/clipboard'; LOG = d + '/log'
 def program(path, text): open(d+'/'+path, 'w').write('#!/bin/sh\n' + text); os.chmod(d+'/'+path, 0o755)
 program('bin/wl-copy', 'echo "copy $*" >> %s; cat > %s; (sleep 3) &\n' % (LOG, CLIP)); program('bin/wl-paste', 'echo "paste $*" >> %s; cat %s\n' % (LOG, CLIP))

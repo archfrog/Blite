@@ -5,9 +5,9 @@ command, the name that the help's "Key-specific help" gives it ("The help doesn'
 modifiers as Blite decoded them.
 """
 import os, re, time
-from harness import Ed, alt
+from harness import Ed, alt, suite_folder
 
-d = '/tmp/blite-test-keys'; os.makedirs(d, exist_ok=True)
+d = suite_folder(); os.makedirs(d)
 lines_file = d + '/lines.txt'
 open(lines_file, 'w').write(''.join('line %02d of the file\n' % n for n in range(1, 41)))
 

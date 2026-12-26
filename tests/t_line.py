@@ -2,7 +2,7 @@ from harness import *
 import os, shutil
 
 # The highlight of the current line (--highlight-line): a background for the row with the cursor, in the current window only.
-d='/tmp/t_line'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d+'/a.c', 'w').write('int one; /* x */  \nint two;\n\treturn 3;\n中文 four\n')
 def start(*args, options='--no-borders', depth='256'):
     global e

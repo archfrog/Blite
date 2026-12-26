@@ -239,30 +239,6 @@ not.)
 - The real source had no leaks with this check, so CI should stay green.
 - Done when a leak planted in the sort code makes the sanitizer job fail.
 
-### TEST-UMASK: t_safe_save fails with another umask than 022
-The suite prints the new file's mode and the umask, and `expected/t_safe_save.out` holds 022's. With umask 002, which some
-distributions give ordinary users, it fails every time. Set `os.umask(0o022)` in `harness.py`, so that it holds for every suite. A
-second case with umask 077 would show that Blite follows the umask.
-
-### TEST-ROOT: three suites fail as root, without saying why
-`t_safe_save`, `t_session` and `t_help` need files and folders that can't be written, and root can write them all. `run_suites.sh`
-should stop at once with a clear message when `id -u` is 0.
-
-### TEST-FOLDERS: two runs at the same time break each other
-All suites use fixed names in `/tmp`, for their folders and for `.actual`, `.diff` and `.status`; so does `regex/run.sh`. When two
-runs overlapped by accident, nearly every suite failed. It also means that two users, or two checkouts, can't test at once.
-
-- Let `run_suites.sh` make one folder with `mktemp -d`, pass it on in a variable, and have `harness.py` give each suite its own
-  folder in it, including `STATE_FOLDER`. Print where the diffs are, and remove the folder when all is well.
-- Some expected output holds the path (`/tmp/t_session/...`), and `t_status` depends on its length in the window title tests.
-  Replace the path in the output, and give `t_status` a folder of a known length.
-- Name the folders after their suites at the same time: `t2` to `t11` don't say whose they are.
-- Update the CI step "Show test differences", which reads `/tmp/t_*.diff`.
-
-### TEST-TIMEOUT: a suite that hangs blocks the run forever
-`run_suites.sh` waits without a limit, and no CI job sets `timeout-minutes`. Give each suite a time limit (a run takes about 32
-seconds on 2 cores; sanitizer runs need more), report the suite as timed out with its last output, and set `timeout-minutes` in CI.
-
 ### HELP-FLAKY: t_help fails at random
 Part 6c ("error popup still there") printed `Keys` instead of `Error` in 1 of 6 normal runs: the screen was read before the Keys
 popup had closed. `t_help` also failed once more in a later run of unchanged code; its diff was not kept.

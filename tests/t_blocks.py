@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Search and translate in marked blocks: they stay inside them, and lock them.
-d='/tmp/t_blocks'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 
 # Translate in a marked block changes nothing outside it: with a column block, only the columns, on lines of any length.
 def in_block(label, text, mark, pattern, replacement, answers, key='f6', keep=False):

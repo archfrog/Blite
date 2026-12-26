@@ -14,6 +14,7 @@ jobs:
   linux:
     name: Linux (${{ matrix.cc }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -42,11 +43,12 @@ jobs:
         run: make generate && git diff --exit-code
       - name: Show test differences
         if: failure()
-        run: cat /tmp/t_*.diff || true
+        run: cat /tmp/blite-*/t_*.diff || true
 
   sanitizers:
     name: Address and undefined-behavior sanitizers
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Build with sanitizers
@@ -71,6 +73,7 @@ jobs:
   cross:
     name: Cross-compile release builds
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -94,6 +97,7 @@ jobs:
     # GitHub's ARM runners are free for public repositories only.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -115,6 +119,7 @@ jobs:
     name: Linux packages
     needs: cross
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -136,6 +141,7 @@ jobs:
     # GitHub's ARM runners are free for public repositories only.
     if: ${{ !github.event.repository.private }}
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -155,6 +161,7 @@ jobs:
     name: Windows x64 smoke test
     needs: cross
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -188,6 +195,7 @@ jobs:
     # GitHub's ARM runners are free for public repositories only.
     if: ${{ !github.event.repository.private }}
     runs-on: windows-11-arm
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

@@ -1,6 +1,6 @@
 from harness import *
 import os, shutil
-d='/tmp/t2'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d+'/a.txt','w').write('alpha beta\n\tgamma\nlast\n')
 e = Ed(['--no-backups','a.txt'], cwd=d)
 # virtual space typing on 'last' line

@@ -1,6 +1,7 @@
 save: Write successful.
 replaced True mode 0o640 'new old\n' []
-new file: 0o644 umask 022
+new file, umask 022: 0o644
+new file, umask 077: 0o600
 extended attribute: b'kept'
 link still a link: True 'new old\n' []
 hard link: same inode True other name 'new old\n'

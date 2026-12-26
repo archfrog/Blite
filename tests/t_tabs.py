@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Visible tabs (--show-tabs): an arrow, then dots up to the next tab stop, in a color of their own.
-d='/tmp/t_tabs'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 def start(name, text, *args, cols=60, options='--no-borders'):
     global e
     if text is not None: open(d+'/'+name, 'w', newline='').write(text)

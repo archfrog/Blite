@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil, subprocess, time
 
 # Files changed by other programs while Blite waits for input: seen at once, without a focus report (see t_reload for the rest).
-d='/tmp/t11'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + '/sub'); os.makedirs(d + '/real')
+d = suite_folder(); os.makedirs(d + '/sub'); os.makedirs(d + '/real')
 def write(name, text, mode='w'):
     with open(d + '/' + name, mode) as f: f.write(text)
 def start(args, text=None, options=[], rows=10):

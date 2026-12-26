@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # The status line and the window title.
-d='/tmp/t7'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 
 # The size of the marked block on the status line: characters for Alt+M and Alt+A (a line ending counts as one), lines for
 # Alt+L, lines x columns for Alt+C.
@@ -36,8 +36,9 @@ def title(cols, keys=[], args=['main.c'], cwd=deep):
     text = e.screen.display[0].strip('═ ')
     e.close()
     return text
-assert title(100) == '/tmp/t7/deep/folder/with/many/levels/main.c', title(100)
-assert title(100, keys=['end', 'x']) == '/tmp/t7/deep/folder/with/many/levels/main.c*'
+full = deep + '/main.c'  # /tmp/blite-XXXXXX/t_status/deep/...: as long in every run
+assert title(100) == full, title(100)
+assert title(100, keys=['end', 'x']) == full + '*'
 assert title(36) == '/tmp/…/with/many/levels/main.c', title(36)
 assert title(30) == '/tmp/…/many/levels/main.c', title(30)
 assert title(26) == '/tmp/…/levels/main.c', title(26)
@@ -46,8 +47,9 @@ assert title(11) == '…main.c', title(11)
 assert title(9) == '…in.c', title(9)
 assert title(40, args=[]) == '', title(40, args=[])  # no file
 assert title(40, args=[], keys=['x']) == '*', title(40, args=[], keys=['x'])
-assert title(47) == '/tmp/t7/deep/folder/with/many/levels/main.c', title(47)  # just room for the path
-assert title(46) == '/tmp/…/deep/folder/with/many/levels/main.c', title(46)
+assert title(len(full) + 4) == full, title(len(full) + 4)  # just room for the path
+# One column less: the first folder after /tmp gives way.
+assert title(len(full) + 3) == '/tmp/…/' + full.split("/", 3)[3], title(len(full) + 3)
 print("ok window title")
 
 # The status line's fields: in a fixed order, each followed by exactly two spaces and none padded.

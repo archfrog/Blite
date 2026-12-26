@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Deleting buffers, and read-only buffers.
-d='/tmp/t8'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 
 # Deleting buffers: one that is shown is replaced by the next in the buffer list (round to the first), the last one by an empty
 # buffer without a file; a modified one is asked about, where the D of a held key is no answer.
@@ -67,8 +67,8 @@ e.type('N'); print('aN:', numbered(), '| frame:', frame_bottom())
 e.send('bksp'); e.type('V'); print('aV:', numbered())
 e.send('bksp', 'bksp'); print('all back:', numbered(), '| frame:', repr(frame_bottom()))
 e.type('-'); print('-:', numbered())
-e.send('bksp'); e.type('t8/'); print('t8/ (the paths):', numbered())
-e.send('bksp', 'bksp', 'bksp'); e.type('zz'); print('zz:', numbered(), '| frame:', frame_bottom())
+e.send('bksp'); e.type('t_buffers/'); print('t_buffers/ (the paths):', numbered())
+e.send(*['bksp'] * len('t_buffers/')); e.type('zz'); print('zz:', numbered(), '| frame:', frame_bottom())
 e.send('enter', alt('d'), 'kp-', alt('w'))
 print('  the commands do nothing:', numbered(), '| still open:', 'zz' in frame_bottom())
 e.send('bksp', 'bksp'); e.type('a'); e.send('down'); print('a, Down:', selected())

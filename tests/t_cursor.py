@@ -5,7 +5,7 @@ import os, shutil
 # space (past the end of a line, inside a tab, below the end of the file). The Linux console can't stop its cursor blinking, so
 # there virtual space adds its steady software cursor, a gray cell. pyte doesn't keep the shape: harness.cursor_shape() reads
 # what was sent.
-d = '/tmp/t_cursor'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d + '/c.txt', 'w').write('ab\tc\n日本\n')
 NAMES = {'3': 'insert', '1': 'overstrike', '4': 'insert, steady', '2': 'overstrike, steady',     # xterm's DECSCUSR
          '?3': 'insert', '?6': 'overstrike',                                                       # the Linux console

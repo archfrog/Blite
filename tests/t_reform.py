@@ -2,7 +2,7 @@ from harness import *
 import os, random, shutil
 
 # F10 reform: breaks the lines of the marked paragraphs, or of the current one, at the ruler, at a given column, or at column 70.
-d = '/tmp/t_reform'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 def start(text, *keys, name='r.txt', args=[]):
     global e, file
     file = d + '/' + name; open(file, 'w', newline='').write(text)

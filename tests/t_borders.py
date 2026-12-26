@@ -3,7 +3,7 @@ import os, re, shutil
 
 # Borders on all sides of the windows (the default): shared between neighbors, a double line around the current one, and Alt+F1,
 # --no-borders and borders = no for titles only. The other suites run without borders.
-d='/tmp/t9'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 for n in 'abc':
     open(d+'/'+n+'.c','w').write('int %s;\n\treturn;\n' % n * 40)
 AF1 = '\x1b[1;3P'

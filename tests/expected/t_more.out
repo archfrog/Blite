@@ -8,7 +8,7 @@ EEE (1, 8) -8  CRLF  RW  Line: 5  Char: 9
 HHH (1, 0)
 b'line one\r\n>    indented: \xe6\x97\xa5\xe6\x9c\xac\r\n>    nextthird\r\n  pasted\r\n    more\r\n'
 b'caf\xe9 latin1!\n'
- File: /tmp/t5/l1.txt  (1 lines, LF, Latin-1, syntax: default)  Latin-1  LF  RW  Line: 1  Char: 13
+ File: /tmp/blite-XXXXXX/t_more/l1.txt  (1 lines, LF, Latin-1, syntax: default)
 help: ['Help Menu']
 complete: File: u.txt
 exit True
@@ -54,12 +54,12 @@ run: ('Exit status 3.', ['one', 'two æøå', 'err'])
 run, read-only: '(run: printf "one\\ntwo æøå\\n"; echo err >&2; exit 3)' Buffer is read-only. True
 run: ('Exit status 0, and there is no output.', ['one', 'two æøå', 'err'])
 run: ('Use run COMMAND, such as run make.', ['one', 'two æøå', 'err'])
-run: ('Exit status 0.', ['/tmp/t5/run', '', ''])
+run: ('Exit status 0.', ['/tmp/blite-XXXXXX/t_more/run', '', ''])
 run, Ctrl+C: The command was stopped. start
 run, Latin-1: ('Exit status 0.', ['æø', '', '']) True
 run, reloaded: Exit status 0, and there is no output. changed
-run, buffers: ['1)   a.txt                      /tmp/t5/run/sub/a.txt', '2)   (run: printf "\\346\\370\\n") (no file)']
-run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt               /tmp/t5/run/sub/a.txt', '3)   (run: echo again)   (no file)']
+run, buffers: ['1)   a.txt                      /tmp/blite-XXXXXX/t_more/run/sub/a.txt', '2)   (run: printf "\\346\\370\\n") (no file)']
+run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt               /tmp/blite-XXXXXX/t_more/run/sub/a.txt', '3)   (run: echo again)   (no file)']
 run: exit without questions
 error color brief 16: white red bold | status line: black cyan
 error color brief 256: ffffff af0000 bold | status line: 00005f 87d7ff

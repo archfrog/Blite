@@ -6,8 +6,8 @@
 folder chosen: ('File: source/deep/', ['../', 'three.c'])
 Backspace: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ..: File:
-Backspace above the start: File: /tmp/
-Enter on the folder left: File: /tmp/t_complete/ ['../', 'main.c', 'main.h']
+Backspace above the start: File: /tmp/blite-XXXXXX/
+Enter on the folder left: File: /tmp/blite-XXXXXX/t_complete/ ['../', 'main.c', 'main.h']
 ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 Right on deep/: ('File: source/deep/', ['../', 'three.c'])
 Left: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
@@ -16,9 +16,9 @@ Left: ('File: source/', ['../', 'deep/', 'one.c', 'two.c'])
 ('File:', ['../', 'main.c', 'main.h', 'make.txt', 'my file.txt', 'notes.txt', 'source/', 'æbler/'])
 ('File: æbler/æble', ['æble.txt', 'æblegrød.txt'])
 ('File: æbler/æbleg', ['æblegrød.txt'])
-~notes.txt: 'tilde notes' | /tmp/t_complete/~notes.txt
+~notes.txt: 'tilde notes' | /tmp/blite-XXXXXX/t_complete/~notes.txt
 ~no, Tab: File: ~notes.txt
-Alt+O ~copy.txt: True False | /tmp/t_complete/~copy.txt
+Alt+O ~copy.txt: True False | /tmp/blite-XXXXXX/t_complete/~copy.txt
 Command:
 auto_indent  Indent a new line as the one above
 auto_reload  Read files changed by other programs again

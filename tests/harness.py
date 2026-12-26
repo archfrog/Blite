@@ -1,5 +1,34 @@
-import os, pty, shutil, sys, time, select, struct, fcntl, termios, signal
+import os, pty, re, shutil, sys, time, select, struct, fcntl, termios, signal
 import pyte
+
+# Files that Blite and the suites make get the permissions expected/ holds, whatever the user's own umask is (some distributions
+# give ordinary users 002). t_safe_save sets another one where it tests that Blite follows it.
+os.umask(0o022)
+
+# Where everything a run writes goes: a folder of its own that run_suites.sh makes with mktemp (/tmp/blite-XXXXXX) and removes
+# when all is well, or /tmp/blite-ad-hoc for a suite run alone. Both are as long as each other, and what a suite prints shows
+# /tmp/blite-XXXXXX for either, so that the output is the same every time, also where a path is on the screen.
+TEST_ROOT = os.environ.get('BL_TESTS') or '/tmp/blite-ad-hoc'
+SUITE = os.path.splitext(os.path.basename(sys.argv[0] or 'adhoc'))[0] or 'adhoc'
+os.makedirs(TEST_ROOT, exist_ok=True)
+# The empty folder in place of the user's own configuration (XDG_CONFIG_HOME).
+NO_CONFIG = os.path.join(TEST_ROOT, 'no-config')
+
+def suite_folder(name=None):
+    """The path of a folder for this suite in the run's folder, named after the suite unless `name` is given; whatever an
+    earlier run left there is removed. The caller makes the folder (os.makedirs), as it may want folders inside it."""
+    path = os.path.join(TEST_ROOT, name or SUITE)
+    shutil.rmtree(path, ignore_errors=True)
+    return path
+
+class _SteadyPaths:
+    """Writes what a suite prints with /tmp/blite-XXXXXX for the run's folder, also where a screen shows only its start."""
+    def __init__(self, stream): self.stream = stream
+    def write(self, text):
+        steady = re.sub(r'/tmp/blite-[A-Za-z0-9-]{1,6}', lambda m: '/tmp/blite-' + 'X' * (len(m.group(0)) - 11), text)
+        return self.stream.write(steady)
+    def __getattr__(self, name): return getattr(self.stream, name)
+sys.stdout = _SteadyPaths(sys.stdout)
 
 K = {
     'up': '\x1b[A', 'down': '\x1b[B', 'right': '\x1b[C', 'left': '\x1b[D',
@@ -19,7 +48,7 @@ K = {
 
 # The suite's own state folder (recovery files), emptied when the suite starts: a Blite whose terminal a test closes without
 # stopping it first gets SIGHUP and leaves recovery files, which a later run would otherwise be asked about.
-STATE_FOLDER = '/tmp/blite-tests-state/' + (os.path.splitext(os.path.basename(sys.argv[0] or 'adhoc'))[0] or 'adhoc')
+STATE_FOLDER = os.path.join(TEST_ROOT, 'state', SUITE)
 shutil.rmtree(STATE_FOLDER, ignore_errors=True)
 
 def alt(c): return '\x1b' + c
@@ -38,7 +67,7 @@ class Ed:
         if pid == 0:
             if cwd: os.chdir(cwd)
             # Not the user's own configuration: no global blite.cfg or syntax files, no BLITE_FLAGS (a test can set them).
-            e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS='')
+            e = dict(os.environ, TERM='xterm-256color', XDG_CONFIG_HOME=NO_CONFIG, BLITE_FLAGS='')
             # Nor the user's recovery files: each suite has a state folder of its own, as the suites run at the same time.
             e['XDG_STATE_HOME'] = STATE_FOLDER
             # Nor the user's clipboard: without these two, Blite doesn't run wl-copy or xclip (t_clipboard has stand-ins for them).

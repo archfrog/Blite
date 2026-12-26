@@ -3,8 +3,7 @@ import os, re, shutil
 
 # The session in the project file .blite.cfg (format version 2): what it records, what is restored, and how it copes with odd
 # names, old and damaged files, a folder it cannot write to, and where blite looks for the file.
-d = '/tmp/t_session'
-shutil.rmtree(d, ignore_errors=True)
+d = suite_folder()
 os.makedirs(d + '/sub dir')
 session = d + '/.blite.cfg'
 open(session, 'w').close()                               # the user asks for a session by creating an empty file
@@ -114,8 +113,7 @@ show_session()
 
 # 7. Only files inside the folder tree: a session naming files outside it ("../", an absolute path, a window and a bookmark)
 #    opens none of them, and a file outside opened from the command line is not recorded.
-outside = '/tmp/t_session_outside'
-shutil.rmtree(outside, ignore_errors=True)
+outside = suite_folder('t_session_outside')
 os.makedirs(outside)
 open(outside + '/secret.txt', 'w').write('outside\n')
 open(session, 'w').write(
@@ -235,7 +233,7 @@ e.send(alt('x')); e.wait_exit(); print(read_only_fields())
 import subprocess
 def run(args, **env):
     r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=inner, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                       env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', **dict({'BLITE_FLAGS': ''}, **env)))
+                       env=dict(os.environ, XDG_CONFIG_HOME=NO_CONFIG, **dict({'BLITE_FLAGS': ''}, **env)))
     return r.returncode, (r.stderr or r.stdout).split('\n')[0].replace(inner, 'INNER')
 def ruler():
     e.send('f10'); e.type('ruler\r')

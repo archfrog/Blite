@@ -1,6 +1,6 @@
 from harness import *
 import os, re, shutil
-d='/tmp/t4'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d+'/s.txt','w').write('Today, she sells sea shells by the sea shore.\nlookout cookin\nHi world, hi world\n')
 e = Ed(['--no-backups','s.txt'], cwd=d)
 e.send('f5'); e.type('s*e'); e.send('enter')

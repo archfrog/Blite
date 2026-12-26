@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Column blocks: Space moves their text, and the cursor after pasting them.
-d='/tmp/t_columns'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 aa = 'aa aa aa\n' * 4
 def start_marked(text, mark):
     global e

@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Moving and deleting by words: Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop at words and at punctuation.
-d='/tmp/t_words'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 def start(text, *keys):
     global e
     open(d+'/w.txt', 'w', newline='').write(text); e = Ed(['--no-restore', '--no-backups', 'w.txt'], cwd=d, cols=100, rows=14); e.send(*keys)

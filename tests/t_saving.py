@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # What is written to disk: trailing whitespace, line endings and empty files.
-d='/tmp/t6'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 
 # Trailing whitespace: always shown on a green background (every syntax, nano's default, --no-syntax-coloring); removed when saving only with --strip-trailing
 # or strip_trailing = yes, and never in Markdown or diff/patch files.

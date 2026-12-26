@@ -3,8 +3,7 @@ import os, re, shutil
 
 # Settings: BLITE_FLAGS, a project's [settings] in .blite.cfg, and the command line, each overriding the one before; reporting
 # bad settings; and keeping [settings] edited while blite runs.
-d = '/tmp/t_settings'
-shutil.rmtree(d, ignore_errors=True)
+d = suite_folder()
 os.makedirs(d + '/sub')
 cfg = d + '/.blite.cfg'
 NO_FLAGS = {'BLITE_FLAGS': '', 'BFLAGS': ''}
@@ -102,7 +101,7 @@ config = d + '/config'
 os.makedirs(config + '/blite')
 global_cfg = config + '/blite/blite.cfg'
 global_text = ('# mine\n[settings]\ntab_width = 5\nruler = 30\ntheme = dark\ncolors = 16\n'
-               '[session]\nversion = 2\ncurrent = "/tmp/t_settings/sub/b.txt"\n[buffer]\npath = "/tmp/t_settings/sub/b.txt"\n')
+               '[session]\nversion = 2\ncurrent = "' + d + '/sub/b.txt"\n[buffer]\npath = "' + d + '/sub/b.txt"\n')
 open(global_cfg, 'w').write(global_text)
 GLOBAL = {'XDG_CONFIG_HOME': config}
 start([], cwd=d + '/sub', env=GLOBAL)
@@ -127,8 +126,7 @@ e.send(alt('x')); e.wait_exit()
 # 10. [startup] in the global file: files opened at every start, after the command line's files or the session's buffers,
 #     without taking the current window. "~" is the home folder; missing files, relative paths and unknown keys are reported,
 #     and [startup] in a project file is not read.
-home = '/tmp/t_settings_home'                           # outside the project, as a real home folder would be
-shutil.rmtree(home, ignore_errors=True)
+home = suite_folder('t_settings_home')                 # outside the project, as a real home folder would be
 os.makedirs(home + '/notes')
 open(home + '/todo.md', 'w').write('- [ ] remember\n')
 open(home + '/notes/a.md', 'w').write('a\n')
@@ -168,7 +166,7 @@ if os.path.exists(cfg):
     os.remove(cfg)
 def option_error(args, flags=''):
     r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=d, capture_output=True, text=True, stdin=subprocess.DEVNULL,
-                       env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS=flags))
+                       env=dict(os.environ, XDG_CONFIG_HOME=NO_CONFIG, BLITE_FLAGS=flags))
     return r.returncode, r.stderr.strip()
 for args in (['--ruler'], ['--ruler=x'], ['--ruler', '10000'], ['--ruler='], ['--tab-width', '0'], ['--tab-width=99999999999'],
              ['--theme=zz'], ['--colors', '24'], ['--no-ruler'], ['--backups=no'], ['--readonly=yes'], ['--rulers=5'],
@@ -246,7 +244,7 @@ for args in (['--syntax-folder'], ['--syntax-folder='], ['--syntax-folder', '/no
 start(['--syntax-folder', d + '/no syntaxes', '--no-restore', 't.c']); print('13 no files:', e.status().split('.  ')[0].replace(d, 'D')); e.close()
 def check(args, flags=''):
     r = subprocess.run([os.environ.get('BL_BIN', 'blite')] + args, cwd=d, capture_output=True, text=True,
-                       env=dict(os.environ, XDG_CONFIG_HOME='/tmp/blite-tests-no-config', BLITE_FLAGS=flags))
+                       env=dict(os.environ, XDG_CONFIG_HOME=NO_CONFIG, BLITE_FLAGS=flags))
     return int(r.stdout.splitlines()[-1].split()[0]), r.returncode, r.stdout.splitlines()[:-1]
 plain = check(['--check-syntax'])[0]
 print('13 check, more syntaxes:', check(['--check-syntax', '--syntax-folder', tree])[0] - plain,

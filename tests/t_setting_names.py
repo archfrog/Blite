@@ -1,7 +1,7 @@
 from harness import *
 import os, re, shutil
 
-d = '/tmp/t_setting_names'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 cfg = d + '/.blite.cfg'
 def start(args, cols=100):
     global e

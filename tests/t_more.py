@@ -1,6 +1,6 @@
 from harness import *
 import os, re, shutil
-d='/tmp/t5'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d+'/u.txt','wb').write('æøå line one\r\n    indented: 日本\r\nthird\r\n'.encode())
 open(d+'/l1.txt','wb').write(b'caf\xe9 latin1\n')
 e = Ed(['--no-backups','u.txt','l1.txt'], cwd=d)

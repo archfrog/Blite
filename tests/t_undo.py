@@ -3,7 +3,7 @@ import os, re, shutil
 
 # Undo as in BRIEF 3.1 (tried in it, step by step): moves of the cursor and marks are undo steps too. Unlike there, redo still works
 # after moving the cursor.
-d='/tmp/t_undo'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 def start(text=None, options=[]):
     global e
     if text is None: text = ''.join('line %d of the file\n' % i for i in range(1, 101))

@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil, subprocess
 
 # The help (Alt+H): the menus, the pages of the manual, links, key-specific help and --check-manual.
-d='/tmp/t_help'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d+'/a.c', 'w').write('int main(void)\n{\n    return 0;\n}\n')
 BLITE = os.environ.get('BL_BIN', 'blite')
 

@@ -3,7 +3,7 @@ import os, re, shutil
 
 # Files changed by other programs: read again when the terminal's window gets the focus (ESC [ I), after Alt+Z and before saving.
 # An unmodified buffer is reloaded; for a modified one the user is asked. --no-auto-reload turns it off.
-d='/tmp/t10'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d + '/sub')
+d = suite_folder(); os.makedirs(d + '/sub')
 FOCUS, BLUR = '\x1b[I', '\x1b[O'
 def write(name, text, mode='w'):
     with open(d + '/' + name, mode) as f: f.write(text)

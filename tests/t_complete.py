@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Tab at the prompts: completing file names and F10 commands, and the list to choose from.
-d='/tmp/t_complete'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d+'/source/deep'); os.makedirs(d+'/æbler')
+d = suite_folder(); os.makedirs(d+'/source/deep'); os.makedirs(d+'/æbler')
 for name in 'main.c', 'main.h', 'make.txt', 'notes.txt', 'prog.o', '.hidden', 'source/one.c', 'source/two.c', 'source/deep/three.c', 'æbler/æble.txt', 'æbler/æblegrød.txt', 'my file.txt':
     open(d+'/'+name, 'w').write(name + '\n')
 def start(*args, cols=90, rows=32, env=None):

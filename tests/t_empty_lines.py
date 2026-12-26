@@ -1,7 +1,7 @@
 from harness import *
 import os, re, shutil
 
-d='/tmp/t_empty_lines'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
     if os.path.exists(d+'/.blite.cfg'):
         os.remove(d+'/.blite.cfg')

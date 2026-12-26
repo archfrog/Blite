@@ -1,6 +1,6 @@
 from harness import *
 import os, shutil
-d='/tmp/t3'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 open(d+'/one.c','w').write('\n'.join(f'one line {i}' for i in range(1,60))+'\n')
 open(d+'/two.c','w').write('\n'.join(f'two line {i}' for i in range(1,60))+'\n')
 e = Ed(['--no-backups','one.c','two.c'], cwd=d)

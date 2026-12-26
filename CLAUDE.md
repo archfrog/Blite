@@ -83,7 +83,9 @@ repository's `.venv` (never a global folder, never plain pip):
     source .venv/bin/activate
 
 - `tests/run_suites.sh [blite]` runs the `t_*` suites listed at its top, all at the same time, and diffs their output
-  against `tests/expected/`. Diffs land in `/tmp/<suite>.diff`.
+  against `tests/expected/`. Everything a run writes is in a folder of its own, `/tmp/blite-XXXXXX` (`mktemp`), removed when all
+  is well; when not, its name is printed, and the diffs are there (`<suite>.diff`). Each suite has a time limit
+  (`BL_SUITE_TIMEOUT`, 300 seconds), and the suites refuse to run as root.
 - When a change is intended to alter what Blite shows (a message, the status line, a list's layout), check the diff is exactly
   that, then run `make expected`. Never run `make expected` to make a failure go away.
 - `tests/t_compare.py` compares every screen cell (text and colors) of two builds over 10 scenarios:
@@ -348,7 +350,7 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **Paths in configuration files** always use `/` (on Windows too) and `~` for the home folder (`file_names_to_portable`,
   `file_names_from_portable`); session paths are relative to the project folder.
 - **Tests** never see the user's own configuration: `tests/harness.py` points `XDG_CONFIG_HOME` at an empty folder and clears
-  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in `/tmp/blite-tests-state`, emptied
+  `BLITE_FLAGS`, and points `XDG_STATE_HOME` (recovery files) at a folder of each suite's own in the run's folder, emptied
   when the suite starts (a Blite whose terminal a test closes gets SIGHUP and leaves recovery files).
 - **Sessions:** kept in the project file. Saving reads the file again and rewrites only the session's sections, keeping every other
   section (and the comments before the first one) as the file holds them then. The session is key = value, format version 2,

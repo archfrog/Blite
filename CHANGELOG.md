@@ -50,7 +50,8 @@
 - Blite calls itself "a BRIEF-style portable console editor" in `--help`, Alt+V and the packages' descriptions.
 - For contributors: braces only where a body needs them, with astyle and `make style` (also lines of at most 131
   characters); a new suite, `t_keys`, and tests for wildcards, the commands no test ran, the manual's and the syntaxes'
-  checks, and the regex engine's backreferences against .NET.
+  checks, and the regex engine's backreferences against .NET. The tests pass with any umask, refuse to run as root, stop a
+  suite that hangs, and keep each run in a folder of its own, so that two runs at the same time don't disturb each other.
 
 ## Blite 2.2.1 (2026.12.24) C99
 - Saving a Latin-1 file no longer writes `?` for the characters Latin-1 can't hold, such as `€`: it asks whether to save the file

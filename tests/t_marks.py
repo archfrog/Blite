@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Marks: Esc removes them, and undoing a cut or a deletion of a block brings back the mark.
-d='/tmp/t_marks'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 aa = 'aa aa aa\n' * 4
 COLUMNS = ['down', 'right', 'right', 'right', alt('c'), 'down', 'right']       # lines 2-3, the second "aa"
 def start_marked(text, mark):

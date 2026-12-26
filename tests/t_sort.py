@@ -2,7 +2,7 @@ from harness import *
 import os, random, shutil, time
 
 # F10 sort: the marked lines or the whole buffer, by the marked columns of a column block.
-d='/tmp/t_sort'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 def start(text, *keys, args=[]):
     global e
     open(d+'/s.txt', 'w', newline='').write(text)

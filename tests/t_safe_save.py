@@ -3,7 +3,7 @@ import os, shutil, stat, time
 
 # Saving writes a new file next to the old one and renames it over it, so that a failure never leaves half a file. Where that
 # would change what the file is (a hard link) or can't be done (a folder that takes no new files), the file is written in place.
-d = '/tmp/t_safe_save'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 ARGS = ['--no-restore', '--no-backups', '--no-auto-reload']
 def start(name, args=ARGS):
     global e
@@ -28,8 +28,9 @@ open(d + '/a.txt', 'w').write('old\n'); os.chmod(d + '/a.txt', 0o640); inode = o
 start('a.txt'); print('save:', edit_and_save())
 print('replaced', os.stat(d + '/a.txt').st_ino != inode, 'mode', mode(d + '/a.txt'), repr(open(d + '/a.txt').read()), leftovers())
 
-# A new file gets the usual permissions (0666 less the umask).
-start('new.txt'); edit_and_save('x'); print('new file:', mode(d + '/new.txt'), 'umask 022' if os.umask(0o22) == 0o22 else '')
+# A new file gets the usual permissions, 0666 less the umask: 022 (the harness sets it), and a stricter one.
+start('new.txt'); edit_and_save('x'); print('new file, umask 022:', mode(d + '/new.txt'))
+os.umask(0o077); start('private.txt'); edit_and_save('x'); os.umask(0o022); print('new file, umask 077:', mode(d + '/private.txt'))
 
 # Extended attributes stay (where the file system has them).
 open(d + '/x.txt', 'w').write('old\n')

@@ -1,9 +1,9 @@
 fsync: fsync failed for D (platform/file_system.c:N): Input/output error. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
 after Enter, popup gone: True | saved: 'new old\n'
-fclose: fclose failed for D/read-fails.txt (platform/file_system.c:N): Input/output error. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
+fclose: fclose failed for D/read-f ails.txt (platform/file_system.c:N): Input/output error. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
 after Esc, the text: kept text
-popup 1: fclose failed for D/many-00.txt (platform/file_system.c:N): Input/output error. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
-popup 8: fclose failed for D/many-07.txt (platform/file_system.c:N): Input/output error. 2 more failed calls were left out. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
+popup 1: fclose failed for D/many-0 0.txt (platform/file_system.c:N): Input/output error. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
+popup 8: fclose failed for D/many-0 7.txt (platform/file_system.c:N): Input/output error. 2 more failed calls were left out. This is likely a bug in Blite or a problem with the system; please report it at https://github.com/archfrog/Blite/issues
 after 8 popups, no more: True
 raw mode: exit status 1 | blite: the terminal can't be put in raw mode
 restore: exit status 0 | blite: tcsetattr failed for restoring the terminal (terminals/unix/unix_terminal.c:N): Input/output error. Please report it at https://github.com/archfrog/Blite/issues

@@ -2,7 +2,7 @@ from harness import *
 import os, re, shutil
 
 # Lines below the end of the file, as in BRIEF: the cursor can go there, they are empty, and only inserting text adds them.
-d = '/tmp/t_below_end'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 ARGS = ['--no-restore', '--no-backups', '--no-clipboard']
 def start(text=b'one\ntwo\n', name='v.txt', rows=12, args=()):
     global e

@@ -5,7 +5,7 @@ outlook incook
 cursor at (3, 3)  Search completed.                                                 UTF-8  LF  RW  Line: 3  Char: 4
 Hi world, hi theren |                                                                   UTF-8  LF  RW  Line: 3  Char: 20
 ----- after translations cursor (3, 20)
-══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
+════════════════════════════════ /tmp/blite-XXXXXX/t_search/s.txt* ═════════════════════════════════
 Today, she sells sea shells by the sea shore.
 outlook incook
 Hi world, hi thereng
@@ -36,7 +36,7 @@ Hi world, hi thereng
 
                                                                   UTF-8  LF  RW  Line: 3  Char: 21
 ----- after column cut cursor (1, 0)
-══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
+════════════════════════════════ /tmp/blite-XXXXXX/t_search/s.txt* ═════════════════════════════════
 y, she sells sea shells by the sea shore.
 ook incook
 orld, hi thereng
@@ -67,7 +67,7 @@ orld, hi thereng
 
  Block deleted to scrap.                                           UTF-8  LF  RW  Line: 1  Char: 1
 ----- column paste at end of line 1 cursor (4, 41)
-══════════════════════════════════════════ /tmp/t4/s.txt* ══════════════════════════════════════════
+════════════════════════════════ /tmp/blite-XXXXXX/t_search/s.txt* ═════════════════════════════════
 y, she sells sea shells by the sea shore.Toda
 ook incook                               outl
 orld, hi thereng                         Hi w

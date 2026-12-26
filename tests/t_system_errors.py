@@ -5,7 +5,7 @@ import os, re, shlex, shutil, struct, subprocess, sys, time
 # place in the source, and one that fails while the screen is not Blite's is written in the terminal. Calls are made to fail by
 # extra/fail_calls.c, loaded with LD_PRELOAD, which a static executable (the release builds) ignores: the suite is skipped then,
 # and run_suites.sh compares with expected/t_system_errors.skipped.out instead.
-d = '/tmp/t_system_errors'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
+d = suite_folder(); os.makedirs(d)
 here = os.path.dirname(os.path.abspath(__file__))
 
 def is_static(path):

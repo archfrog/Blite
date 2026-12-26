@@ -3,8 +3,8 @@ import os, re, shutil, signal, stat, time
 
 # Recovery files: when Blite is stopped from outside (SIGTERM, SIGHUP: the terminal is closed), the changes of modified buffers
 # go to recovery files in a private folder, and the next Blite offers them back. The files themselves are never touched.
-d = '/tmp/t_recovery'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
-state = '/tmp/blite-tests-state/t_recovery'; shutil.rmtree(state, ignore_errors=True)
+d = suite_folder(); os.makedirs(d)
+state = STATE_FOLDER
 folder = state + '/blite/recovery'
 ARGS = ['--no-restore', '--no-backups']
 def start(*names, args=ARGS, env=None):
