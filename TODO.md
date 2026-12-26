@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### RECOLOR-TESTS: trailing whitespace after changing theme or colors
-`syntax_highlighter_recolor` forgets the cached color of trailing whitespace; an injected bug that kept it went unnoticed. Show
-trailing spaces, change the theme and the color depth with F10, and compare the color with that of a fresh start.
-
 ### FAILED-CALLS: more failing system calls in t_system_errors
 `fail_calls.c` can make `fsync`, `fclose` and `tcsetattr` fail. The paths for a failing `write`, `rename`, `fchmod` or `close`
 while saving, a backup that can't be made, a recovery file that can't be deleted, and `pipe` and `fork` for F10 `run` have no test

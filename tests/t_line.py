@@ -44,3 +44,19 @@ start('--highlight-line'); assert cell(1, 0)[1] != cell(2, 0)[1]; e.close(); sta
 for args in ((), ('--theme', 'mono')):
     start(*args, depth='256' if args else '16'); assert cell(1, 0)[1] == cell(2, 0)[1]; f10('highlight_line off'); e.send('f10'); e.type('highlight_line'); e.send('enter'); print(e.status()); e.close()
 print('ok current line')
+
+# After F10 theme or colors, the colors are what a fresh start with them gives: the trailing spaces' green (which the highlighter
+# keeps until the colors change), a keyword, plain text and the current line's highlight.
+def colors_seen(): return [cell(1, 0), cell(1, 4), cell(1, 16), cell(2, 0)]   # "int", "one", a trailing space, the next line
+fresh = {}
+for theme in 'brief', 'dark', 'light', 'mono':
+    for depth in '16', '256':
+        start('--theme', theme, depth=depth); fresh[theme, depth] = colors_seen(); e.close()
+for depth_first in '256', '16':
+    start(depth=depth_first)
+    for theme in 'dark', 'mono', 'light', 'brief':
+        for depth in ('16', '256') if depth_first == '256' else ('256', '16'):
+            f10('theme ' + theme); f10('colors ' + depth)
+            print('recolor to %s, %s colors (from %s):' % (theme, depth, depth_first), colors_seen() == fresh[theme, depth],
+                  'trailing space:', cell(1, 16))
+    e.close()

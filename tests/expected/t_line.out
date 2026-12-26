@@ -23,3 +23,19 @@ two 0000afx1 0000d7x16 00af00x2 0000d7x1 0000afx17 00af00x2 0000afx1
  Needs 256 colors, and a theme other tha
  Needs 256 colors, and a theme other tha
 ok current line
+recolor to dark, 16 colors (from 256): True trailing space: ('white', 'green')
+recolor to dark, 256 colors (from 256): True trailing space: ('3a3a3a', '00af00')
+recolor to mono, 16 colors (from 256): True trailing space: ('default', 'green')
+recolor to mono, 256 colors (from 256): True trailing space: ('default', 'green')
+recolor to light, 16 colors (from 256): True trailing space: ('black', 'green')
+recolor to light, 256 colors (from 256): True trailing space: ('262626', '00af00')
+recolor to brief, 16 colors (from 256): True trailing space: ('white', 'green')
+recolor to brief, 256 colors (from 256): True trailing space: ('3a3a3a', '00af00')
+recolor to dark, 256 colors (from 16): True trailing space: ('3a3a3a', '00af00')
+recolor to dark, 16 colors (from 16): True trailing space: ('white', 'green')
+recolor to mono, 256 colors (from 16): True trailing space: ('default', 'green')
+recolor to mono, 16 colors (from 16): True trailing space: ('default', 'green')
+recolor to light, 256 colors (from 16): True trailing space: ('262626', '00af00')
+recolor to light, 16 colors (from 16): True trailing space: ('black', 'green')
+recolor to brief, 256 colors (from 16): True trailing space: ('3a3a3a', '00af00')
+recolor to brief, 16 colors (from 16): True trailing space: ('white', 'green')
