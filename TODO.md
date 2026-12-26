@@ -229,11 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### FAILED-CALLS: more failing system calls in t_system_errors
-`fail_calls.c` can make `fsync`, `fclose` and `tcsetattr` fail. The paths for a failing `write`, `rename`, `fchmod` or `close`
-while saving, a backup that can't be made, a recovery file that can't be deleted, and `pipe` and `fork` for F10 `run` have no test
-or only a partial one. Begin with those that save text: the old file must stay whole.
-
 ### SMALL-GAPS: other injected bugs that went unnoticed
 Each needs only a line or two in an existing suite:
 

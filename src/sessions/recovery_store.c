@@ -11,6 +11,7 @@
 #include "foundation/string_list.h"
 #include "platform/file_system.h"
 #include "platform/process.h"
+#include "platform/system_errors.h"
 
 #define RECOVERY_FIRST_LINE "Blite recovery 1\n"
 #define RECOVERY_SUFFIX ".recovery"
@@ -111,10 +112,18 @@ static int write_entry(RecoveryStore *self, RecoveryEntry *entry, const Document
     return result;
 }
 
+/* Forgets an entry and deletes its recovery file; a file that can't be deleted is reported, as nothing else would tell. */
 static void remove_entry_at(RecoveryStore *self, int index)
 {
     RecoveryEntry *entry = ptrlist_remove_at(&self->entries, index);
-    fs_delete_file_if_present(entry->path);
+    if (fs_delete_file_if_present(entry->path) != 0)
+    {
+#ifdef _WIN32
+        system_errors_add("DeleteFileW", __FILE__, __LINE__, fs_last_error(), entry->path);
+#else
+        system_errors_add("unlink", __FILE__, __LINE__, fs_last_error(), entry->path);
+#endif
+    }
     free_entry(entry);
 }
 

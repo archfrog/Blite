@@ -97,3 +97,43 @@ for option in ['--version', '--check-manual']:
     with open('/dev/full', 'w') as full:
         run = subprocess.run([binary, option], stdout=full, stderr=subprocess.PIPE, text=True)
     print(option, 'to a full disk: exit status', run.returncode, '|', run.stderr.strip())
+
+# A save whose new file can't be written, closed or renamed over the old one: the error popup says so, and the old file is whole,
+# with its permissions, and no temporary file is left. A failed fchmod means the permissions can't be kept: the file is written in
+# place, keeping them. A backup that can't be made stops the save.
+saves = d + '/saves'; os.makedirs(saves)
+def failed_save(label, what, args=('--no-backups',)):
+    open(saves + '/a.txt', 'w').write('old\n'); os.chmod(saves + '/a.txt', 0o640)
+    e = Ed(ARGS[:2] + list(args) + ['a.txt'], cwd=saves, cols=100, rows=16, env=failing(what))
+    e.type('new '); e.send(alt('w'))
+    if what == 'fchmod':
+        e.wait_status('Write'); shown = e.status().split('   ')[0].strip()
+    else:
+        shown = wait_popup(e)
+    e.send('esc'); e.close()
+    print('save, %s: %s | a.txt %r, mode %o | files: %s' % (label, shown, open(saves + '/a.txt').read(),
+                                                         os.stat(saves + '/a.txt').st_mode & 0o777, sorted(os.listdir(saves))))
+    for name in os.listdir(saves):
+        if name != 'a.txt': os.remove(saves + '/' + name)
+failed_save('write fails (a full disk)', 'write=.blite-')
+failed_save('close fails', 'close=.blite-')
+failed_save('rename fails', 'rename=.blite-')
+failed_save('fchmod fails', 'fchmod')
+failed_save('the backup can\'t be closed', 'fclose=a.txt.bak', args=('--backups',))
+
+# A recovery file that can't be deleted after the save is reported (it was ignored before).
+state = d + '/state'
+open(saves + '/a.txt', 'w').write('old\n')
+e = Ed(ARGS[:2] + ['--autosave', '1', 'a.txt'], cwd=saves, cols=100, rows=16, env=dict(failing('unlink=recovery'), XDG_STATE_HOME=state))
+e.type('new '); e.pump(2.5)
+recovery = lambda: [name for folder, folders, names in os.walk(state) for name in names]
+print('recovery files after autosave:', len(recovery()))
+e.send(alt('w')); print('unlink:', re.sub(r'a\.txt-\d+-', 'a.txt-PID-', wait_popup(e)))
+e.send('enter'); e.close(); print('recovery files left:', len(recovery()))
+
+# F10 run without a pipe or a new process: it says why. The signals' pipe fails at the start too, which the first popup shows.
+for what in 'pipe', 'fork':
+    e = Ed(ARGS + ['a.txt'], cwd=saves, cols=100, rows=16, env=failing(what))
+    if what == 'pipe': print('pipe at the start:', wait_popup(e)); e.send('enter')
+    e.send('f10'); e.type('run echo hi'); e.send('enter'); e.wait_status('Run')
+    print('F10 run, %s fails:' % what, e.status().split('   ')[0].strip()); e.close()

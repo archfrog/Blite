@@ -27,6 +27,7 @@
 - Alt+R says why a file can't be read: "notes.txt doesn't exist.", "old/notes.txt can't be read: the folder old doesn't
   exist.", "old is a folder." or the system's reason, as F10 `del` does; before, it only said "Unable to read". F10 `syntax`
   with a name it doesn't know says "Tab lists the syntaxes." instead of listing about a hundred names that didn't fit.
+- A recovery file that can't be deleted after a save is reported, like every other failed system call; it was ignored.
 - A paste right after Alt+Q says "A paste can't be quoted." instead of vanishing without a word.
 - Alt+W no longer overwrites an existing file without asking: "Write as:" (in a buffer without a file) and writing a marked
   block ask "old.txt already exists.  Overwrite it [yn]?", and only y replaces the file. "Write as:" also refuses the name of a
