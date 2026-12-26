@@ -115,3 +115,10 @@ history, edited: ↓ Search for: once | Pattern not found.
   then: ↓ Search for: once | ↓ Search for: two | ↓ Search for: one
 history, F10: Command: | Command: swap_anchor | Command: swap_anchor | Command: | Command:
 history, file names: File: | File:
+paste, two lines: '↓ Search for: two'
+paste, into text: '↓ Search for: one two and four'
+Alt+Q Tab: '↓ Search for: e?t' -> (2, 3) 'Search completed.'
+Alt+Q Enter: '↓ Search for: x'
+Alt+Q Esc: '↓ Search for: x'
+Alt+Q y: '↓ Search for: xy'
+ok pasting and quoting at the prompts

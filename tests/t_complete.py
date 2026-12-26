@@ -117,3 +117,16 @@ e.send('up', 'up', 'end', 'bksp'); e.type('ce'); print('history, edited:', walk(
 e.send('f5'); print('  then:', walk('up', 'up'))
 e.send('esc', 'f10'); e.type('swap_anchor'); e.send('enter', 'f10'); print('history, F10:', walk('up', 'up', 'down', 'down'))
 e.send('esc', alt('e')); print('history, file names:', walk('up')); e.send('esc'); e.close()
+
+# A bracketed paste at a prompt puts only its first line in, where the cursor is. Alt+Q puts the next key in as it is: Tab as a
+# tab (which F5 then finds), a letter as itself; a key without a character (Enter, Esc) puts nothing in and doesn't answer.
+open(d + '/tabbed.txt', 'w').write('no tab here\nsome\tthing\n')
+start('tabbed.txt')
+e.send('f5'); e.type('\x1b[200~two\nthree\x1b[201~'); print('paste, two lines:', repr(prompt()))
+e.send('home'); e.type('one '); e.send('end'); e.type(' and \x1b[200~four\r\nfive\x1b[201~'); print('paste, into text:', repr(prompt()))
+e.send('esc', 'f5'); e.type('e'); e.send(alt('q'), 'tab'); e.type('t')
+print('Alt+Q Tab:', repr(prompt()), '->', (e.send('enter'), e.cursor())[1], repr(message()))
+e.send('f5'); e.type('x'); e.send(alt('q'), 'enter'); print('Alt+Q Enter:', repr(prompt()))
+e.send(alt('q'), 'esc'); print('Alt+Q Esc:', repr(prompt())); e.send(alt('q')); e.type('y'); print('Alt+Q y:', repr(prompt()))
+e.send('esc'); e.close()
+print('ok pasting and quoting at the prompts')

@@ -229,10 +229,6 @@ fail (at least one of those probably by a random failure) and 11 went unnoticed.
 ## Tests: what no test runs, and tidying up (after the section above)
 From the same review. "I" is Claude Opus 5.6, who tried most of these by hand.
 
-### PROMPT-TESTS: pasting and quoting at the prompts
-In `prompter.c` no test runs a bracketed paste (only its first line is used), or quoting a key at a prompt (`insert_quoted_key`;
-not tried). (Up and Down through earlier answers are tested in `t_complete` since PROMPT-HISTORY.)
-
 ### QUOTE-TESTS: Alt+Q with control keys
 No test covers the control characters it types, `Ctrl+\`, `Ctrl+]`, `Ctrl+^` and `Ctrl+-` among them, nor a paste after Alt+Q.
 Removing the line that draws the "Quote:" message went unnoticed too. Only Ctrl+A, an arrow key and Tab were tried.
