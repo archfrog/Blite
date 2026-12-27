@@ -295,9 +295,34 @@ int fs_save_file(const char *path, const char *data, size_t length)
     return result;
 }
 
+/*
+ * A path without the \\?\ prefix that turns off Windows' own handling of paths (File Explorer hands a long one over so):
+ * \\?\C:\... becomes C:\..., and \\?\UNC\server\share\... \\server\share\... (malloc'd). Blite's manifest makes long paths work
+ * without it, and with it "." and ".." would stay as they are, and one file could have two names. Other paths are returned as they
+ * are.
+ */
+static char *without_long_path_prefix(const char *path)
+{
+    if (strncmp(path, "\\\\?\\", 4) != 0)
+        return mem_strdup(path);
+    const char *rest = path + 4;
+    if (_strnicmp(rest, "UNC\\", 4) == 0)
+    {
+        StringBuilder share;
+        sb_init(&share);
+        sb_append(&share, "\\\\");
+        sb_append(&share, rest + 4);
+        return sb_take(&share);
+    }
+    bool has_drive = ((rest[0] >= 'A' && rest[0] <= 'Z') || (rest[0] >= 'a' && rest[0] <= 'z')) && rest[1] == ':';
+    return mem_strdup(has_drive ? rest : path); /* a volume's GUID path (\\?\Volume{...}) keeps the prefix it needs */
+}
+
 char *fs_full_path(const char *path)
 {
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    char *plain = without_long_path_prefix(path);
+    wchar_t *wide_path = wide_text_from_utf8(plain);
+    free(plain);
     wchar_t buffer[32768];
     DWORD length = GetFullPathNameW(wide_path, 32768, buffer, NULL);
     free(wide_path);

@@ -1,9 +1,10 @@
 """
 Checks a file whose path is longer than Windows' MAX_PATH (260), in the Windows VM over SSH (vm_terminal.py; CONTRIBUTING.md,
-"Testing on Windows in a virtual machine"): Blite opens it, saves it and reloads it when another program changes it. Windows allows
-such paths only with LongPathsEnabled set in the registry (set in the VM by an administrator; the manual's "Long paths on Windows")
-and a long-path-aware manifest, which blite.exe has (src/resources/blite.manifest); without the registry setting the test is
-skipped. The folders are made and removed with \\\\?\\ paths, as Windows PowerShell 5.1 can't use long ones. Run it on the Linux
+"Testing on Windows in a virtual machine"): Blite opens it, saves it and reloads it when another program changes it; given as
+\\\\?\\C:\\..., as File Explorer hands it over, it is the same file as C:\\..., and Tab at Alt+E completes in its folder. Windows
+allows such paths only with LongPathsEnabled set in the registry (set in the VM by an administrator; the manual's "Long paths on
+Windows") and a long-path-aware manifest, which blite.exe has (src/resources/blite.manifest); without the registry setting the test
+is skipped. The folders are made and removed with \\\\?\\ paths, as Windows PowerShell 5.1 can't use long ones. Run it on the Linux
 side, after `make windows`:
 
     python3 tests/windows/vm_long_paths.py
@@ -17,7 +18,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vm_terminal import VmTerminal  # noqa: E402
-from harness import alt  # noqa: E402
+from harness import alt, K  # noqa: E402
 
 failures = 0
 
@@ -66,6 +67,27 @@ try:
     e.wait_status('reloaded', 10)
     message = re.split(r'\s{2,}', e.status().strip())[0]
     check(e.line(1) == 'changed', 'and is reloaded when another program changes it: %r' % message, e)
+finally:
+    e.close()
+
+# File Explorer hands such a file over as \\?\C:\...: Blite drops the prefix, so that the title, Tab and the buffer list work.
+e = vm.ed(['\\\\?\\' + full], cwd='')
+try:
+    title = e.screen.display[0].strip(' ═')
+    check(title.startswith('C:\\') and title.endswith('deep.txt'), 'given as \\\\?\\C:\\...: the title has C:\\...: %s' % title, e)
+    e.send(alt('e'))
+    e.wait_status('File:')
+    e.send(K['tab'])
+    check('File: deep.txt' in e.status(), 'Tab at Alt+E completes the deep folder\'s only file: %r' % e.status().strip(), e)
+    e.send(K['esc'])
+    e.send(alt('e'))
+    e.wait_status('File:')
+    e.type(full)
+    e.send(K['enter'])
+    e.send(alt('b'))
+    rows = [line for line in e.screen.display if ') ' in line and '║' in line]
+    e.send(K['esc'])
+    check(len(rows) == 1, 'the same file as C:\\... is the same buffer: %d in the list' % len(rows), e)
 finally:
     e.close()
     vm.stop()

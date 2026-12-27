@@ -63,7 +63,15 @@ should say so.
 Mikael (2026-12-27, Windows 11 Pro 26H2 laptop, LongPathsEnabled set): PowerShell and cmd.exe say that the current directory is
 invalid in a folder of ten long names, their own limit (neither is long-path aware, and Windows allows no current folder of 260
 characters or more). Blite with the manifest opens a file there, as Notepad does (Explorer's Open with), as in the VM; the manual
-says that the shells can't go into such folders.
+says that the shells can't go into such folders. Tab at Alt+E said "No matches." there: File Explorer hands the file over as
+`\\?\C:\...`, in which Windows doesn't resolve `.`; since 2026-12-27 `fs_full_path` drops the prefix (vm_long_paths.py tests it).
+Without LongPathsEnabled such a file can then no longer be opened from Explorer, until the `\\?\` form above is done.
+
+### LONG-PATHS-SHOWN: The buffer list and the status line don't shorten long paths
+Mikael (2026-12-27, a file in a folder of ten long names on Windows): the window title shortens a path that is too wide
+(`file_names_shorten`: `C:\…\folder8\folder9\deep.txt`), but the buffer list (Alt+B) shows only the start of the folder, cut at its
+column's 40 characters, and the status line's messages show the whole path. They should use the same shortening, so that the end of
+the path, the part that tells files apart, stays in sight.
 
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
