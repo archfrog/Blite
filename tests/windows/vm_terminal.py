@@ -22,7 +22,7 @@ FOLDER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, FOLDER)
 sys.path.insert(0, os.path.dirname(FOLDER))
 import harness  # noqa: E402
-from vm_console import Vm, code_page_command  # noqa: E402
+from vm_console import Vm, code_page_command, ssh_options  # noqa: E402
 
 # ConPTY and the network come between Blite and the harness: give each key longer for its first output and its quiet.
 os.environ.setdefault('BL_WAIT', '0.3')
@@ -47,7 +47,7 @@ class VmTerminal(Vm):
         saved = os.environ.get('BL_BIN')
         os.environ['BL_BIN'] = 'ssh'
         try:
-            return harness.Ed(['-tt', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', self.host, command], cols=cols, rows=rows,
+            return harness.Ed(['-tt'] + ssh_options() + [self.host, command], cols=cols, rows=rows,
                               options='')
         finally:
             if saved is None:

@@ -101,6 +101,17 @@ def code_page_command():
     return 'chcp %s >nul && ' % code_page
 
 
+def ssh_options():
+    """
+    The options of every ssh and scp to the VM: no questions, no chatter, and one connection that all of them share, as a login of
+    its own costs about 0.2 seconds, ten times a call over a shared one. The first call opens it; it closes a minute after the
+    last.
+    """
+    control = os.path.join(tempfile.gettempdir(), 'vm-ssh-%C')
+    return ['-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', '-o', 'ControlMaster=auto', '-o', 'ControlPath=' + control,
+            '-o', 'ControlPersist=60']
+
+
 class Vm:
     """
     What every test in the VM needs: commands over SSH, the test folder (Blite is copied there), files in and out, and stopping
@@ -116,7 +127,7 @@ class Vm:
 
     def ssh(self, command):
         """Runs a cmd command line in the VM; returns its output, raises if it fails."""
-        result = subprocess.run(['ssh', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', self.host, command],
+        result = subprocess.run(['ssh'] + ssh_options() + [self.host, command],
                                 capture_output=True, timeout=60)
         if result.returncode != 0:
             output = (result.stdout + result.stderr).decode(errors='replace')
@@ -161,7 +172,7 @@ class Vm:
                 with open(os.path.join(local, base), 'wb') as file:
                     file.write(content.encode('utf-8') if isinstance(content, str) else content)
                 by_folder.setdefault(inner, []).append(os.path.join(local, base))
-            scp = ['scp', '-q', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes']
+            scp = ['scp', '-q'] + ssh_options()
             for inner, paths in by_folder.items():
                 target = self.path('/'.join(part for part in (folder, inner) if part))
                 if inner:

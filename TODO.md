@@ -20,16 +20,18 @@ Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Later, perhaps: Blite in Git Bash's terminal (mintty), which many Windows developers use, different from both conhost and Windows
   Terminal. Mikael offered to install Git for Windows in the VM (2026-12-27); not yet, as its Unix tools on the PATH would change
   what F10 `run` and Alt+Z find, and the VM is meant to be as plain as a fresh Windows.
-- Later: a faster `make vm-tests` (about 18 minutes now, the clipboard test 7 of them). Time a run first to see where the minutes
-  go; guesses, the first two likely the best value:
-  1. One SSH connection for all calls (`ControlMaster`/`ControlPersist` in `Vm.ssh()`), not a new login per `ssh` and `scp`.
-  2. Faster screen reads in the console window: a console-dump that stays running and answers requests, instead of ssh,
+- Later: a faster `make vm-tests`. Timed 2026-12-27: 1106 s for 38 runs, half of it `vm_clipboard.py` (204 s per code page) and
+  `vm_recovery.py` (65 s); the SSH tests take 3 to 16 s each, a keyboard test 22 to 32 s. One SSH connection for all calls
+  (`ssh_options()` in vm_console.py, `ControlMaster`) is done: a call takes 0.03 s, not 0.2, but the run is hardly faster, as the
+  time goes to PowerShell and fixed waits. Left, the first two likely the best value:
+  1. Faster screen reads in the console window: a console-dump that stays running and answers requests, instead of ssh,
      PowerShell, `schtasks` and a new console-dump for every read (and `screen()` reads at least twice).
+  2. Fewer fixed sleeps (such as 4 seconds before interrupting a command), above all in `vm_clipboard.py`: wait for what the
+     screen shows instead.
   3. The SSH tests run alongside the console-window tests, which alone need the desktop; they would need folders of their own
      (now all share `C:\BliteTest` and its `state`, and `stop()` stops every Blite).
   4. The two code pages of an SSH test run at the same time, with the same change of folders.
-  5. Fewer fixed sleeps (such as 4 seconds before interrupting a command): wait for what the screen shows instead.
-  6. Blite and console-dump copied into the VM once a run, not once a test.
+  5. Blite and console-dump copied into the VM once a run, not once a test.
 - The t_* suites don't run on Windows as they are: they read and write the files they give Blite on the Linux side (t_saving 43
   times, t_session 48), so they would have to be rewritten. Windows-specific tests over SSH, as `vm_paths.py`, cover what differs
   instead.

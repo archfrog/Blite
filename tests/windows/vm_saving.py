@@ -13,6 +13,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from vm_console import ssh_options  # noqa: E402
 from vm_terminal import VmTerminal  # noqa: E402
 from harness import alt  # noqa: E402
 
@@ -45,7 +46,7 @@ class FileLock:
                   "$end = (Get-Date).AddSeconds(60); "
                   "while (-not (Test-Path '%s') -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 100 }; "
                   "$f.Close()" % (path, self.flag))
-        self.process = subprocess.Popen(['ssh', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', vm.host,
+        self.process = subprocess.Popen(['ssh'] + ssh_options() + [vm.host,
                                          'powershell -NoProfile -Command "%s"' % script],
                                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE)
         line = self.process.stdout.readline()

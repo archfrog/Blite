@@ -74,7 +74,12 @@ try:
     vm.keys('tab')
     screen = vm.screen()
     rows = popup_rows(screen)
-    check('share\\' in rows and '..\\' not in rows, 'at the share\'s top the list has nothing above it: %s' % rows[:3], screen)
+    check(rows != [] and '..\\' not in rows, 'at the share\'s top the list has nothing above it: %s' % rows[:3], screen)
+    # The test folder has more names than the popup has rows: typing filters the list.
+    vm.type('share')
+    screen = vm.screen()
+    rows = popup_rows(screen)
+    check('share\\' in rows, 'and holds the shared folder: %s' % rows[:3], screen)
     vm.keys('esc', 'esc')
     vm.screen()
 
