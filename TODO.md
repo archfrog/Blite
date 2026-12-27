@@ -147,10 +147,10 @@ AltGr and æøå work (checked on the screen and byte by byte in the saved file)
   into the VM and back; then the suites that need no real console could run on Windows too.
 - Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
 
-Rules for Claude in the VM, as followed so far (Claude's suggestion, for Mikael to confirm): a standard user, no administrator; the
-SPICE guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is
-the only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64
-stays with CI's runners.
+Rules for Claude in the VM (Claude's suggestion, confirmed by Mikael 2026-12-27): a standard user, no administrator; the SPICE
+guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is the
+only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
+with CI's runners.
 
 ### DIFF-CONFLICTS: Make Blite automatically diff conflicts when an edited file is changed elsewhere.
 **Read first:** "Left out on purpose" at the end of this file said: "Compare two files (others' Ctrl+F10) and several cursors at
