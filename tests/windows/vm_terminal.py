@@ -40,9 +40,10 @@ class VmTerminal(Vm):
         self.stop()
         self.clear_state()
         variables = dict({'LOCALAPPDATA': self.state_folder(), 'BLITE_FLAGS': ''}, **(environment or {}))
-        settings = ' && '.join('set "%s=%s"' % (name, value) for name, value in variables.items())
+        # No space before "&&": under ssh -tt, cmd keeps the one after the closing quote in the value (USERPROFILE "C:\home ").
+        settings = ''.join('set "%s=%s"&& ' % (name, value) for name, value in variables.items())
         blite = '"%s" %s %s' % (self.path('blite-win-x64.exe'), options, ' '.join(quoted(arg) for arg in args))
-        command = 'cd /d "%s" && %s && %s%s' % (self.path(cwd), settings, code_page_command(), blite)
+        command = 'cd /d "%s" && %s%s%s' % (self.path(cwd), settings, code_page_command(), blite)
         saved = os.environ.get('BL_BIN')
         os.environ['BL_BIN'] = 'ssh'
         try:
