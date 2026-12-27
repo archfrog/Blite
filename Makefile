@@ -5,6 +5,7 @@
 #   make linux-arm64  static Linux ARM64 build with zig cc
 #   make release      all four release builds in dist/
 #   make windows-tests  Windows test programs in dist/tests/ (CI runs them on Windows)
+#   make vm-tests     the tests in the Windows VM (CONTRIBUTING.md; needs the VM and zig)
 #   make install      install ./blite under PREFIX (default /usr/local)
 #   make test         run the regression tests against ./blite (needs Python 3 and pyte)
 #   make expected     record the tests' expected output after an intended change
@@ -41,8 +42,8 @@ SAVE_TEST_SOURCES := tests/windows/save_test.c src/platform/file_system.c src/pl
 
 # Not a test but a tool for them: writes what a console window shows to a file (CONTRIBUTING.md, the Windows VM). Built for the
 # GUI subsystem, so that it opens no window of its own.
-CONSOLE_DUMP_SOURCES := tests/windows/console_dump.c src/foundation/string_builder.c src/foundation/utf8.c src/foundation/memory.c \
-                        src/foundation/rune_list.c
+CONSOLE_DUMP_SOURCES := tests/windows/console_dump.c src/foundation/string_builder.c src/foundation/utf8.c \
+                        src/foundation/memory.c src/foundation/rune_list.c
 
 PASTE_TEST_SOURCES := tests/windows/paste_test.c src/terminals/paste_batch.c src/foundation/string_builder.c src/foundation/utf8.c \
                       src/foundation/memory.c src/foundation/rune_list.c
@@ -66,13 +67,18 @@ dist/tests/paste-test-win-arm64.exe: $(PASTE_TEST_SOURCES) src/terminals/paste_b
 	@mkdir -p dist/tests
 	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -o $@ $(PASTE_TEST_SOURCES)
 
+vm-tests: dist/blite-win-x64.exe dist/tests/console-dump-win-x64.exe
+	python3 tests/windows/vm_tests.py
+
 dist/tests/console-dump-win-x64.exe: $(CONSOLE_DUMP_SOURCES) src/foundation/string_builder.h
 	@mkdir -p dist/tests
-	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target x86_64-windows-gnu -Wl,--subsystem,windows -o $@ $(CONSOLE_DUMP_SOURCES) -lshell32
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target x86_64-windows-gnu -Wl,--subsystem,windows -o $@ \
+	    $(CONSOLE_DUMP_SOURCES) -lshell32
 
 dist/tests/console-dump-win-arm64.exe: $(CONSOLE_DUMP_SOURCES) src/foundation/string_builder.h
 	@mkdir -p dist/tests
-	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -Wl,--subsystem,windows -o $@ $(CONSOLE_DUMP_SOURCES) -lshell32
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -Wl,--subsystem,windows -o $@ \
+	    $(CONSOLE_DUMP_SOURCES) -lshell32
 
 dist/blite-win-x64.exe: $(SOURCES)
 	@mkdir -p dist
@@ -138,4 +144,4 @@ unicode:
 clean:
 	rm -rf build blite dist
 
-.PHONY: windows windows-tests linux-x64 linux-arm64 release install test expected style format generate unicode clean
+.PHONY: windows windows-tests vm-tests linux-x64 linux-arm64 release install test expected style format generate unicode clean

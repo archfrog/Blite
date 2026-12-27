@@ -1,0 +1,62 @@
+"""
+Runs every test of the Windows VM (the files vm_*.py here but vm_console.py and this one), one after another, as they share the
+VM's desktop, and sums them up (CONTRIBUTING.md, "Testing on Windows in a virtual machine"). `make vm-tests` builds what they need
+and runs this. Exits with 0 if all passed, 1 if any failed, and 2 if the VM can't be reached.
+
+    python3 tests/windows/vm_tests.py [NAME ...]     # NAME: keypad, altgr, ... (all without one)
+"""
+import glob
+import os
+import subprocess
+import sys
+import time
+
+FOLDER = os.path.dirname(os.path.abspath(__file__))
+NOT_TESTS = {'vm_console.py', 'vm_tests.py'}
+
+
+def reachable():
+    """Whether the VM runs and answers over SSH; says what's wrong if not."""
+    state = subprocess.run(['virsh', '-q', '-c', 'qemu:///system', 'domstate', 'win11'], capture_output=True, text=True)
+    if state.returncode != 0 or state.stdout.strip() != 'running':
+        found = state.stdout.strip() or state.stderr.strip()
+        print('The VM win11 is not running (%s): virsh -c qemu:///system start win11' % found)
+        return False
+    answer = subprocess.run(['ssh', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'win11-vm',
+                             'echo %USERNAME%'], capture_output=True, text=True)
+    if answer.returncode != 0:
+        print('ssh win11-vm fails: %s' % (answer.stderr.strip() or answer.stdout.strip()))
+        return False
+    return True
+
+
+def main(names):
+    tests = sorted(path for path in glob.glob(os.path.join(FOLDER, 'vm_*.py')) if os.path.basename(path) not in NOT_TESTS)
+    if names:
+        wanted = {'vm_%s.py' % name for name in names}
+        unknown = wanted - {os.path.basename(path) for path in tests}
+        if unknown:
+            print('No such test: %s' % ', '.join(sorted(unknown)))
+            return 2
+        tests = [path for path in tests if os.path.basename(path) in wanted]
+    if not reachable():
+        return 2
+    failed = []
+    for path in tests:
+        name = os.path.basename(path)
+        print('== %s' % name, flush=True)
+        start = time.time()
+        status = subprocess.run([sys.executable, path]).returncode
+        result = 'ok' if status == 0 else 'FAILED, exit %d' % status
+        print('== %s: %s (%.0f s)\n' % (name, result, time.time() - start), flush=True)
+        if status != 0:
+            failed.append(name)
+    if failed:
+        print('%d of %d failed: %s' % (len(failed), len(tests), ', '.join(failed)))
+        return 1
+    print('all %d ok' % len(tests))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
