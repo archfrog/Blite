@@ -309,13 +309,15 @@ and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + −
 **Tests over SSH.** `tests/windows/vm_terminal.py` runs Blite in the VM over SSH and gives the harness's `Ed` for it, as the suites
 have on Linux (`send()`, `screen.display`, `wait_status()`); faster than the console window, for what the pseudo-console passes on.
 `tests/windows/vm_paths.py` uses it for Windows' paths: `\` and `/`, names in any case, completion and `..` at Alt+E, wildcards,
-drives, a folder named with æøå, and the read-only attribute. Windows' SSH server passes a command line on lossily (ø arrives as
-o), so a test types such names into Blite, and makes them with `Vm.powershell()`, which sends its script as base64. The suites in
-`tests/` don't run this way: they read and write the files they give Blite on the Linux side.
+drives, a folder named with æøå, and the read-only attribute; `tests/windows/vm_run.py` F10 `run` and `cd` with cmd.exe, and
+`tests/windows/vm_code_page.py` that Blite puts the console's code page back as it found it. Windows' SSH server passes a command
+line on lossily (ø arrives as o), so a test types such names into Blite, and makes them with `Vm.powershell()`, which sends its
+script as base64. The suites in `tests/` don't run this way: they read and write the files they give Blite on the Linux side.
 
-`make vm-tests` builds what they need and runs them all
-(`tests/windows/vm_tests.py`, which finds every `vm_*.py` test and first checks that the VM answers); one runs alone with
-`python3 tests/windows/vm_tests.py keypad`, or `python3 tests/windows/vm_keypad.py` after `make windows windows-tests`.
+`make vm-tests` builds what they need and runs them all, each twice: with the code page Windows sets (437 in an English Windows)
+and with UTF-8 (`chcp 65001`), which many set and Blite must work with (`VM_CODE_PAGE=65001` does the same for a test run alone;
+`tests/windows/vm_tests.py`, which finds every `vm_*.py` test and first checks that the VM answers). One runs alone with `python3
+tests/windows/vm_tests.py keypad`, or `python3 tests/windows/vm_keypad.py` after `make windows windows-tests`.
 
 Each in the console window takes about half a minute, as every reading of the screen goes through SSH and a task. Nothing else may
 be open on the test account's desktop meanwhile, as the keys go to the window with the focus.

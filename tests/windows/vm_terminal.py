@@ -22,7 +22,7 @@ FOLDER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, FOLDER)
 sys.path.insert(0, os.path.dirname(FOLDER))
 import harness  # noqa: E402
-from vm_console import Vm  # noqa: E402
+from vm_console import Vm, code_page_command  # noqa: E402
 
 # ConPTY and the network come between Blite and the harness: give each key longer for its first output and its quiet.
 os.environ.setdefault('BL_WAIT', '0.3')
@@ -42,8 +42,8 @@ class VmTerminal(Vm):
         self.ssh('if exist "%s" rmdir /s /q "%s"' % (state, state))
         variables = dict({'LOCALAPPDATA': state, 'BLITE_FLAGS': ''}, **(environment or {}))
         settings = ' && '.join('set "%s=%s"' % (name, value) for name, value in variables.items())
-        command = 'cd /d "%s" && %s && "%s" %s %s' % (self.path(cwd), settings, self.path('blite-win-x64.exe'), options,
-                                                      ' '.join(quoted(arg) for arg in args))
+        blite = '"%s" %s %s' % (self.path('blite-win-x64.exe'), options, ' '.join(quoted(arg) for arg in args))
+        command = 'cd /d "%s" && %s && %s%s' % (self.path(cwd), settings, code_page_command(), blite)
         saved = os.environ.get('BL_BIN')
         os.environ['BL_BIN'] = 'ssh'
         try:

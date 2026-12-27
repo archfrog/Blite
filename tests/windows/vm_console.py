@@ -70,6 +70,19 @@ class Screen:
         return '\n'.join(self.rows) + '\ncursor: %s' % (self.cursor,)
 
 
+def code_page_command():
+    """
+    The command that sets the console's code page before Blite starts, from VM_CODE_PAGE (65001 for UTF-8, as many set with
+    chcp; vm_tests.py runs every test with Windows' default and with 65001), followed by "&&"; "" for the default.
+    """
+    code_page = os.environ.get('VM_CODE_PAGE', '')
+    if not code_page:
+        return ''
+    if not code_page.isdigit():
+        raise RuntimeError('VM_CODE_PAGE must be a number, not %r' % code_page)
+    return 'chcp %s >nul && ' % code_page
+
+
 class Vm:
     """
     What every test in the VM needs: commands over SSH, the test folder (Blite is copied there), files in and out, and stopping
@@ -172,8 +185,8 @@ class VmConsole(Vm):
         arguments (file names, relative to the folder); returns its first screen.
         """
         self.stop()
-        run = '@echo off\r\ncd /d %s\r\nstart "Blite" conhost.exe %s\\blite-win-x64.exe %s %s\r\n' % (
-            self.folder, self.folder, options, ' '.join(arguments))
+        run = '@echo off\r\ncd /d %s\r\nstart "Blite" conhost.exe cmd /c "%s%s\\blite-win-x64.exe %s %s"\r\n' % (
+            self.folder, code_page_command(), self.folder, options, ' '.join(arguments))
         self.copy_in(dict(files, **{'run.cmd': run}))
         self.ssh('schtasks /run /tn BliteConsole >nul')
         end = time.time() + 20

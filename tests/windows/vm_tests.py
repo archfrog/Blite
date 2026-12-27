@@ -1,7 +1,8 @@
 """
 Runs every test of the Windows VM (the files vm_*.py here but the modules vm_console.py and vm_terminal.py, and this one), one
-after another, as they share the VM's desktop, and sums them up (CONTRIBUTING.md, "Testing on Windows in a virtual machine"). `make
-vm-tests` builds what they need and runs this. Exits with 0 if all passed, 1 if any failed, and 2 if the VM can't be reached.
+after another, as they share the VM's desktop, with Windows' code page and with UTF-8 (chcp 65001), and sums them up
+(CONTRIBUTING.md, "Testing on Windows in a virtual machine"). `make vm-tests` builds what they need and runs this. Exits with 0 if
+all passed, 1 if any failed, and 2 if the VM can't be reached.
 
     python3 tests/windows/vm_tests.py [NAME ...]     # NAME: keypad, altgr, ... (all without one)
 """
@@ -13,6 +14,8 @@ import time
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 NOT_TESTS = {'vm_console.py', 'vm_terminal.py', 'vm_tests.py'}
+# Every test runs with the console's code page as Windows sets it, and with UTF-8 (chcp 65001), which Blite must work with too.
+CODE_PAGES = ['', '65001']
 
 
 def reachable():
@@ -42,19 +45,22 @@ def main(names):
     if not reachable():
         return 2
     failed = []
-    for path in tests:
-        name = os.path.basename(path)
-        print('== %s' % name, flush=True)
-        start = time.time()
-        status = subprocess.run([sys.executable, path]).returncode
-        result = 'ok' if status == 0 else 'FAILED, exit %d' % status
-        print('== %s: %s (%.0f s)\n' % (name, result, time.time() - start), flush=True)
-        if status != 0:
-            failed.append(name)
+    for code_page in CODE_PAGES:
+        environment = dict(os.environ, VM_CODE_PAGE=code_page)
+        for path in tests:
+            name = '%s, code page %s' % (os.path.basename(path), code_page or 'Windows\' default')
+            print('== %s' % name, flush=True)
+            start = time.time()
+            status = subprocess.run([sys.executable, path], env=environment).returncode
+            result = 'ok' if status == 0 else 'FAILED, exit %d' % status
+            print('== %s: %s (%.0f s)\n' % (name, result, time.time() - start), flush=True)
+            if status != 0:
+                failed.append(name)
+    runs = len(tests) * len(CODE_PAGES)
     if failed:
-        print('%d of %d failed: %s' % (len(failed), len(tests), ', '.join(failed)))
+        print('%d of %d failed: %s' % (len(failed), runs, '; '.join(failed)))
         return 1
-    print('all %d ok' % len(tests))
+    print('all %d ok' % runs)
     return 0
 
 

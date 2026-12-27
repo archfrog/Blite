@@ -11,9 +11,10 @@ on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh scr
 AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
 Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Tests in the VM (2026-12-27): `tests/windows/vm_console.py` drives Blite in a console window (`vm_keypad.py`, `vm_altgr.py`,
-  `vm_console_input.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`), and `make vm-tests` runs them all.
+  `vm_console_input.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`, `vm_run.py`, `vm_code_page.py`), and
+  `make vm-tests` runs them all, each with Windows' code page and with UTF-8 (`chcp 65001`, which Blite must work with, Mikael).
   Next: Windows shares (as MISSING-SHARE needed; a share needs Mikael, as administrator), saving on Windows (attributes, hard
-  links; `tests/windows/save_test.c` checks much of it), F10 `run` and `cd` with cmd, and the Alt keys with a Danish layout.
+  links; `tests/windows/save_test.c` checks much of it), and the Alt keys with a Danish layout.
 - The t_* suites don't run on Windows as they are: they read and write the files they give Blite on the Linux side (t_saving 43
   times, t_session 48), so they would have to be rewritten. Windows-specific tests over SSH, as `vm_paths.py`, cover what differs
   instead.
