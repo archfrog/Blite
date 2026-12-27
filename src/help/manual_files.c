@@ -803,8 +803,8 @@ static const struct
 /* manual/screen.md */
 static const struct
 {
-    char part0[3970];
-    char part1[3281];
+    char part0[3981];
+    char part1[3537];
 } text10 =
 {
     "# The screen\n"
@@ -825,6 +825,10 @@ static const struct
     "same in every terminal, and syntax colors that would be hard to read on the theme's background are lightened or darkened. Blite\n"
     "uses 256 colors on Windows, and on Linux if `TERM` contains `256color` or `COLORTERM` is `truecolor` or `24bit`; else 16, as on the\n"
     "Linux console. `--colors 16` or `--colors 256` overrides the guess, and F10 `colors 256` changes it while editing.\n"
+    "\n"
+    "16 colors on Windows are not supported: Blite uses 256 colors there by default, and with the Windows console's own palette for the\n"
+    "16, a few of the themes' colors are hard to read (such as numbers in `brief`). `--colors 16` still works, but Blite isn't made for\n"
+    "it.\n"
     "\n"
     "Over ssh, the colors come from the terminal on your own computer. PuTTY reports plain `xterm` unless you set *Connection \342\206\222 Data \342\206\222\n"
     "Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server. Inside tmux or screen,\n"
@@ -853,9 +857,9 @@ static const struct
     "`syntax_coloring off` and `syntax_coloring on` do as `syntax off` and `syntax on`, and `--no-syntax-coloring` starts with\n"
     "coloring off. A few syntaxes share their file names with another, or have none, and are only used when chosen so: `syntax Salt`,\n"
     "`syntax EXPECT` and `syntax Mutt`.\n"
-    "\n"
+    "\n",
     "Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\\.config\\blite\\syntax`, also a `syntax` folder\n"
-    "next to `blite.exe` or `%APPDATA%\\blite\\syntax`) come before everything else; one with the name of a built-in syntax replaces it,\n",
+    "next to `blite.exe` or `%APPDATA%\\blite\\syntax`) come before everything else; one with the name of a built-in syntax replaces it,\n"
     "such as `syntax csharp \"\\.cs$\"`, and `extendsyntax` adds to one.\n"
     "\n"
     "`--syntax-folder DIR`, or `syntax_folder = DIR` in the global `blite.cfg`, reads all `.nanorc` files in a folder and those below\n"

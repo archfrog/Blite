@@ -17,6 +17,10 @@ same in every terminal, and syntax colors that would be hard to read on the them
 uses 256 colors on Windows, and on Linux if `TERM` contains `256color` or `COLORTERM` is `truecolor` or `24bit`; else 16, as on the
 Linux console. `--colors 16` or `--colors 256` overrides the guess, and F10 `colors 256` changes it while editing.
 
+16 colors on Windows are not supported: Blite uses 256 colors there by default, and with the Windows console's own palette for the
+16, a few of the themes' colors are hard to read (such as numbers in `brief`). `--colors 16` still works, but Blite isn't made for
+it.
+
 Over ssh, the colors come from the terminal on your own computer. PuTTY reports plain `xterm` unless you set *Connection → Data →
 Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server. Inside tmux or screen,
 make sure their `TERM` is a `256color` one.
