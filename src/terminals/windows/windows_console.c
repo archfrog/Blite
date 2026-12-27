@@ -327,21 +327,9 @@ static void read_records(WindowsConsole *self)
             continue;
         const KEY_EVENT_RECORD *record = &records[i].Event.KeyEvent;
         InputEvent decoded;
-        int repeat = 1;
-        if (!record->bKeyDown)
-        {
-            /* Alt+numpad composition delivers its character when Alt is released. */
-            if (record->wVirtualKeyCode == 0x12 && record->uChar.UnicodeChar != 0)
-                decoded = input_event_character(record->uChar.UnicodeChar, MODIFIER_NONE);
-            else
-                continue;
-        }
-        else
-        {
-            if (!console_key_decoder_decode(&self->decoder, record, &decoded))
-                continue;
-            repeat = record->wRepeatCount > 1 ? record->wRepeatCount : 1;
-        }
+        if (!console_key_decoder_decode(&self->decoder, record, &decoded))
+            continue;
+        int repeat = record->bKeyDown && record->wRepeatCount > 1 ? record->wRepeatCount : 1;
         for (int k = 0; k < repeat; k++)
         {
             if (batch_count >= batch_capacity)

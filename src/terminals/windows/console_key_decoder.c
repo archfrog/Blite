@@ -9,6 +9,7 @@
 #define VK_F12_KEY 0x7B
 #define VK_OEM_MINUS_KEY 0xBD
 #define VK_SPACE_KEY 0x20
+#define VK_MENU_KEY 0x12
 
 static bool special_key(WORD virtual_key, KeyCode *key)
 {
@@ -74,22 +75,43 @@ static bool decode_modified_key(const KEY_EVENT_RECORD *record, int modifiers, I
     return false;
 }
 
-static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *event)
+/*
+ * Joins a UTF-16 unit to the high surrogate before it: false for a high surrogate, which waits for the low one, else true with
+ * the character in *character (a unit that isn't half of a pair stands for itself).
+ */
+static bool join_surrogates(ConsoleKeyDecoder *self, WCHAR unit, rune *character)
 {
-    if (unit == 0)
-        return false;
     if (unit >= 0xD800 && unit <= 0xDBFF)
     {
         self->pending_high_surrogate = unit;
         return false;
     }
-    rune character = unit;
+    *character = unit;
     if (unit >= 0xDC00 && unit <= 0xDFFF && self->pending_high_surrogate != 0)
-    {
-        character = 0x10000 + ((self->pending_high_surrogate - 0xD800) << 10) + (unit - 0xDC00);
-        self->pending_high_surrogate = 0;
-    }
-    if (character < 32)
+        *character = 0x10000 + ((self->pending_high_surrogate - 0xD800) << 10) + (unit - 0xDC00);
+    self->pending_high_surrogate = 0;
+    return true;
+}
+
+static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *event)
+{
+    rune character;
+    if (unit == 0 || !join_surrogates(self, unit, &character) || character < 32)
+        return false;
+    *event = input_event_character(character, MODIFIER_NONE);
+    return true;
+}
+
+/*
+ * A key released: only Alt's release gives a character, the one an Alt+keypad entry composed. Windows' pseudo-console (ConPTY:
+ * SSH, Windows Terminal) also types a character no key has that way, one UTF-16 unit at a time, so an emoji comes as two such
+ * entries whose halves must be joined.
+ */
+static bool decode_release(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event)
+{
+    rune character;
+    if (record->wVirtualKeyCode != VK_MENU_KEY || record->uChar.UnicodeChar == 0
+        || !join_surrogates(self, record->uChar.UnicodeChar, &character))
         return false;
     *event = input_event_character(character, MODIFIER_NONE);
     return true;
@@ -97,6 +119,8 @@ static bool decode_character(ConsoleKeyDecoder *self, WCHAR unit, InputEvent *ev
 
 bool console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD *record, InputEvent *event)
 {
+    if (!record->bKeyDown)
+        return decode_release(self, record, event);
     DWORD state = record->dwControlKeyState;
     bool alt = (state & (RIGHT_ALT_PRESSED | LEFT_ALT_PRESSED)) != 0;
     bool ctrl = (state & (RIGHT_CTRL_PRESSED | LEFT_CTRL_PRESSED)) != 0;

@@ -325,9 +325,10 @@ drives, a folder named with æøå, and the read-only attribute; `tests/windows/
 that another program changes, makes read-only or deletes while Blite has them open (Windows' change notifications), and
 `tests/windows/vm_settings.py` the global `blite.cfg` under `%USERPROFILE%` and a project's session, with Windows' paths, and
 `tests/windows/vm_long_paths.py` a file whose path is longer than 260 characters (it needs LongPathsEnabled, set in the VM; else it
-is skipped). Windows' SSH server passes a command line on lossily (ø arrives as o), so a test types such names into Blite, and
-makes them with `Vm.powershell()`, which sends its script as base64. The suites in `tests/` don't run this way: they read and write
-the files they give Blite on the Linux side.
+is skipped), and `tests/windows/vm_unicode.py` characters beyond U+FFFF typed, and file names in Japanese, Greek and with an emoji.
+Windows' SSH server passes a command line on lossily (ø arrives as o), so a test types such names into Blite, and makes them with
+`Vm.powershell()`, which sends its script as base64. The suites in `tests/` don't run this way: they read and write the files they
+give Blite on the Linux side.
 
 `make vm-tests` builds what they need and runs them all, each twice: with the code page Windows sets (437 in an English Windows)
 and with UTF-8 (`chcp 65001`), which many set and Blite must work with (`VM_CODE_PAGE=65001` does the same for a test run alone;

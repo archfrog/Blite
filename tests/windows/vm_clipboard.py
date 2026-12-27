@@ -4,7 +4,8 @@ CONTRIBUTING.md, "Testing on Windows in a virtual machine"), as the clipboard be
 none of: Ins pastes text another program put on the clipboard (beyond ASCII and U+FFFF too), copying and cutting put it there for
 other programs, and with --no-clipboard neither happens. The other program is PowerShell's Set-Clipboard and Get-Clipboard, run
 with F10 run from small .cmd files, as the Danish layout has no keys in type() for a PowerShell line. The VM has no SPICE agent, so
-its clipboard never reaches the host's. Run it on the Linux side, after `make windows windows-tests`:
+its clipboard never reaches the host's. Last, the console's own Paste types the text, as keys. Run it on the Linux side, after
+`make windows windows-tests`:
 
     python3 tests/windows/vm_clipboard.py
 
@@ -88,6 +89,14 @@ try:
     vm.keys('ins')
     screen = vm.screen()
     check(screen.rows[1:3] == ['own', 'own'], 'and Ins pastes Blite\'s own scrap, not the clipboard', screen)
+
+    # The console's own Paste types the clipboard's text as keys, an emoji as two Alt+keypad entries of a surrogate half each.
+    vm.keys('ctrl+pgdn', 'end', 'alt+space', 'e', 'p')
+    vm.screen()
+    vm.keys('alt+w')
+    vm.screen()
+    saved = vm.read_file('plain.txt').decode('utf-8')
+    check(saved == 'own\r\nown' + FOREIGN + '\r\n', 'the console\'s Paste types it whole, the emoji too: %r' % saved)
 finally:
     vm.stop()
 
