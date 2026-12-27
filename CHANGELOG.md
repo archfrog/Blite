@@ -45,10 +45,10 @@
   another name and saves again, as BRIEF did), a marked block that can't be written, a file that can't be opened, and an
   autosave that can't write a recovery file. The question whether to restore a recovery file is asked in such a popup too;
   only y, n, d and Esc answer it. Alt+O now works in a read-only buffer: the new name is a file of its own.
-- Failed system calls that nothing else reports (closing a file, flushing a folder after a save, restoring a file's
-  attributes on Windows) are shown in the error popup, with the call and its place in the source, and a request to report
-  them. Blite refuses to start when the terminal's raw mode can't be set, and output that can't be written (`blite --version
-  > /dev/full`) gives exit status 2. F10 `run` no longer says "exit 0" when the command's status couldn't be read.
+- Failed system calls that nothing else reports (closing a file, flushing a folder after a save, restoring a file's attributes on
+  Windows) are shown in the error popup, with the call and its place in the source, and a request to report them. Blite refuses to
+  start when the terminal's raw mode can't be set, and output that can't be written (`blite --version > /dev/full`) gives exit
+  status 2. F10 `run` no longer says "exit 0" when the command's status couldn't be read.
 - Line and column blocks keep their lines below the end of the file, as in BRIEF: they are copied, cut and written as empty
   lines, and a block entirely below the end is left alone by commands that change text (cutting one used to delete the file's
   last line). The cursor goes at most a window's height below the end, and no scrolling takes the end of the file out of sight.
@@ -410,4 +410,3 @@ Reports of how they work are welcome.
 - This version was written in Go because Mikael forgot to specify the target language and Claude simply picked the best one for the
   job.
 - This version supported the BRIEF keymap, multiple buffers, tiled windows, UTF-8, and the BRIEF virtual cursor.
-
