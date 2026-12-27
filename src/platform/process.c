@@ -24,17 +24,6 @@
 
 #ifdef _WIN32
 
-static BOOL WINAPI leave_interrupts_to_child(DWORD type)
-{
-    return type == CTRL_C_EVENT || type == CTRL_BREAK_EVENT;
-}
-
-void process_leave_interrupts_to_child(bool is_child_running)
-{
-    if (!SetConsoleCtrlHandler(leave_interrupts_to_child, is_child_running ? TRUE : FALSE))
-        SYSTEM_ERROR_WINDOWS("SetConsoleCtrlHandler", is_child_running ? "Ctrl+C for a command" : "Ctrl+C after a command");
-}
-
 /* The command line that starts a program without arguments: in quotes, as its path may have spaces in it. */
 static wchar_t *command_line_of(const char *program)
 {
@@ -167,7 +156,6 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     memset(&startup, 0, sizeof(startup));
     startup.cb = sizeof(startup);
     memset(&process, 0, sizeof(process));
-    process_leave_interrupts_to_child(true);
     BOOL started = CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, start_folder, &startup, &process);
     if (!started && start_folder != NULL)
         started = CreateProcessW(NULL, command, NULL, NULL, FALSE, 0, NULL, NULL, &startup, &process);
@@ -175,13 +163,11 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     free(start_folder);
     if (!started)
     {
-        process_leave_interrupts_to_child(false);
         snprintf(error, error_size, "cannot start %s (error %lu)", shell, (unsigned long)GetLastError());
         return -1;
     }
     if (WaitForSingleObject(process.hProcess, INFINITE) == WAIT_FAILED)
         SYSTEM_ERROR_WINDOWS("WaitForSingleObject", shell);
-    process_leave_interrupts_to_child(false);
     if (!CloseHandle(process.hProcess))
         SYSTEM_ERROR_WINDOWS("CloseHandle", "the shell's process");
     if (!CloseHandle(process.hThread))

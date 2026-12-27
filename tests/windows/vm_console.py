@@ -30,7 +30,7 @@ KEYS = {
     'kp+': 'KEY_KPPLUS', 'kp-': 'KEY_KPMINUS', 'kp*': 'KEY_KPASTERISK', 'kp/': 'KEY_KPSLASH', 'kpenter': 'KEY_KPENTER',
     'kp0': 'KEY_KP0', 'kp1': 'KEY_KP1', 'kp2': 'KEY_KP2', 'kp3': 'KEY_KP3', 'kp4': 'KEY_KP4', 'kp5': 'KEY_KP5', 'kp6': 'KEY_KP6',
     'kp7': 'KEY_KP7', 'kp8': 'KEY_KP8', 'kp9': 'KEY_KP9', 'kp.': 'KEY_KPDOT',
-    'ctrl': 'KEY_LEFTCTRL', 'shift': 'KEY_LEFTSHIFT', 'alt': 'KEY_LEFTALT', 'altgr': 'KEY_RIGHTALT',
+    'pause': 'KEY_PAUSE', 'ctrl': 'KEY_LEFTCTRL', 'shift': 'KEY_LEFTSHIFT', 'alt': 'KEY_LEFTALT', 'altgr': 'KEY_RIGHTALT',
 }
 # The keys between the letters, by their names on a US keyboard; what they type depends on the layout (on a Danish one, minus is
 # +, semicolon æ, and 102nd the extra key left of Z, < > \).
@@ -96,6 +96,7 @@ class Vm:
         self.host, self.folder = host, folder
         if not os.path.exists(blite):
             raise RuntimeError('%s is missing: make windows' % blite)
+        self.stop()  # a running Blite keeps its .exe from being replaced
         self.copy_in({'blite-win-x64.exe': open(blite, 'rb').read()})
 
     def ssh(self, command):
@@ -159,6 +160,19 @@ class Vm:
         script = "[Convert]::ToBase64String([IO.File]::ReadAllBytes('%s'))" % self.path(name).replace("'", "''")
         return base64.b64decode(self.powershell(script).strip())
 
+    def state_folder(self):
+        """
+        The folder Blite runs with as LOCALAPPDATA, for its recovery files: a test's own, not the test account's, as a Blite that
+        is stopped from outside (a closed connection or window, Ctrl+Break) writes recovery files, which a later test would
+        otherwise be asked about.
+        """
+        return self.path('state')
+
+    def clear_state(self):
+        """Removes Blite's recovery files (the state folder)."""
+        state = self.state_folder()
+        self.ssh('if exist "%s" rmdir /s /q "%s"' % (state, state))
+
     def stop(self):
         """Stops every Blite of the test account, unsaved changes and all."""
         self.ssh('powershell -NoProfile -Command "Get-Process blite-win-x64 -ErrorAction SilentlyContinue | '
@@ -182,14 +196,18 @@ class VmConsole(Vm):
         self.ssh('schtasks /create /tn BliteConsole /tr %s\\run.cmd /sc once /st 00:00 /sd 01/01/2030 /it /f >nul && '
                  'schtasks /create /tn BliteDump /tr "%s" /sc once /st 00:00 /sd 01/01/2030 /it /f >nul' % (folder, dump_command))
 
-    def start(self, files, arguments, options='--no-borders --no-restore --autosave off'):
+    def start(self, files, arguments, options='--no-borders --no-restore --autosave off', keep_state=False):
         """
         Stops any Blite, writes files into the test folder, and starts Blite in a console window there with options and
-        arguments (file names, relative to the folder); returns its first screen.
+        arguments (file names, relative to the folder); returns its first screen. Recovery files of the Blite before are removed
+        unless keep_state.
         """
         self.stop()
-        run = '@echo off\r\ncd /d %s\r\nstart "Blite" conhost.exe cmd /c "%s%s\\blite-win-x64.exe %s %s"\r\n' % (
-            self.folder, code_page_command(), self.folder, options, ' '.join(arguments))
+        if not keep_state:
+            self.clear_state()
+        run = ('@echo off\r\ncd /d %s\r\nset "LOCALAPPDATA=%s"\r\nset "BLITE_FLAGS="\r\n'
+               'start "Blite" conhost.exe cmd /c "%s%s\\blite-win-x64.exe %s %s"\r\n'
+               % (self.folder, self.state_folder(), code_page_command(), self.folder, options, ' '.join(arguments)))
         self.copy_in(dict(files, **{'run.cmd': run}))
         self.ssh('schtasks /run /tn BliteConsole >nul')
         end = time.time() + 20

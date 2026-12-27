@@ -260,8 +260,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   several names, or in a folder that takes no new files, or whose owner or attributes can't be kept, is written in place.
 - **Backups** (`.bak`) are off by default since 2.1.0 (Mikael's choice over BRIEF's default): `--backups`, `backups = yes`,
   Ctrl+W, F10 `backups`. The backup keeps the full name (`foo.c.bak`), so that `foo.c` and `foo.h` don't share one.
+- **Ctrl+Break never stops Blite** on Windows (Mikael's choice): the console's control handler ignores it, and a Ctrl+C that
+  another program sends. While the Alt+Z shell or F10 `run` has the console, both stop only the program Blite started.
 - **Recovery files** (`sessions/recovery_store.h`): when Blite is stopped from outside (SIGHUP, SIGTERM, a terminal that is
-  gone, the Windows console closed or Ctrl+Break), the terminal gives `INPUT_STOP`; `InputQueue` calls the editor, which writes
+  gone, the Windows console closed, logging off), the terminal gives `INPUT_STOP`; `InputQueue` calls the editor, which writes
   recovery files for modified buffers, saves the session and exits, without asking anything. They are in a private folder
   (`user_folder_state_path()/recovery`), one per buffer and process, offered (`[ynd]`) when their file is opened by a later Blite
   if the one that wrote them no longer runs. Saving, deleting the buffer and an exit the user chose delete them. Autosave

@@ -11,10 +11,23 @@ on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh scr
 AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
 Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Tests in the VM (2026-12-27): `tests/windows/vm_console.py` drives Blite in a console window (`vm_keypad.py`, `vm_altgr.py`,
-  `vm_console_input.py`, `vm_share.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`, `vm_run.py`,
-  `vm_saving.py`, `vm_code_page.py`), and `make vm-tests` runs them all, each with Windows' code page and with UTF-8 (`chcp 65001`,
-  which Blite must work with, Mikael). Next perhaps the Alt keys with a Danish layout, and the help and popups' look in the console
-  window's 16 colors.
+  `vm_console_input.py`, `vm_share.py`, `vm_recovery.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`,
+  `vm_run.py`, `vm_saving.py`, `vm_code_page.py`), and `make vm-tests` runs them all, each with Windows' code page and with UTF-8
+  (`chcp 65001`, which Blite must work with, Mikael). Next perhaps the Alt keys with a Danish layout, and the help and popups' look
+  in the console window's 16 colors.
+- Later, perhaps: Blite in Git Bash's terminal (mintty), which many Windows developers use, different from both conhost and Windows
+  Terminal. Mikael offered to install Git for Windows in the VM (2026-12-27); not yet, as its Unix tools on the PATH would change
+  what F10 `run` and Alt+Z find, and the VM is meant to be as plain as a fresh Windows.
+- Later: a faster `make vm-tests` (7 to 9 minutes now). Time a run first to see where the minutes go; guesses, the first two
+  likely the best value:
+  1. One SSH connection for all calls (`ControlMaster`/`ControlPersist` in `Vm.ssh()`), not a new login per `ssh` and `scp`.
+  2. Faster screen reads in the console window: a console-dump that stays running and answers requests, instead of ssh,
+     PowerShell, `schtasks` and a new console-dump for every read (and `screen()` reads at least twice).
+  3. The SSH tests run alongside the console-window tests, which alone need the desktop; they would need folders of their own
+     (now all share `C:\BliteTest` and its `state`, and `stop()` stops every Blite).
+  4. The two code pages of an SSH test run at the same time, with the same change of folders.
+  5. Fewer fixed sleeps (such as 4 seconds before interrupting a command): wait for what the screen shows instead.
+  6. Blite and console-dump copied into the VM once a run, not once a test.
 - The t_* suites don't run on Windows as they are: they read and write the files they give Blite on the Linux side (t_saving 43
   times, t_session 48), so they would have to be rewritten. Windows-specific tests over SSH, as `vm_paths.py`, cover what differs
   instead.
@@ -265,7 +278,7 @@ Please ask Mikael to explain the above and let him document his method.  He has 
 I think BRIEF used temporary, read-only buffers for popups as this allows the user to search and navigate just like he or she is
 used to.  This is not important now but we should probably fix it in v2.5.0.
 
-### MAC-PORT: Characters and keys to plan for (waits for a Mac to test on)
+### MAC-PORT: Characters and keys to plan for (postponed until somebody asks for macOS)
 - `å` can be one character or `a` plus a combining ring (U+030A), notably in file names. Test both.
 - Option often types special characters in Mac terminals, which conflicts with BRIEF's Alt keys. Find a solution and document it.
 - Watching files (inotify) and the extended attributes when saving are Linux-only now: see BSD-PORT, which macOS shares.

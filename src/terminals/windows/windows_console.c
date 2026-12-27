@@ -56,19 +56,22 @@ typedef struct WindowsConsole
 } WindowsConsole;
 
 /*
- * Set when Windows tells Blite to stop: the console window is closed, the user logs off, or Ctrl+Break. The control handler runs
- * on a thread of its own and is given no context, so this is global, like the signal pipe on Linux. Made once, never reset.
+ * Set when Windows tells Blite to stop: the console window is closed, the user logs off, or Windows shuts down. The control
+ * handler runs on a thread of its own and is given no context, so this is global, like the signal pipe on Linux. Made once, never
+ * reset.
  */
 static HANDLE stop_event = NULL;
 
 /*
- * Lets the main thread write the recovery files and exit: Windows ends the process when this returns, or after a few seconds
- * (five when the window is closed), so it waits for the main thread's exit instead.
+ * Ignores Ctrl+Break, and Ctrl+C, which only another program can send, as Blite reads Ctrl+C as a key (Mikael's choice: they
+ * never stop Blite). For the rest, lets the main thread write the recovery files and exit: Windows ends the process when this
+ * returns, or after a few seconds (five when the window is closed), so it waits for the main thread's exit instead.
  */
 static BOOL WINAPI on_console_control(DWORD type)
 {
-    (void)type;
-    if (!SetEvent(stop_event))
+    if (type == CTRL_BREAK_EVENT || type == CTRL_C_EVENT)
+        return TRUE; /* handled: Windows' own handler, which would end Blite, isn't called */
+    if (stop_event == NULL || !SetEvent(stop_event))
         return FALSE; /* The main thread can't be told: Windows' own handler ends Blite at once, without recovery files. */
     Sleep(INFINITE);
     return TRUE;
@@ -485,12 +488,15 @@ Terminal *windows_console_open(const char **error)
     }
     if (stop_event == NULL)
     {
-        /* Without them, closing the window ends Blite at once, without recovery files: reported, as Blite works on. */
+        /*
+         * Without them, closing the window ends Blite at once, without recovery files, and without the handler Ctrl+Break does
+         * too: reported, as Blite works on. The handler is installed without the event too, to ignore Ctrl+Break.
+         */
         stop_event = CreateEventW(NULL, TRUE, FALSE, NULL); /* Manual reset: every later wait sees it too. */
         if (stop_event == NULL)
             SYSTEM_ERROR_WINDOWS("CreateEventW", "the console's stop event");
-        else if (!SetConsoleCtrlHandler(on_console_control, TRUE))
-            SYSTEM_ERROR_WINDOWS("SetConsoleCtrlHandler", "closing the console");
+        if (!SetConsoleCtrlHandler(on_console_control, TRUE))
+            SYSTEM_ERROR_WINDOWS("SetConsoleCtrlHandler", "Ctrl+Break and closing the console");
     }
     enter_screen(self);
     write_cursor_color(self);

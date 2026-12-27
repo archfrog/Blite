@@ -148,7 +148,6 @@ void command_output_run(CommandOutput *self, const char *command)
     PROCESS_INFORMATION process;
     memset(&process, 0, sizeof(process));
     wchar_t *line = command_line_of(command);
-    process_leave_interrupts_to_child(true);
     BOOL started = CreateProcessW(NULL, line, NULL, NULL, TRUE, 0, NULL, NULL, &startup, &process);
     DWORD start_error = GetLastError();
     free(line);
@@ -156,7 +155,6 @@ void command_output_run(CommandOutput *self, const char *command)
         SYSTEM_ERROR_WINDOWS("CloseHandle", "the command's pipe");
     if (!started)
     {
-        process_leave_interrupts_to_child(false);
         if (!CloseHandle(read_end))
             SYSTEM_ERROR_WINDOWS("CloseHandle", "the command's pipe");
         snprintf(self->error, sizeof(self->error), "cannot start cmd.exe (error %lu)", (unsigned long)start_error);
@@ -191,7 +189,6 @@ void command_output_run(CommandOutput *self, const char *command)
         SYSTEM_ERROR_WINDOWS("CloseHandle", "cmd.exe's process");
     if (!CloseHandle(process.hThread))
         SYSTEM_ERROR_WINDOWS("CloseHandle", "cmd.exe's thread");
-    process_leave_interrupts_to_child(false);
     if (!has_exit_code)
     {
         /* Without its exit code, the command's end is unknown: never reported as a success. */

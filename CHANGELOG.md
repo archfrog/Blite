@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Fixed on Windows: Ctrl+Break ended Blite (writing recovery files for modified buffers); it is now ignored, also in the Alt+Z
+  shell and F10 `run`, where it stops only the command, as Ctrl+C does.
 - Fixed on Linux: typing `O` or `[` and certain letters within 1.5 seconds after Esc and another key (`OQ`, `OA`, `[A`) could
   be taken for a key, such as F2 or Up, and the letters were lost. Only the very next key after Esc is now waited for as the
   late rest of a key sequence (slow connections).

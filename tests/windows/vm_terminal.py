@@ -38,9 +38,8 @@ class VmTerminal(Vm):
         absolute) and the environment variables environment adds; returns the harness's Ed for it, its first screen drawn.
         """
         self.stop()
-        state = self.path('state')
-        self.ssh('if exist "%s" rmdir /s /q "%s"' % (state, state))
-        variables = dict({'LOCALAPPDATA': state, 'BLITE_FLAGS': ''}, **(environment or {}))
+        self.clear_state()
+        variables = dict({'LOCALAPPDATA': self.state_folder(), 'BLITE_FLAGS': ''}, **(environment or {}))
         settings = ' && '.join('set "%s=%s"' % (name, value) for name, value in variables.items())
         blite = '"%s" %s %s' % (self.path('blite-win-x64.exe'), options, ' '.join(quoted(arg) for arg in args))
         command = 'cd /d "%s" && %s && %s%s' % (self.path(cwd), settings, code_page_command(), blite)
