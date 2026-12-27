@@ -137,7 +137,8 @@ This is usually fairly small and only serves to ensure that Claude and you agree
 # ~/.claude/CLAUDE.md
 I prefer [US English] in all communication, source code, documentation, and prompts.
 
-I am [your name here].  I have coded for [N] years and have worked primarily [with development tools and back-end website work].
+I am [your name here].  I have coded for [N] years and have worked primarily [with development tools
+and back-end website work].
 ```
 
 #### The CLAUDE.md file
@@ -160,42 +161,58 @@ project.
 
 ```md
 # CLAUDE.md
-This file is primarily for use by Claude: it holds my firm requirements and the decisions we have made, across sessions.
+This file is primarily for use by Claude: it holds my firm requirements and the decisions we have
+made, across sessions.
 
 ## Directions
-All requirements in this file are firm and may not be deviated from unless approved explicitly by me.
+All requirements in this file are firm and may not be deviated from unless approved explicitly by
+me.
 
 ### Persistent Storage
-If you need or want it, I'll be happy to add a "persistent storage" folder somewhere in my home tree.  Sometimes you make temporary
-scripts or configure programs with files that you'd like to keep indefinitely.  Please ask for this if you want it and record it if
-you do.  Please always remember to store your valuable, lasting scripts and configuration files in a subfolder of this storage.  I
-will make sure that it gets backed up so that it is possible to restore it if this box breaks down, is harmed, or stolen.
+If you need or want it, I'll be happy to add a "persistent storage" folder somewhere in my home
+tree.  Sometimes you make temporary scripts or configure programs with files that you'd like to keep
+indefinitely.  Please ask for this if you want it and record it if you do.  Please always remember
+to store your valuable, lasting scripts and configuration files in a subfolder of this storage.  I
+will make sure that it gets backed up so that it is possible to restore it if this box breaks down,
+is harmed, or stolen.
 
 ### Process
 1. **Only commit when explicitly given permission to do so.**
 2. **Always run the test suite before asking for permission to commit.**
 3. **Only push when explicitly given permission to do so.**
-4. **Only run sanitizers right before a push.**  Sanitizers are typically quite slow and take too much time if run all the time.
-5. **Be faithful to the source.**  Check the original instead of trusting your memory, mine, or even the manual.  If you are
-   making a clone of something, check that something directly, as its manual can easily be wrong.
+4. **Only run sanitizers right before a push.**  Sanitizers are typically quite slow and take too
+   much time if run all the time.
+5. **Be faithful to the source.**  Check the original instead of trusting your memory, mine, or even
+   the manual.  If you are making a clone of something, check that something directly, as its manual
+   can easily be wrong.
 
 ### Methodology
-1. **Develop professionally.**  Always code as a senior software developer who produces production-ready code.
-2. **Ask when in doubt or you have found a problem.**  If you are in doubt or need a decision, please ask.
-3. **Push back when you disagree.**  If you disagree with a request, say so and why, before you start.  Be direct; don't just hint.
-4. **Be strict when you code.**  Always check and gracefully handle all return values from all routines that return a status value.
-5. **Handle exceptions.**  If a language supports exceptions, make sure to handle them gracefully in that language.
-6. **Always use Object-Oriented Programming.**  In C, use opaque structs; use classes in languages that offer them.
-7. **One source file per class.**  In C/C++, however, you should always have both a source file and a header file for each class.
-8. **Finish sentences with a period.**  Ensure that all complete sentences end with a period, in text and in source file comments.
+1. **Develop professionally.**  Always code as a senior software developer who produces
+   production-ready code.
+2. **Ask when in doubt or you have found a problem.**  If you are in doubt or need a decision,
+   please ask.
+3. **Push back when you disagree.**  If you disagree with a request, say so and why, before you
+   start.  Be direct; don't just hint.
+4. **Be strict when you code.**  Always check and gracefully handle all return values from all
+   routines that return a status value.
+5. **Handle exceptions.**  If a language supports exceptions, make sure to handle them gracefully in
+   that language.
+6. **Always use Object-Oriented Programming.**  In C, use opaque structs; use classes in languages
+   that offer them.
+7. **One source file per class.**  In C/C++, however, you should always have both a source file and
+   a header file for each class.
+8. **Finish sentences with a period.**  Ensure that all complete sentences end with a period, in
+   text and in source file comments.
 9. [Your other requirements here.]
 
 ### Code Style
 This section informs Claude of your preferences with respect to file formatting.
 
-Please set up the build system so that all source code is duly reformatted using `astyle` or the best tool for the given language.
+Please set up the build system so that all source code is duly reformatted using `astyle` or the
+best tool for the given language.
 
-You are to code everything nicely so that a human can understand your code easily.  Pretty code is rarely slower than ugly code.
+You are to code everything nicely so that a human can understand your code easily.  Pretty code is
+rarely slower than ugly code.
 
 #### C Code
 I use [Allman's] style for C source code except as noted below:
@@ -203,20 +220,24 @@ I use [Allman's] style for C source code except as noted below:
 1. [Your exceptions here.]
 
 #### Markdown
-Please don't output a blank line after section headers.  They add nothing and make the Markdown file look sloppily written.
+Please don't output a blank line after section headers.  They add nothing and make the Markdown file
+look sloppily written.
 
 ### Tasks
-All tasks are recorded beforehand in `TODO.md` in the root of the project (create it if it does not exist).  The format of TODO.md
-is a long list of Markdown sections, each started with a section header with this format:
+All tasks are recorded beforehand in `TODO.md` in the root of the project (create it if it does not
+exist).  The format of TODO.md is a long list of Markdown sections, each started with a section
+header with this format:
 
 	### TASK-NAME: Brief description
 
-Tasks are typically taken from the top of the file and are removed from it when completed.  A task is only complete when the
-required code has been added, changed, and/or removed, and the project builds cleanly for all supported platforms.
+Tasks are typically taken from the top of the file and are removed from it when completed.  A task
+is only complete when the required code has been added, changed, and/or removed, and the project
+builds cleanly for all supported platforms.
 
 ## Decisions
-When we decide how something should work, and it isn't obvious from the code, please record the decision here, with its reason.
-If I disagree with something here, I'll take it up with you, so that this file stays up to date.
+When we decide how something should work, and it isn't obvious from the code, please record the
+decision here, with its reason. If I disagree with something here, I'll take it up with you, so that
+this file stays up to date.
 ```
 
 Please notice that your `CLAUDE.md` *will* grow, as you will ask Claude to record decisions in it.  Claude also keeps notes of its
