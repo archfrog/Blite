@@ -636,7 +636,7 @@ Key in others: Ctrl+L. Blite's scrap holds only the last one.
 ### HEX-VIEW: Show the buffer as hexadecimal
 Key in others: Ctrl+Shift+H.
 
-### ALTERNATE-KEYS: Other BRIEF clones offer the keys key with other commands.
+### ALTERNATE-KEYS: Other BRIEF clones offer these keys with other commands.
 Decided: these keys stay as in BRIEF, not as in others.
 
 F10 `backups on|off` exists since 2.1.0, so Ctrl+W could be freed, but it stays on backups until a free key is really needed
@@ -647,7 +647,7 @@ F10 `backups on|off` exists since 2.1.0, so Ctrl+W could be freed, but it stays 
 2. OTHER: Delete the word under the cursor.
 
 #### Ctrl+W
-1. BRIEF: Backups on/off.
+1. BRIEF: Backups on/off (who toggles backups on and off?).   The key should be freed as soon as possible.
 2. OTHER: Next window.
 
 #### Ctrl+E
