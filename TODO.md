@@ -10,12 +10,13 @@ pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and x
 on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
 AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
 Claude starts Blite there alone, with a scheduled task of tester's own. Left:
-- More tests in the console window: `tests/windows/vm_console.py` drives Blite there; `vm_keypad.py` tests the keypad,
-  `vm_altgr.py` AltGr, dead keys and the main keyboard's + - *, and `vm_console_input.py` a paste and a resized window; `make
-  vm-tests` runs them all (2026-12-27). Next perhaps the Alt keys with a Danish layout.
-- The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
-  into the VM and back; then the suites that need no real console could run on Windows too.
-- Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
+- Tests in the VM (2026-12-27): `tests/windows/vm_console.py` drives Blite in a console window (`vm_keypad.py`, `vm_altgr.py`,
+  `vm_console_input.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`), and `make vm-tests` runs them all.
+  Next: Windows shares (as MISSING-SHARE needed; a share needs Mikael, as administrator), saving on Windows (attributes, hard
+  links; `tests/windows/save_test.c` checks much of it), F10 `run` and `cd` with cmd, and the Alt keys with a Danish layout.
+- The t_* suites don't run on Windows as they are: they read and write the files they give Blite on the Linux side (t_saving 43
+  times, t_session 48), so they would have to be rewritten. Windows-specific tests over SSH, as `vm_paths.py`, cover what differs
+  instead.
 
 Rules for Claude in the VM (Claude's suggestion, confirmed by Mikael 2026-12-27): a standard user, no administrator; the SPICE
 guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is the

@@ -1,7 +1,7 @@
 """
-Runs every test of the Windows VM (the files vm_*.py here but vm_console.py and this one), one after another, as they share the
-VM's desktop, and sums them up (CONTRIBUTING.md, "Testing on Windows in a virtual machine"). `make vm-tests` builds what they need
-and runs this. Exits with 0 if all passed, 1 if any failed, and 2 if the VM can't be reached.
+Runs every test of the Windows VM (the files vm_*.py here but the modules vm_console.py and vm_terminal.py, and this one), one
+after another, as they share the VM's desktop, and sums them up (CONTRIBUTING.md, "Testing on Windows in a virtual machine"). `make
+vm-tests` builds what they need and runs this. Exits with 0 if all passed, 1 if any failed, and 2 if the VM can't be reached.
 
     python3 tests/windows/vm_tests.py [NAME ...]     # NAME: keypad, altgr, ... (all without one)
 """
@@ -12,7 +12,7 @@ import sys
 import time
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
-NOT_TESTS = {'vm_console.py', 'vm_tests.py'}
+NOT_TESTS = {'vm_console.py', 'vm_terminal.py', 'vm_tests.py'}
 
 
 def reachable():

@@ -15,6 +15,7 @@ Keys go to the window with the focus, so nothing else may be open on the test ac
 """
 import base64
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -69,20 +70,17 @@ class Screen:
         return '\n'.join(self.rows) + '\ncursor: %s' % (self.cursor,)
 
 
-class VmConsole:
-    def __init__(self, host='win11-vm', domain='win11', folder='C:\\BliteTest',
-                 blite=os.path.join(REPOSITORY, 'dist', 'blite-win-x64.exe'),
-                 dump=os.path.join(REPOSITORY, 'dist', 'tests', 'console-dump-win-x64.exe')):
-        self.host, self.domain, self.folder = host, domain, folder
-        self.virsh = ['virsh', '-q', '-c', 'qemu:///system']
-        for path in (blite, dump):
-            if not os.path.exists(path):
-                raise RuntimeError('%s is missing: make windows windows-tests' % path)
-        self.copy_in({'blite-win-x64.exe': open(blite, 'rb').read(), 'console-dump-win-x64.exe': open(dump, 'rb').read(),
-                      'dump.ps1': DUMP_SCRIPT.replace('\n', '\r\n').encode('ascii')})
-        dump_command = '%s\\console-dump-win-x64.exe --colors %s\\screen.txt' % (folder, folder)
-        self.ssh('schtasks /create /tn BliteConsole /tr %s\\run.cmd /sc once /st 00:00 /sd 01/01/2030 /it /f >nul && '
-                 'schtasks /create /tn BliteDump /tr "%s" /sc once /st 00:00 /sd 01/01/2030 /it /f >nul' % (folder, dump_command))
+class Vm:
+    """
+    What every test in the VM needs: commands over SSH, the test folder (Blite is copied there), files in and out, and stopping
+    Blite. VmConsole runs Blite in a console window; vm_terminal.VmTerminal over SSH.
+    """
+
+    def __init__(self, host='win11-vm', folder='C:\\BliteTest', blite=os.path.join(REPOSITORY, 'dist', 'blite-win-x64.exe')):
+        self.host, self.folder = host, folder
+        if not os.path.exists(blite):
+            raise RuntimeError('%s is missing: make windows' % blite)
+        self.copy_in({'blite-win-x64.exe': open(blite, 'rb').read()})
 
     def ssh(self, command):
         """Runs a cmd command line in the VM; returns its output, raises if it fails."""
@@ -93,28 +91,80 @@ class VmConsole:
             raise RuntimeError('ssh %s: exit %d: %s' % (command, result.returncode, output))
         return result.stdout.decode('utf-8', errors='replace')
 
-    def copy_in(self, files):
-        """Writes files (name: str or bytes) into the test folder; a str is written as UTF-8, its line ends as they are."""
+    def powershell(self, script):
+        """
+        Runs a PowerShell script in the VM; returns its output. The script goes as base64 UTF-16, as Windows' SSH server passes
+        a command line on lossily (a name with ø in it arrives with o): use this, not ssh(), for anything that isn't ASCII.
+        """
+        prelude = '$ErrorActionPreference = "Stop"\n[Console]::OutputEncoding = [Text.Encoding]::UTF8\n'
+        encoded = base64.b64encode((prelude + script).encode('utf-16-le')).decode('ascii')
+        return self.ssh('powershell -NoProfile -NonInteractive -EncodedCommand ' + encoded)
+
+    def path(self, name):
+        """The Windows path of name (with / or \\ between folders) in the test folder."""
+        return self.folder + '\\' + name.replace('/', '\\') if name else self.folder
+
+    def empty_folder(self, name):
+        """Makes the folder name in the test folder, emptied of whatever an earlier test left there."""
+        path = self.path(name).replace("'", "''")
+        self.powershell("if (Test-Path -LiteralPath '%s') { Remove-Item -LiteralPath '%s' -Recurse -Force }\n"
+                        "New-Item -ItemType Directory -Path '%s' | Out-Null" % (path, path, path))
+
+    def make_folder(self, name):
+        """Makes the folder name (with folders above it as needed) in the test folder; any name, ø and all."""
+        self.powershell("New-Item -ItemType Directory -Force -Path '%s' | Out-Null" % self.path(name).replace("'", "''"))
+
+    def copy_in(self, files, folder=''):
+        """
+        Writes files (name: str or bytes; a name may have folders, with /, which are made) into folder in the test folder; a str
+        is written as UTF-8, its line ends as they are.
+        """
         staging = tempfile.mkdtemp(prefix='vm-console-')
-        paths = []
         try:
+            by_folder = {}
             for name, content in files.items():
-                path = os.path.join(staging, name)
-                with open(path, 'wb') as file:
+                inner, _, base = name.rpartition('/')
+                local = os.path.join(staging, inner)
+                os.makedirs(local, exist_ok=True)
+                with open(os.path.join(local, base), 'wb') as file:
                     file.write(content.encode('utf-8') if isinstance(content, str) else content)
-                paths.append(path)
-            target = '%s:%s/' % (self.host, self.folder.replace('\\', '/'))
+                by_folder.setdefault(inner, []).append(os.path.join(local, base))
             scp = ['scp', '-q', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes']
-            subprocess.run(scp + paths + [target], check=True, timeout=120)
+            for inner, paths in by_folder.items():
+                target = self.path('/'.join(part for part in (folder, inner) if part))
+                if inner:
+                    self.make_folder('/'.join(part for part in (folder, inner) if part))
+                subprocess.run(scp + paths + ['%s:%s/' % (self.host, target.replace('\\', '/'))], check=True, timeout=120)
         finally:
-            for path in paths:
-                os.remove(path)
-            os.rmdir(staging)
+            shutil.rmtree(staging)
 
     def read_file(self, name):
-        """A file of the test folder, as bytes."""
-        script = '[Convert]::ToBase64String([IO.File]::ReadAllBytes(\'%s\\%s\'))' % (self.folder, name)
-        return base64.b64decode(self.ssh('powershell -NoProfile -Command "%s"' % script).strip())
+        """A file of the test folder (name may have folders), as bytes."""
+        script = "[Convert]::ToBase64String([IO.File]::ReadAllBytes('%s'))" % self.path(name).replace("'", "''")
+        return base64.b64decode(self.powershell(script).strip())
+
+    def stop(self):
+        """Stops every Blite of the test account, unsaved changes and all."""
+        self.ssh('powershell -NoProfile -Command "Get-Process blite-win-x64 -ErrorAction SilentlyContinue | '
+                 'ForEach-Object { $_.Kill(); $_.WaitForExit(5000) | Out-Null }; exit 0"')
+
+
+class VmConsole(Vm):
+    """Blite in a console window on the test account's desktop: keys with virsh send-key, the screen with console-dump."""
+
+    def __init__(self, host='win11-vm', domain='win11', folder='C:\\BliteTest',
+                 blite=os.path.join(REPOSITORY, 'dist', 'blite-win-x64.exe'),
+                 dump=os.path.join(REPOSITORY, 'dist', 'tests', 'console-dump-win-x64.exe')):
+        super().__init__(host, folder, blite)
+        self.domain = domain
+        self.virsh = ['virsh', '-q', '-c', 'qemu:///system']
+        if not os.path.exists(dump):
+            raise RuntimeError('%s is missing: make windows-tests' % dump)
+        self.copy_in({'console-dump-win-x64.exe': open(dump, 'rb').read(),
+                      'dump.ps1': DUMP_SCRIPT.replace('\n', '\r\n').encode('ascii')})
+        dump_command = '%s\\console-dump-win-x64.exe --colors %s\\screen.txt' % (folder, folder)
+        self.ssh('schtasks /create /tn BliteConsole /tr %s\\run.cmd /sc once /st 00:00 /sd 01/01/2030 /it /f >nul && '
+                 'schtasks /create /tn BliteDump /tr "%s" /sc once /st 00:00 /sd 01/01/2030 /it /f >nul' % (folder, dump_command))
 
     def start(self, files, arguments, options='--no-borders --no-restore --autosave off'):
         """
@@ -137,11 +187,6 @@ class VmConsole:
             if time.time() > end:
                 raise RuntimeError('Blite has not drawn its screen after 20 seconds')
             time.sleep(0.5)
-
-    def stop(self):
-        """Stops every Blite of the test account, unsaved changes and all."""
-        self.ssh('powershell -NoProfile -Command "Get-Process blite-win-x64 -ErrorAction SilentlyContinue | '
-                 'ForEach-Object { $_.Kill(); $_.WaitForExit(5000) | Out-Null }; exit 0"')
 
     def keys(self, *names):
         """

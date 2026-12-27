@@ -304,12 +304,21 @@ The cursor's row and column count from 0. The colors are the console's 16, as it
 Blite, console-dump and the files in, creates the two tasks, starts Blite, presses keys, reads the screen until it stays the same,
 and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + − \*, which only a console window passes on, and
 `tests/windows/vm_altgr.py` typing with a Danish layout (AltGr, dead keys; it checks the layout first), and
-`tests/windows/vm_console_input.py` a paste and a resized window. `make vm-tests` builds what they need and runs them all
+`tests/windows/vm_console_input.py` a paste and a resized window.
+
+**Tests over SSH.** `tests/windows/vm_terminal.py` runs Blite in the VM over SSH and gives the harness's `Ed` for it, as the suites
+have on Linux (`send()`, `screen.display`, `wait_status()`); faster than the console window, for what the pseudo-console passes on.
+`tests/windows/vm_paths.py` uses it for Windows' paths: `\` and `/`, names in any case, completion and `..` at Alt+E, wildcards,
+drives, a folder named with æøå, and the read-only attribute. Windows' SSH server passes a command line on lossily (ø arrives as
+o), so a test types such names into Blite, and makes them with `Vm.powershell()`, which sends its script as base64. The suites in
+`tests/` don't run this way: they read and write the files they give Blite on the Linux side.
+
+`make vm-tests` builds what they need and runs them all
 (`tests/windows/vm_tests.py`, which finds every `vm_*.py` test and first checks that the VM answers); one runs alone with
 `python3 tests/windows/vm_tests.py keypad`, or `python3 tests/windows/vm_keypad.py` after `make windows windows-tests`.
 
-Each takes about half a minute, as every reading of the screen goes through SSH and a task. Nothing else may be open on the test
-account's desktop meanwhile, as the keys go to the window with the focus.
+Each in the console window takes about half a minute, as every reading of the screen goes through SSH and a task. Nothing else may
+be open on the test account's desktop meanwhile, as the keys go to the window with the focus.
 
 A real Windows machine stays the last check before a release. `virsh -c qemu:///system start win11` starts the VM without a
 window, and `virsh -c qemu:///system shutdown win11` shuts Windows down.
