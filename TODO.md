@@ -47,6 +47,15 @@ already asks `FormatMessageA` for the US English text and falls back to the numb
 gives a Windows error's reason (text and number, or the number when no US English text is installed), use it everywhere, and
 let `tests/windows/vm_saving.py` check the text.
 
+### WINDOWS-LONG-PATHS: Files whose path is longer than 260 characters can't be opened on Windows
+Found in the Windows VM (2026-12-27): a file 314 characters deep (eight folders of 35 characters) can't be opened; the error popup
+says that its folder "doesn't exist", though it does. Windows' file functions refuse paths of MAX_PATH (260) or more unless they
+start with `\\?\` (or the registry's LongPathsEnabled is set and the program's manifest says it is long-path aware; off by
+default, and setting it needs an administrator). Deep trees (`node_modules`, generated code) reach it. To do: one function that
+gives the `\\?\` form of a long absolute path (`\\?\UNC\server\share\...` for a share), used wherever `platform/` hands a path to
+Windows (about 15 places, most in `file_system.c`; also the file watcher and wildcards); a VM test that opens, saves and reloads
+such a file. F10 `run` and the Alt+Z shell can't start in such a folder, as `cmd.exe` can't; they should say so.
+
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
 come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
