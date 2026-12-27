@@ -1,6 +1,7 @@
 """
 Runs every test of the Windows VM (the files vm_*.py here but the modules vm_console.py and vm_terminal.py, and this one), one
-after another, as they share the VM's desktop, with Windows' code page and with UTF-8 (chcp 65001), and sums them up
+after another, as they share the VM's desktop, with Windows' code page and with UTF-8 (chcp 65001), the keyboard tests also in
+Windows Terminal (VM_TERMINAL=wt; Windows 11's default terminal, whose keys reach Blite through ConPTY), and sums them up
 (CONTRIBUTING.md, "Testing on Windows in a virtual machine"). `make vm-tests` builds what they need and runs this. Exits with 0 if
 all passed, 1 if any failed, and 2 if the VM can't be reached.
 
@@ -16,6 +17,8 @@ FOLDER = os.path.dirname(os.path.abspath(__file__))
 NOT_TESTS = {'vm_console.py', 'vm_terminal.py', 'vm_tests.py'}
 # Every test runs with the console's code page as Windows sets it, and with UTF-8 (chcp 65001), which Blite must work with too.
 CODE_PAGES = ['', '65001']
+# The tests of keys that also run in Windows Terminal; the others use the console window's system menu (Alt+Space), or SSH.
+WINDOWS_TERMINAL_TESTS = {'vm_altgr.py', 'vm_alt_keys.py', 'vm_keypad.py'}
 
 
 def reachable():
@@ -45,18 +48,24 @@ def main(names):
     if not reachable():
         return 2
     failed = []
-    for code_page in CODE_PAGES:
-        environment = dict(os.environ, VM_CODE_PAGE=code_page)
-        for path in tests:
-            name = '%s, code page %s' % (os.path.basename(path), code_page or 'Windows\' default')
-            print('== %s' % name, flush=True)
-            start = time.time()
-            status = subprocess.run([sys.executable, path], env=environment).returncode
-            result = 'ok' if status == 0 else 'FAILED, exit %d' % status
-            print('== %s: %s (%.0f s)\n' % (name, result, time.time() - start), flush=True)
-            if status != 0:
-                failed.append(name)
-    runs = len(tests) * len(CODE_PAGES)
+    runs = 0
+    for terminal in ['conhost', 'wt']:
+        for code_page in CODE_PAGES:
+            environment = dict(os.environ, VM_CODE_PAGE=code_page, VM_TERMINAL=terminal)
+            for path in tests:
+                if terminal == 'wt' and os.path.basename(path) not in WINDOWS_TERMINAL_TESTS:
+                    continue
+                name = '%s, code page %s' % (os.path.basename(path), code_page or 'Windows\' default')
+                if terminal == 'wt':
+                    name += ', Windows Terminal'
+                print('== %s' % name, flush=True)
+                start = time.time()
+                status = subprocess.run([sys.executable, path], env=environment).returncode
+                result = 'ok' if status == 0 else 'FAILED, exit %d' % status
+                print('== %s: %s (%.0f s)\n' % (name, result, time.time() - start), flush=True)
+                runs += 1
+                if status != 0:
+                    failed.append(name)
     if failed:
         print('%d of %d failed: %s' % (len(failed), runs, '; '.join(failed)))
         return 1

@@ -89,7 +89,9 @@ terminal emulators draw the underline thin, and one set never to blink its curso
 ## The terminal
 - **Linux:** any xterm-compatible terminal, also the Linux console. Alt must send Esc, as it does almost everywhere; in xterm set
   `metaSendsEscape`.
-- **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work.
+- **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work,
+  AltGr also as Ctrl with either Alt; but Windows Terminal keeps Ctrl+Alt+1 to 9 for switching tabs, so there AltGr itself types
+  `@`, `{` and the others on those keys.
 - **Keypad + − \*** need a terminal that sends them differently from the main keyboard's + − \*. Most do; some send plain
   characters while Num Lock is on, COSMIC Terminal never sends them, and under WSL2 they always type + − \*. Use Ctrl+Ins
   (copy), Shift+Del (cut) and Shift+Ins (paste) then, and Alt+U for undo.

@@ -15,6 +15,8 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vm_console import VmConsole  # noqa: E402
 
+IN_WINDOWS_TERMINAL = os.environ.get('VM_TERMINAL') == 'wt'
+
 failures = 0
 
 
@@ -48,7 +50,9 @@ try:
 
     typed_row(vm, ['altgr+2', 'altgr+3', 'altgr+4', 'altgr+5', 'altgr+7', 'altgr+8', 'altgr+9', 'altgr+0', 'altgr+equal',
                    'altgr+102nd', 'altgr+e', 'altgr+m'], '@£$€{[]}|\\€µ', 'AltGr characters')
-    typed_row(vm, ['ctrl+alt+2', 'ctrl+alt+7', 'ctrl+alt+e', 'ctrl+alt+102nd', 'ctrl+alt+a'], '@{€\\',
+    # Windows Terminal keeps Ctrl+Alt+1 to 9 for itself (switch to a tab; its default settings), so they never reach Blite there.
+    ctrl_alt = '€\\' if IN_WINDOWS_TERMINAL else '@{€\\'
+    typed_row(vm, ['ctrl+alt+2', 'ctrl+alt+7', 'ctrl+alt+e', 'ctrl+alt+102nd', 'ctrl+alt+a'], ctrl_alt,
               'Ctrl+Left Alt types the AltGr characters, as AltGr (and Ctrl+Alt+A, which has none, nothing)')
     typed_row(vm, ['semicolon', 'apostrophe', 'leftbrace', 'shift+semicolon', 'shift+apostrophe', 'shift+leftbrace'],
               'æøåÆØÅ', 'the layout\'s letters')
@@ -60,7 +64,7 @@ try:
     screen = vm.screen()
     check(screen.status.strip().startswith('Write successful.'), 'saved', screen)
     saved = vm.read_file('altgr.txt')
-    expected = 'start\r\n@£$€{[]}|\\€µ\r\n@{€\\\r\næøåÆØÅ\r\néàüôñ´\r\n+-*=/\r\n'.encode('utf-8')
+    expected = ('start\r\n@£$€{[]}|\\€µ\r\n' + ctrl_alt + '\r\næøåÆØÅ\r\néàüôñ´\r\n+-*=/\r\n').encode('utf-8')
     check(saved == expected, 'the saved file holds the same, in UTF-8 with CRLF (%r)' % saved, screen)
 finally:
     vm.stop()

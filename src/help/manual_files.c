@@ -804,7 +804,7 @@ static const struct
 static const struct
 {
     char part0[3902];
-    char part1[3824];
+    char part1[3994];
 } text10 =
 {
     "# The screen\n"
@@ -898,7 +898,9 @@ static const struct
     "## The terminal\n"
     "- **Linux:** any xterm-compatible terminal, also the Linux console. Alt must send Esc, as it does almost everywhere; in xterm set\n"
     "  `metaSendsEscape`.\n"
-    "- **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work.\n"
+    "- **Windows:** Windows 10 or later, in Windows Terminal or the classic console. Alt, the keypad keys and AltGr characters all work,\n"
+    "  AltGr also as Ctrl with either Alt; but Windows Terminal keeps Ctrl+Alt+1 to 9 for switching tabs, so there AltGr itself types\n"
+    "  `@`, `{` and the others on those keys.\n"
     "- **Keypad + \342\210\222 \\*** need a terminal that sends them differently from the main keyboard's + \342\210\222 \\*. Most do; some send plain\n"
     "  characters while Num Lock is on, COSMIC Terminal never sends them, and under WSL2 they always type + \342\210\222 \\*. Use Ctrl+Ins\n"
     "  (copy), Shift+Del (cut) and Shift+Ins (paste) then, and Alt+U for undo.\n"

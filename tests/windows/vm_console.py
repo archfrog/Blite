@@ -44,6 +44,21 @@ DANISH = {'\\': 'altgr+102nd', '.': 'dot', ',': 'comma', '-': 'slash', '_': 'shi
 KEYS.update({c: 'KEY_' + c.upper() for c in 'abcdefghijklmnopqrstuvwxyz0123456789'})
 
 
+def terminal_command(folder):
+    """
+    The program that opens the window Blite runs in, from VM_TERMINAL: "conhost" (the default; the classic console window) or "wt"
+    (Windows Terminal, Windows 11's default, whose keys reach Blite through ConPTY; vm_tests.py runs the keyboard tests in both).
+    Windows Terminal starts in its own folder unless told (-d), and Blite's command ends with "& exit 0", so that it closes its
+    tab also when stop() kills Blite.
+    """
+    terminal = os.environ.get('VM_TERMINAL', 'conhost')
+    if terminal == 'conhost':
+        return 'conhost.exe'
+    if terminal == 'wt':
+        return 'wt.exe -w new -d %s' % folder
+    raise RuntimeError('VM_TERMINAL must be conhost or wt, not %r' % terminal)
+
+
 class Screen:
     """What console-dump read: size, cursor, the rows' text, and (with colors) two hex digits per cell."""
 
@@ -206,8 +221,9 @@ class VmConsole(Vm):
         if not keep_state:
             self.clear_state()
         run = ('@echo off\r\ncd /d %s\r\nset "LOCALAPPDATA=%s"\r\nset "BLITE_FLAGS="\r\n'
-               'start "Blite" conhost.exe cmd /c "%s%s\\blite-win-x64.exe %s %s"\r\n'
-               % (self.folder, self.state_folder(), code_page_command(), self.folder, options, ' '.join(arguments)))
+               'start "Blite" %s cmd /c "%s%s\\blite-win-x64.exe %s %s & exit 0"\r\n'
+               % (self.folder, self.state_folder(), terminal_command(self.folder), code_page_command(), self.folder, options,
+                  ' '.join(arguments)))
         self.copy_in(dict(files, **{'run.cmd': run}))
         self.ssh('schtasks /run /tn BliteConsole >nul')
         end = time.time() + 20

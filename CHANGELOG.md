@@ -3,7 +3,8 @@
 - Fixed on Windows: Ctrl+Break ended Blite (writing recovery files for modified buffers); it is now ignored, also in the Alt+Z
   shell and F10 `run`, where it stops only the command, as Ctrl+C does.
 - Fixed on Windows: Ctrl with the left Alt typed nothing where AltGr types a character (`@`, `{`, `€` on many European
-  layouts), though Windows and its other programs take it for AltGr, as keyboards without AltGr need. Now it types them.
+  layouts), though Windows and its other programs take it for AltGr, as keyboards without AltGr need. Now it types them, except
+  Ctrl+Alt+1 to 9 in Windows Terminal, which keeps them for switching tabs (the manual says so).
 - A buffer without a file that was typed into and emptied again no longer gets a recovery file, so the next start doesn't ask
   about a buffer that holds nothing.
 - The 16-color themes can be read in every terminal: several colors could hardly be seen with some terminals' own palettes, such as
