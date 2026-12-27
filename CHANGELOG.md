@@ -1,5 +1,8 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Fixed on Linux: typing `O` or `[` and certain letters within 1.5 seconds after Esc and another key (`OQ`, `OA`, `[A`) could
+  be taken for a key, such as F2 or Up, and the letters were lost. Only the very next key after Esc is now waited for as the
+  late rest of a key sequence (slow connections).
 - The buffer list and the routine list show the text typed to filter them in the title too ("Buffer List (filter: d)"), so that
   a filtered list isn't taken for one that lost buffers, as a plain D (BRIEF's key for deleting) is typed into the filter.
 - A file name without a folder (or `../x`, or a wildcard such as `*`) at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and

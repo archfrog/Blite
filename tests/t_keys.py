@@ -86,6 +86,8 @@ for name, keys, raw_bytes in [
         ('a UTF-8 character cut short (E2 82, then nothing): its first byte as Latin-1', None, b'\xe2\x82'),
         ('Esc alone, then [x late: not a key, typed', ['\x1b', 'pause', '[x'], None),
         ('Esc alone, then Oz late: not a key, typed', ['\x1b', 'pause', 'Oz'], None),
+        # Only the very next byte can be a late tail: after another key, "OQ" and "[A" are text (not F2 and Up).
+        ('Esc alone, then x, OQ and [A: typed', ['\x1b', 'pause', 'xOQ[Ay'], None),
         ('a CSI sequence cut short (ESC [ 1 2, then nothing): Alt+[ and the 12 typed', ['\x1b[12', 'pause'], None),
         ('a bracketed paste with CR LF and a lone CR', ['\x1b[200~one\r\ntwo\rthree\x1b[201~'], None),
         ('a bracketed paste that is not UTF-8 is Latin-1', None, b'\x1b[200~caf\xe9\x1b[201~')]:

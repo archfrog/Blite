@@ -100,16 +100,20 @@ static rune read_utf8_character(EscapeSequenceParser *self, unsigned char lead)
 
 void escape_parser_handle(EscapeSequenceParser *self, unsigned char b, int modifiers)
 {
+    /*
+     * Only the very next byte after a lone ESC can be the delayed tail of its sequence: any other key ends the wait for it, so
+     * that "OQ" typed after Esc and a letter is text, not F2.
+     */
+    bool soon_after_lone_escape = clock_milliseconds() - self->lone_escape_time < LATE_TAIL_WINDOW_MS;
+    self->lone_escape_time = NEVER;
     if (b == 0x1B)
     {
         handle_escape(self, modifiers);
         return;
     }
-    bool soon_after_lone_escape = clock_milliseconds() - self->lone_escape_time < LATE_TAIL_WINDOW_MS;
     if ((b == '[' || b == 'O') && modifiers == MODIFIER_NONE && soon_after_lone_escape)
     {
         /* Possibly the delayed tail of an escape sequence whose ESC arrived alone. */
-        self->lone_escape_time = NEVER;
         if (b == '[')
             handle_late_csi(self);
         else
