@@ -65,10 +65,11 @@ either. Claude suggested that a Tab with nothing more to add opens the list anyw
 
 ### LIST-INCONSISTENCIES: The lists look and work differently
 Mikael (2026-12-27): there are quite a few differences between the buffer list (Alt+B) and the routine list (Ctrl+G), and all
-lists should steer towards the routine list's look, in colors and in the title (`Routines — f.c`), not the other way around
-(Mikael's choice over Claude's suggestion of the popups' gray). The lists are the buffer list, the routine list, Tab's file
-navigator and completion lists, the help's menus and the Keys popup; the help's pages and the error popups may differ.
-Found so far:
+lists should steer towards the routine list's look: its colored parts and its title (`Routines — f.c`), not the other way
+around. But the background should be the popups' light gray, for the routine list too (Mikael's choice): gray makes a popup
+list easier to see and to read, so the routine list's colored parts (line number, name, parameters, type, modifiers) need
+colors that read well on gray. The lists are the buffer list, the routine list, Tab's file navigator and completion lists, the
+help's menus and the Keys popup; the help's pages and the error popups may differ. Found so far:
 
 - The routine list draws on the text's background with the syntax colors, the others black on the popups' light gray.
 - Its selected row is hard to see: with 256 colors and the `brief` theme, `005faf` on the text's `0000af`, blue on blue. The
