@@ -50,6 +50,11 @@ screen), closed with one Enter or Esc. Look also at the other places that can gi
 the status line (several notes and errors, where only one may fit or be kept), wildcard patterns at Alt+E, and the failed system
 calls (`show_system_errors`, also a popup each).
 
+### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
+Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
+Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
+replaces it, if and only if it was never changed (nothing typed or read into it, so nothing can be lost). Check what BRIEF did.
+
 ### DOCUMENT-BUILD-DEPENDENCIES: We need to document ALL dependencies that must be installed on the development box.
 Mikael (2026-12-25): list every tool a development machine needs, with the package names per distribution, in CONTRIBUTING.md.
 Today it names some of them in passing (gcc or clang, Python 3 + pyte, astyle, zig through `pip install ziglang`), but not all, and
