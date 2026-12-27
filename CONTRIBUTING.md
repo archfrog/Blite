@@ -300,6 +300,16 @@ and then, while Blite runs:
 The cursor's row and column count from 0. The colors are the console's 16, as its API gives no more, and a character beyond U+FFFF
 (an emoji) reads as U+FFFD, though the window shows it. Errors go to the file too, as `error: ...`.
 
+**Tests in the console window.** `tests/windows/vm_console.py` does all of the above from Python on the Linux side: it copies
+Blite, console-dump and the files in, creates the two tasks, starts Blite, presses keys, reads the screen until it stays the same,
+and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + − \*, which only a console window passes on:
+
+    make windows windows-tests
+    python3 tests/windows/vm_keypad.py
+
+It takes about half a minute, as every reading of the screen goes through SSH and a task. Nothing else may be open on the test
+account's desktop meanwhile, as the keys go to the window with the focus.
+
 A real Windows machine stays the last check before a release. `virsh -c qemu:///system start win11` starts the VM without a
 window, and `virsh -c qemu:///system shutdown win11` shuts Windows down.
 
