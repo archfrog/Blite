@@ -2,6 +2,13 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
+### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
+Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
+come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
+`*` or a space, so an unchanged buffer gets three spaces and a changed one `1) * apple.c`. Decide how a modified buffer is shown
+with fewer spaces (the window's title marks it with a `*` after the name), and keep the names lined up; the routine list has two
+spaces after its line numbers.
+
 ### YELLOW-TITLE: Yellow title on the active buffer only.
 We just had the issue today that it was next to impossible to see which buffer is the active buffer in `urxvt`.  So, the abandoned
 old approach of coloring the window title of the *active* buffer yellow should come back.  I event think Claude implemented it once
