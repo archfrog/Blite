@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3999];
-    char part1[2232];
+    char part0[3969];
+    char part1[2364];
 } text2 =
 {
     "# Buffers and files\n"
@@ -153,12 +153,13 @@ static const struct
     "| Alt+W | Writes the selected buffer to its file |\n"
     "\n"
     "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n"
-    "bottom of the list's frame and marked in the names, and the buffers keep their numbers. Once you type a `/` (or `\\` on Windows),\n"
+    "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n"
+    "numbers, so a buffer that seems to be missing is only filtered out. Once you type a `/` (or `\\` on Windows),\n"
     "the paths are searched instead of the names, so `dialogs/` lists the files of that folder. When no buffer is left, Enter and\n"
     "the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W for the commands; in Blite every\n"
     "character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
-    "\n"
-    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n",
+    "\n",
+    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n"
     "the other, stopping to ask about modified ones.\n"
     "\n"
     "## Changing buffers\n"
@@ -276,7 +277,7 @@ static const struct
 static const struct
 {
     char part0[3996];
-    char part1[1417];
+    char part1[1449];
 } text4 =
 {
     "# Moving the cursor\n"
@@ -354,8 +355,9 @@ static const struct
     "before the name (`BLITE_API int f(void)`), a function pointer, a method in Go. A comment after the parameters is left out.\n"
     "\n"
     "Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`\n"
-    "among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a\n"
-    "search match is. Backspace takes the last character back; when no name holds the text, the list is empty until you do.\n"
+    "among names that all start alike. What you have typed is shown in the title (\"(filter: baz)\") and the bottom of the list's frame,\n"
+    "and marked in the names as a search match is. Backspace takes the last character back; when no name holds the text, the list\n"
+    "is empty until you do.\n"
     "\n"
     "Each of Blite's own languages has patterns of its own; the others use general ones that know `def`, `function`, `func`, `fn`,\n"
     "`sub`, `proc`, `class` and similar words, and declarations as in C. Your own `.nanorc` files can add patterns for any language:\n"

@@ -27,7 +27,7 @@ routines of l.go: [' 1  Name(x int) → error', ' 3  func (r *T) Method() (int, 
 routines of l.md: [' 1  # Title', ' 2  ## A heading (with parentheses)']
 routines of l.h: ['  1  typedef struct Editor Editor;', '  2  typedef int (*Handler)(int sig);', '  3  typedef char Name[32];', '  4  typedef struct { int x; } Point;', '  5  typedef enum Answer', ' 10  editor_new(void) → Editor * [proto]', ' 11  editor_free(Editor *self) → void [proto]', ' 12  name_of(int x) → const char * [proto]', ' 13  body(void) → void', ' 18  class Shape']
 name brighter: True {True}
-typed BaZ: [' 10  foo_bar_baz(void) → int', ' 13  baz_init(void) → int'] | ╚═══════════════ BaZ ═══════════════╝
+typed BaZ: [' 10  foo_bar_baz(void) → int', ' 13  baz_init(void) → int'] | ╚═══════════════ BaZ ═══════════════╝ | Routines — f.c (filter: BaZ)
   the match is colored as search matches: {('000000', 'ffd700')}
 typed x too: [] | ╚══════════════ BaZx ═══════════════╝ | same size: True
   Enter with none left: list still open: True

@@ -153,6 +153,20 @@ void popup_list_draw_frame(Screen *screen, int x, int y, int width, int height, 
     }
 }
 
+/*
+ * The title as the frame shows it (malloc'd): with the filter's text while something is typed, "Buffer List (filter: d)", so that
+ * a list that looks short can't be taken for one that lost items (Mikael's choice; the text is in the bottom of the frame too).
+ */
+static char *shown_title(const PopupList *self)
+{
+    if (self->filter == NULL || self->filter[0] == '\0')
+        return mem_strdup(self->title);
+    StringBuilder title;
+    sb_init(&title);
+    sb_append_format(&title, "%s (filter: %s)", self->title, self->filter);
+    return sb_take(&title);
+}
+
 /* The width of a list, frame included: what its widest item and its title need, at least MIN_WIDTH and at most the screen's. */
 static int width_of(const StringList *list, const char *title, int screen_w)
 {
@@ -185,7 +199,8 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         editor_renderer_draw_all(editor->renderer);
         int screen_w = screen_width(screen);
         int screen_h = screen_height(screen);
-        int width = width_of(&list, self->title, screen_w);
+        char *title = shown_title(self);
+        int width = width_of(&list, title, screen_w);
         int wanted_rows = list.length;
         if (is_filtered)
         {
@@ -199,7 +214,10 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         }
         int height = (wanted_rows < screen_h - 6 ? wanted_rows : screen_h - 6) + 2;
         if (height < 3 || width < 10)
+        {
+            free(title);
             break;
+        }
         int x = (screen_w - width) / 2;
         int y = (screen_h - 1 - height) / 2;
         int rows = height - 2;
@@ -209,7 +227,8 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
             top = selection - rows + 1;
         unsigned char fill = coloring != NULL ? coloring->background_attribute : COLOR_POPUP;
         unsigned char frame = coloring != NULL ? coloring->frame_attribute : COLOR_POPUP;
-        popup_list_draw_frame(screen, x, y, width, height, self->title, fill, frame);
+        popup_list_draw_frame(screen, x, y, width, height, title, fill, frame);
+        free(title);
         draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
         if (is_filtered)
             draw_filter(screen, x, y + height - 1, width, self->filter, frame);

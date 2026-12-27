@@ -50,7 +50,8 @@ Alt+B lists the buffers, with the current one selected.
 | Alt+W | Writes the selected buffer to its file |
 
 Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the
-bottom of the list's frame and marked in the names, and the buffers keep their numbers. Once you type a `/` (or `\` on Windows),
+title ("Buffer List (filter: d)") and the bottom of the list's frame, and marked in the names, and the buffers keep their
+numbers, so a buffer that seems to be missing is only filtered out. Once you type a `/` (or `\` on Windows),
 the paths are searched instead of the names, so `dialogs/` lists the files of that folder. When no buffer is left, Enter and
 the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W for the commands; in Blite every
 character is typed into the filter, the `-` of names such as `my-notes.txt` too.

@@ -73,8 +73,9 @@ Parameters that go on in the next line end in `…)`. A line that can't be split
 before the name (`BLITE_API int f(void)`), a function pointer, a method in Go. A comment after the parameters is left out.
 
 Typing shows only the routines whose name holds what you type, anywhere in it and ignoring case: `baz` finds `foo_bar_baz`
-among names that all start alike. What you have typed is shown in the bottom of the list's frame, and marked in the names as a
-search match is. Backspace takes the last character back; when no name holds the text, the list is empty until you do.
+among names that all start alike. What you have typed is shown in the title ("(filter: baz)") and the bottom of the list's frame,
+and marked in the names as a search match is. Backspace takes the last character back; when no name holds the text, the list
+is empty until you do.
 
 Each of Blite's own languages has patterns of its own; the others use general ones that know `def`, `function`, `func`, `fn`,
 `sub`, `proc`, `class` and similar words, and declarations as in C. Your own `.nanorc` files can add patterns for any language:
