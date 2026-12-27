@@ -13,6 +13,10 @@ after y: Restored the changes from YYYY-MM-DD HH:MM. Save them to keep them. | '
 undo: 'one' modified False
 saved: 'NEW one\ntwo\n' recovery files left: []
 after d: Recovery file deleted. | 'NEW one' []
+same name, recovery files: ['TODO.md']
+the other TODO.md asks nothing: '' 'two'
+its own TODO.md asks: TODO.md has unsaved changes from YYYY-MM-DD HH:MM. Restore them?
+after d: 'one' []
 ended on SIGHUP: True 1
 ended when the terminal went away: True 1
 autosave wrote: 1

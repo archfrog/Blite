@@ -58,6 +58,15 @@ e.close()
 start('a.txt'); e.type('X'); stop(); start('a.txt'); wait_for_question(); e.send('d'); e.pump(0.3)
 print('after d:', message(), '|', repr(e.line(1)), recovery_files()); e.close()
 
+# Two files of the same name in different folders: a recovery file records the full path, so only its own file is offered it.
+for sub in ('one', 'two'):
+    os.makedirs(d + '/' + sub); open(d + '/' + sub + '/TODO.md', 'w').write(sub + '\n')
+start('one/TODO.md'); e.type('X'); stop()
+print('same name, recovery files:', [name.split('-')[0] for name in recovery_files()])
+start('two/TODO.md'); print('the other TODO.md asks nothing:', repr(wait_for_question(1)), repr(e.line(1))); e.close()
+start('one/TODO.md'); print('its own TODO.md asks:', wait_for_question()); e.send('d'); e.pump(0.3)
+print('after d:', repr(e.line(1)), recovery_files()); e.close()
+
 # SIGHUP (the terminal is closed) does the same, and so does a terminal that is simply gone.
 start('a.txt'); e.type('HUP '); print('ended on SIGHUP:', stop(signal.SIGHUP), len(recovery_files()))
 start('a.txt'); wait_for_question(); e.send('d'); e.close()

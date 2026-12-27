@@ -38,7 +38,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_words.py` | Moving and deleting by words: where Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop, also against BRIEF 3.1's own stops on a C file; Alt+Left and Alt+Right to brackets |
 | `t_help.py` | The help (Alt+H): the menus, sections and pages, scrolling, links, Backspace and Keypad minus, key-specific help and its Keys box, Alt+H in every popup, narrow and too small screens, and `--check-manual` |
 | `packages/install_test.sh` | Installs, runs and removes the `.deb` and `.rpm` packages in containers (needs Docker; CI runs it) |
-| `t_recovery.py` | Recovery files: written on SIGTERM, SIGHUP and a closed terminal, and by autosave; offered (y, n, d) at the next start and on Alt+E; deleted by saving, deleting the buffer and exiting |
+| `t_recovery.py` | Recovery files: written on SIGTERM, SIGHUP and a closed terminal, and by autosave; offered (y, n, d) at the next start and on Alt+E, only to their own file (not another of the same name); deleted by saving, deleting the buffer and exiting |
 | `t_safe_save.py` | Saving by replacing: permissions, extended attributes, links, hard links, locked folders, a full disk, and the file watcher |
 | `t_undo.py` | Undo and redo of moves, marks and text as in BRIEF 3.1, redo after moving, read-only buffers, and many moves |
 | `t_cursor.py` | The cursor's shape: insert and overstrike, blinking over the text and steady in virtual space; its color in every theme, and matches in blocks; Ctrl+T, Ctrl+B, Ctrl+D, Ctrl+E, the top, bottom and sides of the window |
