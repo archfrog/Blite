@@ -60,6 +60,13 @@ hands a path to Windows (about 15 places, most in `file_system.c`; also the file
 not say that an existing folder doesn't exist. F10 `run` and the Alt+Z shell can't start in such a folder, as `cmd.exe` can't; they
 should say so.
 
+Mikael (2026-12-27, Windows 11 Pro 26H2 laptop, LongPathsEnabled set, rebooted): long paths "do not seem to work"; making a folder
+of ten long names gives PowerShell and cmd.exe errors that the current directory is invalid. Likely the shells' own limit, not
+Blite's: neither cmd.exe nor Windows PowerShell 5.1 is long-path aware, and Windows allows no current folder of 260 characters or
+more at all, so `cd` and relative paths fail there. Not yet checked whether Blite itself, started in a short folder, opens and
+saves such a file on the laptop as it does in the VM (TEST.md). If it doesn't, find out why the manifest isn't honored there; if it
+does, the manual should say that the shells can't go into such folders.
+
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
 come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
