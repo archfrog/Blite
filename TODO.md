@@ -131,12 +131,6 @@ suffix=none
 ...
 ```
 
-### WINDOWS-TESTING: Mikael needs instructions on how to setup libvirt+QEMU/KVM on CachyOS.
-This also needs to be documented in the `CONTRIBUTING.md` document so that anybody can set up a full development/test environment.
-
-I want Claude to have a full Windows 11 x64 installation to test on.  I've only got a single powerful computer so my plan is to set
-up a virtual machine running Windows 11 x64 for diagnostic and testing purposes.
-
 ### WINDOWS-VM: A Windows 11 x64 guest under QEMU/KVM that Claude can drive
 Mikael (2026-12-26): so that most Windows rounds don't need his laptop. Mikael installs Windows 11 x64 in virt-manager (libvirt,
 QEMU/KVM on CachyOS; UEFI with OVMF, a TPM with swtpm, the virtio drivers ISO; unactivated Windows is enough for testing), turns on

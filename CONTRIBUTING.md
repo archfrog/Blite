@@ -46,6 +46,168 @@ tables.
 The screenshots in `images/` show the real Blite on its own source code, drawn cell by cell from the screen: they are taken with
 `tools/screenshots.py` of the website's repository (<https://github.com/archfrog/brief-editor.org>), as the website's are.
 
+## Testing on Windows in a virtual machine
+The tests in `tests/` can't run on Windows, and Windows' console, paths and drives need a real Windows. A Windows 11 x64 virtual
+machine (VM) under QEMU/KVM on a Linux machine is enough for most of it, without a second computer; an unactivated Windows does
+for testing. These steps set one up with libvirt, and make it reachable over SSH, so that builds can be copied in and run from
+the Linux side. The commands are for Arch Linux and its derivatives (CachyOS, Manjaro), with Debian and Ubuntu's where they
+differ.
+
+What it needs: a 64-bit processor with virtualization turned on in the firmware (`grep -cE 'vmx|svm' /proc/cpuinfo` gives more
+than 0), 8 cores and 16 GB of memory to spare while the VM runs, and about 64 GB of disk (the VM's disk grows to at most 128 GB).
+
+### 1. Install libvirt and QEMU
+    sudo pacman -S --needed qemu-desktop libvirt virt-manager virt-install swtpm edk2-ovmf dnsmasq
+    # Debian, Ubuntu: sudo apt install qemu-system-x86 libvirt-daemon-system virtinst virt-manager swtpm swtpm-tools ovmf
+    sudo systemctl enable --now libvirtd.service
+    sudo usermod -aG libvirt $USER
+
+Restart the computer, so that your user is in the `libvirt` group in every program (`id -nG` lists it): logging out and in is not
+always enough, as desktops started by systemd keep the user's services, and their groups, running. Then start the VMs' network, a
+NAT network in which the VM reaches the internet and the Linux machine reaches the VM, and have it started with libvirt from now
+on:
+
+    virsh -c qemu:///system net-autostart default
+    virsh -c qemu:///system net-start default
+
+`virsh -c qemu:///system net-list` should show `default` as `active` (if `net-start` says it is active already, it is). On a
+machine whose firewall is nftables, libvirt uses it, and with Arch's `iptables` package that.
+
+But a firewall that drops what isn't allowed, such as ufw (on by default in CachyOS and Ubuntu's desktop), also drops the VM's
+requests for an address and its traffic to the internet; Windows Setup then asks for a network connection and can't find one.
+`sudo ufw status` tells whether ufw is on; if it is, let the VMs' bridge through:
+
+    sudo ufw allow in on virbr0
+    sudo ufw route allow in on virbr0
+    sudo ufw route allow out on virbr0
+
+(If the VM is already waiting for a network, Shift+F10 in Windows Setup opens a command prompt, where `ipconfig /renew` asks for
+an address again at once.)
+
+### 2. Get Windows 11
+Download the Windows 11 x64 disc image (ISO) from Microsoft: <https://www.microsoft.com/software-download/windows11>, "Download
+Windows 11 Disk Image (ISO) for x64 devices". Any language does; English (United States) matches the tests' messages. Its
+name differs from one download to the next (`Win11_25H2_English_x64.iso`, `Windows11_Client_x64_en-us_26300_9457.iso`). Move
+it to libvirt's folder for images, which the VM can read, as `win11.iso`, using the name of yours:
+
+    sudo mv ~/Downloads/Windows11_Client_x64_en-us_26300_9457.iso /var/lib/libvirt/images/win11.iso
+
+### 3. Create the VM
+    virt-install --connect qemu:///system --name win11 --osinfo win11 \
+        --memory 16384 --vcpus 8 --cpu host-passthrough \
+        --boot uefi,firmware.feature0.name=secure-boot,firmware.feature0.enabled=yes \
+        --tpm backend.type=emulator,backend.version=2.0,model=tpm-crb \
+        --disk size=128,bus=sata,format=qcow2 \
+        --network network=default,model=e1000e \
+        --cdrom /var/lib/libvirt/images/win11.iso \
+        --graphics spice --noautoconsole
+    virt-manager --connect qemu:///system --show-domain-console win11
+
+Windows 11 asks for UEFI firmware that can do Secure Boot, and a TPM 2.0: the `--boot` line gives it the former, and the `--tpm`
+line a TPM, emulated by swtpm. Secure Boot itself stays off, which the tests don't need: Arch's firmware has no Microsoft keys
+enrolled, so asking for them (`firmware.feature1.name=enrolled-keys`) gives "Unable to find 'efi' firmware". The disk is SATA and
+the network card an Intel e1000e, as Windows has drivers for both. QEMU's virtio devices are faster, but Windows has no drivers for
+them: its installation would need a second disc with them (`virtio-win.iso`), and newer versions of Setup can refuse to go on
+without a network. For the tests, which copy small files and start small programs, SATA and e1000e are fast enough; virtio's
+drivers can be installed later, from that disc in the running Windows, and the devices switched in virt-manager. The disk file,
+`/var/lib/libvirt/images/win11.qcow2`, only takes the room that Windows uses.
+
+The console window may show "Press any key to boot from CD or DVD" for a few seconds only: if it is gone and the VM is at a
+firmware screen, send Ctrl+Alt+Del (in the window's "Send Key" menu) and press a key in time. At Setup's restarts the VM starts
+from its disk, as `virt-install` changes the boot order after the first start; the disc stays in the drive, and `virsh -c
+qemu:///system change-media win11 sdb --eject --config` takes it out when Windows is set up.
+
+### 4. Install Windows
+Follow Windows Setup in the console window: no product key ("I don't have a product key"), Windows 11 Pro (not "Pro for
+Workstations", whose extras are for large servers), the whole disk. Keep the language English (United States), so that Windows'
+error texts match the tests', but choose your own keyboard layout, and only one: keys sent to the VM's window (`virsh
+send-key`) are key positions, which the layout turns into characters, so a layout with AltGr keys (Danish, German) lets those
+be tested, and a second layout could be switched to by a stray Alt+Shift.
+
+Setup then wants a Microsoft account. A local account is enough, but Microsoft keeps closing the ways to one during setup, so
+these may or may not work in the version you install; try them in this order:
+
+- In the Pro edition: "Set up for work or school" when asked how to set it up, then "Sign-in options" and "Domain join
+  instead", which makes a local account and joins no domain (the option is only there after "Set up for work or school"). This
+  worked in December 2026, with Windows 11 26H2 (build 26300).
+- At the account screen, Shift+F10 opens a command prompt: `start ms-cxh:localonly` asks for a local account instead. Microsoft
+  blocked it in 2025, but it is reported to work on some later versions.
+- Otherwise sign in with a Microsoft account. That always works, and does no harm here: the account for the tests below is a
+  local one in any case (and Settings, Accounts, Your info, "Sign in with a local account instead" turns your own into a local
+  one later).
+
+When Windows has started, let Windows Update finish (Settings, Windows Update), and restart it if asked.
+
+Copy and paste between the Linux desktop and the VM's window don't work: they need SPICE's guest agent in Windows
+(spice-guest-tools). Don't install it for testing: it makes Windows' clipboard the Linux desktop's, and Blite shares the scrap
+with the clipboard, so a test in the VM would reach your real clipboard. Type the commands below instead.
+
+### 5. Turn on SSH
+In a PowerShell run as administrator (Start, type PowerShell, "Run as administrator"):
+
+    Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0
+    Set-Service -Name sshd -StartupType Automatic
+    Start-Service sshd
+    Get-NetFirewallRule -Name OpenSSH-Server-In-TCP | Select-Object Name, Enabled
+
+The last line should show `True`. If it shows nothing, let the SSH server through the firewall:
+
+    New-NetFirewallRule -Name OpenSSH-Server-In-TCP -DisplayName 'OpenSSH Server (sshd)' -Enabled True `
+        -Direction Inbound -Protocol TCP -Action Allow -LocalPort 22
+
+Windows calls a new network Public, and its firewall then lets less through. The VM's network is reachable from the Linux
+machine only, so make it Private (`Get-NetConnectionProfile` shows the network's name and category):
+
+    Set-NetConnectionProfile -InterfaceAlias Ethernet -NetworkCategory Private
+
+Then make the account for the tests: a standard user (not an administrator), so that a test can't change Windows itself. Choose
+a password for it; it is only used once, below.
+
+    net user tester * /add
+
+### 6. Log in with a key
+On the Linux machine, find the VM's address and its network card's MAC address, and make the address the VM's for good, so
+that it can't change when the lease runs out (use your own MAC address and address, without the `/24`):
+
+    virsh -c qemu:///system domifaddr win11        # such as 52:54:00:41:22:52 and 192.168.122.57/24
+    virsh -c qemu:///system net-update default add ip-dhcp-host \
+        "<host mac='52:54:00:41:22:52' name='win11' ip='192.168.122.57'/>" --live --config
+
+The same command with `delete` for `add` undoes it. Then make a key for the VM, and give the VM a name in SSH's configuration:
+
+    ssh-keygen -t ed25519 -f ~/.ssh/win11-vm -C win11-vm
+
+Add this to `~/.ssh/config`, with the address that `domifaddr` gave (without the `/24`):
+
+    Host win11-vm
+        HostName 192.168.122.57
+        User tester
+        IdentityFile ~/.ssh/win11-vm
+        WarnWeakCrypto no-pq-kex
+
+The last line turns off one warning of OpenSSH 10 and later, for this VM only: that the connection doesn't use a post-quantum
+key exchange, which Windows' OpenSSH doesn't have yet. On a network that only this machine reaches, it doesn't matter, and it
+would come with every command. (An OpenSSH older than 10 doesn't know the line: leave it out there.)
+
+The first login uses the password, and makes the user's folder on Windows; then the key goes in. The first `ssh` also asks
+whether to trust the VM ("The authenticity of host ... can't be established"): answer `yes`, as the address is the VM's own.
+
+    ssh win11-vm "mkdir .ssh"
+    scp ~/.ssh/win11-vm.pub win11-vm:.ssh/authorized_keys
+    ssh win11-vm "echo %USERNAME% %CD%"            # no password now: tester C:\Users\tester
+
+### Using it
+    make windows windows-tests
+    scp dist/blite-win-x64.exe dist/tests/*-win-x64.exe win11-vm:
+    ssh win11-vm "save-test-win-x64.exe"
+
+`ssh -t win11-vm blite-win-x64.exe` starts Blite in Windows' pseudo-console (ConPTY), which is close to a console window but
+translates keys: what a key does in a real console window is seen in the VM's own window (virt-manager), or with
+`virsh send-key` and `virsh screenshot`. A real Windows machine stays the last check before a release.
+
+`virsh -c qemu:///system start win11` starts the VM without a window, and `virsh -c qemu:///system shutdown win11` shuts Windows
+down.
+
 ## Source map
 The code follows the C# version's structure: one "class" per `.c`/`.h` pair, in folders by area. A class is a struct plus functions
 prefixed with its name (`document_insert_text(document, ...)`); structs whose state is private are opaque (declared in the `.h`,
