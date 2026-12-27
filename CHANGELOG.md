@@ -358,6 +358,10 @@ Reports of how they work are welcome.
 - The C99 version worked so well that I told Claude that it was the new main version so that the Go and C# versions were abandoned
   permanently.
 
+## blite 1.5.2 (2026.12.11) C#
+- This was the last version of blite in C#.
+- TODO: Add the list of changes for this last version of blite in C#.
+
 ## blite 1.5.1 (2026.12.11) C#
 - The Go to routine list shows declarations without their indentation, and is as wide as the screen allows.
 
