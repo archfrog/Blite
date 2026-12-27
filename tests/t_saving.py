@@ -239,7 +239,7 @@ for name in ('another.txt', 'kept.txt'):
 locked_buffer(alt('w')); print('failed save:', popup())
 e.type('abc'); e.send('bksp', 'f5', 'del'); print('other keys do nothing:', e.line(1), popup() != [])
 e.send('enter'); print('Enter asks:', e.status().strip()[:40])
-e.send(*['bksp'] * 12); e.type('another.txt'); e.send('enter'); print('saved under it:', e.status().strip()[:17])
+e.send(*['bksp'] * 12); e.type('../another.txt'); e.send('enter'); print('saved under it:', e.status().strip()[:17])
 e.close(); unlock(); print('another.txt:', repr(open(d + '/another.txt').read()), '| f.txt:', repr(open(locked + '/f.txt').read()))
 locked_buffer(alt('w'), 'esc'); print('Esc:', popup(), e.status().strip()[:40], '| modified:', '*' in e.screen.display[0])
 e.close(); unlock()
@@ -249,11 +249,11 @@ locked_buffer(alt('w'), 'enter', 'enter'); print('the same name again: the popup
 e.send('esc'); print('  Esc:', popup(), '| modified:', '*' in e.screen.display[0]); e.close(); unlock()
 locked_buffer(alt('x'), 'w'); print('Alt+X w:', popup() != []); e.send('esc')
 print('  still running:', not e.wait_exit(0.5), '| modified:', '*' in e.screen.display[0]); e.close(); unlock()
-locked_buffer(alt('x'), 'w', 'enter'); e.send(*['bksp'] * 12); e.type('kept.txt'); e.send('enter')
+locked_buffer(alt('x'), 'w', 'enter'); e.send(*['bksp'] * 12); e.type('../kept.txt'); e.send('enter')
 exited = e.wait_exit(3); kept = repr(open(d + '/kept.txt').read()) if os.path.exists(d + '/kept.txt') else None
 print('Alt+X w, another name: exited:', exited, '| kept.txt:', kept)
 e.close(); unlock()
-locked_buffer('home', alt('l'), alt('w')); e.type('locked/b.txt'); e.send('enter'); print('block:', popup()); e.send('enter')
+locked_buffer('home', alt('l'), alt('w')); e.type('b.txt'); e.send('enter'); print('block:', popup()); e.send('enter')
 print('  closed:', popup()); e.close(); unlock()
 print('ok error popups')
 

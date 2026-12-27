@@ -19,8 +19,14 @@ opens a list:
 - Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to
   confirm with Enter.
 
+A name without a folder, or one that starts below it (`notes.txt`, `../include/x.h`, `*.c`), is in the folder of the current
+buffer's file, wherever Blite was started, and Tab lists that folder: Alt+W of a marked block writes next to the file, and Alt+E
+`*` opens the files beside it. This holds at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and `del`, and Alt+O fills in the
+file's name alone. In a buffer without a file, names are in the current folder, the one F10 `cd` shows and changes. BRIEF used
+the current folder always.
+
 In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\` on Windows): `~/notes/TODO.md`. A name
-such as `~notes.txt` is a file of that name in the current folder.
+such as `~notes.txt` is a file of that name, not the home folder.
 
 At any question, Up brings back the earlier answers to that kind of question, the newest first, and stops at the oldest; an
 answer equal to the one shown is skipped, so the first Up at F5, which opens with the last pattern, shows the one before it. Down

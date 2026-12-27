@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3959];
-    char part1[1738];
+    char part0[3999];
+    char part1[2232];
 } text2 =
 {
     "# Buffers and files\n"
@@ -122,8 +122,14 @@ static const struct
     "- Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to\n"
     "  confirm with Enter.\n"
     "\n"
+    "A name without a folder, or one that starts below it (`notes.txt`, `../include/x.h`, `*.c`), is in the folder of the current\n"
+    "buffer's file, wherever Blite was started, and Tab lists that folder: Alt+W of a marked block writes next to the file, and Alt+E\n"
+    "`*` opens the files beside it. This holds at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and `del`, and Alt+O fills in the\n"
+    "file's name alone. In a buffer without a file, names are in the current folder, the one F10 `cd` shows and changes. BRIEF used\n"
+    "the current folder always.\n"
+    "\n"
     "In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\\` on Windows): `~/notes/TODO.md`. A name\n"
-    "such as `~notes.txt` is a file of that name in the current folder.\n"
+    "such as `~notes.txt` is a file of that name, not the home folder.\n"
     "\n"
     "At any question, Up brings back the earlier answers to that kind of question, the newest first, and stops at the oldest; an\n"
     "answer equal to the one shown is skipped, so the first Up at F5, which opens with the last pattern, shows the one before it. Down\n"
@@ -152,7 +158,7 @@ static const struct
     "the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W for the commands; in Blite every\n"
     "character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
     "\n"
-    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n"
+    "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n",
     "the other, stopping to ask about modified ones.\n"
     "\n"
     "## Changing buffers\n"
@@ -166,7 +172,7 @@ static const struct
     "file.\n"
     "\n"
     "## Reading a file into a buffer\n"
-    "<!-- keys: M-r -->\n",
+    "<!-- keys: M-r -->\n"
     "Alt+R asks for a file's name and inserts the file at the cursor.\n"
     "\n"
     "## Writing\n"

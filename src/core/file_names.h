@@ -11,6 +11,16 @@ bool file_names_starts_with_home(const char *path);
 /* "~/x" to the home folder's "x" (malloc'd copy otherwise, also of "~x"); see file_names_starts_with_home. */
 char *file_names_expand_home(const char *name);
 /*
+ * A name typed at a file question as a path (malloc'd): `~` expanded, and a relative name taken from `folder`, the current
+ * buffer's folder (NULL: the current folder, which the system uses anyway). A name with a drive ("C:x") is left to the system.
+ */
+char *file_names_from_answer(const char *name, const char *folder);
+/*
+ * A path as a message shows a name the user typed (malloc'd): relative to `folder` when it is inside it ("sub/a.txt"), else as
+ * file_names_for_display shows it ("~/top.txt"). `folder` NULL: as file_names_for_display.
+ */
+char *file_names_shown_from(const char *path, const char *folder);
+/*
  * A path as Blite's configuration files write it ("/" separators, "~" for the home folder: "~/notes/TODO.md") to a native
  * path (malloc'd). The "~" is the home folder as file_names_starts_with_home says; on Windows "/" becomes "\\".
  */

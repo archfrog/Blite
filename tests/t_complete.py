@@ -34,13 +34,15 @@ e.send('tab'); print(popup()); e.send('enter'); print('folder chosen:', popup())
 e.send('up', 'enter'); print('..:', popup()[0]); e.send('bksp'); print('Backspace above the start:', popup()[0])
 e.send('enter'); print('Enter on the folder left:', popup()[0], popup()[1][:3])
 e.type('so'); e.send('enter', 'enter', 'down', 'enter'); assert popup() is None and e.line(1) == 'source/deep/three.c', e.text()
-# Left goes up as Backspace does, and Right opens or chooses as Enter does.
-e.send(alt('e')); e.type('source/'); e.send('tab'); print(popup()); e.send('right'); print('Right on deep/:', popup()); e.send('left')
+# Left goes up as Backspace does, and Right opens or chooses as Enter does. (The names start from the buffer's folder, source/deep.)
+e.send(alt('e')); e.type('../'); e.send('tab'); print(popup()); e.send('right'); print('Right on deep/:', popup()); e.send('left')
 print('Left:', popup()); e.send('down', 'right'); assert popup() is None and e.line(1) == 'source/one.c', e.text()
+e.send(alt('e')); e.type(d + '/main.c'); e.send('enter')   # back to a buffer in the folder Blite started in
 e.send(alt('e'), 'tab'); print(popup()); e.type('source/'); print(popup()); e.send('bksp'); print(popup()); e.send('esc'); assert status() == 'File:', status(); e.send('esc')
 # Letters outside ASCII are not cut in half; spaces; no matches; hidden files; the home folder; Tab and Shift+Tab move in the list.
 e.send(alt('e')); e.type('æ'); e.send('tab'); assert status() == 'File: æbler/', status(); e.send('tab'); assert status() == 'File: æbler/æble', status(); e.send('tab'); print(popup()); e.type('g'); print(popup())
 e.send('enter'); assert e.line(1) == 'æbler/æblegrød.txt', e.text()  # chosen: opened at once
+e.send(alt('e')); e.type(d + '/main.c'); e.send('enter')   # back to a buffer in the folder Blite started in
 e.send(alt('e')); e.type('my'); e.send('tab', 'enter'); assert e.line(1) == 'my file.txt', e.text()
 e.send(alt('e')); e.type('zz'); e.send('tab'); assert 'No matches.' in e.text() and status() == 'File: zz', status(); e.type('z'); assert 'No matches.' not in e.text(); e.send('esc')
 e.send(alt('e')); e.type('.h'); e.send('tab'); assert status() == 'File: .hidden', status(); e.send('esc'); e.send(alt('e')); e.type('main.'); e.send('tab', 'tab', 'enter'); assert e.line(1) == 'main.h', e.text()
@@ -130,3 +132,28 @@ e.send('f5'); e.type('x'); e.send(alt('q'), 'enter'); print('Alt+Q Enter:', repr
 e.send(alt('q'), 'esc'); print('Alt+Q Esc:', repr(prompt())); e.send(alt('q')); e.type('y'); print('Alt+Q y:', repr(prompt()))
 e.send('esc'); e.close()
 print('ok pasting and quoting at the prompts')
+
+# A name typed at a file question starts from the current buffer's folder, not from where Blite started (Mikael's choice), and Tab
+# lists that folder: Alt+E (also with a wildcard), Alt+R, Alt+W of a block, Alt+O (which fills in the file's name alone), F10
+# edit_file and del. A buffer without a file starts from the current folder, and so does F10 cd; ../, full paths and ~ work as
+# before.
+here = d + '/here'; os.makedirs(here + '/sub')
+open(here + '/sub/a.txt', 'w').write('one\n'); open(here + '/sub/c.txt', 'w').write('see\n'); open(here + '/top.txt', 'w').write('top\n')
+open(here + '/sub/c2.txt', 'w').write('see 2\n')
+e = Ed(['--no-restore', '--no-backups', 'sub/a.txt'], cwd=here, cols=90, rows=32, env={'HOME': here})
+title = lambda: e.line(0).strip(' ─═').replace(here, 'H')
+e.send(alt('e')); e.type('c'); e.send('tab'); print('folder, Alt+E Tab:', popup()); e.send('esc', 'esc')
+e.send(alt('e')); e.type('c.txt'); e.send('enter'); print('folder, Alt+E c.txt:', title()); e.send(alt('-'))
+e.send(alt('e')); e.type('../top.txt'); e.send('enter'); print('folder, Alt+E ../top.txt:', title()); e.send(alt('-'))
+e.send(alt('e')); e.type('~/top.txt'); e.send('enter'); print('folder, Alt+E ~/top.txt:', title()); e.send(alt('-'))
+e.send(alt('e')); e.type('c*.txt'); e.send('enter'); print('folder, Alt+E c*.txt:', message(), title()); e.send(alt('-'), alt('-'))
+e.send('f10'); e.type('edit_file c.txt'); e.send('enter'); print('folder, F10 edit_file c.txt:', title()); e.send(alt('-'))
+e.send(alt('r')); e.type('c.txt'); e.send('enter'); print('folder, Alt+R c.txt:', message(), [e.line(i) for i in (1, 2)]); e.send(alt('u'))
+e.send(alt('l'), alt('w')); e.type('b.txt'); e.send('enter'); print('folder, Alt+W block b.txt:', message(), sorted(os.listdir(here + '/sub')))
+e.send(alt('o')); print('folder, Alt+O fills in:', repr(prompt())); e.send('enter'); print('  Enter:', repr(message()))
+e.send(alt('o')); e.send(*['bksp'] * 5); e.type('new.txt'); e.send('enter'); print('folder, Alt+O new.txt:', title())
+e.send('f10'); e.type('del b.txt'); e.send('enter'); print('folder, F10 del b.txt:', message(), sorted(os.listdir(here + '/sub')))
+e.send('f10'); e.type('cd'); e.send('enter'); print('folder, F10 cd:', message().replace(here, 'H'))
+e.close()
+e = Ed(['--no-restore', '--no-backups'], cwd=here, cols=90, rows=32); e.type('x'); e.send(alt('w')); e.type('unnamed.txt'); e.send('enter')
+print('folder, a buffer without a file:', message(), sorted(n for n in os.listdir(here) if n.endswith('.txt'))); e.close()

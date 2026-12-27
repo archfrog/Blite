@@ -70,7 +70,8 @@ static size_t length_of_folder(const char *path)
     return length;
 }
 
-static void complete(const char *answer, int only_folders, CompletionList *list)
+/* `base`: the folder a relative answer starts from, or NULL for the current folder. */
+static void complete(const char *answer, const char *base, int only_folders, CompletionList *list)
 {
     list->ignores_case = fs_ignores_case();
     if (strcmp(answer, "~") == 0)
@@ -82,7 +83,7 @@ static void complete(const char *answer, int only_folders, CompletionList *list)
     list->start = length_of_folder(answer);
     const char *partial = answer + list->start;
     char *typed_folder = mem_strndup(answer, list->start);
-    char *folder = file_names_expand_home(list->start == 0 ? "." : typed_folder);
+    char *folder = file_names_from_answer(list->start == 0 ? "." : typed_folder, base);
     StringList names;
     strlist_init(&names);
     add_entries(folder, partial, true, &names);
@@ -98,12 +99,10 @@ static void complete(const char *answer, int only_folders, CompletionList *list)
 
 void file_name_complete(void *context, const char *answer, CompletionList *list)
 {
-    (void)context;
-    complete(answer, 0, list);
+    complete(answer, context, 0, list);
 }
 
 void folder_name_complete(void *context, const char *answer, CompletionList *list)
 {
-    (void)context;
-    complete(answer, 1, list);
+    complete(answer, context, 1, list);
 }

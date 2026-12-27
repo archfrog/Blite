@@ -25,8 +25,17 @@ FileCommands *file_commands_new(Editor *editor);
 void file_commands_free(FileCommands *self);
 void file_commands_register(FileCommands *self, Keymap *keymap);
 
+/*
+ * The folder that names typed at the file questions (Alt+E, Alt+R, Alt+W, Alt+O, F10 edit_file and del) start from, and Tab
+ * lists: the current buffer's file's (malloc'd), or NULL for a buffer without a file, whose names start from the current folder.
+ * Mikael's choice, so that a file written or opened "next to" the buffer is there, wherever Blite was started.
+ */
+char *files_answer_folder(Editor *editor);
 void files_edit_file(void *context);
-/* Opens a file or a wildcard pattern and shows the first file in the current window. */
+/*
+ * Opens a file or a wildcard pattern, as typed (from the current buffer's folder: files_answer_folder), and shows the first file
+ * in the current window.
+ */
 void files_edit(FileCommands *self, const char *file_name);
 void files_next_buffer(void *context);
 void files_previous_buffer(void *context);

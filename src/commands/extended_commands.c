@@ -302,7 +302,9 @@ static void delete_file(Editor *editor, const char *argument)
 {
     if (argument[0] == '\0')
         return;
-    char *path = file_names_expand_home(argument);
+    char *folder = files_answer_folder(editor);
+    char *path = file_names_from_answer(argument, folder);
+    free(folder);
     if (fs_delete_file(path) == 0)
     {
         status_bar_show(&editor->status, "File deleted.");
@@ -717,10 +719,12 @@ typedef struct ExtendedCommand
     void (*complete)(Editor *editor, const char *argument, CompletionList *list); /* or a function that knows, or NULL */
 } ExtendedCommand;
 
+/* For edit_file and del, whose names start from the buffer's folder; cd's start from the current folder. */
 static void complete_file(Editor *editor, const char *argument, CompletionList *list)
 {
-    (void)editor;
-    file_name_complete(NULL, argument, list);
+    char *folder = files_answer_folder(editor);
+    file_name_complete(folder, argument, list);
+    free(folder);
 }
 
 static void complete_folder(Editor *editor, const char *argument, CompletionList *list)

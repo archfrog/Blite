@@ -115,7 +115,7 @@ static void note_line_endings(const Document *document, const char *file_name, S
  * BRIEF refused such a name ("Invalid path specification."). Else a missing folder, network share or drive gave a buffer that
  * can never be saved.
  */
-static char *missing_folder_error(const char *file_name)
+static char *missing_folder_error(const char *file_name, const char *base)
 {
     char *full_path = fs_full_path(file_name);
     char *error = NULL;
@@ -126,8 +126,8 @@ static char *missing_folder_error(const char *file_name)
         {
             /* The names as the user gave them, so that a relative one stays short ("nosuch/a.txt"), "~" for the home folder */
             char *given_folder = fs_folder_of(file_name);
-            char *shown_file = file_names_for_display(file_name);
-            char *shown_folder = file_names_for_display(given_folder[0] != '\0' ? given_folder : folder);
+            char *shown_file = file_names_shown_from(file_name, base);
+            char *shown_folder = file_names_shown_from(given_folder[0] != '\0' ? given_folder : folder, base);
             free(given_folder);
             StringBuilder message;
             sb_init(&message);
@@ -147,43 +147,46 @@ static char *missing_folder_error(const char *file_name)
     return error;
 }
 
-Document *document_list_open(DocumentList *self, const char *file_name, bool *new_file, StringList *messages, char **error)
+Document *document_list_open(DocumentList *self, const char *file_name, const char *folder, bool *new_file, StringList *messages,
+                             char **error)
 {
     *new_file = false;
     Document *open = document_list_find(self, file_name);
     if (open != NULL)
         return open;
-    *error = missing_folder_error(file_name);
+    *error = missing_folder_error(file_name, folder);
     if (*error != NULL)
         return NULL;
     Document *document = new_document(self);
     const char *reason = NULL;
     if (document_load(document, file_name, &reason) != 0)
     {
+        char *shown = file_names_shown_from(file_name, folder);
         StringBuilder message;
         sb_init(&message);
-        sb_append(&message, file_name);
-        sb_append(&message, ": ");
-        sb_append(&message, reason);
+        sb_append_format(&message, "%s: %s", shown, reason);
         *error = sb_take(&message);
+        free(shown);
         document_free(document);
         return NULL;
     }
     syntax_highlighter_attach(self->highlighter, document);
     ptrlist_add(&self->documents, document);
     *new_file = document_is_new(document);
-    note_line_endings(document, file_name, messages);
+    char *shown = file_names_shown_from(file_name, folder);
+    note_line_endings(document, shown, messages);
+    free(shown);
     return document;
 }
 
-bool document_list_open_matching(DocumentList *self, const char *specification, PointerList *opened, StringList *messages,
-                                 char **error)
+bool document_list_open_matching(DocumentList *self, const char *specification, const char *folder, PointerList *opened,
+                                 StringList *messages, char **error)
 {
-    char *name = file_names_expand_home(specification);
+    char *name = file_names_from_answer(specification, folder);
     bool new_file;
     if (!wildcards_has_wildcards(name) || fs_file_exists(name))
     {
-        Document *document = document_list_open(self, name, &new_file, messages, error);
+        Document *document = document_list_open(self, name, folder, &new_file, messages, error);
         if (document == NULL)
         {
             free(name);
@@ -191,7 +194,11 @@ bool document_list_open_matching(DocumentList *self, const char *specification, 
         }
         ptrlist_add(opened, document);
         if (new_file)
-            strlist_add_owned(messages, document_list_new_file_message(name));
+        {
+            char *shown = file_names_shown_from(name, folder);
+            strlist_add_owned(messages, document_list_new_file_message(shown));
+            free(shown);
+        }
         free(name);
         return true;
     }
@@ -212,7 +219,7 @@ bool document_list_open_matching(DocumentList *self, const char *specification, 
     }
     for (int i = 0; i < matches.length; i++)
     {
-        Document *document = document_list_open(self, matches.data[i], &new_file, messages, error);
+        Document *document = document_list_open(self, matches.data[i], folder, &new_file, messages, error);
         if (document == NULL)
         {
             strlist_free(&matches);

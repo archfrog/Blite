@@ -215,3 +215,26 @@ char *file_names_missing_message(const char *given, const char *path, const char
     free(full_path);
     return sb_take(&message);
 }
+
+char *file_names_from_answer(const char *name, const char *folder)
+{
+    char *expanded = file_names_expand_home(name);
+    if (folder == NULL || folder[0] == '\0' || fs_is_rooted(expanded))
+        return expanded;
+    char *joined = fs_join(folder, expanded);
+    free(expanded);
+    return joined;
+}
+
+char *file_names_shown_from(const char *path, const char *folder)
+{
+    size_t length = folder != NULL ? strlen(folder) : 0;
+    if (length > 0 && strncmp(path, folder, length) == 0)
+    {
+        if (fs_is_separator(folder[length - 1]) && path[length] != '\0')
+            return mem_strdup(path + length); /* a root folder, "/" or "C:\\" */
+        if (fs_is_separator(path[length]) && path[length + 1] != '\0')
+            return mem_strdup(path + length + 1);
+    }
+    return file_names_for_display(path);
+}

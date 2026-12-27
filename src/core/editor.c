@@ -326,7 +326,7 @@ static Document *restore_session_buffers(Editor *self, StringList *messages)
         char *relative = fs_relative_path(folder, entry->full_path);
         bool new_file;
         char *error = NULL;
-        Document *document = document_list_open(self->documents, relative, &new_file, messages, &error);
+        Document *document = document_list_open(self->documents, relative, NULL, &new_file, messages, &error);
         if (error != NULL)
             strlist_add_owned(&self->open_errors, error);
         free(relative);
@@ -446,7 +446,7 @@ static Document *open_startup_files(Editor *self, const StringList *startup, Str
         PointerList opened;
         ptrlist_init(&opened);
         char *error = NULL;
-        if (!document_list_open_matching(self->documents, name, &opened, messages, &error))
+        if (!document_list_open_matching(self->documents, name, NULL, &opened, messages, &error))
             strlist_add_owned(&self->open_errors, error);
         if (first == NULL && opened.length > 0)
             first = opened.data[0];
@@ -481,7 +481,8 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
         PointerList opened;
         ptrlist_init(&opened);
         char *error = NULL;
-        if (!document_list_open_matching(self->documents, file_specifications->data[i], &opened, &messages, &error))
+        if (!document_list_open_matching(self->documents, file_specifications->data[i], NULL, &opened, &messages,
+                                         &error))
             strlist_add_owned(&self->open_errors, error);
         AccessRequest access = command_line_file_access(command_line, i);
         for (int j = 0; j < opened.length; j++)

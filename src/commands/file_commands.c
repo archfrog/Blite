@@ -66,13 +66,27 @@ typedef enum FileQuestion
     FILE_TO_WRITE  /* The chosen name only goes into the answer, as writing can replace the file. */
 } FileQuestion;
 
-/* Asks for a file name; NULL if canceled or empty (malloc'd, trimmed). */
+char *files_answer_folder(Editor *editor)
+{
+    const char *path = document_disk_path(command_document(editor));
+    if (path[0] == '\0')
+        return NULL;
+    char *full_path = fs_full_path(path);
+    char *folder = fs_folder_of(full_path);
+    free(full_path);
+    return folder;
+}
+
+/*
+ * Asks for a file name; NULL if canceled or empty (malloc'd, trimmed, as typed: see file_names_from_answer). Tab lists the names
+ * in the folder the answer starts from (files_answer_folder).
+ */
 static char *ask_file_name(FileCommands *self, const char *label, const char *default_name, FileQuestion question)
 {
-    static const Completer files_to_read = { NULL, file_name_complete, true, true };
-    static const Completer files_to_write = { NULL, file_name_complete, false, true };
-    const Completer *completer = question == FILE_TO_READ ? &files_to_read : &files_to_write;
-    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", completer);
+    char *folder = files_answer_folder(self->editor);
+    Completer completer = { folder, file_name_complete, question == FILE_TO_READ, true };
+    char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", &completer);
+    free(folder);
     if (answer == NULL)
         return NULL;
     char *start = answer;
@@ -108,7 +122,10 @@ void files_edit(FileCommands *self, const char *file_name)
     for (int i = 0; i < document_list_count(editor->documents); i++)
         ptrlist_add(&open_before, document_list_get(editor->documents, i));
     char *error = NULL;
-    if (!document_list_open_matching(editor->documents, file_name, &opened, &messages, &error))
+    char *folder = files_answer_folder(editor);
+    bool opened_all = document_list_open_matching(editor->documents, file_name, folder, &opened, &messages, &error);
+    free(folder);
+    if (!opened_all)
     {
         error_popup_show(editor, error, "Enter/Esc=close"); /* as at the start: no buffer would show it */
         free(error);
@@ -486,7 +503,9 @@ bool files_save(FileCommands *self, Document *document)
         char *name = ask_file_name(self, "Write as: ", "", FILE_TO_WRITE);
         if (name == NULL)
             return false;
-        char *expanded = file_names_expand_home(name);
+        char *folder = files_answer_folder(editor);
+        char *expanded = file_names_from_answer(name, folder); /* a buffer without a file: from the current folder */
+        free(folder);
         bool may_write = true;
         if (document_list_find(editor->documents, expanded) != NULL)
         {
@@ -542,7 +561,9 @@ static void write_marked_block(FileCommands *self)
     char *name = ask_file_name(self, "Write marked area as: ", "", FILE_TO_WRITE);
     if (name == NULL)
         return;
-    char *expanded = file_names_expand_home(name);
+    char *folder = files_answer_folder(editor);
+    char *expanded = file_names_from_answer(name, folder);
+    free(folder);
     bool may_write = may_write_over(editor, expanded, name);
     free(name);
     if (!may_write)
@@ -613,10 +634,13 @@ void files_write(void *context)
 static OutputFileAnswer change_output_file(FileCommands *self, Document *document)
 {
     Editor *editor = self->editor;
-    char *answer = ask_file_name(self, "Enter new output file name: ", document_file_name(document), FILE_TO_WRITE);
+    /* The name alone, as the answer starts from the buffer's folder (files_answer_folder): "a.txt" is the same file. */
+    char *answer = ask_file_name(self, "Enter new output file name: ", fs_file_name(document_disk_path(document)), FILE_TO_WRITE);
     if (answer == NULL)
         return OUTPUT_FILE_CANCELED;
-    char *name = file_names_expand_home(answer);
+    char *folder = files_answer_folder(editor);
+    char *name = file_names_from_answer(answer, folder);
+    free(folder);
     free(answer);
     Document *other = document_list_find(editor->documents, name);
     if (other == document)
@@ -655,8 +679,8 @@ void files_change_output_file(void *context)
     change_output_file(self, command_document(self->editor)); /* the same name, or none, ends Alt+O without a word */
 }
 
-/* The text of a file (or open buffer) with '\n' line ends; returns false if it cannot be read. */
-static bool read_text(FileCommands *self, const char *name, RuneList *text)
+/* The text of a file (or open buffer) with '\n' line ends; returns false if it cannot be read. `typed`: the name for messages. */
+static bool read_text(FileCommands *self, const char *name, const char *typed, RuneList *text)
 {
     Editor *editor = self->editor;
     Document *source = document_list_find(editor->documents, name);
@@ -675,12 +699,12 @@ static bool read_text(FileCommands *self, const char *name, RuneList *text)
         }
         return true;
     }
-    char *shown = file_names_for_display(name);
+    char *shown = file_names_for_display(typed);
     StringBuilder message;
     sb_init(&message);
     size_t length;
     char *data = NULL;
-    char *missing = file_names_missing_message(name, name, "read");
+    char *missing = file_names_missing_message(typed, name, "read");
     if (missing != NULL)
         sb_append(&message, missing);
     else if (fs_directory_exists(name))
@@ -717,11 +741,12 @@ void files_read_file(void *context)
     char *answer = ask_file_name(self, "File to read: ", "", FILE_TO_READ);
     if (answer == NULL)
         return;
-    char *name = file_names_expand_home(answer);
-    free(answer);
+    char *folder = files_answer_folder(editor);
+    char *name = file_names_from_answer(answer, folder);
+    free(folder);
     RuneList text;
     runelist_init(&text);
-    if (read_text(self, name, &text))
+    if (read_text(self, name, answer, &text))
     {
         EditorWindow *window = command_window(editor);
         int index = document_prepare_insert(window->document, window->cursor_line, window->cursor_column);
@@ -730,6 +755,7 @@ void files_read_file(void *context)
     }
     runelist_free(&text);
     free(name);
+    free(answer);
 }
 
 static bool confirm_delete(FileCommands *self, Document *document)

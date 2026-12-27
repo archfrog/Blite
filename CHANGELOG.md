@@ -1,5 +1,9 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- A file name without a folder (or `../x`, or a wildcard such as `*`) at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and
+  `del` is in the folder of the current buffer's file, and Tab lists that folder; before, it was in the folder Blite was started
+  in, so a block written with Alt+W could end up far from the file. Alt+O fills in the file's name alone. A buffer without a file
+  still uses the current folder.
 - Every line keeps its own line ending, so a file with mixed LF, CRLF and CR is saved as it was read; 2.2.1 made them all CRLF.
   CR LF, LF and CR all end a line in every file (a lone CR was a character in a file with LFs). New lines get the ending of the
   line they come from, undo and redo restore endings exactly, and the status line shows `MIXED` for more than one kind; F10

@@ -77,6 +77,8 @@ are the ones to know about:
   removes it. So a search can't extend a block, but a stray key can't cost you the block either.
 * Undo: redo still works after moving the cursor (in BRIEF, any move ended it), and typing is undone a word at a time.
 * Backspace at the start of a line joins it to the line above in insert mode, as in most editors; BRIEF did nothing there.
+* A file name without a folder at Alt+E, Alt+R, Alt+W and Alt+O is in the folder of the current buffer's file, as source trees
+  are deep today; BRIEF took it from the current folder.
 * Up and Down at a question stop at the oldest and the newest answer, and Down past the newest brings back what you had typed.
   BRIEF went round in a ring and lost the text typed.
 * Alt+W asks before it overwrites an existing file, both for a buffer without a file and for a marked block; BRIEF replaced
