@@ -86,3 +86,15 @@ Text of buffers without a file is offered when Blite starts.
 A recovery file is deleted when its buffer is saved, when you delete the buffer, and when you exit Blite yourself, also if you
 chose not to save. The files are kept in a private folder: `~/.local/state/blite/recovery` on Linux
 (`$XDG_STATE_HOME/blite/recovery` if that is set), `%LOCALAPPDATA%\Blite\recovery` on Windows.
+
+## Long paths on Windows
+Windows refuses paths of 260 characters or more (the folders and the file's name together) unless long paths are turned on, so
+without that Blite can't open or save a file in a deep folder, such as one inside `node_modules`. We recommend turning them on:
+Git, npm and many other programs need it as well. It takes an administrator once, in a Command Prompt run as administrator:
+
+```
+reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem ^
+    /v LongPathsEnabled /t REG_DWORD /d 1 /f
+```
+
+Then restart Windows. Linux has no such limit.

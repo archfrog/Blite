@@ -5,6 +5,8 @@
 - Fixed on Windows: Ctrl with the left Alt typed nothing where AltGr types a character (`@`, `{`, `€` on many European
   layouts), though Windows and its other programs take it for AltGr, as keyboards without AltGr need. Now it types them, except
   Ctrl+Alt+1 to 9 in Windows Terminal, which keeps them for switching tabs (the manual says so).
+- On Windows, Blite can open and save files whose path is 260 characters or longer, once long paths are turned on in Windows (the
+  manual's "Long paths on Windows" says how): blite.exe now says in its manifest that it can use them.
 - A buffer without a file that was typed into and emptied again no longer gets a recovery file, so the next start doesn't ask
   about a buffer that holds nothing.
 - The 16-color themes can be read in every terminal: several colors could hardly be seen with some terminals' own palettes, such as

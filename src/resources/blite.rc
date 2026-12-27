@@ -1,0 +1,4 @@
+/* The Windows resources of blite.exe: its application manifest (blite.manifest). Compiled by the Makefile's zig cc. */
+#include <winuser.h>
+
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "blite.manifest"

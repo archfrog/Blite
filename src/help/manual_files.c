@@ -495,7 +495,8 @@ static const struct
 static const struct
 {
     char part0[3881];
-    char part1[3484];
+    char part1[3998];
+    char part2[53];
 } text6 =
 {
     "# Files on disk\n"
@@ -585,7 +586,19 @@ static const struct
     "\n"
     "A recovery file is deleted when its buffer is saved, when you delete the buffer, and when you exit Blite yourself, also if you\n"
     "chose not to save. The files are kept in a private folder: `~/.local/state/blite/recovery` on Linux\n"
-    "(`$XDG_STATE_HOME/blite/recovery` if that is set), `%LOCALAPPDATA%\\Blite\\recovery` on Windows.\n",
+    "(`$XDG_STATE_HOME/blite/recovery` if that is set), `%LOCALAPPDATA%\\Blite\\recovery` on Windows.\n"
+    "\n"
+    "## Long paths on Windows\n"
+    "Windows refuses paths of 260 characters or more (the folders and the file's name together) unless long paths are turned on, so\n"
+    "without that Blite can't open or save a file in a deep folder, such as one inside `node_modules`. We recommend turning them on:\n"
+    "Git, npm and many other programs need it as well. It takes an administrator once, in a Command Prompt run as administrator:\n"
+    "\n"
+    "```\n"
+    "reg add HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem ^\n"
+    "    /v LongPathsEnabled /t REG_DWORD /d 1 /f\n",
+    "```\n"
+    "\n"
+    "Then restart Windows. Linux has no such limit.\n",
 };
 
 /* manual/help.md */

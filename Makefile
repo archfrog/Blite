@@ -22,6 +22,8 @@ ZIG     ?= python3 -m ziglang cc
 PREFIX  ?= /usr/local
 ZFLAGS  := -std=c99 -O2 -s -Isrc
 SOURCES := $(shell find src -name '*.c' | sort)
+# Compiled into blite.exe on Windows: its manifest, which makes it long-path aware.
+WINDOWS_RESOURCES := src/resources/blite.rc src/resources/blite.manifest
 OBJECTS := $(SOURCES:src/%.c=build/%.o)
 
 blite: $(OBJECTS)
@@ -80,13 +82,13 @@ dist/tests/console-dump-win-arm64.exe: $(CONSOLE_DUMP_SOURCES) src/foundation/st
 	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -Wl,--subsystem,windows -o $@ \
 	    $(CONSOLE_DUMP_SOURCES) -lshell32
 
-dist/blite-win-x64.exe: $(SOURCES)
+dist/blite-win-x64.exe: $(SOURCES) $(WINDOWS_RESOURCES)
 	@mkdir -p dist
-	$(ZIG) $(ZFLAGS) -target x86_64-windows-gnu -o $@ $(SOURCES) -lshell32 -luser32
+	$(ZIG) $(ZFLAGS) -target x86_64-windows-gnu -o $@ $(SOURCES) src/resources/blite.rc -lshell32 -luser32
 
-dist/blite-win-arm64.exe: $(SOURCES)
+dist/blite-win-arm64.exe: $(SOURCES) $(WINDOWS_RESOURCES)
 	@mkdir -p dist
-	$(ZIG) $(ZFLAGS) -target aarch64-windows-gnu -o $@ $(SOURCES) -lshell32 -luser32
+	$(ZIG) $(ZFLAGS) -target aarch64-windows-gnu -o $@ $(SOURCES) src/resources/blite.rc -lshell32 -luser32
 
 linux-x64: dist/blite-linux-x64
 
