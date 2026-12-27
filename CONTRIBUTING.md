@@ -309,8 +309,8 @@ and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + −
 clipboard (which a session over SSH has none of), and `tests/windows/vm_share.py` Blite on a network share. `vm_altgr.py`,
 `vm_alt_keys.py` and `vm_keypad.py` also run in Windows Terminal (`VM_TERMINAL=wt`), Windows 11's default terminal, whose keys
 reach Blite through ConPTY. `vm_share.py` runs in the console window because a login with an SSH key has no password to reach a
-share with, and it needs a share of the test folder, made once in an administrator's terminal (use Switch user, not Sign out, to
-leave the test account's desktop running; `net share BliteShare /delete` removes it):
+share with, and it needs a share of the test folder, made once in an administrator's terminal (on the test account's desktop, Run
+as administrator asks for an administrator's password, so the desktop stays as it is; `net share BliteShare /delete` removes it):
 
     net share BliteShare=C:\BliteTest /grant:tester,CHANGE
 
