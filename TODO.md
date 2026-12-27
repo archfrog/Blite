@@ -2,6 +2,26 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
+### WINDOWS-VM: Make the Windows 11 VM test more without Mikael
+The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virtual machine"; libvirt domain `win11`, Windows 11
+26H2, a Danish keyboard layout), and Claude reaches it as `tester`, a standard user, with `ssh win11-vm`. What works: copying
+builds and running the programs of `tests/windows/` (both pass); `tests/harness.py` driving Blite over `ssh -tt` in the
+pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and xterm's Ctrl+Enter don't; and, in a console window
+on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
+AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
+Claude starts Blite there alone, with a scheduled task of tester's own. Left:
+- More tests in the console window: `tests/windows/vm_console.py` drives Blite there; `vm_keypad.py` tests the keypad,
+  `vm_altgr.py` AltGr, dead keys and the main keyboard's + - *, and `vm_console_input.py` a paste and a resized window
+  (2026-12-27). Next perhaps the Alt keys with a Danish layout, and a script that runs all of them.
+- The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
+  into the VM and back; then the suites that need no real console could run on Windows too.
+- Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
+
+Rules for Claude in the VM (Claude's suggestion, confirmed by Mikael 2026-12-27): a standard user, no administrator; the SPICE
+guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is the
+only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
+with CI's runners.
+
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
 come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
@@ -136,26 +156,6 @@ suffix=none
 --max-code-length-mode=total
 ...
 ```
-
-### WINDOWS-VM: Make the Windows 11 VM test more without Mikael
-The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virtual machine"; libvirt domain `win11`, Windows 11
-26H2, a Danish keyboard layout), and Claude reaches it as `tester`, a standard user, with `ssh win11-vm`. What works: copying
-builds and running the programs of `tests/windows/` (both pass); `tests/harness.py` driving Blite over `ssh -tt` in the
-pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and xterm's Ctrl+Enter don't; and, in a console window
-on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
-AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
-Claude starts Blite there alone, with a scheduled task of tester's own. Left:
-- More tests in the console window: `tests/windows/vm_console.py` drives Blite there; `vm_keypad.py` tests the keypad,
-  `vm_altgr.py` AltGr, dead keys and the main keyboard's + - *, and `vm_console_input.py` a paste and a resized window
-  (2026-12-27). Next perhaps the Alt keys with a Danish layout, and a script that runs all of them.
-- The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
-  into the VM and back; then the suites that need no real console could run on Windows too.
-- Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
-
-Rules for Claude in the VM (Claude's suggestion, confirmed by Mikael 2026-12-27): a standard user, no administrator; the SPICE
-guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is the
-only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
-with CI's runners.
 
 ### DIFF-CONFLICTS: Make Blite automatically diff conflicts when an edited file is changed elsewhere.
 **Read first:** "Left out on purpose" at the end of this file said: "Compare two files (others' Ctrl+F10) and several cursors at
