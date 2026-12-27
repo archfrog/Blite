@@ -241,6 +241,40 @@ go to whichever window has the focus. Then, on the Linux machine:
 
 Save the file in Blite and copy it back (`scp win11-vm:C:/BliteTest/a.txt .`) to check what was typed byte by byte.
 
+**Without you at the desktop.** Windows can log the test account in to the desktop by itself at every start, so that Blite runs
+in the test account's own desktop session and nobody has to start it there. Sysinternals Autologon, Microsoft's own tool, sets it
+up and keeps the password encrypted (LSA secrets), not as plain text in the registry. In your administrator account in the VM:
+
+1. Install it, in a terminal: `winget install --id Microsoft.Sysinternals.Autologon` (or download it from Microsoft's
+   Sysinternals pages and unpack it).
+2. Start `Autologon64` (Start menu, or `autologon64` in a new terminal), allow it to make changes, and accept its license (Agree;
+   only the first time). Type `tester` as the Username, the VM's computer name as the Domain (`hostname` shows it), and tester's
+   password, then press Enable.
+3. Settings, System, Power, "Screen, sleep & hibernate timeouts": set the screen to Never, so that a screenshot never finds it
+   turned off. There is no Sleep or Hibernate to set: the VM made by virt-install can't sleep (`powercfg /a` lists what it can).
+4. Close every window and restart Windows. It logs `tester` in to the desktop; the first time takes a minute, as Windows sets up
+   the account's profile. Your own account is reached with Ctrl+Alt+Del (in virt-manager: Send Key), Switch user.
+
+Autologon's Disable button undoes it. Typing the password on Autologon's command line works too, but leaves it in the shell's
+history.
+
+A program started over SSH runs in the SSH session, not on the desktop, so the test account starts Blite there with a scheduled
+task of its own, which it may create without a password or administrator rights. Put the command line in `C:\BliteTest\run.cmd`:
+
+    @echo off
+    start "Blite" conhost.exe C:\BliteTest\blite-win-x64.exe C:\BliteTest\a.txt
+
+and create the task once (`/it`: it runs on the desktop, while the account is logged in there; the date only has to be in the
+future, as the task is only started by hand):
+
+    ssh win11-vm "schtasks /create /tn BliteConsole /tr C:\BliteTest\run.cmd /sc once /st 00:00 /sd 01/01/2030 /it /f"
+
+Then each test copies its files and a new `run.cmd` in, starts Blite, sends keys, and stops Blite again (`taskkill` and
+`tasklist` are refused over SSH, PowerShell is not):
+
+    ssh win11-vm "schtasks /run /tn BliteConsole"
+    ssh win11-vm "powershell -NoProfile -Command Stop-Process -Name blite-win-x64"
+
 A real Windows machine stays the last check before a release. `virsh -c qemu:///system start win11` starts the VM without a
 window, and `virsh -c qemu:///system shutdown win11` shuts Windows down.
 

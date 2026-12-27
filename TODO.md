@@ -136,11 +136,9 @@ The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virt
 26H2, a Danish keyboard layout), and Claude reaches it as `tester`, a standard user, with `ssh win11-vm`. What works: copying
 builds and running the programs of `tests/windows/` (both pass); `tests/harness.py` driving Blite over `ssh -tt` in the
 pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and xterm's Ctrl+Enter don't; and, in a console window
-that Mikael starts on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
-AltGr and æøå work (checked on the screen and byte by byte in the saved file). Left:
-- Starting Blite in a console window without Mikael: `tester` can't open windows on his desktop. Perhaps a scheduled task in his
-  account that starts a given command line when asked (it needs his consent and his password, once), or logging in to the desktop
-  as `tester` (automatic logon in a VM nobody else uses).
+on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
+AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
+Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Checking the screen without Claude's eyes: compare screenshots with expected ones (only where nothing else changes them, such as
   the clock), or check the files Blite saves, or read the console's text with a small Windows program (`ReadConsoleOutputW`).
 - The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
