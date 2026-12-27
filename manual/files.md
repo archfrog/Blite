@@ -97,4 +97,6 @@ reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem ^
     /v LongPathsEnabled /t REG_DWORD /d 1 /f
 ```
 
-Then restart Windows. Linux has no such limit.
+Then restart Windows. Command Prompt and Windows PowerShell can't work in such a deep folder even then ("The current directory is
+invalid"), as Windows allows no current folder that long: start Blite from a folder higher up with the file's full path, or with
+Open with in File Explorer. F10 `run` and the Alt+Z shell can't start there either. Linux has no such limit.

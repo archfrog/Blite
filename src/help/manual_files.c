@@ -500,7 +500,7 @@ static const struct
 {
     char part0[3881];
     char part1[3998];
-    char part2[53];
+    char part2[374];
 } text6 =
 {
     "# Files on disk\n"
@@ -602,7 +602,9 @@ static const struct
     "    /v LongPathsEnabled /t REG_DWORD /d 1 /f\n",
     "```\n"
     "\n"
-    "Then restart Windows. Linux has no such limit.\n",
+    "Then restart Windows. Command Prompt and Windows PowerShell can't work in such a deep folder even then (\"The current directory is\n"
+    "invalid\"), as Windows allows no current folder that long: start Blite from a folder higher up with the file's full path, or with\n"
+    "Open with in File Explorer. F10 `run` and the Alt+Z shell can't start there either. Linux has no such limit.\n",
 };
 
 /* manual/help.md */
