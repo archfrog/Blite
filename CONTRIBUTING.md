@@ -302,9 +302,16 @@ The cursor's row and column count from 0. The colors are the console's 16, as it
 
 **Tests in the console window.** `tests/windows/vm_console.py` does all of the above from Python on the Linux side: it copies
 Blite, console-dump and the files in, creates the two tasks, starts Blite, presses keys, reads the screen until it stays the same,
-and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + − \*, which only a console window passes on, and
-`tests/windows/vm_altgr.py` typing with a Danish layout (AltGr, dead keys; it checks the layout first), and
-`tests/windows/vm_console_input.py` a paste and a resized window.
+and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + − \*, which only a console window passes on;
+`tests/windows/vm_altgr.py` typing with a Danish layout (AltGr, dead keys; it checks the layout first),
+`tests/windows/vm_console_input.py` a paste and a resized window, and `tests/windows/vm_share.py` Blite on a network share. That
+one runs in the console window because a login with an SSH key has no password to reach a share with, and it needs a share of the
+test folder, made once in an administrator's terminal (use Switch user, not Sign out, to leave the test account's desktop running;
+`net share BliteShare /delete` removes it):
+
+    net share BliteShare=C:\BliteTest /grant:tester,CHANGE
+
+The share is then `\\win11\BliteShare` (the VM's computer name).
 
 **Tests over SSH.** `tests/windows/vm_terminal.py` runs Blite in the VM over SSH and gives the harness's `Ed` for it, as the suites
 have on Linux (`send()`, `screen.display`, `wait_status()`); faster than the console window, for what the pseudo-console passes on.

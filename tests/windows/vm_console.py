@@ -38,6 +38,9 @@ KEYS.update({'minus': 'KEY_MINUS', 'equal': 'KEY_EQUAL', 'leftbrace': 'KEY_LEFTB
              'semicolon': 'KEY_SEMICOLON', 'apostrophe': 'KEY_APOSTROPHE', 'grave': 'KEY_GRAVE', 'backslash': 'KEY_BACKSLASH',
              'comma': 'KEY_COMMA', 'dot': 'KEY_DOT', 'slash': 'KEY_SLASH', '102nd': 'KEY_102ND'})
 KEYS.update({'f%d' % n: 'KEY_F%d' % n for n in range(1, 13)})
+# The keys for punctuation on the Danish layout, which the VM has (CONTRIBUTING.md): what type() needs for paths and the like.
+DANISH = {'\\': 'altgr+102nd', '.': 'dot', ',': 'comma', '-': 'slash', '_': 'shift+slash', ':': 'shift+dot', '/': 'shift+7',
+          '+': 'minus', '*': 'shift+backslash', '=': 'shift+0', '$': 'altgr+4', '@': 'altgr+2'}
 KEYS.update({c: 'KEY_' + c.upper() for c in 'abcdefghijklmnopqrstuvwxyz0123456789'})
 
 
@@ -215,8 +218,31 @@ class VmConsole(Vm):
             time.sleep(0.05)
 
     def type(self, text):
-        """Types lowercase letters, digits and spaces (by their places on a US keyboard, as keys() does)."""
-        self.keys(*['space' if c == ' ' else c for c in text])
+        """
+        Types text: letters, digits and spaces on any layout like a US one (QWERTY), and the punctuation in DANISH with the
+        VM's Danish layout (layout_is_danish() tells).
+        """
+        keys = []
+        for c in text:
+            if c == ' ':
+                keys.append('space')
+            elif c in DANISH:
+                keys.append(DANISH[c])
+            elif c.isascii() and c.isalnum():
+                keys.append('shift+' + c.lower() if c.isupper() else c)
+            else:
+                raise ValueError('type() has no key for %r' % c)
+        self.keys(*keys)
+
+    def layout_is_danish(self):
+        """Whether the key right of L types æ, as on the Danish layout; Blite must be in a buffer, which this leaves as it was."""
+        before = self.screen()
+        self.keys('semicolon')
+        typed = self.screen()
+        self.keys('backspace')
+        self.screen()
+        row = before.cursor[0]
+        return typed.rows[row][:before.cursor[1] + 1].endswith('æ')
 
     def screen(self, settle=True):
         """Reads the screen; with settle, reads again until two readings agree, so that the last key has been handled."""
@@ -226,6 +252,15 @@ class VmConsole(Vm):
             if again == screen:
                 break
             screen = again
+        return screen
+
+    def wait_screen(self, condition, seconds=30):
+        """Reads the screen until condition(screen) holds, for what takes time (the network); returns the last screen read."""
+        end = time.time() + seconds
+        screen = self.screen()
+        while not condition(screen) and time.time() < end:
+            time.sleep(0.5)
+            screen = self.screen()
         return screen
 
     def read_screen(self):
