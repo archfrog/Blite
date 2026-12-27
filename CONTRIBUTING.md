@@ -197,16 +197,52 @@ whether to trust the VM ("The authenticity of host ... can't be established"): a
     ssh win11-vm "echo %USERNAME% %CD%"            # no password now: tester C:\Users\tester
 
 ### Using it
+The Windows test programs, copied in and run over SSH:
+
     make windows windows-tests
     scp dist/blite-win-x64.exe dist/tests/*-win-x64.exe win11-vm:
     ssh win11-vm "save-test-win-x64.exe"
+    ssh win11-vm "paste-test-win-x64.exe"
 
-`ssh -t win11-vm blite-win-x64.exe` starts Blite in Windows' pseudo-console (ConPTY), which is close to a console window but
-translates keys: what a key does in a real console window is seen in the VM's own window (virt-manager), or with
-`virsh send-key` and `virsh screenshot`. A real Windows machine stays the last check before a release.
+**Blite in Windows' pseudo-console.** An SSH session runs in Windows' pseudo-console (ConPTY), so `ssh -t win11-vm
+blite-win-x64.exe` shows Blite as in a terminal, and `tests/harness.py` can drive it: give it, as `BL_BIN`, a script that runs
+Blite in the VM instead, with the options of `BLITE_FLAGS` on its command line, as SSH doesn't pass the environment on:
 
-`virsh -c qemu:///system start win11` starts the VM without a window, and `virsh -c qemu:///system shutdown win11` shuts Windows
-down.
+    #!/bin/sh
+    exec ssh -tt -o LogLevel=ERROR win11-vm blite-win-x64.exe $BLITE_FLAGS "$@"
+
+Ordinary keys arrive as from a console window: letters, the F keys, the arrows and the keys above them, also with Shift, Ctrl
+and Alt. But ConPTY turns the terminal's escape sequences into Windows' key events itself, and some it doesn't know: the keypad's
+`+`, `-` and `*` (`ESC O k`, `m`, `j`) and xterm's Ctrl+Enter (`ESC [ 27 ; 5 ; 13 ~`) don't arrive at all. The suites don't run
+this way as they are: they make their files on the Linux side and give Blite their paths.
+
+**Blite in a real console window.** For keys as the keyboard sends them (the keypad, AltGr, your layout's letters), Blite runs in
+a console window on the VM's desktop, and `virsh send-key` presses keys there, by their positions (Linux's key names), which
+Windows' keyboard layout turns into characters; `virsh screenshot` saves the screen as a PNG file. The test account can't open
+windows on your desktop, so you start Blite there: make a folder for the tests that both accounts can use, in a PowerShell run as
+administrator (the Public folders don't do, as an SSH login may not write in them):
+
+    mkdir C:\BliteTest
+    icacls C:\BliteTest /grant "tester:(OI)(CI)M"
+
+Copy Blite and its files there (`scp dist/blite-win-x64.exe win11-vm:C:/BliteTest/`), then start it on the desktop with Win+R
+and
+
+    conhost.exe C:\BliteTest\blite-win-x64.exe C:\BliteTest\a.txt
+
+(`conhost.exe` gives the classic console window; without it, Windows 11 opens Windows Terminal, which is a pseudo-console as
+above.) Leave Blite's window with the focus, and close every other window first, above all a shell run as administrator: the keys
+go to whichever window has the focus. Then, on the Linux machine:
+
+    virsh -c qemu:///system send-key win11 KEY_LEFTALT KEY_L        # Alt+L
+    virsh -c qemu:///system send-key win11 KEY_KPPLUS               # keypad +
+    virsh -c qemu:///system send-key win11 KEY_RIGHTALT KEY_2       # AltGr+2: @ on a Danish or German keyboard
+    virsh -c qemu:///system screenshot win11 screen.png
+
+Save the file in Blite and copy it back (`scp win11-vm:C:/BliteTest/a.txt .`) to check what was typed byte by byte.
+
+A real Windows machine stays the last check before a release. `virsh -c qemu:///system start win11` starts the VM without a
+window, and `virsh -c qemu:///system shutdown win11` shuts Windows down.
 
 ## Source map
 The code follows the C# version's structure: one "class" per `.c`/`.h` pair, in folders by area. A class is a struct plus functions

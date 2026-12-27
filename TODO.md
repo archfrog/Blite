@@ -131,18 +131,26 @@ suffix=none
 ...
 ```
 
-### WINDOWS-VM: A Windows 11 x64 guest under QEMU/KVM that Claude can drive
-Mikael (2026-12-26): so that most Windows rounds don't need his laptop. Mikael installs Windows 11 x64 in virt-manager (libvirt,
-QEMU/KVM on CachyOS; UEFI with OVMF, a TPM with swtpm, the virtio drivers ISO; unactivated Windows is enough for testing), turns on
-Windows' OpenSSH Server, and gives Claude a user with an SSH key. Then:
-- Over SSH: copy builds (`scp`), run `blite.exe` and the programs of `tests/windows/`, check Windows paths, shares and drives (as
-  MISSING-SHARE needed), PowerShell.
-- Try the Python harness against Blite on Windows over `ssh -tt`: Windows' SSH sessions run in a pseudo-console (ConPTY), so the
-  t_* suites might run there, the first screen tests of `src/terminals/windows/`. ConPTY translates keys, so it is not the same as
-  a real console window.
-- Real keys and the screen of a console window: `virsh send-key` (AltGr, the keypad) and `virsh screenshot`, slow but real. Decide
-with Mikael what Claude may do in the VM (permissions). The laptop stays the last check before a release; ARM64 stays with CI's
-runners.
+### WINDOWS-VM: Make the Windows 11 VM test more without Mikael
+The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virtual machine"; libvirt domain `win11`, Windows 11
+26H2, a Danish keyboard layout), and Claude reaches it as `tester`, a standard user, with `ssh win11-vm`. What works: copying
+builds and running the programs of `tests/windows/` (both pass); `tests/harness.py` driving Blite over `ssh -tt` in the
+pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and xterm's Ctrl+Enter don't; and, in a console window
+that Mikael starts on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
+AltGr and æøå work (checked on the screen and byte by byte in the saved file). Left:
+- Starting Blite in a console window without Mikael: `tester` can't open windows on his desktop. Perhaps a scheduled task in his
+  account that starts a given command line when asked (it needs his consent and his password, once), or logging in to the desktop
+  as `tester` (automatic logon in a VM nobody else uses).
+- Checking the screen without Claude's eyes: compare screenshots with expected ones (only where nothing else changes them, such as
+  the clock), or check the files Blite saves, or read the console's text with a small Windows program (`ReadConsoleOutputW`).
+- The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
+  into the VM and back; then the suites that need no real console could run on Windows too.
+- Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
+
+Rules for Claude in the VM, as followed so far (Claude's suggestion, for Mikael to confirm): a standard user, no administrator; the
+SPICE guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is
+the only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64
+stays with CI's runners.
 
 ### DIFF-CONFLICTS: Make Blite automatically diff conflicts when an edited file is changed elsewhere.
 **Read first:** "Left out on purpose" at the end of this file said: "Compare two files (others' Ctrl+F10) and several cursors at
