@@ -5,7 +5,8 @@
   late rest of a key sequence (slow connections).
 - The buffer list and the routine list show the text typed to filter them in the title too ("Buffer List (filter: d)"), so that
   a filtered list isn't taken for one that lost buffers, as a plain D (BRIEF's key for deleting) is typed into the filter.
-  The hint on the status line then says `Bksp=unfilter`.
+  The hint on the status line then says `Bksp=unfilter`; Alt+H's Keys popup, which has the room, spells it out as Backspace,
+  also in the help.
 - A file name without a folder (or `../x`, or a wildcard such as `*`) at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and
   `del` is in the folder of the current buffer's file, and Tab lists that folder; before, it was in the folder Blite was started
   in, so a block written with Alt+W could end up far from the file. Alt+O fills in the file's name alone. A buffer without a file

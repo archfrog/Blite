@@ -47,7 +47,8 @@ e.send(alt('x')); assert e.wait_exit()
 # in the whole list; the text is shown in the bottom of the frame and marked in the names. "-" is typed into the filter too, and
 # keypad minus deletes. Once a "/" is typed, the paths are searched. A text nothing holds leaves the list empty: the commands do
 # nothing then, and Backspace brings the buffers back. While something is typed, the title says so too ("Buffer List (filter: a)"),
-# so that a short list isn't taken for one that lost buffers, and the hint has Bksp=unfilter for typing=filter.
+# so that a short list isn't taken for one that lost buffers, and the hint has Bksp=unfilter for typing=filter; the Keys popup
+# spells it out as Backspace.
 for name in ('apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt', 'my-notes.txt'):
     open(d+'/'+name, 'w').write(name + '\n')
 def selected():
@@ -64,6 +65,8 @@ e = Ed(['--colors', '256', '--no-backups', 'apple.txt', 'avocado.txt', 'Banana.t
 e.send(alt('b')); print('title:', frame_top())
 e.type('a'); print('a:', numbered(), '| frame:', frame_bottom(), '| selected:', selected(), '| title:', frame_top())
 print('  hint:', e.screen.display[-1].strip())
+e.send(alt('h')); print('  Alt+H, Keys popup (Bksp spelled out):', [m for l in e.screen.display if '║' in l
+                                                                      for m in re.findall(r'(\S+) +unfilter', l)]); e.send('esc')
 row = next(y for y, l in enumerate(e.screen.display) if 'Banana.txt' in l); x = e.screen.display[row].index('Banana.txt')
 print('  marked in Banana.txt:', ''.join('#' if e.screen.buffer[row][x + i].bg == 'ffd700' else '.' for i in range(10)))
 e.type('N'); print('aN:', numbered(), '| frame:', frame_bottom())

@@ -1,6 +1,7 @@
 title: Buffer List
 a: ['1 apple.txt', '2 avocado.txt', '3 Banana.txt'] | frame: a | selected: ['apple.txt'] | title: Buffer List (filter: a)
   hint: ↑↓=select  Bksp=unfilter  Enter=edit  Alt+D/Del=delete  Alt+W=write  Esc=exit
+  Alt+H, Keys popup (Bksp spelled out): ['Backspace']
   marked in Banana.txt: .#........
 aN: ['3 Banana.txt'] | frame: aN
 aV: ['2 avocado.txt']

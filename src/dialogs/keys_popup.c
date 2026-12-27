@@ -6,6 +6,7 @@
 #include "characters/display_width.h"
 #include "dialogs/popup_list.h"
 #include "foundation/memory.h"
+#include "foundation/string_builder.h"
 #include "foundation/string_list.h"
 #include "rendering/color_attributes.h"
 #include "rendering/editor_renderer.h"
@@ -22,6 +23,33 @@ typedef struct KeyPairs
     StringList keys;
     StringList actions;
 } KeyPairs;
+
+/*
+ * A key as the popup shows it (malloc'd): "Bksp", which the status line's hints use for want of room, spelled out as "Backspace"
+ * wherever it is a whole key name, also among names joined by "/" ("Tab/Bksp"); Mikael's choice, as it reads better.
+ */
+static char *spelled_out(const char *key)
+{
+    static const char short_name[] = "Bksp";
+    const size_t short_length = sizeof(short_name) - 1;
+    StringBuilder spelled;
+    sb_init(&spelled);
+    const char *p = key;
+    while (*p != '\0')
+    {
+        const char *end = strchr(p, '/');
+        size_t length = end != NULL ? (size_t)(end - p) : strlen(p);
+        if (length == short_length && strncmp(p, short_name, short_length) == 0)
+            sb_append(&spelled, "Backspace");
+        else
+            sb_append_n(&spelled, p, length);
+        if (end == NULL)
+            break;
+        sb_append_char(&spelled, '/');
+        p = end + 1;
+    }
+    return sb_take(&spelled);
+}
 
 /*
  * Splits a hint into its pairs: they are two or more spaces apart, and a pair's key ends at its first "=" ("Keypad −=menu"). A
@@ -51,7 +79,8 @@ static void split_hint(const char *hint, KeyPairs *pairs)
         {
             strlist_add(&pairs->actions, "");
         }
-        strlist_add_owned(&pairs->keys, part);
+        strlist_add_owned(&pairs->keys, spelled_out(part));
+        free(part);
         p += length;
     }
 }
