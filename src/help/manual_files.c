@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3969];
-    char part1[2364];
+    char part0[3905];
+    char part1[2479];
 } text2 =
 {
     "# Buffers and files\n"
@@ -154,11 +154,11 @@ static const struct
     "\n"
     "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n"
     "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n"
-    "numbers, so a buffer that seems to be missing is only filtered out. Once you type a `/` (or `\\` on Windows),\n"
-    "the paths are searched instead of the names, so `dialogs/` lists the files of that folder. When no buffer is left, Enter and\n"
-    "the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W for the commands; in Blite every\n"
-    "character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
-    "\n",
+    "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n"
+    "you type a `/` (or `\\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.\n"
+    "When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W\n",
+    "for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
+    "\n"
     "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n"
     "the other, stopping to ask about modified ones.\n"
     "\n"

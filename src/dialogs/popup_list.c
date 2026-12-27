@@ -1,6 +1,7 @@
 #include "popup_list.h"
 
 #include <stdlib.h>
+#include <string.h>
 
 #include "characters/character_class.h"
 #include "characters/display_width.h"
@@ -167,6 +168,36 @@ static char *shown_title(const PopupList *self)
     return sb_take(&title);
 }
 
+/*
+ * The hint as the status line and Alt+H's Keys popup show it (malloc'd; NULL for none): while a filter is typed, its "typing=..."
+ * key (the items are two spaces apart) becomes "Bksp=unfilter", so that it says how the hidden items come back, and the hint
+ * stays as wide (Mikael's choice: the buffer list's must fit 80 columns). A hint without one gets it at the end.
+ */
+static char *shown_hint(const PopupList *self, const char *hint)
+{
+    if (hint == NULL)
+        return NULL;
+    if (self->filter == NULL || self->filter[0] == '\0')
+        return mem_strdup(hint);
+    static const char unfilter[] = "Bksp=unfilter";
+    const char *typing = strncmp(hint, "typing=", 7) == 0 ? hint : strstr(hint, "  typing=");
+    StringBuilder shown;
+    sb_init(&shown);
+    if (typing == NULL)
+    {
+        sb_append_format(&shown, "%s  %s", hint, unfilter);
+        return sb_take(&shown);
+    }
+    if (typing != hint)
+        typing += 2; /* the two spaces before it */
+    const char *after = strstr(typing, "  ");
+    sb_append_n(&shown, hint, (size_t)(typing - hint));
+    sb_append(&shown, unfilter);
+    if (after != NULL)
+        sb_append(&shown, after);
+    return sb_take(&shown);
+}
+
 /* The width of a list, frame included: what its widest item and its title need, at least MIN_WIDTH and at most the screen's. */
 static int width_of(const StringList *list, const char *title, int screen_w)
 {
@@ -232,23 +263,28 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         draw_items(screen, &list, x, y, width, rows, top, selection, coloring);
         if (is_filtered)
             draw_filter(screen, x, y + height - 1, width, self->filter, frame);
+        char *hint_shown = shown_hint(self, hint);
         screen_fill(screen, 0, screen_h - 1, screen_w, ' ', COLOR_STATUS);
-        screen_text(screen, 1, screen_h - 1, hint, COLOR_STATUS, screen_w - 2);
+        if (hint_shown != NULL)
+            screen_text(screen, 1, screen_h - 1, hint_shown, COLOR_STATUS, screen_w - 2);
         screen_set_cursor_visible(screen, 0);
         screen_flush(screen, editor->terminal);
 
         InputEvent input = input_queue_next(&editor->input);
         if (!input_event_is_key(&input))
         {
+            free(hint_shown);
             input_event_dispose(&input);
             continue;
         }
-        if (hint != NULL && keys_popup_is_key(&input))
+        if (hint_shown != NULL && keys_popup_is_key(&input))
         {
-            keys_popup_show(editor, hint); /* the list is drawn again as the loop goes round */
+            keys_popup_show(editor, hint_shown); /* the list is drawn again as the loop goes round */
+            free(hint_shown);
             input_event_dispose(&input);
             continue;
         }
+        free(hint_shown);
         bool done = false;
         switch (input.key)
         {

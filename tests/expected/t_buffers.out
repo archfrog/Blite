@@ -1,9 +1,11 @@
 title: Buffer List
 a: ['1 apple.txt', '2 avocado.txt', '3 Banana.txt'] | frame: a | selected: ['apple.txt'] | title: Buffer List (filter: a)
+  hint: ↑↓=select  Bksp=unfilter  Enter=edit  Alt+D/Del=delete  Alt+W=write  Esc=exit
   marked in Banana.txt: .#........
 aN: ['3 Banana.txt'] | frame: aN
 aV: ['2 avocado.txt']
 all back: ['1 apple.txt', '2 avocado.txt', '3 Banana.txt', '4 deleted.txt', '5 my-notes.txt'] | frame: '' | title: Buffer List
+  hint: ↑↓=select  typing=filter  Enter=edit  Alt+D/Del=delete  Alt+W=write  Esc=exit
 -: ['5 my-notes.txt']
 t_buffers/ (the paths): ['1 apple.txt', '2 avocado.txt', '3 Banana.txt', '4 deleted.txt', '5 my-notes.txt']
 zz: [] | frame: zz

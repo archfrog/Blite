@@ -202,7 +202,8 @@ for name, text in layouts.items():
 
 # The name is a little brighter than the rest; the text typed filters the list by the names holding it, ignoring case, and is
 # shown in the bottom of the frame and as a search match in the names. The list keeps its size; a text that nothing holds
-# leaves it empty, Enter then does nothing, and Backspace brings the routines back. The title shows the filter too.
+# leaves it empty, Enter then does nothing, and Backspace brings the routines back. The title shows the filter too, and the
+# hint has Bksp=unfilter in place of what typing does.
 def frame_bottom(): return next(l for l in e.screen.display if '╚' in l).strip()
 def box_rows(): return sum(1 for l in e.screen.display if l.count('║') == 2)
 def cells_of(word):
@@ -218,7 +219,7 @@ size = (box_rows(), len(frame_bottom()))
 name, params = cells_of('command_window'), cells_of('(void)')
 print('name brighter:', {(c.fg, c.bold) for c in name} != {(c.fg, c.bold) for c in params[1:5]}, {c.bold for c in name})
 e.send('B', 'a', 'Z'); print('typed BaZ:', routine_items(), '|', frame_bottom(), '|', (lambda l: l[l.index('╔'):l.index('╗')].strip(' ═╔'))(next(l for l in e.screen.display if '╔' in l)))
-match = cells_of('foo_bar_baz')[8:]; print('  the match is colored as search matches:', {(c.fg, c.bg) for c in match})
+print('  hint:', e.screen.display[-1].strip()); match = cells_of('foo_bar_baz')[8:]; print('  the match is colored as search matches:', {(c.fg, c.bg) for c in match})
 e.send('x'); print('typed x too:', routine_items(), '|', frame_bottom(), '| same size:', size == (box_rows(), len(frame_bottom())))
 e.send('enter'); print('  Enter with none left: list still open:', '╚' in ''.join(e.screen.display))
 e.send('bksp'); print('Backspace:', routine_items(), '|', frame_bottom())
