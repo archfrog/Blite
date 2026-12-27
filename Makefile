@@ -1,17 +1,17 @@
 # Blite - C99 build.
-#   make            native build (./blite)
-#   make windows    Windows x64 and ARM64 .exe files with zig cc
-#   make linux-x64    static Linux x64 build with zig cc (runs on any distribution)
-#   make linux-arm64  static Linux ARM64 build with zig cc
-#   make release      all four release builds in dist/
+#   make                native build (./blite)
+#   make windows        Windows x64 and ARM64 .exe files with zig cc
+#   make linux-x64      static Linux x64 build with zig cc (runs on any distribution)
+#   make linux-arm64    static Linux ARM64 build with zig cc
+#   make release        all four release builds in dist/
 #   make windows-tests  Windows test programs in dist/tests/ (CI runs them on Windows)
-#   make vm-tests     the tests in the Windows VM (CONTRIBUTING.md; needs the VM and zig)
-#   make install      install ./blite under PREFIX (default /usr/local)
-#   make test         run the regression tests against ./blite (needs Python 3 and pyte)
-#   make expected     record the tests' expected output after an intended change
-#   make style        check the brace style of the C source
-#   make generate     regenerate builtin_syntaxes.c after changing a .nanorc file, and manual_files.c after changing manual/
-#   make unicode      regenerate the Unicode tables from your Python's Unicode version
+#   make vm-tests       the tests in the Windows VM (CONTRIBUTING.md; needs the VM and zig)
+#   make install        install ./blite under PREFIX (default /usr/local)
+#   make test           run the regression tests against ./blite (needs Python 3 and pyte)
+#   make expected       record the tests' expected output after an intended change
+#   make style          check the brace style of the C source
+#   make generate       regenerate builtin_syntaxes.c after changing a .nanorc file, and manual_files.c after changing manual/
+#   make unicode        regenerate the Unicode tables from your Python's Unicode version
 #   make clean
 
 CC      ?= cc
