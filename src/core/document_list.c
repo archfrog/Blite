@@ -154,9 +154,7 @@ Document *document_list_open(DocumentList *self, const char *file_name, const ch
     Document *open = document_list_find(self, file_name);
     if (open != NULL)
         return open;
-    char *shown_name = file_names_shown_from(file_name, folder);
-    *error = file_names_device_message(shown_name, file_name);
-    free(shown_name);
+    *error = file_names_device_message(file_name);
     if (*error == NULL)
         *error = missing_folder_error(file_name, folder);
     if (*error != NULL)

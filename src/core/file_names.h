@@ -39,10 +39,10 @@ char *file_names_missing_message(const char *given, const char *path, const char
 /*
  * Why `path` can't be a file: on Windows, a name Windows keeps for a device (CON, PRN, AUX, NUL, COM0 to COM9, LPT0 to LPT9,
  * CONIN$, CONOUT$, in any case, also with an extension or spaces after it, as Windows 10 takes "aux.txt" for AUX), or a path in
- * its device namespace (\\.\). Returns "con is a device in Windows, not a file." with the name as the user typed it (`given`;
- * malloc'd), or NULL if it can be a file, as every name can elsewhere.
+ * its device namespace (\\.\). Returns "AUX is a device in Windows, not a file.", the device named in capitals as DOS did
+ * (malloc'd), or NULL if it can be a file, as every name can elsewhere.
  */
-char *file_names_device_message(const char *given, const char *path);
+char *file_names_device_message(const char *path);
 /*
  * A full path the way Blite's configuration files write it (malloc'd): "~/..." for a path in the home folder, and "/"
  * separators on every system.

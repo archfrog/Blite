@@ -97,7 +97,7 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3972];
+    char part0[3991];
     char part1[2732];
 } text2 =
 {
@@ -111,7 +111,7 @@ static const struct
     "\n"
     "On Windows, the names Windows keeps for devices are never files: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9` and `LPT0` to `LPT9`,\n"
     "in any case and also with an extension (`aux.txt`), which Windows 10 still takes for the device. Blite refuses them wherever it\n"
-    "asks for a file: \"con is a device in Windows, not a file.\"\n"
+    "asks for a file, naming the device: \"AUX is a device in Windows, not a file.\"\n"
     "\n"
     "Blite can have any number of buffers, and each one remembers where its cursor was.\n"
     "\n"

@@ -426,12 +426,12 @@ static bool agree_to_utf8(Editor *editor, const char *what, const char *verb)
 }
 
 /*
- * True, with the reason on the status line, if a name the user gave (`path`, `~` expanded; `given` as typed) is one that Windows
- * keeps for a device (file_names_device_message), which can be neither read nor written as a file.
+ * True, with the reason on the status line, if a name the user gave (`path`, `~` expanded) is one that Windows keeps for a device
+ * (file_names_device_message), which can be neither read nor written as a file.
  */
-static bool refuse_device(Editor *editor, const char *path, const char *given)
+static bool refuse_device(Editor *editor, const char *path)
 {
-    char *message = file_names_device_message(given, path);
+    char *message = file_names_device_message(path);
     if (message == NULL)
         return false;
     status_bar_show_error(&editor->status, message);
@@ -446,7 +446,7 @@ static bool refuse_device(Editor *editor, const char *path, const char *given)
  */
 static bool may_write_over(Editor *editor, const char *path, const char *given)
 {
-    if (refuse_device(editor, path, given))
+    if (refuse_device(editor, path))
         return false;
     if (!fs_file_exists(path))
         return true;
@@ -657,7 +657,7 @@ static OutputFileAnswer change_output_file(FileCommands *self, Document *documen
     char *folder = files_answer_folder(editor);
     char *name = file_names_from_answer(answer, folder);
     free(folder);
-    bool is_device = refuse_device(editor, name, answer);
+    bool is_device = refuse_device(editor, name);
     free(answer);
     if (is_device)
     {
@@ -721,7 +721,7 @@ static bool read_text(FileCommands *self, const char *name, const char *typed, R
         }
         return true;
     }
-    if (refuse_device(editor, name, typed))
+    if (refuse_device(editor, name))
         return false;
     char *shown = file_names_for_display(typed);
     StringBuilder message;

@@ -18,7 +18,9 @@ from vm_terminal import VmTerminal  # noqa: E402
 from harness import alt, K  # noqa: E402
 
 failures = 0
-DEVICES = ['nul', 'CON', 'aux.txt', 'Com1', 'lpt9.log', 'prn .c', 'conin$', 'sub\\nul.txt', '\\\\.\\nul']
+# Names typed, and the device each one names, as the message names it: in capitals, as DOS did.
+DEVICES = [('nul', 'NUL'), ('CON', 'CON'), ('aux.txt', 'AUX'), ('Com1', 'COM1'), ('lpt9.log', 'LPT9'), ('prn .c', 'PRN'),
+           ('conin$', 'CONIN$'), ('sub\\nul.txt', 'NUL'), ('\\\\.\\nul', 'NUL')]
 LOOK_ALIKES = ['console.txt', 'com10.txt', 'auxiliary.c', 'nullify.c']
 
 
@@ -57,17 +59,17 @@ vm.copy_in({'a.txt': 'alpha\r\n', 'sub/keep.txt': 'keep\r\n'}, 'devices')
 e = vm.ed(['con'], cwd='devices')
 try:
     shown = popup_text(e)
-    check(shown == 'con is a device in Windows, not a file.', 'on the command line: %r' % shown, e)
+    check(shown == 'CON is a device in Windows, not a file.', 'on the command line: %r' % shown, e)
 finally:
     e.close()
 
 e = vm.ed(['a.txt'], cwd='devices')
 try:
-    for name in DEVICES:
+    for name, device in DEVICES:
         answer(e, alt('e'), 'File:', name)
         e.wait_screen(lambda e: popup_text(e) != '', 'the error popup')
         shown = popup_text(e)
-        check(shown == '%s is a device in Windows, not a file.' % name, 'Alt+E %s: %r' % (name, shown), e)
+        check(shown == '%s is a device in Windows, not a file.' % device, 'Alt+E %s: %r' % (name, shown), e)
         e.send(K['enter'])
         e.wait_screen(lambda e: popup_text(e) == '', 'the popup closed')
     for name in LOOK_ALIKES:
@@ -83,16 +85,16 @@ try:
     e.type('a.txt')
     e.send(K['enter'])
     answer(e, alt('o'), 'output file name', 'prn')
-    check(message(e) == 'prn is a device in Windows, not a file.' and e.screen.display[0].strip(' ═').endswith('\\a.txt'),
+    check(message(e) == 'PRN is a device in Windows, not a file.' and e.screen.display[0].strip(' ═').endswith('\\a.txt'),
           'Alt+O prn: %r, the name kept' % message(e), e)
 
     e.send(alt('l'))
     answer(e, alt('w'), 'Write marked area as:', 'nul')
-    check(message(e) == 'nul is a device in Windows, not a file.', 'writing a block to nul: %r' % message(e), e)
+    check(message(e) == 'NUL is a device in Windows, not a file.', 'writing a block to nul: %r' % message(e), e)
     e.send(K['esc'])
 
     answer(e, alt('r'), 'File to read:', 'aux')
-    check(message(e) == 'aux is a device in Windows, not a file.' and e.line(1) == 'alpha', 'Alt+R aux: %r' % message(e), e)
+    check(message(e) == 'AUX is a device in Windows, not a file.' and e.line(1) == 'alpha', 'Alt+R aux: %r' % message(e), e)
 finally:
     e.close()
 
@@ -100,7 +102,7 @@ e = vm.ed([], cwd='devices')
 try:
     e.type('x')
     answer(e, alt('w'), 'Write as:', 'com3.c')
-    check(message(e) == 'com3.c is a device in Windows, not a file.', 'Write as com3.c, for a buffer without a file: %r'
+    check(message(e) == 'COM3 is a device in Windows, not a file.', 'Write as com3.c, for a buffer without a file: %r'
           % message(e), e)
 finally:
     e.close()

@@ -13,11 +13,8 @@
 #define ELLIPSIS "\xE2\x80\xA6" /* … */
 
 #ifdef _WIN32
-/*
- * True if a path's last part is a name Windows keeps for a device: what comes before its first dot, without the spaces after it,
- * is one of them, in any case. The serial and parallel ports also take the digits ¹ ² ³.
- */
-static bool is_device_name(const char *path)
+/* A path's last part: what follows its last \\, / or : (the drive's). */
+static const char *last_part(const char *path)
 {
     const char *name = path;
     for (const char *p = path; *p != '\0'; p++)
@@ -25,6 +22,15 @@ static bool is_device_name(const char *path)
         if (*p == '\\' || *p == '/' || *p == ':')
             name = p + 1;
     }
+    return name;
+}
+
+/*
+ * The length of the device name a path's last part starts with, or 0 if it names no device: what comes before its first dot,
+ * without the spaces after it, must be one Windows keeps, in any case. The serial and parallel ports also take the digits ¹ ² ³.
+ */
+static size_t device_name_length(const char *name)
+{
     size_t length = strcspn(name, ".");
     while (length > 0 && name[length - 1] == ' ')
         length--;
@@ -32,32 +38,44 @@ static bool is_device_name(const char *path)
     for (size_t i = 0; i < sizeof(devices) / sizeof(devices[0]); i++)
     {
         if (length == strlen(devices[i]) && _strnicmp(name, devices[i], length) == 0)
-            return true;
+            return length;
     }
     if (length < 4 || (_strnicmp(name, "com", 3) != 0 && _strnicmp(name, "lpt", 3) != 0))
-        return false;
+        return 0;
     const char *number = name + 3;
     size_t number_length = length - 3;
     if (number_length == 1 && number[0] >= '0' && number[0] <= '9')
-        return true;
+        return length;
     /* ¹ ² ³ in UTF-8: C2 B9, C2 B2, C2 B3 */
-    return number_length == 2 && (unsigned char)number[0] == 0xC2
-           && ((unsigned char)number[1] == 0xB9 || (unsigned char)number[1] == 0xB2 || (unsigned char)number[1] == 0xB3);
+    if (number_length != 2 || (unsigned char)number[0] != 0xC2)
+        return 0;
+    unsigned char digit = (unsigned char)number[1];
+    return digit == 0xB9 || digit == 0xB2 || digit == 0xB3 ? length : 0;
 }
 #endif
 
-char *file_names_device_message(const char *given, const char *path)
+char *file_names_device_message(const char *path)
 {
 #ifdef _WIN32
+    const char *name = last_part(path);
+    size_t length = device_name_length(name);
     bool device_namespace = strncmp(path, "\\\\.\\", 4) == 0 || strncmp(path, "//./", 4) == 0;
-    if (!device_namespace && !is_device_name(path))
+    if (length == 0 && device_namespace)
+    {
+        if (name[0] == '\0')
+            name = path + 4; /* \\.\C: */
+        length = strcspn(name, ".");
+    }
+    if (length == 0)
         return NULL;
+    /* In capitals, as DOS named them: "CON". */
     StringBuilder message;
     sb_init(&message);
-    sb_append_format(&message, "%s is a device in Windows, not a file.", given);
+    for (size_t i = 0; i < length; i++)
+        sb_append_char(&message, name[i] >= 'a' && name[i] <= 'z' ? (char)(name[i] - 'a' + 'A') : name[i]);
+    sb_append(&message, " is a device in Windows, not a file.");
     return sb_take(&message);
 #else
-    (void)given;
     (void)path;
     return NULL;
 #endif
