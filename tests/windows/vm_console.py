@@ -31,6 +31,11 @@ KEYS = {
     'kp7': 'KEY_KP7', 'kp8': 'KEY_KP8', 'kp9': 'KEY_KP9', 'kp.': 'KEY_KPDOT',
     'ctrl': 'KEY_LEFTCTRL', 'shift': 'KEY_LEFTSHIFT', 'alt': 'KEY_LEFTALT', 'altgr': 'KEY_RIGHTALT',
 }
+# The keys between the letters, by their names on a US keyboard; what they type depends on the layout (on a Danish one, minus is
+# +, semicolon æ, and 102nd the extra key left of Z, < > \).
+KEYS.update({'minus': 'KEY_MINUS', 'equal': 'KEY_EQUAL', 'leftbrace': 'KEY_LEFTBRACE', 'rightbrace': 'KEY_RIGHTBRACE',
+             'semicolon': 'KEY_SEMICOLON', 'apostrophe': 'KEY_APOSTROPHE', 'grave': 'KEY_GRAVE', 'backslash': 'KEY_BACKSLASH',
+             'comma': 'KEY_COMMA', 'dot': 'KEY_DOT', 'slash': 'KEY_SLASH', '102nd': 'KEY_102ND'})
 KEYS.update({'f%d' % n: 'KEY_F%d' % n for n in range(1, 13)})
 KEYS.update({c: 'KEY_' + c.upper() for c in 'abcdefghijklmnopqrstuvwxyz0123456789'})
 
@@ -171,18 +176,24 @@ class VmConsole:
 
 
 # Runs console-dump through its task on the desktop, waits for the file and writes it as base64, which passes through any
-# console code page unchanged.
+# console code page unchanged. The file can't always be read at once after it appears (Windows Defender scans new files), so the
+# reading is tried again until it works.
 DUMP_SCRIPT = r'''$file = Join-Path $PSScriptRoot 'screen.txt'
 Remove-Item $file -ErrorAction SilentlyContinue
 schtasks /run /tn BliteDump | Out-Null
 $end = (Get-Date).AddSeconds(10)
-while (-not (Test-Path $file)) {
-    if ((Get-Date) -gt $end) {
-        $error_text = [Text.Encoding]::UTF8.GetBytes("error: no screen.txt after 10 seconds`n")
-        Write-Output ([Convert]::ToBase64String($error_text))
-        exit 0
+$bytes = $null
+while ($null -eq $bytes) {
+    if (Test-Path $file) {
+        try { $bytes = [IO.File]::ReadAllBytes($file) } catch { $bytes = $null }
     }
-    Start-Sleep -Milliseconds 50
+    if ($null -eq $bytes) {
+        if ((Get-Date) -gt $end) {
+            $bytes = [Text.Encoding]::UTF8.GetBytes("error: screen.txt could not be read within 10 seconds`n")
+        } else {
+            Start-Sleep -Milliseconds 50
+        }
+    }
 }
-Write-Output ([Convert]::ToBase64String([IO.File]::ReadAllBytes($file)))
+Write-Output ([Convert]::ToBase64String($bytes))
 '''

@@ -145,8 +145,9 @@ pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and x
 on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
 AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
 Claude starts Blite there alone, with a scheduled task of tester's own. Left:
-- More tests in the console window: `tests/windows/vm_console.py` drives Blite there and `vm_keypad.py` tests the keypad
-  (2026-12-27); next AltGr characters, Alt with AltGr layouts, and Windows' console input (pasting, a resized window).
+- More tests in the console window: `tests/windows/vm_console.py` drives Blite there, `vm_keypad.py` tests the keypad and
+  `vm_altgr.py` AltGr, dead keys and the main keyboard's + - * (2026-12-27); next Windows' console input (pasting, a resized
+  window) and the Alt keys with a Danish layout.
 - The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
   into the VM and back; then the suites that need no real console could run on Windows too.
 - Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
