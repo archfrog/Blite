@@ -63,6 +63,25 @@ there are none. Also look at Tab when it has nothing more to add: in a folder wi
 and a second does nothing, so the navigator (and its `..`) can't be reached there; `..` and Tab doesn't add the separator
 either. Claude suggested that a Tab with nothing more to add opens the list anyway; to be decided with this task.
 
+### LIST-INCONSISTENCIES: The lists look and work differently
+Mikael (2026-12-27): there are quite a few differences between the buffer list (Alt+B) and the routine list (Ctrl+G), and all
+lists should steer towards the routine list's look, in colors and in the title (`Routines — f.c`), not the other way around
+(Mikael's choice over Claude's suggestion of the popups' gray). The lists are the buffer list, the routine list, Tab's file
+navigator and completion lists, the help's menus and the Keys popup; the help's pages and the error popups may differ.
+Found so far:
+
+- The routine list draws on the text's background with the syntax colors, the others black on the popups' light gray.
+- Its selected row is hard to see: with 256 colors and the `brief` theme, `005faf` on the text's `0000af`, blue on blue. The
+  buffer list's (white on `005faf` on light gray) stands out. Whatever the lists end up with must stand out like that, in every
+  theme and in 16 colors.
+- The filter's match is not marked on the selected row, in the routine list and in the buffer list alike, so the marks jump
+  around while Down moves through the list. The selected row should mark it too, in a color that shows on the selection.
+- The titles differ: the routine list names the file (`Routines — f.c`), its frame is in the current window's title color, and
+  the others are in the popup's color.
+
+Compare all of them side by side (each theme, 16 and 256 colors) before choosing, and update CLAUDE.md's decisions on the
+routine list's colors and on popups with it.
+
 ### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
 Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
 Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
