@@ -275,6 +275,31 @@ Then each test copies its files and a new `run.cmd` in, starts Blite, sends keys
     ssh win11-vm "schtasks /run /tn BliteConsole"
     ssh win11-vm "powershell -NoProfile -Command Stop-Process -Name blite-win-x64"
 
+**Reading the console's screen.** `console-dump-win-x64.exe` (`tests/windows/console_dump.c`, built by `make windows-tests`)
+writes what Blite's console window shows to a UTF-8 file: the size, the cursor, the text of every row, and with `--colors` each
+cell's colors. It must run on the desktop too, so it gets a task of its own, which runs it directly: it opens no window, so the
+keyboard's focus stays with Blite.
+
+    scp dist/tests/console-dump-win-x64.exe win11-vm:C:/BliteTest/
+    ssh win11-vm "schtasks /create /tn BliteDump /tr \"C:\BliteTest\console-dump-win-x64.exe --colors C:\BliteTest\screen.txt\" /sc once /st 00:00 /sd 01/01/2030 /it /f"
+
+and then, while Blite runs:
+
+    ssh win11-vm "del C:\BliteTest\screen.txt 2>nul & schtasks /run /tn BliteDump"
+    scp win11-vm:C:/BliteTest/screen.txt .
+
+`schtasks /run` doesn't wait for the task, so wait until the file is there (it is written whole, then renamed). It begins:
+
+    console-dump 1
+    size 120 30
+    cursor 1 1 shown
+    screen
+    ╔═════════════ C:\BliteTest\b.txt ═════════════╗
+    ║alpha                                         ║
+
+The cursor's row and column count from 0. The colors are the console's 16, as its API gives no more, and a character beyond U+FFFF
+(an emoji) reads as U+FFFD, though the window shows it. Errors go to the file too, as `error: ...`.
+
 A real Windows machine stays the last check before a release. `virsh -c qemu:///system start win11` starts the VM without a
 window, and `virsh -c qemu:///system shutdown win11` shuts Windows down.
 

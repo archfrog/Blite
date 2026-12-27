@@ -39,11 +39,16 @@ SAVE_TEST_SOURCES := tests/windows/save_test.c src/platform/file_system.c src/pl
                      src/foundation/memory.c src/foundation/string_builder.c \
                      src/foundation/utf8.c src/foundation/string_list.c src/foundation/rune_list.c
 
+# Not a test but a tool for them: writes what a console window shows to a file (CONTRIBUTING.md, the Windows VM). Built for the
+# GUI subsystem, so that it opens no window of its own.
+CONSOLE_DUMP_SOURCES := tests/windows/console_dump.c src/foundation/string_builder.c src/foundation/utf8.c src/foundation/memory.c \
+                        src/foundation/rune_list.c
+
 PASTE_TEST_SOURCES := tests/windows/paste_test.c src/terminals/paste_batch.c src/foundation/string_builder.c src/foundation/utf8.c \
                       src/foundation/memory.c src/foundation/rune_list.c
 
 windows-tests: dist/tests/save-test-win-x64.exe dist/tests/save-test-win-arm64.exe dist/tests/paste-test-win-x64.exe \
-               dist/tests/paste-test-win-arm64.exe
+               dist/tests/paste-test-win-arm64.exe dist/tests/console-dump-win-x64.exe dist/tests/console-dump-win-arm64.exe
 
 dist/tests/save-test-win-x64.exe: $(SAVE_TEST_SOURCES) src/platform/file_system.h
 	@mkdir -p dist/tests
@@ -60,6 +65,14 @@ dist/tests/paste-test-win-x64.exe: $(PASTE_TEST_SOURCES) src/terminals/paste_bat
 dist/tests/paste-test-win-arm64.exe: $(PASTE_TEST_SOURCES) src/terminals/paste_batch.h
 	@mkdir -p dist/tests
 	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -o $@ $(PASTE_TEST_SOURCES)
+
+dist/tests/console-dump-win-x64.exe: $(CONSOLE_DUMP_SOURCES) src/foundation/string_builder.h
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target x86_64-windows-gnu -Wl,--subsystem,windows -o $@ $(CONSOLE_DUMP_SOURCES) -lshell32
+
+dist/tests/console-dump-win-arm64.exe: $(CONSOLE_DUMP_SOURCES) src/foundation/string_builder.h
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -Wl,--subsystem,windows -o $@ $(CONSOLE_DUMP_SOURCES) -lshell32
 
 dist/blite-win-x64.exe: $(SOURCES)
 	@mkdir -p dist

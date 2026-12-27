@@ -139,8 +139,10 @@ pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and x
 on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
 AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
 Claude starts Blite there alone, with a scheduled task of tester's own. Left:
-- Checking the screen without Claude's eyes: compare screenshots with expected ones (only where nothing else changes them, such as
-  the clock), or check the files Blite saves, or read the console's text with a small Windows program (`ReadConsoleOutputW`).
+- Scripted tests in the console window: `tests/windows/console_dump.c` reads its screen (text and the 16 colors) to a UTF-8 file
+  since 2026-12-27; what's left is a Python module on the Linux side that ties it together (copy files in, start Blite, send keys
+  with `virsh send-key`, dump, compare with an expected screen, stop Blite), and the first tests of what only a real console shows:
+  the keypad, AltGr, Windows' console input.
 - The t_* suites over SSH: they make their files on the Linux side and give Blite their paths, so they would have to copy them
   into the VM and back; then the suites that need no real console could run on Windows too.
 - Windows paths, shares and drives (as MISSING-SHARE needed), and PowerShell, over SSH.
