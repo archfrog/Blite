@@ -5,6 +5,9 @@
 - Fixed on Windows: Ctrl with the left Alt typed nothing where AltGr types a character (`@`, `{`, `€` on many European
   layouts), though Windows and its other programs take it for AltGr, as keyboards without AltGr need. Now it types them, except
   Ctrl+Alt+1 to 9 in Windows Terminal, which keeps them for switching tabs (the manual says so).
+- Fixed on Windows: a name Windows keeps for a device (`con`, `nul`, `prn`, `aux`, `com1`, `lpt1`, also with an extension) was
+  taken for a file: opening it said that it "doesn't exist or can't be reached", and on Windows 11 `aux.txt` became a file that
+  Windows 10 can't open. Blite now refuses them wherever it asks for a file: "con is a device in Windows, not a file."
 - Fixed on Windows: an emoji or another character beyond U+FFFF became two `�` when it was typed over SSH or pasted with the
   console window's own Paste (Windows delivers it there as two Alt+keypad entries, one for each half of its UTF-16 surrogate pair,
   and Blite took each half on its own). In a file's name at Alt+E too.

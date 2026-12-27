@@ -13,10 +13,10 @@ Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Tests in the VM (2026-12-27): `tests/windows/vm_console.py` drives Blite in a console window (`vm_keypad.py`, `vm_altgr.py`,
   `vm_alt_keys.py`, `vm_console_input.py`, `vm_share.py`, `vm_recovery.py`, `vm_clipboard.py`), the three keyboard tests also in
   Windows Terminal (`VM_TERMINAL=wt`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`, `vm_run.py`,
-  `vm_saving.py`, `vm_code_page.py`, `vm_reload.py`, `vm_settings.py`, `vm_long_paths.py`, `vm_unicode.py`), and `make vm-tests`
-  runs them all, each with Windows' code page and with UTF-8 (`chcp 65001`, which Blite must work with, Mikael). The look in the
-  console window's 16 colors was surveyed: several pairs were hard to read, on Linux too; tests/themes/contrast_test.c now checks
-  every theme, and the themes were changed.
+  `vm_saving.py`, `vm_code_page.py`, `vm_reload.py`, `vm_settings.py`, `vm_long_paths.py`, `vm_unicode.py`, `vm_devices.py`), and
+  `make vm-tests` runs them all, each with Windows' code page and with UTF-8 (`chcp 65001`, which Blite must work with, Mikael).
+  The look in the console window's 16 colors was surveyed: several pairs were hard to read, on Linux too;
+  tests/themes/contrast_test.c now checks every theme, and the themes were changed.
 - Later, perhaps: Blite in Git Bash's terminal (mintty), which many Windows developers use, different from both conhost and Windows
   Terminal. Mikael offered to install Git for Windows in the VM (2026-12-27); not yet, as its Unix tools on the PATH would change
   what F10 `run` and Alt+Z find, and the VM is meant to be as plain as a fresh Windows.

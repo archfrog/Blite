@@ -12,6 +12,57 @@
 
 #define ELLIPSIS "\xE2\x80\xA6" /* … */
 
+#ifdef _WIN32
+/*
+ * True if a path's last part is a name Windows keeps for a device: what comes before its first dot, without the spaces after it,
+ * is one of them, in any case. The serial and parallel ports also take the digits ¹ ² ³.
+ */
+static bool is_device_name(const char *path)
+{
+    const char *name = path;
+    for (const char *p = path; *p != '\0'; p++)
+    {
+        if (*p == '\\' || *p == '/' || *p == ':')
+            name = p + 1;
+    }
+    size_t length = strcspn(name, ".");
+    while (length > 0 && name[length - 1] == ' ')
+        length--;
+    static const char *const devices[] = { "con", "prn", "aux", "nul", "conin$", "conout$" };
+    for (size_t i = 0; i < sizeof(devices) / sizeof(devices[0]); i++)
+    {
+        if (length == strlen(devices[i]) && _strnicmp(name, devices[i], length) == 0)
+            return true;
+    }
+    if (length < 4 || (_strnicmp(name, "com", 3) != 0 && _strnicmp(name, "lpt", 3) != 0))
+        return false;
+    const char *number = name + 3;
+    size_t number_length = length - 3;
+    if (number_length == 1 && number[0] >= '0' && number[0] <= '9')
+        return true;
+    /* ¹ ² ³ in UTF-8: C2 B9, C2 B2, C2 B3 */
+    return number_length == 2 && (unsigned char)number[0] == 0xC2
+           && ((unsigned char)number[1] == 0xB9 || (unsigned char)number[1] == 0xB2 || (unsigned char)number[1] == 0xB3);
+}
+#endif
+
+char *file_names_device_message(const char *given, const char *path)
+{
+#ifdef _WIN32
+    bool device_namespace = strncmp(path, "\\\\.\\", 4) == 0 || strncmp(path, "//./", 4) == 0;
+    if (!device_namespace && !is_device_name(path))
+        return NULL;
+    StringBuilder message;
+    sb_init(&message);
+    sb_append_format(&message, "%s is a device in Windows, not a file.", given);
+    return sb_take(&message);
+#else
+    (void)given;
+    (void)path;
+    return NULL;
+#endif
+}
+
 static const char *home_folder(void)
 {
 #ifdef _WIN32

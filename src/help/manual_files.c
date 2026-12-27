@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3905];
-    char part1[2479];
+    char part0[3972];
+    char part1[2732];
 } text2 =
 {
     "# Buffers and files\n"
@@ -108,6 +108,10 @@ static const struct
     "exist yet gives an empty buffer, and is created when you save it, but only in a folder that exists: a name in a folder that doesn't\n"
     "(also a network share or a drive that can't be reached) opens no buffer, and an error popup says so, as for a file named on the\n"
     "command line. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h` or `file\?.txt`, which opens every file it matches.\n"
+    "\n"
+    "On Windows, the names Windows keeps for devices are never files: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9` and `LPT0` to `LPT9`,\n"
+    "in any case and also with an extension (`aux.txt`), which Windows 10 still takes for the device. Blite refuses them wherever it\n"
+    "asks for a file: \"con is a device in Windows, not a file.\"\n"
     "\n"
     "Blite can have any number of buffers, and each one remembers where its cursor was.\n"
     "\n"
@@ -154,9 +158,9 @@ static const struct
     "\n"
     "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n"
     "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n"
-    "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n"
+    "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n",
     "you type a `/` (or `\\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.\n"
-    "When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W\n",
+    "When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W\n"
     "for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
     "\n"
     "Deleting works also on a buffer that is shown: the next buffer in the list takes its place, so holding Alt+D down deletes one after\n"

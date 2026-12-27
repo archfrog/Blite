@@ -6,6 +6,10 @@ exist yet gives an empty buffer, and is created when you save it, but only in a 
 (also a network share or a drive that can't be reached) opens no buffer, and an error popup says so, as for a file named on the
 command line. The name may be a wildcard pattern, such as `*.c`, `src/**/*.h` or `file?.txt`, which opens every file it matches.
 
+On Windows, the names Windows keeps for devices are never files: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9` and `LPT0` to `LPT9`,
+in any case and also with an extension (`aux.txt`), which Windows 10 still takes for the device. Blite refuses them wherever it
+asks for a file: "con is a device in Windows, not a file."
+
 Blite can have any number of buffers, and each one remembers where its cursor was.
 
 ## Questions about files

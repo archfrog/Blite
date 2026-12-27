@@ -426,12 +426,28 @@ static bool agree_to_utf8(Editor *editor, const char *what, const char *verb)
 }
 
 /*
+ * True, with the reason on the status line, if a name the user gave (`path`, `~` expanded; `given` as typed) is one that Windows
+ * keeps for a device (file_names_device_message), which can be neither read nor written as a file.
+ */
+static bool refuse_device(Editor *editor, const char *path, const char *given)
+{
+    char *message = file_names_device_message(given, path);
+    if (message == NULL)
+        return false;
+    status_bar_show_error(&editor->status, message);
+    free(message);
+    return true;
+}
+
+/*
  * For a name the user gave to write to (`path`, `~` expanded; `given` as typed, for the question): true if no file has it, or the
- * user agrees to replace the file (y); false for n or Esc, with "Not written." on the status line. BRIEF 3.1 replaced it without
- * asking; Blite asks, as the old file is lost otherwise (Mikael's choice).
+ * user agrees to replace the file (y); false for a device's name (refuse_device), or n or Esc, with "Not written." on the status
+ * line. BRIEF 3.1 replaced it without asking; Blite asks, as the old file is lost otherwise (Mikael's choice).
  */
 static bool may_write_over(Editor *editor, const char *path, const char *given)
 {
+    if (refuse_device(editor, path, given))
+        return false;
     if (!fs_file_exists(path))
         return true;
     char *shown = file_names_for_display(given);
@@ -641,7 +657,13 @@ static OutputFileAnswer change_output_file(FileCommands *self, Document *documen
     char *folder = files_answer_folder(editor);
     char *name = file_names_from_answer(answer, folder);
     free(folder);
+    bool is_device = refuse_device(editor, name, answer);
     free(answer);
+    if (is_device)
+    {
+        free(name);
+        return OUTPUT_FILE_CANCELED;
+    }
     Document *other = document_list_find(editor->documents, name);
     if (other == document)
     {
@@ -699,6 +721,8 @@ static bool read_text(FileCommands *self, const char *name, const char *typed, R
         }
         return true;
     }
+    if (refuse_device(editor, name, typed))
+        return false;
     char *shown = file_names_for_display(typed);
     StringBuilder message;
     sb_init(&message);
