@@ -11,10 +11,10 @@ on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh scr
 AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
 Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Tests in the VM (2026-12-27): `tests/windows/vm_console.py` drives Blite in a console window (`vm_keypad.py`, `vm_altgr.py`,
-  `vm_console_input.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`, `vm_run.py`, `vm_code_page.py`), and
-  `make vm-tests` runs them all, each with Windows' code page and with UTF-8 (`chcp 65001`, which Blite must work with, Mikael).
-  Next: Windows shares (as MISSING-SHARE needed; a share needs Mikael, as administrator), saving on Windows (attributes, hard
-  links; `tests/windows/save_test.c` checks much of it), and the Alt keys with a Danish layout.
+  `vm_console_input.py`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`, `vm_run.py`, `vm_saving.py`,
+  `vm_code_page.py`), and `make vm-tests` runs them all, each with Windows' code page and with UTF-8 (`chcp 65001`, which Blite
+  must work with, Mikael). Next: Windows shares (as MISSING-SHARE needed; a share needs Mikael, as administrator), and the Alt keys
+  with a Danish layout.
 - The t_* suites don't run on Windows as they are: they read and write the files they give Blite on the Linux side (t_saving 43
   times, t_session 48), so they would have to be rewritten. Windows-specific tests over SSH, as `vm_paths.py`, cover what differs
   instead.
@@ -23,6 +23,15 @@ Rules for Claude in the VM (Claude's suggestion, confirmed by Mikael 2026-12-27)
 guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is the
 only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
 with CI's runners.
+
+### WINDOWS-ERROR-TEXT: Windows errors shown as a number only
+Found by the VM's saving test (2026-12-27): saving a file that another program holds open shows "Write failed: cannot write
+C:\BliteTest\save\locked.txt (error 32)." instead of the reason, "The process cannot access the file because it is being used by
+another process" (on Linux the same kind of message says "Permission denied"). `system_errors_add_windows` (`system_errors.c`)
+already asks `FormatMessageA` for the US English text and falls back to the number, but `remember_windows_error` and the other
+`(error %lu)` messages in `file_system.c`, `command_output.c` and `process.c` give the number alone. Share one function that
+gives a Windows error's reason (text and number, or the number when no US English text is installed), use it everywhere, and
+let `tests/windows/vm_saving.py` check the text.
 
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They

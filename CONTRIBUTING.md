@@ -309,7 +309,8 @@ and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + −
 **Tests over SSH.** `tests/windows/vm_terminal.py` runs Blite in the VM over SSH and gives the harness's `Ed` for it, as the suites
 have on Linux (`send()`, `screen.display`, `wait_status()`); faster than the console window, for what the pseudo-console passes on.
 `tests/windows/vm_paths.py` uses it for Windows' paths: `\` and `/`, names in any case, completion and `..` at Alt+E, wildcards,
-drives, a folder named with æøå, and the read-only attribute; `tests/windows/vm_run.py` F10 `run` and `cd` with cmd.exe, and
+drives, a folder named with æøå, and the read-only attribute; `tests/windows/vm_run.py` F10 `run` and `cd` with cmd.exe,
+`tests/windows/vm_saving.py` saving a hidden file, through a hard link, and one another program holds open, and
 `tests/windows/vm_code_page.py` that Blite puts the console's code page back as it found it. Windows' SSH server passes a command
 line on lossily (ø arrives as o), so a test types such names into Blite, and makes them with `Vm.powershell()`, which sends its
 script as base64. The suites in `tests/` don't run this way: they read and write the files they give Blite on the Linux side.
