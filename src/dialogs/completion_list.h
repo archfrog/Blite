@@ -28,6 +28,8 @@ typedef struct Completer
     bool chooses_answer;
     /* The names are files and folders: the list can go up to the folder above (".." at the top, and Backspace). */
     bool lists_folders;
+    /* With lists_folders: the folder a name without one is in (the current buffer's), or NULL for the current folder. */
+    const char *folder;
 } Completer;
 
 void completion_list_init(CompletionList *self);

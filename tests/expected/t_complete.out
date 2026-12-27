@@ -123,6 +123,9 @@ Alt+Q Esc: '↓ Search for: x'
 Alt+Q y: '↓ Search for: xy'
 ok pasting and quoting at the prompts
 folder, Alt+E Tab: ('File: c', ['c.txt', 'c2.txt'])
+folder, Alt+E Tab, nothing typed: ('File:', ['../', 'a.txt', 'c.txt', 'c2.txt'])
+  ..: File: H/ ['../', 'sub/', 'top.txt']
+  Backspace: File: /tmp/blite-XXXXXX/t_complete/ ['../', 'here/', 'main.c']
 folder, Alt+E c.txt: ~/sub/c.txt
 folder, Alt+E ../top.txt: ~/top.txt
 folder, Alt+E ~/top.txt: ~/top.txt

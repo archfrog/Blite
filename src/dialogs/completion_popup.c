@@ -64,19 +64,20 @@ static char *folder_with_dot_dot(const char *folder, size_t length)
 }
 
 /*
- * The folder above `folder` (as typed: "" for the current one, else ending with a separator), as Midnight Commander's "..":
- * "source/deep/" gives "source/" with "deep/" to select, "" the full path of the folder above the current one, "~/" the folder
- * above the home folder. Returns false, with nothing to free, for a root folder, which has none above it.
+ * The folder above `folder` (as typed: "" for `base`, else ending with a separator), as Midnight Commander's "..": "source/deep/"
+ * gives "source/" with "deep/" to select, "" the full path of the folder above `base` (the folder a name without one is in; NULL
+ * for the current folder), "~/" the folder above the home folder. Returns false, with nothing to free, for a root folder, which
+ * has none above it.
  */
-static bool parent_of(const char *folder, ParentFolder *parent)
+static bool parent_of(const char *folder, const char *base, ParentFolder *parent)
 {
     parent->folder = NULL;
     parent->child = NULL;
     size_t length = strlen(folder);
     if (length == 0)
     {
-        /* Above the current folder: its full path, so that the title says where the list is and the folder left is known. */
-        char *current = fs_current_directory();
+        /* Above the base folder: its full path, so that the title says where the list is and the folder left is known. */
+        char *current = base != NULL ? fs_full_path(base) : fs_current_directory();
         if (current == NULL)
         {
             parent->folder = folder_with_dot_dot("", 0);
@@ -88,7 +89,7 @@ static bool parent_of(const char *folder, ParentFolder *parent)
         if (full.length == 0 || !fs_is_separator(full.data[full.length - 1]))
             sb_append_char(&full, fs_separator());
         free(current);
-        bool found = parent_of(sb_text(&full), parent);
+        bool found = parent_of(sb_text(&full), NULL, parent);
         sb_free(&full);
         return found;
     }
@@ -97,7 +98,7 @@ static bool parent_of(const char *folder, ParentFolder *parent)
     if (file_names_starts_with_home(folder))
     {
         char *expanded = file_names_expand_home(folder);
-        bool found = expanded[0] != '~' && parent_of(expanded, parent);
+        bool found = expanded[0] != '~' && parent_of(expanded, NULL, parent);
         free(expanded);
         return found;
     }
@@ -141,7 +142,7 @@ static bool shows_parent(const CompletionPopup *self)
         return false;
     char *folder = current_folder(self);
     ParentFolder parent;
-    bool found = parent_of(folder, &parent);
+    bool found = parent_of(folder, self->completer->folder, &parent);
     if (found)
         parent_folder_free(&parent);
     free(folder);
@@ -232,7 +233,7 @@ static int go_up(CompletionPopup *self)
 {
     char *folder = current_folder(self);
     ParentFolder parent;
-    bool found = parent_of(folder, &parent);
+    bool found = parent_of(folder, self->completer->folder, &parent);
     free(folder);
     if (!found)
         return -1;

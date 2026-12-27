@@ -878,7 +878,7 @@ static void run(Editor *editor, const char *name, const char *argument)
 void extended_execute(void *context)
 {
     Editor *editor = ((ExtendedCommands *)context)->editor;
-    Completer completer = { editor, complete_command, false, false }; /* A command runs only on Enter. */
+    Completer completer = { editor, complete_command, false, false, NULL }; /* A command runs only on Enter. */
     char *line = prompter_ask(editor->prompter, "Command: ", "", "command", &completer);
     if (line == NULL)
         return;

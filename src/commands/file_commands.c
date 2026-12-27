@@ -84,7 +84,7 @@ char *files_answer_folder(Editor *editor)
 static char *ask_file_name(FileCommands *self, const char *label, const char *default_name, FileQuestion question)
 {
     char *folder = files_answer_folder(self->editor);
-    Completer completer = { folder, file_name_complete, question == FILE_TO_READ, true };
+    Completer completer = { folder, file_name_complete, question == FILE_TO_READ, true, folder };
     char *answer = prompter_ask(self->editor->prompter, label, default_name, "file", &completer);
     free(folder);
     if (answer == NULL)
