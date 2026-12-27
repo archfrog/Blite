@@ -133,6 +133,18 @@ static bool has_moved(const RecoveryEntry *entry, const Document *document)
     return strcmp(entry->file_path, recorded_path(document)) != 0;
 }
 
+/*
+ * Whether a document has changes to keep: it is modified, but not a buffer without a file that is empty, which holds nothing to
+ * restore even after typing and deleting again, and would only be asked about at the next start.
+ */
+static bool needs_recovery(const Document *document)
+{
+    if (!document_is_modified(document))
+        return false;
+    bool is_empty = document_line_count(document) == 1 && document_line(document, 0)->length == 0;
+    return !(is_empty && document_file_name(document)[0] == '\0');
+}
+
 int recovery_store_update(RecoveryStore *self, const PointerList *documents)
 {
     if (self->folder == NULL)
@@ -142,7 +154,7 @@ int recovery_store_update(RecoveryStore *self, const PointerList *documents)
     {
         const Document *document = documents->data[i];
         int index = entry_index(self, document);
-        if (!document_is_modified(document))
+        if (!needs_recovery(document))
         {
             if (index >= 0)
                 remove_entry_at(self, index);
@@ -193,7 +205,7 @@ bool recovery_store_is_behind(const RecoveryStore *self, const PointerList *docu
         const Document *document = documents->data[i];
         int index = entry_index(self, document);
         const RecoveryEntry *entry = index >= 0 ? self->entries.data[index] : NULL;
-        if (document_is_modified(document) ?
+        if (needs_recovery(document) ?
             entry == NULL || entry->version != document_version(document) || has_moved(entry, document) :
             entry != NULL)
             return true;

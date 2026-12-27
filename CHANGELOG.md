@@ -4,6 +4,8 @@
   shell and F10 `run`, where it stops only the command, as Ctrl+C does.
 - Fixed on Windows: Ctrl with the left Alt typed nothing where AltGr types a character (`@`, `{`, `€` on many European
   layouts), though Windows and its other programs take it for AltGr, as keyboards without AltGr need. Now it types them.
+- A buffer without a file that was typed into and emptied again no longer gets a recovery file, so the next start doesn't ask
+  about a buffer that holds nothing.
 - Fixed on Linux: typing `O` or `[` and certain letters within 1.5 seconds after Esc and another key (`OQ`, `OA`, `[A`) could
   be taken for a key, such as F2 or Up, and the letters were lost. Only the very next key after Esc is now waited for as the
   late rest of a key sequence (slow connections).

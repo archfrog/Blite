@@ -111,6 +111,10 @@ e.send(alt('w')); e.wait_status('Write'); print('mixed endings restored and save
 start(); e.type('no file yet'); stop(); print('unnamed:', [n.split('-')[0] for n in recovery_files()])
 start(); print('asks:', wait_for_question()); e.send('y'); e.pump(0.3); print(repr(e.line(1)), '|', message())
 e.send(alt('x')); e.pump(0.3); e.send('y'); e.wait_exit(3); e.close(); print('left:', recovery_files())
+# One that was typed into and emptied again holds nothing to restore: no recovery file, and nothing asked at the next start.
+start(); e.type('x'); e.send('bksp'); print('emptied, modified:', e.line(0).strip(' ═') == '*', end=' ')
+stop(); print('| recovery files:', recovery_files())
+start(); print('asks nothing:', repr(wait_for_question(1))); e.close()
 
 # A file opened later with Alt+E is asked about then.
 open(d + '/b.txt', 'w').write('bee\n'); start('b.txt'); e.type('B '); stop()

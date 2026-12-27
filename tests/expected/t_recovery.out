@@ -35,6 +35,8 @@ unnamed: ['unnamed']
 asks: A buffer without a file had unsaved text at YYYY-MM-DD HH:MM. Restore it?
 'no file yet' | Restored the changes from YYYY-MM-DD HH:MM. Save them to keep them.
 left: []
+emptied, modified: True | recovery files: []
+asks nothing: ''
 Alt+E asks: b.txt has unsaved changes from YYYY-MM-DD HH:MM. Restore them?
 'B bee'
 buffer deleted: 1 -> 0
