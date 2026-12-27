@@ -56,6 +56,13 @@ user sees where the help is. It changes a decision in CLAUDE.md (the status line
 updated with it, and the manual's description of the status line. Decide where it goes first when the screen is too narrow
 (probably before the syntax name), and whether it is shown while a popup or a prompt has its own hint on the status line.
 
+### OPEN-FILE-WILDCARDS: Tab after a wildcard says "No matches."
+Mikael (2026-12-27): at Alt+E, Tab after a wildcard pattern (`*`, `*.c`, `a*`) says "No matches." although Enter opens the files
+it matches. Tab should expand the pattern first, for example by listing the files it matches to choose from, before saying
+there are none. Also look at Tab when it has nothing more to add: in a folder with only one file, the first Tab completes it
+and a second does nothing, so the navigator (and its `..`) can't be reached there; `..` and Tab doesn't add the separator
+either. Claude suggested that a Tab with nothing more to add opens the list anyway; to be decided with this task.
+
 ### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
 Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
 Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
