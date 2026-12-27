@@ -73,6 +73,14 @@ Mikael (2026-12-27, a file in a folder of ten long names on Windows): the window
 column's 40 characters, and the status line's messages show the whole path. They should use the same shortening, so that the end of
 the path, the part that tells files apart, stays in sight.
 
+### MARKDOWN-FENCE-REFORM: Markdown fences can't be reformed
+Mikael (2026-12-27): F10 `reform` to 80 or 100 columns leaves the lines between fences alone, so a document with wide lines there
+(EXPERIENCE.md has 24 lines over 100 columns, all in ```` ```md ```` fences) still gets a horizontal scroll bar on GitHub. Reform
+keeps code between fences as it is on purpose (manual/editing.md), as rewrapping code changes it. But a fence whose language is
+prose (`md`, `markdown`, `text`, `txt`, or none?) holds text that can be reformed: as Markdown for `md` and `markdown`, keeping its
+headings, lists, tables and nested fences, and as plain paragraphs for `text`. Which languages count, and whether a fence without
+one does, is Mikael's choice. Code fences stay as they are.
+
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
 come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
