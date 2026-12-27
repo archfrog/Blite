@@ -50,6 +50,12 @@ screen), closed with one Enter or Esc. Look also at the other places that can gi
 the status line (several notes and errors, where only one may fit or be kept), wildcard patterns at Alt+E, and the failed system
 calls (`show_system_errors`, also a popup each).
 
+### HELP-HINT: `Alt+H=Help` always on the status line
+Mikael (2026-12-27): the status line should always show `Alt+H=Help`, just before the encoding field (`UTF-8`), so that a new
+user sees where the help is. It changes a decision in CLAUDE.md (the status line's fields and their order), which must be
+updated with it, and the manual's description of the status line. Decide where it goes first when the screen is too narrow
+(probably before the syntax name), and whether it is shown while a popup or a prompt has its own hint on the status line.
+
 ### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
 Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
 Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
