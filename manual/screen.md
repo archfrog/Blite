@@ -18,7 +18,9 @@ uses 256 colors on Windows, and on Linux if `TERM` contains `256color` or `COLOR
 Linux console. `--colors 16` or `--colors 256` overrides the guess, and F10 `colors 256` changes it while editing.
 
 The 16-color themes can be read in every terminal, whatever its own palette for the 16 colors: they use only the colors that keep a
-clear contrast with the theme's background under the common palettes, and so fewer colors than in 256.
+clear contrast with the theme's background under the common palettes, and so fewer colors than in 256. We strongly recommend 256
+colors: the themes look as they are meant to, the same in every terminal. If Blite picks 16 colors in a terminal that has 256, set
+its `TERM` to a `256color` one, or put `colors = 256` in your global `blite.cfg`.
 
 Over ssh, the colors come from the terminal on your own computer. PuTTY reports plain `xterm` unless you set *Connection → Data →
 Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server. Inside tmux or screen,

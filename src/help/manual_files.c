@@ -803,8 +803,8 @@ static const struct
 /* manual/screen.md */
 static const struct
 {
-    char part0[3950];
-    char part1[3537];
+    char part0[3902];
+    char part1[3824];
 } text10 =
 {
     "# The screen\n"
@@ -827,7 +827,9 @@ static const struct
     "Linux console. `--colors 16` or `--colors 256` overrides the guess, and F10 `colors 256` changes it while editing.\n"
     "\n"
     "The 16-color themes can be read in every terminal, whatever its own palette for the 16 colors: they use only the colors that keep a\n"
-    "clear contrast with the theme's background under the common palettes, and so fewer colors than in 256.\n"
+    "clear contrast with the theme's background under the common palettes, and so fewer colors than in 256. We strongly recommend 256\n"
+    "colors: the themes look as they are meant to, the same in every terminal. If Blite picks 16 colors in a terminal that has 256, set\n"
+    "its `TERM` to a `256color` one, or put `colors = 256` in your global `blite.cfg`.\n"
     "\n"
     "Over ssh, the colors come from the terminal on your own computer. PuTTY reports plain `xterm` unless you set *Connection \342\206\222 Data \342\206\222\n"
     "Terminal-type string* to `xterm-256color`; or put `colors = 256` in the global `blite.cfg` on the server. Inside tmux or screen,\n"
@@ -852,11 +854,11 @@ static const struct
     "  Policy Agent), reStructuredText, Salt, Sass and Less, Scala, sed, Seed7, Sieve, Solidity, SPARQL, SubRip subtitles, SVN commit\n"
     "  messages, Swift, Systemd, TOML, TSX, Vala, Verilog, VHDL, Vim, Vue, X11-Basic, Xresources, Yum repositories, Zeek, Zig, Zsh.\n"
     "\n"
-    "F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer;\n"
+    "F10 `syntax off`, `syntax on` or `syntax NAME` (such as `syntax csharp`) changes it for the current buffer;\n",
     "`syntax_coloring off` and `syntax_coloring on` do as `syntax off` and `syntax on`, and `--no-syntax-coloring` starts with\n"
     "coloring off. A few syntaxes share their file names with another, or have none, and are only used when chosen so: `syntax Salt`,\n"
     "`syntax EXPECT` and `syntax Mutt`.\n"
-    "\n",
+    "\n"
     "Your own `.nanorc` files in `~/.config/blite/syntax` (on Windows `%USERPROFILE%\\.config\\blite\\syntax`, also a `syntax` folder\n"
     "next to `blite.exe` or `%APPDATA%\\blite\\syntax`) come before everything else; one with the name of a built-in syntax replaces it,\n"
     "such as `syntax csharp \"\\.cs$\"`, and `extendsyntax` adds to one.\n"
