@@ -100,7 +100,12 @@ bool console_key_decoder_decode(ConsoleKeyDecoder *self, const KEY_EVENT_RECORD 
     DWORD state = record->dwControlKeyState;
     bool alt = (state & (RIGHT_ALT_PRESSED | LEFT_ALT_PRESSED)) != 0;
     bool ctrl = (state & (RIGHT_CTRL_PRESSED | LEFT_CTRL_PRESSED)) != 0;
-    bool alt_gr = (state & RIGHT_ALT_PRESSED) != 0 && (state & LEFT_CTRL_PRESSED) != 0 && record->uChar.UnicodeChar >= 32;
+    /*
+     * AltGr arrives as Right Alt with Left Ctrl, and Windows types the same characters for Ctrl with either Alt (keyboards
+     * without AltGr): a character with both is the layout's, never a command (Blite has no Ctrl+Alt keys). Without one,
+     * as Ctrl+Alt+letter on a US layout, it stays a key with modifiers.
+     */
+    bool alt_gr = alt && ctrl && record->uChar.UnicodeChar >= 32;
     if (alt_gr)
     {
         alt = false;

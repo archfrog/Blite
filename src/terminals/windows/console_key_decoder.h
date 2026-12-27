@@ -11,7 +11,7 @@
 /*
  * Turns Windows console key records into key events: special keys by virtual
  * key code, Ctrl/Alt combinations by key (so Alt+X works on any layout),
- * AltGr characters as plain characters, and surrogate pairs joined.
+ * AltGr characters (also Ctrl with either Alt) as plain characters, and surrogate pairs joined.
  */
 typedef struct ConsoleKeyDecoder
 {

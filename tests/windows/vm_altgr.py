@@ -1,9 +1,9 @@
 """
 Checks typing with a non-US keyboard layout in a real Windows console window, in the Windows VM (vm_console.py; CONTRIBUTING.md,
 "Testing on Windows in a virtual machine"): AltGr characters (Windows sends AltGr as Ctrl+Alt, which must not be taken for a
-command), the layout's own letters, dead keys, and the main keyboard's + - *, which must type and not act as the keypad's copy,
-cut and undo. It needs the Danish layout in the VM (it checks first). Run it on the Linux side, after
-`make windows windows-tests`:
+command), the same typed with Ctrl+Left Alt, the layout's own letters, dead keys, and the main keyboard's + - *, which must type
+and not act as the keypad's copy, cut and undo. It needs the Danish layout in the VM (it checks first). Run it on the Linux side,
+after `make windows windows-tests`:
 
     python3 tests/windows/vm_altgr.py
 
@@ -48,6 +48,8 @@ try:
 
     typed_row(vm, ['altgr+2', 'altgr+3', 'altgr+4', 'altgr+5', 'altgr+7', 'altgr+8', 'altgr+9', 'altgr+0', 'altgr+equal',
                    'altgr+102nd', 'altgr+e', 'altgr+m'], '@£$€{[]}|\\€µ', 'AltGr characters')
+    typed_row(vm, ['ctrl+alt+2', 'ctrl+alt+7', 'ctrl+alt+e', 'ctrl+alt+102nd', 'ctrl+alt+a'], '@{€\\',
+              'Ctrl+Left Alt types the AltGr characters, as AltGr (and Ctrl+Alt+A, which has none, nothing)')
     typed_row(vm, ['semicolon', 'apostrophe', 'leftbrace', 'shift+semicolon', 'shift+apostrophe', 'shift+leftbrace'],
               'æøåÆØÅ', 'the layout\'s letters')
     typed_row(vm, ['equal', 'e', 'shift+equal', 'a', 'rightbrace', 'u', 'shift+rightbrace', 'o', 'altgr+rightbrace', 'n',
@@ -58,7 +60,7 @@ try:
     screen = vm.screen()
     check(screen.status.strip().startswith('Write successful.'), 'saved', screen)
     saved = vm.read_file('altgr.txt')
-    expected = 'start\r\n@£$€{[]}|\\€µ\r\næøåÆØÅ\r\néàüôñ´\r\n+-*=/\r\n'.encode('utf-8')
+    expected = 'start\r\n@£$€{[]}|\\€µ\r\n@{€\\\r\næøåÆØÅ\r\néàüôñ´\r\n+-*=/\r\n'.encode('utf-8')
     check(saved == expected, 'the saved file holds the same, in UTF-8 with CRLF (%r)' % saved, screen)
 finally:
     vm.stop()
