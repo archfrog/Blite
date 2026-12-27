@@ -14,7 +14,7 @@ Claude starts Blite there alone, with a scheduled task of tester's own. Left:
   `vm_alt_keys.py`, `vm_console_input.py`, `vm_share.py`, `vm_recovery.py`), `vm_terminal.py` over SSH with the harness's `Ed`
   (`vm_paths.py`, `vm_run.py`, `vm_saving.py`, `vm_code_page.py`), and `make vm-tests` runs them all, each with Windows' code page
   and with UTF-8 (`chcp 65001`, which Blite must work with, Mikael). The look in the console window's 16 colors was surveyed:
-  several pairs are hard to read, on Linux too (THEME-CONTRAST).
+  several pairs were hard to read, on Linux too; tests/themes/contrast_test.c now checks every theme, and the themes were changed.
 - Later, perhaps: Blite in Git Bash's terminal (mintty), which many Windows developers use, different from both conhost and Windows
   Terminal. Mikael offered to install Git for Windows in the VM (2026-12-27); not yet, as its Unix tools on the PATH would change
   what F10 `run` and Alt+Z find, and the VM is meant to be as plain as a fresh Windows.
@@ -36,18 +36,6 @@ Rules for Claude in the VM (Claude's suggestion, confirmed by Mikael 2026-12-27)
 guest agent is not installed, as it would share the VM's clipboard with Mikael's; keys are only sent while Blite's window is the
 only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
 with CI's runners.
-
-### THEME-CONTRAST: readable 16-color themes on every palette
-A survey of the 16-color themes (2026-12-27, in the Windows VM and with the harness) found pairs that are hard to read: green on
-gray for code in the help pages (contrast 1.3), `light`'s comments, keywords and help headings (1.1 to 1.4), the help headings of
-`brief` and `dark` (bright red on gray, 1.4), `brief`'s `#include` and numbers (red or magenta on blue, 1.0 to 1.4), and its
-selected menu item (white on cyan, 1.2). Every terminal has its own palette, and bright colors are written as bold, which many
-terminals show in the normal color, so a pair that works in one terminal fails in another. To do:
-- A check on Linux of every 16-color pair each theme uses, at least 3.0 under the VGA (Linux console), xterm, Tango and Windows
-  (Campbell) palettes, with bold as bright and as normal.
-- New pairs for those below it, keeping each one's hue where possible; in `brief` too, where BRIEF's own colors fail (Mikael:
-  "BRIEF is not the limit"). Screenshots before and after for Mikael's OK.
-- Then manual/screen.md's note that 16 colors on Windows are not supported can go, if they pass there too.
 
 ### WINDOWS-ERROR-TEXT: Windows errors shown as a number only
 Found by the VM's saving test (2026-12-27): saving a file that another program holds open shows "Write failed: cannot write

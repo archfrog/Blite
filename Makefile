@@ -114,8 +114,16 @@ build/tests/manual-check-test: tests/manual/check_test.c $(MANUAL_TEST_OBJECTS)
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -o $@ tests/manual/check_test.c $(MANUAL_TEST_OBJECTS) $(LDFLAGS) $(LDLIBS)
 
-test: blite build/tests/manual-check-test
+# Every theme's colors readable, in 16 colors under several palettes and in 256 colors (tests/themes/contrast_test.c).
+THEME_TEST_OBJECTS := $(filter-out build/main.o,$(OBJECTS))
+
+build/tests/theme-contrast-test: tests/themes/contrast_test.c $(THEME_TEST_OBJECTS)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -o $@ tests/themes/contrast_test.c $(THEME_TEST_OBJECTS) $(LDFLAGS) $(LDLIBS)
+
+test: blite build/tests/manual-check-test build/tests/theme-contrast-test
 	build/tests/manual-check-test > build/tests/manual-check-test.out || { cat build/tests/manual-check-test.out; exit 1; }
+	build/tests/theme-contrast-test > build/tests/theme-contrast-test.out || { cat build/tests/theme-contrast-test.out; exit 1; }
 	tests/run_suites.sh $(CURDIR)/blite
 
 expected: blite

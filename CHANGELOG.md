@@ -6,6 +6,11 @@
   layouts), though Windows and its other programs take it for AltGr, as keyboards without AltGr need. Now it types them.
 - A buffer without a file that was typed into and emptied again no longer gets a recovery file, so the next start doesn't ask
   about a buffer that holds nothing.
+- The 16-color themes can be read in every terminal: several colors could hardly be seen with some terminals' own palettes, such as
+  `#include` and numbers in `brief`, comments and keywords in `light`, and the help's headings and code. Each theme now uses only
+  colors that keep a clear contrast under the common palettes (the Linux console, xterm, GNOME, Windows), and bright colors are
+  written as such, not as bold, which some terminals don't show bright. `light` has a white background in 16 colors too. The
+  256-color themes are unchanged.
 - Fixed on Linux: typing `O` or `[` and certain letters within 1.5 seconds after Esc and another key (`OQ`, `OA`, `[A`) could
   be taken for a key, such as F2 or Up, and the letters were lost. Only the very next key after Esc is now waited for as the
   late rest of a key sequence (slow connections).

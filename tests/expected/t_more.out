@@ -37,11 +37,11 @@ all back: True | bottom: ╚══
 typed _d: ['  4  command_document(void) → int']
   Enter goes to line 4
 modifiers: 4  helper(void) → int [static] | in the line numbers' color: True
-routine name brief 16: white blue bold | text: white blue
+routine name brief 16: brightwhite blue bold | text: white blue
 routine name brief 256: ffffff 0000af bold | text: bcbcbc 0000af
-routine name dark 16: white black bold | text: white black
+routine name dark 16: brightwhite black bold | text: white black
 routine name dark 256: ffffff 000000 bold | text: bcbcbc 000000
-routine name light 16: black white bold | text: black white
+routine name light 16: black brightwhite bold | text: black brightwhite
 routine name light 256: 000000 ffffff bold | text: 262626 ffffff
 routine name mono 16: default default bold | text: default default
 routine name mono 256: default default bold | text: default default
