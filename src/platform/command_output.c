@@ -15,6 +15,7 @@
 #endif
 
 #include "foundation/memory.h"
+#include "platform/error_reason.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
 
@@ -182,7 +183,7 @@ void command_output_run(CommandOutput *self, const char *command)
     HANDLE write_end;
     if (!CreatePipe(&read_end, &write_end, &inherited, 0))
     {
-        snprintf(self->error, sizeof(self->error), "cannot make a pipe (error %lu)", (unsigned long)GetLastError());
+        snprintf(self->error, sizeof(self->error), "cannot make a pipe: %s", error_reason_of_last_windows_error().text);
         return;
     }
     if (!SetHandleInformation(read_end, HANDLE_FLAG_INHERIT, 0))
@@ -206,7 +207,7 @@ void command_output_run(CommandOutput *self, const char *command)
     {
         if (!CloseHandle(read_end))
             SYSTEM_ERROR_WINDOWS("CloseHandle", "the command's pipe");
-        snprintf(self->error, sizeof(self->error), "cannot start cmd.exe (error %lu)", (unsigned long)start_error);
+        snprintf(self->error, sizeof(self->error), "cannot start cmd.exe: %s", error_reason_of_windows(start_error).text);
         return;
     }
     HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -294,7 +295,7 @@ static void become_shell(const CommandShell *shell, const char *command, int out
         execl(shell->path, shell->name, "-i", "+m", "-c", command, (char *)NULL);
     else
         execl(shell->path, shell->name, "-c", command, (char *)NULL);
-    fprintf(stderr, "blite: cannot start %s: %s\n", shell->path, strerror(errno));
+    fprintf(stderr, "blite: cannot start %s: %s\n", shell->path, error_reason_of_errno(errno).text);
     _exit(127);
 }
 
@@ -313,7 +314,7 @@ void command_output_run(CommandOutput *self, const char *command)
     int ends[2];
     if (pipe(ends) != 0)
     {
-        snprintf(self->error, sizeof(self->error), "cannot make a pipe: %s", strerror(errno));
+        snprintf(self->error, sizeof(self->error), "cannot make a pipe: %s", error_reason_of_errno(errno).text);
         return;
     }
     /*
@@ -336,7 +337,7 @@ void command_output_run(CommandOutput *self, const char *command)
         int code = errno;
         SYSTEM_ERROR("sigaction", code, "the signals while a command runs");
         close_pipe(ends);
-        snprintf(self->error, sizeof(self->error), "cannot run the command: %s", strerror(code));
+        snprintf(self->error, sizeof(self->error), "cannot run the command: %s", error_reason_of_errno(code).text);
         return;
     }
     CommandShell shell = command_shell();
@@ -358,7 +359,7 @@ void command_output_run(CommandOutput *self, const char *command)
         SYSTEM_ERROR("close", errno, "the command's pipe");
     if (child < 0)
     {
-        snprintf(self->error, sizeof(self->error), "cannot start %s: %s", shell.path, strerror(errno));
+        snprintf(self->error, sizeof(self->error), "cannot start %s: %s", shell.path, error_reason_of_errno(errno).text);
     }
     else
     {
@@ -389,7 +390,8 @@ void command_output_run(CommandOutput *self, const char *command)
             /* Without its status, the command's end is unknown: never reported as a success. */
             int code = errno;
             SYSTEM_ERROR("waitpid", code, shell.path);
-            snprintf(self->error, sizeof(self->error), "cannot tell how %s ended: %s", shell.path, strerror(code));
+            snprintf(self->error, sizeof(self->error), "cannot tell how %s ended: %s", shell.path,
+                     error_reason_of_errno(code).text);
         }
         else
         {

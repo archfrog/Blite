@@ -1,15 +1,17 @@
 /*
  * Checks fs_save_file and fs_is_root on Windows, where the tests in tests/ can't run: attributes, hard links, read-only files
  * (also by their permissions), files shared with others, new and empty files, no temporary files left, and the top folders of
- * drives and shares. CI runs it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder
+ * drives and shares; and the reasons given for failures (error_reason.h). CI runs it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder
  * in %TEMP%. Exits with 0 if every check passed.
  */
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <errno.h>
 #include <windows.h>
 
+#include "platform/error_reason.h"
 #include "platform/file_system.h"
 
 static int failures = 0;
@@ -111,9 +113,31 @@ static void check_file_in_use(void)
     fs_write_all("used.txt", "old", 3);
     HANDLE file = CreateFileA("used.txt", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     check(file != INVALID_HANDLE_VALUE && !fs_is_read_only("used.txt"), "a file in use is not read-only");
+    check(fs_save_file("used.txt", "new", 3) != 0, "  saving it fails");
+    printf("      message: %s\n", fs_last_error());
+    check(strcmp(fs_last_error(), "File in use by another program") == 0, "  with \"File in use by another program\"");
     CloseHandle(file);
+    check(has_text("used.txt", "old"), "  and leaves it as it was");
     check(!fs_is_read_only("."), "a folder is not a read-only file");
     check(!fs_is_read_only("missing.txt"), "a missing file is not read-only");
+}
+
+/* The reasons are the same as on Linux for the errors the two share; others get Windows' own text and the number. */
+static void check_reasons(void)
+{
+    check(strcmp(error_reason_of_windows(ERROR_ACCESS_DENIED).text, error_reason_of_errno(EACCES).text) == 0 &&
+          strcmp(error_reason_of_errno(EACCES).text, "Permission denied") == 0, "ERROR_ACCESS_DENIED and EACCES read alike");
+    check(strcmp(error_reason_of_windows(ERROR_PATH_NOT_FOUND).text, "No such file or directory") == 0 &&
+          strcmp(error_reason_of_errno(ENOENT).text, "No such file or directory") == 0, "ERROR_PATH_NOT_FOUND and ENOENT too");
+    check(strcmp(error_reason_of_windows(ERROR_DISK_FULL).text, "No space left on device") == 0, "ERROR_DISK_FULL");
+    ErrorReason reason = error_reason_of_windows(ERROR_CANCELLED);
+    const char *other = reason.text;
+    printf("      ERROR_CANCELLED: %s\n", other);
+    size_t length = strlen(other);
+    check(length > 13 && strcmp(other + length - 13, " (error 1223)") == 0, "  another error: Windows' text and the number");
+    check(strcmp(error_reason_of_windows(0xFFFFFFF0ul).text, "error 4294967280") == 0, "  one without a text: the number");
+    check(fs_change_directory("missing-folder") != 0 && strcmp(fs_last_error(), "No such file or directory") == 0,
+          "a missing folder can't be entered: \"No such file or directory\"");
 }
 
 static void check_roots(void)
@@ -178,12 +202,14 @@ int main(void)
     SetFileAttributesA("ro.txt", FILE_ATTRIBUTE_READONLY);
     check(fs_save_file("ro.txt", "new", 3) != 0, "saving a read-only file fails");
     printf("      message: %s\n", fs_last_error());
+    check(strcmp(fs_last_error(), "Permission denied") == 0, "  with \"Permission denied\", as on Linux");
     check(has_text("ro.txt", "old"), "  and leaves it as it was");
     SetFileAttributesA("ro.txt", FILE_ATTRIBUTE_NORMAL);
 
     check_denied_file();
     check_shared_file();
     check_file_in_use();
+    check_reasons();
     check_roots();
 
     check(fs_save_file("empty.txt", "", 0) == 0 && has_text("empty.txt", ""), "save an empty file");

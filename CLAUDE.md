@@ -324,9 +324,11 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **Every system call's result is checked** (Mikael's rule: never ignore a failure). A failure the caller can't report (closing a
   file after reading it, flushing a folder after saving) goes to `platform/system_errors.h` with `SYSTEM_ERROR` or
   `SYSTEM_ERROR_WINDOWS`, which keep the call and `__FILE__`/`__LINE__`; the main loop shows each in the error popup with a request
-  to report it, and `main` writes what is left on stderr once the terminal is restored. Reasons are in US English (`strerror` in
-  the C locale; `FormatMessageA` asked for US English, else the number alone). Cleanup in a function with several calls uses `goto`
-  to one label, never `setjmp`.
+  to report it, and `main` writes what is left on stderr once the terminal is restored. Reasons come from
+  `platform/error_reason.h`, the same on Linux and Windows (Mikael's choice): Blite's own list, with glibc's words ("Permission
+  denied" for `EACCES` and `ERROR_ACCESS_DENIED`), so that musl builds read alike too; an error not in it gets `strerror` in the C
+  locale, or `FormatMessageA` in US English with the number, else the number alone. Never show a bare error number or call
+  `strerror` directly. Cleanup in a function with several calls uses `goto` to one label, never `setjmp`.
 - **An empty answer ends the command, as Esc does** (Mikael's choice; BRIEF does so too, except that it says "No pattern
   specified." for an emptied F5 or F6): at every question but F6's replacement, where empty deletes the matches. Alt+O with the
   name left as it is ends the same way. A new question must do the same.

@@ -5,6 +5,7 @@
 
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/error_reason.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -40,28 +41,16 @@ void system_errors_add(const char *call, const char *source, int line, const cha
         snprintf(message, MESSAGE_SIZE, "%s failed (%s:%d): %s.", call, source_name(source), line, reason);
 }
 
-/* The reasons are in US English, so that bug reports can be read: Blite never calls setlocale, so strerror is the C locale's. */
+/* The reasons are in US English, so that bug reports can be read (error_reason.h). */
 void system_errors_add_errno(const char *call, const char *source, int line, int code, const char *subject)
 {
-    system_errors_add(call, source, line, strerror(code), subject);
+    system_errors_add(call, source, line, error_reason_of_errno(code).text, subject);
 }
 
 #ifdef _WIN32
 void system_errors_add_windows(const char *call, const char *source, int line, const char *subject)
 {
-    DWORD code = GetLastError();
-    char text[256];
-    DWORD length = FormatMessageA(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, code,
-                                  MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US), text, sizeof(text), NULL);
-    while (length > 0 && strchr("\r\n. ", text[length - 1]) != NULL)
-        length--;
-    char reason[300];
-    /* Without US English texts installed, FormatMessageA fails rather than give another language's: then the number alone. */
-    if (length > 0)
-        snprintf(reason, sizeof(reason), "%.*s (error %lu)", (int)length, text, (unsigned long)code);
-    else
-        snprintf(reason, sizeof(reason), "error %lu", (unsigned long)code);
-    system_errors_add(call, source, line, reason, subject);
+    system_errors_add(call, source, line, error_reason_of_last_windows_error().text, subject);
 }
 #endif
 

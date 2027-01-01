@@ -7,6 +7,7 @@
 
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
+#include "platform/error_reason.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
 
@@ -23,11 +24,12 @@
 #endif
 #endif
 
-static char last_error[256] = "";
+/* Why the last call that failed did (error_reason.h); process-wide, as errno is (system_errors.h). */
+static char last_error[512] = "";
 
 static void remember_error(int code)
 {
-    snprintf(last_error, sizeof(last_error), "%s", strerror(code));
+    snprintf(last_error, sizeof(last_error), "%s", error_reason_of_errno(code).text);
 }
 
 const char *fs_last_error(void)
@@ -143,9 +145,10 @@ FileStamp fs_file_stamp(const char *path)
     return stamp;
 }
 
-static void remember_windows_error(const char *what, const char *path)
+/* Remembers why a Windows call failed, from GetLastError()'s `code`: the reason alone, as on Linux; the caller names the file. */
+static void remember_windows_error(DWORD code)
 {
-    snprintf(last_error, sizeof(last_error), "cannot %s %s (error %lu)", what, path, (unsigned long)GetLastError());
+    snprintf(last_error, sizeof(last_error), "%s", error_reason_of_windows((unsigned long)code).text);
 }
 
 /* Writes all of `data` to an open file and flushes it to the disk; returns 0, or -1 with GetLastError set. */
@@ -164,20 +167,20 @@ static int write_handle(HANDLE file, const char *data, size_t length)
 }
 
 /* Writes the file over its old contents, keeping its attributes, and flushes it to the disk; returns 0 or -1. */
-static int save_in_place(const wchar_t *wide_path, const char *path, const char *data, size_t length)
+static int save_in_place(const wchar_t *wide_path, const char *data, size_t length)
 {
     HANDLE file = CreateFileW(wide_path, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE)
     {
-        remember_windows_error("write", path);
+        remember_windows_error(GetLastError());
         return -1;
     }
     bool failed = !SetEndOfFile(file) || write_handle(file, data, length) != 0;
     if (failed)
-        remember_windows_error("write", path);
+        remember_windows_error(GetLastError());
     if (!CloseHandle(file) && !failed) /* the text may not all be on the disk: the save failed */
     {
-        remember_windows_error("close", path);
+        remember_windows_error(GetLastError());
         failed = true;
     }
     return failed ? -1 : 0;
@@ -212,7 +215,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     if (exists && is_read_only(wide_path))
     {
         /* Replacing it only needs permission to change the folder, so it would work, against the file's own permissions. */
-        snprintf(last_error, sizeof(last_error), "cannot write %s: the file is read-only", path);
+        snprintf(last_error, sizeof(last_error), "%s", error_reason_of_windows(ERROR_ACCESS_DENIED).text); /* as Windows says */
         return -1;
     }
     if (exists && has_several_names(wide_path))
@@ -235,10 +238,10 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     {
         bool failed = write_handle(file, data, length) != 0;
         if (failed)
-            remember_windows_error("write", sb_text(&temporary));
+            remember_windows_error(GetLastError());
         if (!CloseHandle(file) && !failed) /* the text may not all be on the disk: the save failed */
         {
-            remember_windows_error("close", sb_text(&temporary));
+            remember_windows_error(GetLastError());
             failed = true;
         }
         if (failed)
@@ -266,8 +269,9 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
                 /* The old file was moved away, but the new one could not take its name: try once more, else say where it is. */
                 if (!MoveFileExW(wide_temporary, wide_path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
                 {
-                    snprintf(last_error, sizeof(last_error), "cannot replace %s; the new text is in %s (error %lu)", path,
-                             sb_text(&temporary), (unsigned long)GetLastError());
+                    ErrorReason reason = error_reason_of_last_windows_error();
+                    snprintf(last_error, sizeof(last_error), "cannot replace %s (%s); the new text is in %s", path, reason.text,
+                             sb_text(&temporary));
                     result = -1;
                     keeps_temporary = true;
                 }
@@ -290,7 +294,7 @@ int fs_save_file(const char *path, const char *data, size_t length)
     wchar_t *wide_path = wide_text_from_utf8(path);
     int result = save_by_replacing(wide_path, path, data, length);
     if (result == 1)
-        result = save_in_place(wide_path, path, data, length);
+        result = save_in_place(wide_path, data, length);
     free(wide_path);
     return result;
 }
@@ -738,11 +742,11 @@ int fs_create_private_folder(const char *path)
         return -1;
 #ifdef _WIN32
     wchar_t *wide_path = wide_text_from_utf8(path);
-    bool ok = CreateDirectoryW(wide_path, NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
+    DWORD error = CreateDirectoryW(wide_path, NULL) ? NO_ERROR : GetLastError(); /* before free, which may change it */
     free(wide_path);
-    if (!ok)
+    if (error != NO_ERROR && error != ERROR_ALREADY_EXISTS)
     {
-        snprintf(last_error, sizeof(last_error), "cannot create %s (error %lu)", path, (unsigned long)GetLastError());
+        remember_windows_error(error);
         return -1;
     }
     return 0;
@@ -760,11 +764,11 @@ int fs_change_directory(const char *path)
 {
 #ifdef _WIN32
     wchar_t *wide_path = wide_text_from_utf8(path);
-    BOOL ok = SetCurrentDirectoryW(wide_path);
+    DWORD error = SetCurrentDirectoryW(wide_path) ? NO_ERROR : GetLastError(); /* before free, which may change it */
     free(wide_path);
-    if (!ok)
+    if (error != NO_ERROR)
     {
-        snprintf(last_error, sizeof(last_error), "Could not find a part of the path '%s'.", path);
+        remember_windows_error(error);
         return -1;
     }
     return 0;
@@ -783,11 +787,11 @@ static int delete_file(const char *path, bool missing_is_deleted)
 {
 #ifdef _WIN32
     wchar_t *wide_path = wide_text_from_utf8(path);
-    BOOL ok = DeleteFileW(wide_path);
+    DWORD error = DeleteFileW(wide_path) ? NO_ERROR : GetLastError(); /* before free, which may change it */
     free(wide_path);
-    if (!ok && !(missing_is_deleted && GetLastError() == ERROR_FILE_NOT_FOUND))
+    if (error != NO_ERROR && !(missing_is_deleted && error == ERROR_FILE_NOT_FOUND))
     {
-        remember_windows_error("delete", path);
+        remember_windows_error(error);
         return -1;
     }
     return 0;

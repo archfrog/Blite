@@ -43,15 +43,6 @@ guest agent is not installed, as it would share the VM's clipboard with Mikael's
 only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
 with CI's runners.
 
-### WINDOWS-ERROR-TEXT: Windows errors shown as a number only
-Found by the VM's saving test (2026-12-27): saving a file that another program holds open shows "Write failed: cannot write
-C:\BliteTest\save\locked.txt (error 32)." instead of the reason, "The process cannot access the file because it is being used by
-another process" (on Linux the same kind of message says "Permission denied"). `system_errors_add_windows` (`system_errors.c`)
-already asks `FormatMessageA` for the US English text and falls back to the number, but `remember_windows_error` and the other
-`(error %lu)` messages in `file_system.c`, `command_output.c` and `process.c` give the number alone. Share one function that
-gives a Windows error's reason (text and number, or the number when no US English text is installed), use it everywhere, and
-let `tests/windows/vm_saving.py` check the text.
-
 ### WINDOWS-LONG-PATHS: Long paths on Windows without the registry setting
 Found in the Windows VM (2026-12-27): a file 314 characters deep can't be opened, and the error popup says that its folder "doesn't
 exist", though it does. Windows refuses paths of MAX_PATH (260) or more unless the registry's LongPathsEnabled is set and the

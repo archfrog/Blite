@@ -86,8 +86,9 @@ try:
     lock = FileLock(vm, '%s\\locked.txt' % folder)
     e.send('z', alt('w'))
     e.wait_screen(lambda ed: 'The buffer is not saved.' in screen_text(ed), 'the error popup', 10)
-    check('Write failed: cannot write C:\\BliteTest\\save\\locked.txt' in ' '.join(screen_text(e).replace('║', ' ').split()),
-          'a file held open by another program gives the error popup', e)
+    # The reason in the words Linux would use for it too (error_reason.h), not Windows' number: "error 32" before.
+    check('Write failed: File in use by another program. The buffer is not saved.' in
+          ' '.join(screen_text(e).replace('║', ' ').split()), 'a file held open by another program gives the error popup', e)
     lock.release()
     check(vm.read_file('save/locked.txt') == b'locked\r\n', 'and the file is left as it was', e)
     e.send('\r')

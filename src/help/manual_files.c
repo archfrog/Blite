@@ -508,9 +508,9 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3959];
-    char part1[3998];
-    char part2[374];
+    char part0[3926];
+    char part1[3912];
+    char part2[607];
 } text6 =
 {
     "# Files on disk\n"
@@ -542,7 +542,8 @@ static const struct
     "When a save fails, as when the disk is full or the file may not be written, a popup in the middle of the screen says why, so that\n"
     "it is not missed; only Enter and Esc close it, so that typing can't by accident. Enter asks for another name to save the buffer\n"
     "under, as Alt+O does and as BRIEF did; keeping the name tries the same one again. Esc leaves the buffer modified. Alt+X with w\n"
-    "doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line.\n"
+    "doesn't exit then. Writing a marked block that fails gets the popup too; other errors stay on the status line. The reasons read the\n"
+    "same on Linux and Windows, such as \"Permission denied\" and \"File in use by another program\".\n"
     "\n"
     "A call to the system that fails without a command to report it, such as closing a file after reading it or flushing a folder after\n"
     "a save, also gets a popup, which names the call and the place in Blite's source: please report it, as it is likely a bug in Blite\n"
@@ -558,10 +559,10 @@ static const struct
     "Saving also removes empty lines at the end of the file, except in diff and patch files. The last line keeps its line ending, and\n"
     "lines with only spaces and tabs count as empty if `strip_trailing` is on too. This is on by default: `--no-strip-empty-lines`,\n"
     "`strip_empty_lines = no` or F10 `strip_empty_lines off` turns it off.\n"
-    "\n"
+    "\n",
     "Undo (Alt+U) brings both back into the buffer. As Alt+W writes only a changed buffer, a file you haven't changed keeps them.\n"
     "\n"
-    "## Read-only buffers\n",
+    "## Read-only buffers\n"
     "Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still\n"
     "move, search, mark and copy, and write a marked block to a file. Alt+O gives a read-only buffer another file to be saved to, and\n"
     "the buffer can then be changed and saved, as that is a file of its own.\n"
@@ -604,12 +605,12 @@ static const struct
     "\n"
     "## Long paths on Windows\n"
     "Windows refuses paths of 260 characters or more (the folders and the file's name together) unless long paths are turned on, so\n"
-    "without that Blite can't open or save a file in a deep folder, such as one inside `node_modules`. We recommend turning them on:\n"
+    "without that Blite can't open or save a file in a deep folder, such as one inside `node_modules`. We recommend turning them on:\n",
     "Git, npm and many other programs need it as well. It takes an administrator once, in a Command Prompt run as administrator:\n"
     "\n"
     "```\n"
     "reg add HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem ^\n"
-    "    /v LongPathsEnabled /t REG_DWORD /d 1 /f\n",
+    "    /v LongPathsEnabled /t REG_DWORD /d 1 /f\n"
     "```\n"
     "\n"
     "Then restart Windows. Command Prompt and Windows PowerShell can't work in such a deep folder even then (\"The current directory is\n"

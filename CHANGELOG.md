@@ -1,5 +1,10 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Error messages give the same reason on Linux and Windows, in the same words: "Permission denied", "No space left on device",
+  "File in use by another program", and so on. On Windows, many said only a number before, such as "cannot write C:\a.txt (error
+  32)", and F10 `cd` to a missing folder said "Could not find a part of the path"; the Linux builds, too, worded some errors
+  differently (the release builds use another C library). An error not in Blite's list gets the system's own text, on Windows with
+  its number.
 - Alt+W writes only a buffer that was changed, as BRIEF did: for one that wasn't, or was undone back to the text as saved, it says
   "File has not been modified -- not written." and leaves the file as it is (the buffer list's Alt+W: "Buffer not modified.").
   Before, it wrote every time, and so also removed the trailing spaces and empty lines of files nobody had changed. A buffer

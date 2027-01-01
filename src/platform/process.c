@@ -15,6 +15,7 @@
 #include <unistd.h>
 #endif
 
+#include "platform/error_reason.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
 
@@ -138,9 +139,9 @@ char *process_user_shell(void)
 static void enter_folder(const char *folder)
 {
     if (chdir(folder) != 0)
-        fprintf(stderr, "blite: cannot go to %s: %s\n", folder, strerror(errno));
+        fprintf(stderr, "blite: cannot go to %s: %s\n", folder, error_reason_of_errno(errno).text);
     else if (setenv("PWD", folder, 1) != 0)
-        fprintf(stderr, "blite: cannot set PWD to %s: %s\n", folder, strerror(errno));
+        fprintf(stderr, "blite: cannot set PWD to %s: %s\n", folder, error_reason_of_errno(errno).text);
 }
 
 #endif
@@ -163,7 +164,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     free(start_folder);
     if (!started)
     {
-        snprintf(error, error_size, "cannot start %s (error %lu)", shell, (unsigned long)GetLastError());
+        snprintf(error, error_size, "cannot start %s: %s", shell, error_reason_of_last_windows_error().text);
         return -1;
     }
     if (WaitForSingleObject(process.hProcess, INFINITE) == WAIT_FAILED)
@@ -177,7 +178,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
     pid_t child = fork();
     if (child < 0)
     {
-        snprintf(error, error_size, "%s", strerror(errno));
+        snprintf(error, error_size, "%s", error_reason_of_errno(errno).text);
         return -1;
     }
     if (child == 0)
@@ -185,7 +186,7 @@ int process_run_shell(const char *shell, const char *folder, char *error, size_t
         if (folder != NULL)
             enter_folder(folder);
         execl(shell, shell, (char *)NULL);
-        fprintf(stderr, "blite: cannot start %s: %s\n", shell, strerror(errno));
+        fprintf(stderr, "blite: cannot start %s: %s\n", shell, error_reason_of_errno(errno).text);
         _exit(127);
     }
     int status;
