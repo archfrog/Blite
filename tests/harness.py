@@ -199,6 +199,13 @@ class Ed:
         except Exception:
             pass
 
+    def wait_written(self, t=5):
+        """
+        Waits for Alt+W's answer: "Write successful.", or "... not written." for a buffer that hasn't changed, which Alt+W doesn't
+        write (as BRIEF); for tests that check what keys did to the file, which may be nothing.
+        """
+        self.wait_screen(lambda e: 'Write successful' in e.status() or 'not written' in e.status(), "Alt+W's answer", t)
+
     def wait_status(self, text, t=5):
         """Waits until the status line shows `text`, however slow the machine is; fails after t seconds."""
         end = time.time() + t

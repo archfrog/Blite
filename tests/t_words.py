@@ -7,7 +7,7 @@ def start(text, *keys):
     global e
     open(d+'/w.txt', 'w', newline='').write(text); e = Ed(['--no-restore', '--no-backups', 'w.txt'], cwd=d, cols=100, rows=14); e.send(*keys)
 def place(): return e.cursor()[0], e.cursor()[1] + 1
-def saved(): e.send(alt('w')); e.wait_status('Write successful.'); e.close(); return open(d+'/w.txt', newline='').read()
+def saved(): e.send(alt('w')); e.wait_written(); e.close(); return open(d+'/w.txt', newline='').read()
 def stops(key):
     """Every place the cursor stops at, until it stays."""
     found = [place()]

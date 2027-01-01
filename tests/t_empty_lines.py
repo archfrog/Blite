@@ -9,6 +9,8 @@ def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
         open(d+'/.blite.cfg','w').write(cfg)
     open(d+'/'+name,'wb').write(data)
     e = Ed(['--no-backups'] + args + [name], cwd=d)
+    # Alt+W writes only a changed buffer: typing a letter and deleting it changes it, and leaves the text as it was.
+    e.type('x'); e.send('bksp')
     e.send(*keys)
     e.wait_status('Write successful.')
     e.close()
@@ -35,6 +37,7 @@ assert saved('l.txt', b'a', args=EMPTY, keys=['end', 'enter', alt('w')]) == b'a\
 # line. Undo brings the lines back, and redo removes them again.
 open(d+'/v.txt','w').write('one\ntwo\n\n\n\n')
 e = Ed(['--no-backups', 'v.txt'] + EMPTY, cwd=d, cols=100, rows=24)
+e.type('x'); e.send('bksp')  # Alt+W writes only a changed buffer
 e.send('cpgdn'); assert 'Line: 5' in e.status(), e.status(); e.send('f3', 'down', 'cpgdn', alt('w')); e.wait_status('Write successful.')
 assert 'Line: 5  ' in e.status(), e.status(); e.send('f1', 'up'); assert 'Line: 2  ' in e.status(), e.status()
 e.send('kp*', 'cpgdn'); assert 'Line: 5  ' in e.status() and 'v.txt*' in e.line(0), (e.status(), e.line(0))

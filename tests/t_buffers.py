@@ -132,7 +132,7 @@ for how, args in (('-r', ['-r']), ('on disk', [])):
     e.send(alt('o'), *['bksp'] * 6); e.type('copy.txt'); e.send('enter')
     message = re.sub(r'\s{3,}.*$', '', e.status().strip())
     print('Alt+O, read-only ' + how + ':', message, '|', field(), '|', title_of().replace(d, 'D'))
-    e.type('new '); e.send(alt('w')); e.wait_status('Write successful'); e.close(); os.chmod(d+'/ro.txt', 0o644)
+    e.type('new '); e.send(alt('w')); e.wait_written(); e.close(); os.chmod(d+'/ro.txt', 0o644)
     print('  copy.txt:', repr(open(copy).read()[:15]), '| ro.txt unchanged:', open(d+'/ro.txt').read() == before)
 # -r makes the files named after it read-only, until -w (--writable, --no-readonly); a wildcard's files get the state of its
 # place, -r in BLITE_FLAGS comes before every file, a new file stays writable, and -w doesn't make a file writable that can't be

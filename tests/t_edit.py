@@ -61,7 +61,8 @@ def keys_on(label, text, keys, overstrike):
     e = Ed(['--no-restore', '--no-backups', '--no-strip-empty-lines', 'o.txt'], cwd=d)
     if overstrike: e.send(alt('i'))
     e.send(*keys); cursor = e.cursor()
-    e.send(alt('w')); e.wait_status('Write'); e.close()
+    # Keys that change nothing leave the file as it was: Alt+W writes only a changed buffer.
+    e.send(alt('w')); e.wait_written(); e.close()
     print('%s, %s: line %d, column %d, %r' % ('overstrike' if overstrike else 'insert', label, cursor[0], cursor[1] + 1,
                                                open(d + '/o.txt', encoding='utf-8').read()))
 TAB = 'a\tb\n'

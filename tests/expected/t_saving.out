@@ -86,3 +86,8 @@ unnamed, Alt+W: 'Write as:'
 block over block.txt, n: 'block.txt already exists.  Overwrite it [yn]?' -> 'Not written.' | 'kept\n'
 block over block.txt, y: 'block.txt already exists.  Overwrite it [yn]?' -> 'Write successful.' | 'precious\n'
 ok writing a buffer without a file
+unchanged, Alt+W: 'File has not been modified -- not written.' | file untouched: True
+  typed and undone: 'File has not been modified -- not written.' | file untouched: True
+  buffer list, Alt+W: 'Buffer not modified.' True
+  deleted on disk, Alt+W: 'Write successful.' 'one\n'
+ok Alt+W writes only a changed buffer

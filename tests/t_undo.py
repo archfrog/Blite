@@ -78,7 +78,7 @@ start(); e.send(ctrl('r')); e.type('4'); e.send('down'); assert place() == (5, 1
 e.send(ctrl('r')); e.type('3'); e.send(alt('u')); assert place() == (1, 1); e.send(ctrl('r')); e.type('4'); e.send(ctrl('u')); assert place() == (5, 1); e.close()
 
 # 7. A read-only buffer: moves and marks can be undone, changes from before it was read-only can't.
-start(); e.type('x'); e.send(alt('w')); e.wait_status('Write'); e.send('f10'); e.type('read_only on\r'); assert ' RO ' in e.status(), e.status(); e.send('down', alt('m')); e.send(alt('u')); assert size() is None
+start(); e.type('x'); e.send(alt('w')); e.wait_written(); e.send('f10'); e.type('read_only on\r'); assert ' RO ' in e.status(), e.status(); e.send('down', alt('m')); e.send(alt('u')); assert size() is None
 e.send(alt('u')); assert place() == (1, 2); e.send(alt('u')); assert 'read-only' in message() and e.line(1).startswith('xline'), e.status()
 e.send(ctrl('u')); assert place() == (2, 2), e.status(); e.close()
 

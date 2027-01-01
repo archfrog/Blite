@@ -31,7 +31,7 @@ start(['a.txt'], 'one\n'); os.chmod(d + '/a.txt', 0o444); e.wait_status('read-on
 os.chmod(d + '/a.txt', 0o644); e.wait_status('written again'); print('1b', message()); e.close()
 # 2. A deleted file is reported; a file that Blite saves itself is not "changed".
 start(['a.txt'], 'one\n'); os.remove(d + '/a.txt'); e.wait_status('no longer exists'); print('2', message(), e.line(1))
-e.type('x'); e.send(alt('w')); e.wait_status('Write successful.'); e.pump(0.5); print('2', message()); e.close()
+e.type('x'); e.send(alt('w')); e.wait_written(); e.pump(0.5); print('2', message()); e.close()
 # 3. A modified buffer: told once, without a question, so typing goes on; saving asks.
 start(['a.txt'], 'one\n'); e.type('my '); write('a.txt', 'theirs\n'); e.wait_status('changed on disk'); print('3', message())
 e.type('yn'); assert e.line(1) == 'my ynone', e.line(1)

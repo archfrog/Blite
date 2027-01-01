@@ -629,6 +629,32 @@ static void write_marked_block(FileCommands *self)
     status_bar_show(&editor->status, "Write successful.");
 }
 
+/*
+ * Whether Alt+W should write the buffer: only if it was changed, as in BRIEF ("File has not been modified -- not written."), but
+ * also a buffer without a file (which asks for a name, so that an empty file can be made) and one whose file is gone from the disk
+ * (Blite reports that and keeps the text, so Alt+W writes it back).
+ */
+static bool needs_writing(Document *document)
+{
+    return document_is_modified(document) || document_file_name(document)[0] == '\0' ||
+           !fs_file_exists(document_disk_path(document));
+}
+
+/*
+ * True, with `message` or the reloader's on the status line, if Alt+W writes nothing as the buffer hasn't changed
+ * (needs_writing). A read-only buffer is left to files_save, which says so; and the file is checked first, as before saving, for
+ * changes by other programs that the watch missed, so that the buffer is reloaded then.
+ */
+static bool refuse_unmodified(FileCommands *self, Document *document, const char *message)
+{
+    if (needs_writing(document) || document_is_read_only(document))
+        return false;
+    ReloadResult reloaded = file_reloader_check_before_saving(self->editor->reloader, document);
+    if (reloaded != RELOAD_DONE && reloaded != RELOAD_CANCELED)
+        status_bar_show(&self->editor->status, message);
+    return true;
+}
+
 void files_write(void *context)
 {
     FileCommands *self = context;
@@ -638,6 +664,8 @@ void files_write(void *context)
         write_marked_block(self);
         return;
     }
+    if (refuse_unmodified(self, document, "File has not been modified -- not written."))
+        return;
     if (files_save(self, document))
         status_bar_show(&self->editor->status, "Write successful.");
 }
@@ -997,8 +1025,11 @@ static PopupResponse handle_buffer_list_key(void *context, const InputEvent *inp
     }
     if (strcmp(name, "M-w") == 0)
     {
-        if (files_save(self, document))
-            status_bar_show(&editor->status, "Write successful.");
+        if (!refuse_unmodified(self, document, "Buffer not modified.")) /* BRIEF's words in its buffer list */
+        {
+            if (files_save(self, document))
+                status_bar_show(&editor->status, "Write successful.");
+        }
     }
     return popup_response(false, selection);
 }

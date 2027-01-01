@@ -174,7 +174,7 @@ def quoted(label, keys):
     open(d + '/q.txt', 'wb').write(b'ab\ncd\n')
     e = Ed(['--no-restore', '--no-backups', 'q.txt'], cwd=d); e.send('right', alt('q')); asked = e.status().split('   ')[0].strip()
     e.send(*keys); message = e.status().split('   ')[0].strip(); cursor = position(e)
-    e.send(alt('w')); e.wait_status('Write'); e.close()
+    e.send(alt('w')); e.wait_written(); e.close()
     print('Alt+Q %s: %r -> %r, %s, %r' % (label, asked, message, cursor, open(d + '/q.txt', 'rb').read()))
 for label, keys in [('Ctrl+A', ['\x01']), ('Ctrl+Z', ['\x1a']), ('Ctrl+\\', ['\x1c']), ('Ctrl+]', ['\x1d']), ('Ctrl+^', ['\x1e']),
                     ('Ctrl+-', ['\x1f']), ('Ctrl+Space', ['\x00']), ('Tab', ['tab']), ('Enter', ['enter']), ('Esc', ['esc']),

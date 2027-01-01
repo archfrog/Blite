@@ -12,7 +12,7 @@ def place():
     m = re.search(r'Line: (\d+)  Char: (\d+)', e.status()); return '%s:%s' % m.groups()
 def modified(): return 'v.txt*' in e.line(0)
 def save():
-    e.send(alt('w')); e.wait_status('Write successful.'); return open(d + '/v.txt', 'rb').read()
+    e.send(alt('w')); e.wait_written(); return open(d + '/v.txt', 'rb').read()
 def down(count): e.send(*['down'] * count)
 
 # Down goes on below the end; only moving changes nothing, and Up comes back.
@@ -75,8 +75,9 @@ e.send('af5'); e.type('two'); e.send('enter'); print('Alt+F5 from below the end:
 start(); e.send('f3', 'right'); down(5); e.send('f1', 'left', alt('d'), 'f1', 'right')
 print('other window after Alt+D in the first one:', place()); e.type('z'); print(save()); e.close()
 
-# Saving with strip_empty_lines removes the empty lines, and the cursor stays where it was, now below the end.
-start(b'one\n\n\n', args=['--strip-empty-lines']); e.send('cpgdn'); print('strip on save:', save(), place()); e.close()
+# Saving with strip_empty_lines removes the empty lines, and the cursor stays where it was, now below the end (after a change, as
+# Alt+W writes only a changed buffer).
+start(b'one\n\n\n', args=['--strip-empty-lines']); e.type('x'); e.send('bksp', 'cpgdn'); print('strip on save:', save(), place()); e.close()
 
 # Alt+G and F10 goto_line to a line past the end go to the last line and say so; what isn't a line number moves nothing and says
 # so, as in BRIEF (BRIEF itself went below the end, to its limit there, without a word).

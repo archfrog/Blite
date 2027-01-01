@@ -51,7 +51,7 @@ Alt+B lists the buffers, with the current one selected.
 | Backspace | Takes the last character typed back |
 | Enter, Alt+E | Shows the selected buffer in the window |
 | Alt+D, Del, Keypad − | Deletes the selected buffer |
-| Alt+W | Writes the selected buffer to its file |
+| Alt+W | Writes the selected buffer to its file, if it was changed ("Buffer not modified." if not) |
 
 Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the
 title ("Buffer List (filter: d)") and the bottom of the list's frame, and marked in the names, and the buffers keep their
@@ -79,10 +79,13 @@ Alt+R asks for a file's name and inserts the file at the cursor.
 
 ## Writing
 <!-- keys: M-w M-o -->
-Alt+W writes the buffer to its file. A buffer without a file asks for a name first ("Write as:"), and the syntax follows the
-name; not that of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead
-(not a column block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing.
-See [Saving](files.md#saving) for how Blite writes files.
+Alt+W writes the buffer to its file. Only a buffer you have changed is written, as in BRIEF: for one you haven't, or have undone
+back to the text as it was saved, Alt+W says "File has not been modified -- not written.", and leaves the file as it is, also the
+trailing spaces and empty lines that saving would remove. A buffer whose file was deleted by another program is written, so that
+Alt+W brings the file back. A buffer without a file asks for a name first ("Write as:"), and the syntax follows the name; not that
+of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead (not a column
+block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing. See
+[Saving](files.md#saving) for how Blite writes files.
 
 Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.
 In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.

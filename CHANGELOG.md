@@ -1,5 +1,9 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Alt+W writes only a buffer that was changed, as BRIEF did: for one that wasn't, or was undone back to the text as saved, it says
+  "File has not been modified -- not written." and leaves the file as it is (the buffer list's Alt+W: "Buffer not modified.").
+  Before, it wrote every time, and so also removed the trailing spaces and empty lines of files nobody had changed. A buffer
+  without a file still asks for a name, and one whose file was deleted on disk is written back.
 - F10 `run` runs the command with your own shell (`$SHELL`), as if typed at your prompt: bash and zsh start as an interactive
   shell, so that your settings (`~/.bashrc`), aliases and variables are there, and fish and csh read theirs anyway. Before, it used
   `/bin/sh`, which knows none of them (`system()` does the same). With bash, Ctrl+C on a line of several commands gives exit status

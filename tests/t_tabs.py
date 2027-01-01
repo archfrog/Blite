@@ -21,7 +21,7 @@ start('a.c', None); assert e.line(1).startswith('→·······int'), e.line(
 start('a.c', None, '--no-show-tabs'); assert e.line(1).startswith('        int'), e.line(1); e.close(); os.remove(d+'/.blite.cfg')
 # Typing, moving and copying: the file has tabs, and nothing that is only on the screen.
 start('b.txt', 'one\n', '--show-tabs'); e.send('tab'); e.type('x'); assert e.line(1) == '→·······xone' and 'Char: 10' in e.status(), e.text()
-e.send('home', alt('l'), 'kp+', 'ins', 'left', 'right', 'right', alt('w')); e.wait_status('Write successful.'); e.close()
+e.send('home', alt('l'), 'kp+', 'ins', 'left', 'right', 'right', alt('w')); e.wait_written(); e.close()
 assert open(d+'/b.txt').read() == '\txone\n\txone\n', open(d+'/b.txt').read()
 # Scrolled sideways, a tab that is cut off by the left edge shows its dots only; one at the right edge stays in its window.
 start('c.txt', 'a\tbc\t' + 'x' * 30 + '\n', '--show-tabs', cols=16, options='--borders'); print(repr(e.screen.display[1])); e.send(*['right'] * 24)
@@ -54,7 +54,7 @@ def char(): return int(re.search(r'Char: (\d+)', e.status()).group(1))
 start('u.txt', '', cols=100); print('tabs 5 9 20:', f10('tabs 5 9 20'))
 for letter in 'abcde': e.send('tab'); e.type(letter)
 print('letters at:', [i + 1 for i, c in enumerate(e.line(1)) if c in 'abcde'])
-e.send(alt('w')); e.wait_status('Write successful.'); print('file:', repr(open(d+'/u.txt').read()))
+e.send(alt('w')); e.wait_written(); print('file:', repr(open(d+'/u.txt').read()))
 back = []
 for _ in range(6): e.send('stab'); back.append(char())
 print('Shift+Tab from the end:', back)
@@ -77,7 +77,7 @@ def indented(*args):
     steps = []
     for keys in ['tab'], ['tab'] * 2, ['tab'] * 3, ['tab'] * 3 + ['stab']:
         start('w.txt', 'a\nb\n', '--tab-width', '8', *args); f10('tabs 5 9 20'); e.send(alt('l'), 'down', *keys)
-        e.send(alt('l'), alt('w')); e.wait_status('Write successful.'); steps.append(open(d+'/w.txt').read().split('\n')[:2]); e.close()
+        e.send(alt('l'), alt('w')); e.wait_written(); steps.append(open(d+'/w.txt').read().split('\n')[:2]); e.close()
     assert all(a[:-1] == b[:-1] for a, b in steps), steps  # both lines the same
     return [a for a, b in steps]
 print('block, tabs:  ', indented('--use-tabs'))
@@ -102,7 +102,7 @@ print('ok uneven tab stops')
 block = '    a\n\tb\n \t c\n\nd\n'                       # spaces, a tab, both, an empty line, no indentation (tab width 4)
 def shifted(key, *args):
     start('i.txt', block, '--tab-width', '4', *args); e.send(alt('l'), 'down', 'down', 'down', 'down', key, alt('l'), alt('w'))
-    e.wait_status('Write successful.'); e.close(); return open(d+'/i.txt', newline='').read()
+    e.wait_written(); e.close(); return open(d+'/i.txt', newline='').read()
 for key, use_tabs, expected in [('tab', '--use-tabs', '\t\ta\n\t\tb\n\t\tc\n\n\td\n'),
                                 ('tab', '--no-use-tabs', '        a\n        b\n        c\n\n    d\n'),
                                 ('stab', '--use-tabs', 'a\nb\n\tc\n\nd\n'),

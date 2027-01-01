@@ -9,7 +9,7 @@ def start(text, *keys, args=[]):
     e = Ed(['--no-restore', '--no-backups', '--no-strip-empty-lines'] + args + ['s.txt'], cwd=d, cols=110, rows=20); e.send(*keys)
 def f10(command): e.send('f10'); e.type(command); e.send('enter'); return e.status().split('   ')[0].strip()
 def place(): return '%d:%d' % (e.cursor()[0], e.cursor()[1] + 1)
-def saved(): e.send('esc', alt('w')); e.wait_status('Write successful.'); e.close(); return open(d+'/s.txt', newline='').read()
+def saved(): e.send('esc', alt('w')); e.wait_written(); e.close(); return open(d+'/s.txt', newline='').read()
 def sort(text, command, *keys, args=[]): start(text, *keys, args=args); message = f10(command); return saved(), message
 fruit = 'pear\nApple\nbanana\nZebra\napple\n\nfig\n'
 for command in 'sort', 'sort nocase', 'sort reverse', 'sort nocase reverse', 'sort reverse nocase': print(command, *map(repr, sort(fruit, command)))

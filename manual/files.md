@@ -44,7 +44,7 @@ Saving also removes empty lines at the end of the file, except in diff and patch
 lines with only spaces and tabs count as empty if `strip_trailing` is on too. This is on by default: `--no-strip-empty-lines`,
 `strip_empty_lines = no` or F10 `strip_empty_lines off` turns it off.
 
-Undo (Alt+U) brings both back into the buffer.
+Undo (Alt+U) brings both back into the buffer. As Alt+W writes only a changed buffer, a file you haven't changed keeps them.
 
 ## Read-only buffers
 Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still

@@ -26,6 +26,8 @@ def saved(name, data, args=[], cfg=None, keys=[alt('w')]):
         open(d+'/.blite.cfg','w').write(cfg)
     open(d+'/'+name,'wb').write(data)
     e = Ed(['--no-backups', '--no-strip-empty-lines'] + args + [name], cwd=d)
+    # Alt+W writes only a changed buffer: typing a letter and deleting it changes it, and leaves the text as it was.
+    e.type('x'); e.send('bksp')
     e.send(*keys)
     e.wait_status('Write successful.')
     e.close()
@@ -47,6 +49,7 @@ os.remove(d+'/.blite.cfg')
 # Undo after saving brings the whitespace back into the buffer, which is then modified.
 open(d+'/u.c','w').write('int x;  \n')
 e = Ed(['--no-backups', '--strip-trailing', 'u.c'], cwd=d)
+e.type('x'); e.send('bksp')  # Alt+W writes only a changed buffer
 e.send(alt('w')); e.wait_status('Write successful.'); assert e.line(1) == 'int x;' and '*' not in e.line(0), (e.line(1), e.line(0))
 e.send(alt('u')); assert e.screen.display[1].startswith('int x;  ') and 'u.c* ' in e.line(0), e.line(0)
 e.close()
@@ -59,6 +62,7 @@ def line_endings(data, keys=[]):
     e = Ed(['--no-backups', '--no-strip-empty-lines', 'e.txt'], cwd=d)
     e.send(*keys)
     lines, status = [e.line(1), e.line(2)], e.status()
+    e.type('x'); e.send('bksp')  # Alt+W writes only a changed buffer
     e.send(alt('w'))
     e.wait_status('Write successful.')
     e.close()
@@ -100,7 +104,7 @@ print("ok single line ending")
 # A file of zero bytes, with the default settings: saved unchanged it stays zero bytes, and only what is typed changes it.
 def zero_bytes(*keys):
     open(d + '/zero.txt', 'wb').write(b'')
-    e = Ed(['--no-backups', 'zero.txt'], cwd=d); e.send(*keys, alt('w')); e.wait_status('Write'); e.close()
+    e = Ed(['--no-backups', 'zero.txt'], cwd=d); e.type('x'); e.send('bksp', *keys, alt('w')); e.wait_status('Write'); e.close()
     return open(d + '/zero.txt', 'rb').read()
 print('zero bytes, saved:', zero_bytes(), '| typed:', zero_bytes('x'), '| two lines:', zero_bytes('a', 'enter', 'b'),
       '| undone:', zero_bytes('a', 'enter', 'b', 'kp*', 'kp*', 'kp*'), '| below the end:', zero_bytes('down', 'down', 'x'))
@@ -181,7 +185,8 @@ def endings(data, *keys, name='p.txt'):
     open(d + '/' + name, 'wb').write(data)
     e = Ed(['--no-backups', '--no-strip-empty-lines', '--no-clipboard', name], cwd=d, cols=140)  # the fields after a message
     e.send(*keys); fields = re.findall(r'\b(LF|CRLF|CR|MIXED)\b', e.status())
-    e.send('esc', alt('w')); e.wait_status('Write successful.'); e.close()
+    # Alt+W writes only a changed buffer: a letter typed at the start of the file and deleted changes it, and not its text.
+    e.send('esc', 'cpgup'); e.type('x'); e.send('bksp', alt('w')); e.wait_status('Write successful.'); e.close()
     return (fields[-1] if fields else '?'), open(d + '/' + name, 'rb').read()
 kept = [M, b'a\r\nb\nc\rd\r\n', b'a\rb\rc\r', b'a\r\r\nb\n\rc', b'\r\n\r\n\r', b'a\nb\r\n\r\n', b'a\r\nb', b'a\r\nb\r\n', b'']
 for data in kept:
@@ -292,3 +297,22 @@ for key in 'n', 'y':
     question = message(); e.send(key)
     print('block over block.txt, %s:' % key, repr(question), '->', repr(message()), '|', repr(open(u + '/block.txt').read())); e.close()
 print("ok writing a buffer without a file")
+
+# Alt+W writes only a changed buffer, as BRIEF: an unchanged one says "File has not been modified -- not written." and leaves the
+# file as it is, also after undo back to the text as it was saved; the buffer list's Alt+W says "Buffer not modified.". A buffer
+# whose file is gone from the disk is written back, and one without a file still asks for a name (above).
+os.makedirs(d + '/unchanged'); c = d + '/unchanged'
+open(c + '/u.txt', 'w').write('one  \n\n\n')
+os.utime(c + '/u.txt', (1_000_000_000, 1_000_000_000))
+def unchanged(): return os.stat(c + '/u.txt').st_mtime == 1_000_000_000 and open(c + '/u.txt').read() == 'one  \n\n\n'
+e = Ed(['--no-backups', '--no-restore', '--strip-trailing', 'u.txt'], cwd=c)
+e.send(alt('w')); e.wait_status('not written'); print('unchanged, Alt+W:', repr(message()), '| file untouched:', unchanged())
+e.type('x'); e.send(alt('u')); e.send(alt('w')); e.wait_status('not written')
+print('  typed and undone:', repr(message()), '| file untouched:', unchanged())
+e.send(alt('b')); e.send(alt('w')); e.send('esc')  # the list shows its keys on the status line, and the message when it closes
+e.wait_status('not modified'); print('  buffer list, Alt+W:', repr(message()), unchanged())
+os.remove(c + '/u.txt'); e.wait_status('no longer exists')
+e.send(alt('w')); e.wait_status('Write successful.'); print('  deleted on disk, Alt+W:', repr(message()),
+                                                          repr(open(c + '/u.txt').read()))
+e.close()
+print('ok Alt+W writes only a changed buffer')

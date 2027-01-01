@@ -34,7 +34,7 @@ e.send('f5', 'esc'); assert (marked(), place()) == before, marked()
 e.send('f6'); e.type('aa'); e.send('enter'); e.type('X'); e.send('enter', 'esc'); assert marked() == before[0], marked()
 e.send('esc'); assert marked() == {} and 'Size:' not in e.status(), e.status(); position = place()
 e.send('esc'); assert place() == position and [e.line(i) for i in range(1, 5)] == ['aa aa aa'] * 4, e.text()
-e.send('down', 'right', alt('w')); e.wait_status('Write'); e.close(); print('Esc: ok')
+e.send('down', 'right', alt('w')); e.wait_written(); e.close(); print('Esc: ok')
 # Undoing a cut or a deletion of a block brings back the mark too, as it was; redoing it removes it again.
 for label, mark in BLOCKS:
     for key in 'kp-', 'del':

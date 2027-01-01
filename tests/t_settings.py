@@ -204,7 +204,7 @@ open(cfg, 'w').write(blanks)
 if os.path.exists(cfg + '.bak'):
     os.remove(cfg + '.bak')                          # from test 7
 start(['--no-restore', '.blite.cfg'])
-e.send('end', 'enter', alt('w')); e.wait_status('Write successful.'); e.close()
+e.send('end', 'enter', alt('w')); e.wait_written(); e.close()
 assert open(cfg).read() == re.sub(r'[ \t]+\n', '\n', blanks).replace(']\n', ']\n\n'), open(cfg).read()
 assert os.path.exists(cfg + '.bak')  # backups = yes was read, past its comment
 print('12 trailing blanks removed')
@@ -287,7 +287,7 @@ def saved_with(args, name, data=None, cfg_text=None, flags=''):
     if data is not None: open(path, 'wb').write(data)
     if cfg_text is not None: open(cfg, 'w').write(cfg_text)
     start(['--no-restore', '--no-backups'] + args + [name], env={'BLITE_FLAGS': flags})
-    e.send('cpgdn', 'end', 'enter'); e.type('x'); e.send(alt('w')); e.wait_status('Write'); e.close()
+    e.send('cpgdn', 'end', 'enter'); e.type('x'); e.send(alt('w')); e.wait_written(); e.close()
     if cfg_text is not None: os.remove(cfg)
     return open(path, 'rb').read()
 print('15 default:', saved_with([], 'n.txt'))

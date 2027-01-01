@@ -97,8 +97,8 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3991];
-    char part1[2732];
+    char part0[3918];
+    char part1[3235];
 } text2 =
 {
     "# Buffers and files\n"
@@ -154,11 +154,11 @@ static const struct
     "| Backspace | Takes the last character typed back |\n"
     "| Enter, Alt+E | Shows the selected buffer in the window |\n"
     "| Alt+D, Del, Keypad \342\210\222 | Deletes the selected buffer |\n"
-    "| Alt+W | Writes the selected buffer to its file |\n"
+    "| Alt+W | Writes the selected buffer to its file, if it was changed (\"Buffer not modified.\" if not) |\n"
     "\n"
     "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n"
-    "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n"
-    "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n",
+    "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n",
+    "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n"
     "you type a `/` (or `\\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.\n"
     "When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W\n"
     "for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
@@ -182,10 +182,13 @@ static const struct
     "\n"
     "## Writing\n"
     "<!-- keys: M-w M-o -->\n"
-    "Alt+W writes the buffer to its file. A buffer without a file asks for a name first (\"Write as:\"), and the syntax follows the\n"
-    "name; not that of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead\n"
-    "(not a column block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing.\n"
-    "See [Saving](files.md#saving) for how Blite writes files.\n"
+    "Alt+W writes the buffer to its file. Only a buffer you have changed is written, as in BRIEF: for one you haven't, or have undone\n"
+    "back to the text as it was saved, Alt+W says \"File has not been modified -- not written.\", and leaves the file as it is, also the\n"
+    "trailing spaces and empty lines that saving would remove. A buffer whose file was deleted by another program is written, so that\n"
+    "Alt+W brings the file back. A buffer without a file asks for a name first (\"Write as:\"), and the syntax follows the name; not that\n"
+    "of a file another buffer has. With a marked block, it asks for a file's name and writes the block there instead (not a column\n"
+    "block). When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing. See\n"
+    "[Saving](files.md#saving) for how Blite writes files.\n"
     "\n"
     "Alt+O changes the buffer's output file: the name it is written to from then on. It must not be the name of a file that exists.\n"
     "In a read-only buffer it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
@@ -505,7 +508,7 @@ static const struct
 /* manual/files.md */
 static const struct
 {
-    char part0[3881];
+    char part0[3959];
     char part1[3998];
     char part2[374];
 } text6 =
@@ -556,7 +559,7 @@ static const struct
     "lines with only spaces and tabs count as empty if `strip_trailing` is on too. This is on by default: `--no-strip-empty-lines`,\n"
     "`strip_empty_lines = no` or F10 `strip_empty_lines off` turns it off.\n"
     "\n"
-    "Undo (Alt+U) brings both back into the buffer.\n"
+    "Undo (Alt+U) brings both back into the buffer. As Alt+W writes only a changed buffer, a file you haven't changed keeps them.\n"
     "\n"
     "## Read-only buffers\n",
     "Read-only buffers show `RO` on the status line, the others `RW`. Nothing changes a read-only buffer or saves it; you can still\n"

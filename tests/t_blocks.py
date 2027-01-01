@@ -15,7 +15,7 @@ def in_block(label, text, mark, pattern, replacement, answers, key='f6', keep=Fa
     message = e.status().split('  ')[0].strip()
     if keep: return message
     e.send(*[key for key in mark if key in MARKS]); assert 'Size:' not in e.status(), e.status()   # the block is locked: unmark it
-    e.send(alt('w')); e.wait_status('Write'); e.close()
+    e.send(alt('w')); e.wait_written(); e.close()
     print('block', label + ':', repr(open(d+'/b.txt').read()), message)
 aa = 'aa aa aa\n' * 4
 MARKS = [alt(c) for c in 'lmac']
