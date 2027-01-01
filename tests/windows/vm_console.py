@@ -1,8 +1,9 @@
 """
 Drives Blite in a real console window in the Windows VM, from the Linux side (CONTRIBUTING.md, "Testing on Windows in a virtual
 machine"): copies files in, starts Blite on the test account's desktop (the scheduled task BliteConsole), presses keys with
-`virsh send-key`, reads the screen with console-dump (the task BliteDump) and stops Blite again. It needs the VM set up as
-CONTRIBUTING.md tells, `ssh win11-vm` working without a password, and `make windows windows-tests` built.
+key-sender (the task BliteKeys), reads the screen with console-dump (the task BliteDump) and stops Blite again, all from inside
+the VM, so that nothing reaches the host. It needs the VM set up as CONTRIBUTING.md tells, `ssh win11-vm` working without a
+password, and `make windows windows-tests` built.
 
     from vm_console import VmConsole
     vm = VmConsole()
@@ -22,26 +23,32 @@ import time
 
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-# Linux's names for keys (virsh send-key's default code set), by position: Windows' keyboard layout makes characters of them.
+# The keys by their scan codes (set 1, as key-sender takes them: "e0" before an extended one), by position: Windows' keyboard
+# layout makes characters of them, as of a real keyboard's. A letter or digit is the key at its place on a US keyboard.
 KEYS = {
-    'enter': 'KEY_ENTER', 'esc': 'KEY_ESC', 'tab': 'KEY_TAB', 'backspace': 'KEY_BACKSPACE', 'space': 'KEY_SPACE',
-    'up': 'KEY_UP', 'down': 'KEY_DOWN', 'left': 'KEY_LEFT', 'right': 'KEY_RIGHT',
-    'home': 'KEY_HOME', 'end': 'KEY_END', 'pgup': 'KEY_PAGEUP', 'pgdn': 'KEY_PAGEDOWN', 'ins': 'KEY_INSERT', 'del': 'KEY_DELETE',
-    'kp+': 'KEY_KPPLUS', 'kp-': 'KEY_KPMINUS', 'kp*': 'KEY_KPASTERISK', 'kp/': 'KEY_KPSLASH', 'kpenter': 'KEY_KPENTER',
-    'kp0': 'KEY_KP0', 'kp1': 'KEY_KP1', 'kp2': 'KEY_KP2', 'kp3': 'KEY_KP3', 'kp4': 'KEY_KP4', 'kp5': 'KEY_KP5', 'kp6': 'KEY_KP6',
-    'kp7': 'KEY_KP7', 'kp8': 'KEY_KP8', 'kp9': 'KEY_KP9', 'kp.': 'KEY_KPDOT',
-    'pause': 'KEY_PAUSE', 'ctrl': 'KEY_LEFTCTRL', 'shift': 'KEY_LEFTSHIFT', 'alt': 'KEY_LEFTALT', 'altgr': 'KEY_RIGHTALT',
+    'esc': '01', 'backspace': '0e', 'tab': '0f', 'enter': '1c', 'space': '39',
+    'up': 'e048', 'down': 'e050', 'left': 'e04b', 'right': 'e04d',
+    'home': 'e047', 'end': 'e04f', 'pgup': 'e049', 'pgdn': 'e051', 'ins': 'e052', 'del': 'e053',
+    'kp+': '4e', 'kp-': '4a', 'kp*': '37', 'kp/': 'e035', 'kpenter': 'e01c',
+    'kp0': '52', 'kp1': '4f', 'kp2': '50', 'kp3': '51', 'kp4': '4b', 'kp5': '4c', 'kp6': '4d', 'kp7': '47', 'kp8': '48',
+    'kp9': '49', 'kp.': '53',
+    'pause': 'v13', 'ctrl': '1d', 'shift': '2a', 'alt': '38', 'altgr': 'e038',
 }
 # The keys between the letters, by their names on a US keyboard; what they type depends on the layout (on a Danish one, minus is
 # +, semicolon æ, and 102nd the extra key left of Z, < > \).
-KEYS.update({'minus': 'KEY_MINUS', 'equal': 'KEY_EQUAL', 'leftbrace': 'KEY_LEFTBRACE', 'rightbrace': 'KEY_RIGHTBRACE',
-             'semicolon': 'KEY_SEMICOLON', 'apostrophe': 'KEY_APOSTROPHE', 'grave': 'KEY_GRAVE', 'backslash': 'KEY_BACKSLASH',
-             'comma': 'KEY_COMMA', 'dot': 'KEY_DOT', 'slash': 'KEY_SLASH', '102nd': 'KEY_102ND'})
-KEYS.update({'f%d' % n: 'KEY_F%d' % n for n in range(1, 13)})
+KEYS.update({'minus': '0c', 'equal': '0d', 'leftbrace': '1a', 'rightbrace': '1b', 'semicolon': '27', 'apostrophe': '28',
+             'grave': '29', 'backslash': '2b', 'comma': '33', 'dot': '34', 'slash': '35', '102nd': '56'})
+KEYS.update({'f%d' % n: '%02x' % (0x3a + n) for n in range(1, 11)})
+KEYS.update({'f11': '57', 'f12': '58'})
+KEYS.update(dict(zip('1234567890', ['%02x' % code for code in range(0x02, 0x0c)])))
+KEYS.update(dict(zip('qwertyuiop', ['%02x' % code for code in range(0x10, 0x1a)])))
+KEYS.update(dict(zip('asdfghjkl', ['%02x' % code for code in range(0x1e, 0x27)])))
+KEYS.update(dict(zip('zxcvbnm', ['%02x' % code for code in range(0x2c, 0x33)])))
+# Ctrl+Pause is Break, which a keyboard sends as a key of its own (E0 46), not as Pause.
+BREAK = 'e046'
 # The keys for punctuation on the Danish layout, which the VM has (CONTRIBUTING.md): what type() needs for paths and the like.
 DANISH = {'\\': 'altgr+102nd', '.': 'dot', ',': 'comma', '-': 'slash', '_': 'shift+slash', ':': 'shift+dot', '/': 'shift+7',
           '+': 'minus', '*': 'shift+backslash', '=': 'shift+0', '$': 'altgr+4', '@': 'altgr+2'}
-KEYS.update({c: 'KEY_' + c.upper() for c in 'abcdefghijklmnopqrstuvwxyz0123456789'})
 
 
 def terminal_command(folder):
@@ -206,21 +213,25 @@ class Vm:
 
 
 class VmConsole(Vm):
-    """Blite in a console window on the test account's desktop: keys with virsh send-key, the screen with console-dump."""
+    """Blite in a console window on the test account's desktop: keys with key-sender, the screen with console-dump."""
 
-    def __init__(self, host='win11-vm', domain='win11', folder='C:\\BliteTest',
+    def __init__(self, host='win11-vm', folder='C:\\BliteTest',
                  blite=os.path.join(REPOSITORY, 'dist', 'blite-win-x64.exe'),
-                 dump=os.path.join(REPOSITORY, 'dist', 'tests', 'console-dump-win-x64.exe')):
+                 dump=os.path.join(REPOSITORY, 'dist', 'tests', 'console-dump-win-x64.exe'),
+                 sender=os.path.join(REPOSITORY, 'dist', 'tests', 'key-sender-win-x64.exe')):
         super().__init__(host, folder, blite)
-        self.domain = domain
-        self.virsh = ['virsh', '-q', '-c', 'qemu:///system']
-        if not os.path.exists(dump):
-            raise RuntimeError('%s is missing: make windows-tests' % dump)
+        for tool in (dump, sender):
+            if not os.path.exists(tool):
+                raise RuntimeError('%s is missing: make windows-tests' % tool)
         self.copy_in({'console-dump-win-x64.exe': open(dump, 'rb').read(),
-                      'dump.ps1': DUMP_SCRIPT.replace('\n', '\r\n').encode('ascii')})
+                      'key-sender-win-x64.exe': open(sender, 'rb').read(),
+                      'dump.ps1': DUMP_SCRIPT.replace('\n', '\r\n').encode('ascii'),
+                      'keys.ps1': KEYS_SCRIPT.replace('\n', '\r\n').encode('ascii')})
         dump_command = '%s\\console-dump-win-x64.exe --colors %s\\screen.txt' % (folder, folder)
-        self.ssh('schtasks /create /tn BliteConsole /tr %s\\run.cmd /sc once /st 00:00 /sd 01/01/2030 /it /f >nul && '
-                 'schtasks /create /tn BliteDump /tr "%s" /sc once /st 00:00 /sd 01/01/2030 /it /f >nul' % (folder, dump_command))
+        keys_command = '%s\\key-sender-win-x64.exe %s\\keys.txt' % (folder, folder)
+        task = 'schtasks /create /tn %s /tr "%s" /sc once /st 00:00 /sd 01/01/2030 /it /f >nul'
+        self.ssh(' && '.join([task % ('BliteConsole', folder + '\\run.cmd'), task % ('BliteDump', dump_command),
+                              task % ('BliteKeys', keys_command)]))
 
     def start(self, files, arguments, options='--no-borders --no-restore --autosave off', keep_state=False):
         """
@@ -254,13 +265,20 @@ class VmConsole(Vm):
         Presses keys one after another: 'down', 'kp+', 'f5', or chords such as 'alt+l', 'ctrl+pgdn', 'altgr+2' (KEYS has the
         names; a letter or digit is the key at its place on a US keyboard).
         """
+        chords = []
         for name in names:
             parts = name.split('+') if name not in KEYS else [name]
             if parts[-1] == '' and name.endswith('+'):
                 parts = parts[:-2] + [parts[-2] + '+']  # 'alt+kp+'
             codes = [KEYS[part] for part in parts]
-            subprocess.run(self.virsh + ['send-key', self.domain] + codes, check=True, capture_output=True, timeout=30)
-            time.sleep(0.05)
+            if 'ctrl' in parts and 'pause' in parts:
+                codes[parts.index('pause')] = BREAK
+            chords.append('+'.join(codes))
+        if chords:
+            answer = self.ssh('powershell -NoProfile -ExecutionPolicy Bypass -File %s\\keys.ps1 "%s"'
+                              % (self.folder, ' '.join(chords))).strip()
+            if answer != 'ok':
+                raise RuntimeError('key-sender: %s' % answer)
 
     def type(self, text):
         """
@@ -334,4 +352,30 @@ while ($null -eq $bytes) {
     }
 }
 Write-Output ([Convert]::ToBase64String($bytes))
+'''
+
+# Writes the chords into keys.txt, runs key-sender through its task on the desktop and writes its answer ("ok" or "error: ..."),
+# once it has pressed the keys and exited, so that the next run of the task isn't refused as one that is still running.
+KEYS_SCRIPT = r'''param([string]$chords)
+$file = Join-Path $PSScriptRoot 'keys.txt'
+$done = "$file.done"
+Remove-Item $done -ErrorAction SilentlyContinue
+[IO.File]::WriteAllText($file, $chords)
+schtasks /run /tn BliteKeys | Out-Null
+$end = (Get-Date).AddSeconds(15)
+$answer = $null
+while ($null -eq $answer) {
+    if (Test-Path $done) {
+        try { $answer = [IO.File]::ReadAllText($done) } catch { $answer = $null }
+    }
+    if ($null -eq $answer) {
+        if ((Get-Date) -gt $end) {
+            $answer = 'error: no answer within 15 seconds'
+        } else {
+            Start-Sleep -Milliseconds 20
+        }
+    }
+}
+while ((Get-Process key-sender-win-x64 -ErrorAction SilentlyContinue) -and (Get-Date) -lt $end) { Start-Sleep -Milliseconds 20 }
+Write-Output $answer
 '''

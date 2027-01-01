@@ -22,16 +22,15 @@ WINDOWS_TERMINAL_TESTS = {'vm_altgr.py', 'vm_alt_keys.py', 'vm_keypad.py'}
 
 
 def reachable():
-    """Whether the VM runs and answers over SSH; says what's wrong if not."""
-    state = subprocess.run(['virsh', '-q', '-c', 'qemu:///system', 'domstate', 'win11'], capture_output=True, text=True)
-    if state.returncode != 0 or state.stdout.strip() != 'running':
-        found = state.stdout.strip() or state.stderr.strip()
-        print('The VM win11 is not running (%s): virsh -c qemu:///system start win11' % found)
-        return False
+    """
+    Whether the VM answers over SSH; says what's wrong if not. Only SSH, not libvirt, so that the tests can run in a VM of their
+    own beside the Windows VM, without reaching the host.
+    """
     answer = subprocess.run(['ssh', '-o', 'LogLevel=ERROR', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'win11-vm',
                              'echo %USERNAME%'], capture_output=True, text=True)
     if answer.returncode != 0:
-        print('ssh win11-vm fails: %s' % (answer.stderr.strip() or answer.stdout.strip()))
+        reason = answer.stderr.strip() or answer.stdout.strip()
+        print('ssh win11-vm fails: %s (is the VM running? virsh -c qemu:///system start win11, where it runs)' % reason)
         return False
     return True
 

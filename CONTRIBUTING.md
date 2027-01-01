@@ -120,9 +120,9 @@ qemu:///system change-media win11 sdb --eject --config` takes it out when Window
 ### 4. Install Windows
 Follow Windows Setup in the console window: no product key ("I don't have a product key"), Windows 11 Pro (not "Pro for
 Workstations", whose extras are for large servers), the whole disk. Keep the language English (United States), so that Windows'
-error texts match the tests', but choose your own keyboard layout, and only one: keys sent to the VM's window (`virsh
-send-key`) are key positions, which the layout turns into characters, so a layout with AltGr keys (Danish, German) lets those
-be tested, and a second layout could be switched to by a stray Alt+Shift.
+error texts match the tests', but choose your own keyboard layout, and only one: the keys the tests press (key-sender, or `virsh
+send-key` by hand) are key positions, which the layout turns into characters, so a layout with AltGr keys (Danish, German) lets
+those be tested, and a second layout could be switched to by a stray Alt+Shift.
 
 Setup then wants a Microsoft account. A local account is enough, but Microsoft keeps closing the ways to one during setup, so
 these may or may not work in the version you install; try them in this order:
@@ -216,11 +216,12 @@ and Alt. But ConPTY turns the terminal's escape sequences into Windows' key even
 `+`, `-` and `*` (`ESC O k`, `m`, `j`) and xterm's Ctrl+Enter (`ESC [ 27 ; 5 ; 13 ~`) don't arrive at all. The suites don't run
 this way as they are: they make their files on the Linux side and give Blite their paths.
 
-**Blite in a real console window.** For keys as the keyboard sends them (the keypad, AltGr, your layout's letters), Blite runs in
-a console window on the VM's desktop, and `virsh send-key` presses keys there, by their positions (Linux's key names), which
-Windows' keyboard layout turns into characters; `virsh screenshot` saves the screen as a PNG file. The test account can't open
-windows on your desktop, so you start Blite there: make a folder for the tests that both accounts can use, in a PowerShell run as
-administrator (the Public folders don't do, as an SSH login may not write in them):
+**Blite in a real console window.** For keys as the keyboard sends them (the keypad, AltGr, your layout's letters), Blite runs in a
+console window on the VM's desktop, and the tests press keys there with key-sender (below), from inside the VM, by their scan
+codes, which Windows' keyboard layout turns into characters as it does a real keyboard's. By hand, on the machine the VM runs on,
+`virsh send-key` presses keys on the VM's virtual keyboard, and `virsh screenshot` saves the screen as a PNG file. The test account
+can't open windows on your desktop, so you start Blite there: make a folder for the tests that both accounts can use, in a
+PowerShell run as administrator (the Public folders don't do, as an SSH login may not write in them):
 
     mkdir C:\BliteTest
     icacls C:\BliteTest /grant "tester:(OI)(CI)M"
@@ -232,7 +233,7 @@ and
 
 (`conhost.exe` gives the classic console window; without it, Windows 11 opens Windows Terminal, which is a pseudo-console as
 above.) Leave Blite's window with the focus, and close every other window first, above all a shell run as administrator: the keys
-go to whichever window has the focus. Then, on the Linux machine:
+go to whichever window has the focus. Then, on the machine the VM runs on:
 
     virsh -c qemu:///system send-key win11 KEY_LEFTALT KEY_L        # Alt+L
     virsh -c qemu:///system send-key win11 KEY_KPPLUS               # keypad +
@@ -300,10 +301,23 @@ and then, while Blite runs:
 The cursor's row and column count from 0. The colors are the console's 16, as its API gives no more, and a character beyond U+FFFF
 (an emoji) reads as U+FFFD, though the window shows it. Errors go to the file too, as `error: ...`.
 
+**Pressing keys.** `key-sender-win-x64.exe` (`tests/windows/key_sender.c`, built by `make windows-tests`) presses keys with
+`SendInput`, as a keyboard would, in the window with the focus, so it too runs on the desktop, as the task BliteKeys. A task can't
+be given new arguments for every run, so it reads the keys from a file: chords separated by spaces, each of keys joined by `+`, as
+scan codes in hex (`e0` before an extended key's, `v` before a virtual-key code, for Pause), and writes `keys.txt.done`, `ok` or
+`error: ...`, when they are pressed:
+
+    ssh win11-vm "schtasks /create /tn BliteKeys /tr \"C:\BliteTest\key-sender-win-x64.exe C:\BliteTest\keys.txt\" /sc once /st 00:00 /sd 01/01/2030 /it /f"
+    ssh win11-vm "echo 38+26 e038+03> C:\BliteTest\keys.txt & del C:\BliteTest\keys.txt.done 2>nul & schtasks /run /tn BliteKeys"
+
+presses Alt+L, then AltGr+2 (`@` on a Danish or German layout). Windows treats the keys as a keyboard's: the AltGr tests pass with
+them as with `virsh send-key`. With key-sender, the tests need nothing but SSH, so they can run in a Linux VM of their own beside
+the Windows VM, on the same libvirt network, without reaching the host.
+
 **Tests in the console window.** `tests/windows/vm_console.py` does all of the above from Python on the Linux side: it copies
-Blite, console-dump and the files in, creates the two tasks, starts Blite, presses keys, reads the screen until it stays the same,
-and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + − \*, which only a console window passes on;
-`tests/windows/vm_altgr.py` typing with a Danish layout (AltGr, dead keys; it checks the layout first),
+Blite, console-dump, key-sender and the files in, creates the three tasks, starts Blite, presses keys, reads the screen until it
+stays the same, and stops Blite. `tests/windows/vm_keypad.py` uses it to test the keypad's + − \*, which only a console window
+passes on; `tests/windows/vm_altgr.py` typing with a Danish layout (AltGr, dead keys; it checks the layout first),
 `tests/windows/vm_alt_keys.py` the Alt keys with it, `tests/windows/vm_console_input.py` a paste and a resized window,
 `tests/windows/vm_recovery.py` Ctrl+Break and a closed window, `tests/windows/vm_clipboard.py` the scrap shared with the Windows
 clipboard (which a session over SSH has none of), and `tests/windows/vm_share.py` Blite on a network share. `vm_altgr.py`,

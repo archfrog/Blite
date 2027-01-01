@@ -7,9 +7,9 @@ The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virt
 26H2, a Danish keyboard layout), and Claude reaches it as `tester`, a standard user, with `ssh win11-vm`. What works: copying
 builds and running the programs of `tests/windows/` (both pass); `tests/harness.py` driving Blite over `ssh -tt` in the
 pseudo-console (ConPTY), where ordinary keys arrive but the keypad's + - * and xterm's Ctrl+Enter don't; and, in a console window
-on the desktop (`conhost.exe C:\BliteTest\...`), `virsh send-key` and `virsh screenshot`, where the keypad,
-AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs `tester` in to the desktop,
-Claude starts Blite there alone, with a scheduled task of tester's own. Left:
+on the desktop (`conhost.exe C:\BliteTest\...`), keys pressed from inside it (key-sender, since 2027-01-01; `virsh send-key`
+before), where the keypad, AltGr and æøå work (checked on the screen and byte by byte in the saved file). Since Autologon logs
+`tester` in to the desktop, Claude starts Blite there alone, with a scheduled task of tester's own. Left:
 - Tests in the VM (2026-12-27): `tests/windows/vm_console.py` drives Blite in a console window (`vm_keypad.py`, `vm_altgr.py`,
   `vm_alt_keys.py`, `vm_console_input.py`, `vm_share.py`, `vm_recovery.py`, `vm_clipboard.py`), the three keyboard tests also in
   Windows Terminal (`VM_TERMINAL=wt`), `vm_terminal.py` over SSH with the harness's `Ed` (`vm_paths.py`, `vm_run.py`,
@@ -31,7 +31,7 @@ Claude starts Blite there alone, with a scheduled task of tester's own. Left:
   3. The SSH tests run alongside the console-window tests, which alone need the desktop; they would need folders of their own
      (now all share `C:\BliteTest` and its `state`, and `stop()` stops every Blite).
   4. The two code pages of an SSH test run at the same time, with the same change of folders.
-  5. Blite and console-dump copied into the VM once a run, not once a test.
+  5. Blite, console-dump and key-sender copied into the VM once a run, not once a test.
 - The t_* suites don't run on Windows as they are: they read and write the files they give Blite on the Linux side (t_saving 43
   times, t_session 48), so they would have to be rewritten. Windows-specific tests over SSH, as `vm_paths.py`, cover what differs
   instead.
