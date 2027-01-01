@@ -75,6 +75,9 @@ class Ed:
             # The same wait after a lone Esc everywhere (ESC_DELAY): Blite waits longer over SSH, or as BLITE_ESCDELAY says, and
             # the tests would then read the screen before Esc had done anything.
             for name in ('SSH_CONNECTION', 'SSH_TTY', 'BLITE_ESCDELAY'): e.pop(name, None)
+            # Nor the user's shell: F10 run and Alt+Z start $SHELL, which reads ~/.bashrc and the like. Without it, F10 run uses
+            # /bin/sh -c, which reads nothing of the user's (ENV and BASH_ENV are gone too); a test that needs one sets SHELL.
+            for name in ('SHELL', 'ENV', 'BASH_ENV'): e.pop(name, None)
             if env: e.update(env)
             e['BLITE_FLAGS'] = (options + ' ' + e['BLITE_FLAGS']).strip()
             os.execvpe(os.environ.get('BL_BIN','blite'), ['bl'] + args, e)

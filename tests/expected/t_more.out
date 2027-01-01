@@ -62,6 +62,10 @@ run, reloaded: Exit status 0, and there is no output. changed
 run, buffers: ['1)   a.txt                      /tmp/blite-XXXXXX/t_more/run/sub/a.txt', '2)   (run: printf "\\346\\370\\n") (no file)']
 run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt               /tmp/blite-XXXXXX/t_more/run/sub/a.txt', '3)   (run: echo again)   (no file)']
 run: exit without questions
+run, bash: ('Exit status 4.', ['hello from bashrc', 'yes', 'exit'])
+run, bash, Ctrl+Z: Exit status 0. ['start', 'after']
+run, bash, Ctrl+C: The command was stopped.
+run, bash: exit without questions
 error color brief 16: white red bold | status line: black cyan
 error color brief 256: ffffff af0000 bold | status line: 00005f 87d7ff
 error color dark 16: white red bold | status line: black white

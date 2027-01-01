@@ -30,7 +30,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_borders.py` | Borders on all sides: layouts and junctions, the current window, zoom, Alt+F1, small terminals, text and cursor inside them |
 | `t_reload.py` | Files changed by other programs: reloading, the question for a modified buffer, undo, cursors, deleted files, files made read-only or writable, saving, the setting |
 | `t_watch.py` | Files changed while Blite waits for input: every way to write a file, chmod, slow and constant writing, links, deleted folders, typing meanwhile |
-| `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, Alt+Z, F10 `run`, exit, Alt+Minus, Alt+V, the commands Blite doesn't have, bookmarks 1 to 10, F10 `exit`, and `--check-syntax` finding an unusable pattern; messages for wrong answers at F10 and Alt+R |
+| `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, Alt+Z, F10 `run` (also with bash reading a `.bashrc` of the test's own: its alias and variable; Ctrl+Z and Ctrl+C), exit, Alt+Minus, Alt+V, the commands Blite doesn't have, bookmarks 1 to 10, F10 `exit`, and `--check-syntax` finding an unusable pattern; messages for wrong answers at F10 and Alt+R |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, translate again (also backward), case, regular expressions off, `\xHH`, and very long answers |
 | `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |
 | `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |

@@ -30,7 +30,8 @@ void command_output_init(CommandOutput *self);
 void command_output_free(CommandOutput *self);
 
 /*
- * Runs `command` with the system's shell (/bin/sh -c, or cmd.exe /c on Windows) in the current folder, and waits for it to end.
+ * Runs `command` in the current folder, and waits for it to end: with the user's shell ($SHELL -i +m -c, which reads ~/.bashrc and
+ * the like; fish and csh with -c), /bin/sh -c without a $SHELL, or cmd.exe /c on Windows.
  * The terminal must be given up first (terminal_suspend): the command reads from it, and what it writes is shown there as it
  * comes and kept in `text`. Ctrl+C stops the command, not Blite. On Windows, output that is not UTF-8 is converted from the
  * console's code page to UTF-8.

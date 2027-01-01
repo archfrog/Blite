@@ -5,10 +5,10 @@ import os, re, shutil, subprocess, time
 d = suite_folder(); os.makedirs(d + '/sub'); os.makedirs(d + '/real')
 def write(name, text, mode='w'):
     with open(d + '/' + name, mode) as f: f.write(text)
-def start(args, text=None, options=[], rows=10):
+def start(args, text=None, options=[], rows=10, env=None):
     global e
     if text is not None: write('a.txt', text)
-    e = Ed(['--no-restore', '--no-backups'] + options + args, cwd=d, cols=100, rows=rows)
+    e = Ed(['--no-restore', '--no-backups'] + options + args, cwd=d, cols=100, rows=rows, env=env)
 def message(): return re.sub(r'\s{3,}.*$', '', e.status().strip())
 def wait_line(text, n=1, seconds=4):
     end = time.time() + seconds
@@ -75,11 +75,11 @@ e.pump(0.5); assert e.line(1) == 'z' * 40, e.line(1); e.close()
 start(['a.txt'], 'one\n', ['--no-auto-reload']); write('a.txt', 'two\n'); e.pump(0.5); assert e.line(1) == 'one'; e.close()
 start(['a.txt'], 'one\n'); write('a.txt', 'two\n'); wait_line('two'); before = cpu_ticks(); e.pump(1.5); print('11 idle:', cpu_ticks() - before <= 1); e.close()
 # 12. The shell does not inherit the watch.
-write('sh', '#!/bin/sh\nls -l /proc/$$/fd | grep -c inotify > %s/count\n' % d); os.chmod(d + '/sh', 0o755); os.environ['SHELL'] = d + '/sh'
+write('sh', '#!/bin/sh\nls -l /proc/$$/fd | grep -c inotify > %s/count\n' % d); os.chmod(d + '/sh', 0o755)
 def count():
     try: return open(d + '/count').read().strip()
     except FileNotFoundError: return ''
-start(['a.txt']); e.send(alt('z')); end = time.time() + 10
+start(['a.txt'], env={'SHELL': d + '/sh'}); e.send(alt('z')); end = time.time() + 10
 while count() == '' and time.time() < end: e.pump(0.05)  # the shell may be slow to start on a busy machine
 print('12', count()); e.close()
 # 13. F10 auto_reload: off, on again (which reads what has changed meanwhile), and a bare name toggles it.

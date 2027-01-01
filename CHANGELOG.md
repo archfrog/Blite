@@ -1,5 +1,9 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- F10 `run` runs the command with your own shell (`$SHELL`), as if typed at your prompt: bash and zsh start as an interactive
+  shell, so that your settings (`~/.bashrc`), aliases and variables are there, and fish and csh read theirs anyway. Before, it used
+  `/bin/sh`, which knows none of them (`system()` does the same). With bash, Ctrl+C on a line of several commands gives exit status
+  1 instead of "The command was stopped", as bash exits with it; the manual says so.
 - Fixed on Windows: Ctrl+Break ended Blite (writing recovery files for modified buffers); it is now ignored, also in the Alt+Z
   shell and F10 `run`, where it stops only the command, as Ctrl+C does.
 - Fixed on Windows: Ctrl with the left Alt typed nothing where AltGr types a character (`@`, `{`, `€` on many European

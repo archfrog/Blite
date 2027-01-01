@@ -212,7 +212,8 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3960];
+    char part0[3901];
+    char part1[599];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -265,14 +266,20 @@ static const struct
     "[colors and themes](screen.md#themes-and-colors) and [the ruler](screen.md#the-ruler-tabs-and-the-current-line).\n"
     "\n"
     "## Running a program\n"
-    "F10 `run` followed by a command, such as `run make` or `run diff -r old new`, runs it with the system's shell (`/bin/sh`, or\n"
-    "`cmd.exe` on Windows) in Blite's current folder (F10 `cd` shows it). Blite steps aside as for Alt+Z, so you see the output as it\n"
-    "comes, and Ctrl+C stops the command, not Blite.\n"
+    "F10 `run` followed by a command, such as `run make` or `run diff -r old new`, runs it in Blite's current folder (F10 `cd` shows it)\n"
+    "with your own shell, `$SHELL`, as if you typed it at your prompt: bash, zsh and their kind start as an interactive shell, so that\n"
+    "they read your settings (`~/.bashrc`, `~/.zshrc`), and your aliases and variables are there; fish and csh read theirs anyway.\n"
+    "Without `$SHELL` it is `/bin/sh`, and on Windows `cmd.exe`. Blite steps aside as for Alt+Z, so you see the output as it comes, and\n"
+    "Ctrl+C stops the command, not Blite; Ctrl+Z does nothing.\n"
     "\n"
     "Then Blite comes back with what the command wrote, standard error too, in a buffer without a file, called \"(run: make)\" in its\n"
-    "title and in the buffer list, and the status line gives its exit status. The buffer is read-only, so that a stray key doesn't\n"
+    "title and in the buffer list, and the status line gives its exit status. The buffer is read-only, so that a stray key doesn't\n",
     "change the output, and the next `run` puts its output in the same buffer; F10 `read_only off` makes it writable, and keeps it. A\n"
     "command that writes nothing gives no buffer. Open files that the command changes are read again.\n"
+    "\n"
+    "As an interactive bash does at the prompt, it says `exit` when the command ends with `exit`, and when Ctrl+C stops a line of\n"
+    "several commands (`make; make install`), it exits with 1, so Blite gives that exit status instead of saying that the command was\n"
+    "stopped.\n"
     "\n"
     "On Windows, `cmd.exe` cannot run in a network folder (`\\\\server\\share`): use a drive letter for the share.\n",
 };

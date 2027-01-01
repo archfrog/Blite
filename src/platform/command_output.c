@@ -27,7 +27,56 @@
 
 #ifndef _WIN32
 #define MAX_INHERITED_FILES 256
-#define SHELL_PATH "/bin/sh"
+#define SYSTEM_SHELL "/bin/sh"
+
+/*
+ * The shell that runs a command: the user's own ($SHELL, a full path), so that the command runs as it would at the user's prompt,
+ * with the user's settings and aliases (Mikael's choice, over the quicker /bin/sh -c that system() uses); /bin/sh -c without a
+ * $SHELL. bash, zsh and the shells like sh read their settings (~/.bashrc) only as an interactive shell, so they get -i, and +m,
+ * which turns their job control off again: with it, the command would get a process group and the terminal of its own, Ctrl+Z
+ * would stop it, and Blite couldn't see a Ctrl+C. fish and csh read theirs (config.fish, ~/.cshrc) also for -c, and know no +m.
+ */
+typedef struct CommandShell
+{
+    const char *path;     /* $SHELL's value, or SYSTEM_SHELL: not owned */
+    const char *name;     /* its last part, the new program's argv[0] */
+    bool is_interactive;  /* -i +m -c, or -c */
+} CommandShell;
+
+static CommandShell command_shell(void)
+{
+    const char *user_shell = getenv("SHELL");
+    CommandShell shell = { SYSTEM_SHELL, "sh", false };
+    if (user_shell == NULL || user_shell[0] != '/')
+        return shell;
+    const char *slash = strrchr(user_shell, '/');
+    shell.path = user_shell;
+    shell.name = slash[1] != '\0' ? slash + 1 : user_shell;
+    shell.is_interactive = strcmp(shell.name, "fish") != 0 && strcmp(shell.name, "csh") != 0 && strcmp(shell.name, "tcsh") != 0;
+    return shell;
+}
+
+/*
+ * Whether an interactive shell's exit status says that its command was stopped by Ctrl+C or Ctrl+\\: bash takes a process group of
+ * its own, even with +m, so the signal doesn't reach Blite; it doesn't die of it, as /bin/sh -c does, but exits with 128 and the
+ * signal's number. It exits with 1 when Ctrl+C stops a command line of several commands, which can't be told from a failure.
+ */
+static bool reports_stop(const CommandShell *shell, int exit_status)
+{
+    return shell->is_interactive && (exit_status == 128 + SIGINT || exit_status == 128 + SIGQUIT);
+}
+
+/* Whether Ctrl+C or Ctrl+\\ came while the command ran: their signals wait, blocked, until the command has ended. */
+static bool was_interrupted(void)
+{
+    sigset_t waiting;
+    if (sigpending(&waiting) != 0)
+    {
+        SYSTEM_ERROR("sigpending", errno, "the signals after a command");
+        return false;
+    }
+    return sigismember(&waiting, SIGINT) == 1 || sigismember(&waiting, SIGQUIT) == 1;
+}
 #endif
 
 void command_output_init(CommandOutput *self)
@@ -226,7 +275,7 @@ static bool write_to_terminal(const char *data, size_t length)
  * In the child process: the shell, with the terminal as its input and the pipe as its output. Never returns. Blite's memory is not
  * the child's, so a failure can't be recorded: it ends the child with 127, which the parent reports as the shell's exit status.
  */
-static void become_shell(const char *command, int output)
+static void become_shell(const CommandShell *shell, const char *command, int output)
 {
     if (dup2(output, STDOUT_FILENO) < 0 || dup2(output, STDERR_FILENO) < 0)
         _exit(127);
@@ -241,8 +290,11 @@ static void become_shell(const char *command, int output)
     sigset_t none;
     if (sigemptyset(&none) != 0 || sigprocmask(SIG_SETMASK, &none, NULL) != 0)
         _exit(127);
-    execl(SHELL_PATH, "sh", "-c", command, (char *)NULL);
-    fprintf(stderr, "blite: cannot start %s: %s\n", SHELL_PATH, strerror(errno));
+    if (shell->is_interactive)
+        execl(shell->path, shell->name, "-i", "+m", "-c", command, (char *)NULL);
+    else
+        execl(shell->path, shell->name, "-c", command, (char *)NULL);
+    fprintf(stderr, "blite: cannot start %s: %s\n", shell->path, strerror(errno));
     _exit(127);
 }
 
@@ -265,8 +317,10 @@ void command_output_run(CommandOutput *self, const char *command)
         return;
     }
     /*
-     * The command is in Blite's process group, so the keys that send signals reach both: Ctrl+C and Ctrl+\ must stop only the
-     * command, and Ctrl+Z, which would stop Blite too, while it waits for the command, does nothing.
+     * The shell starts in Blite's process group, so the keys that send signals reach both: Ctrl+C and Ctrl+\ must stop only the
+     * command, and Ctrl+Z, which would stop Blite too, while it waits for the command, does nothing. An interactive shell ($SHELL
+     * -ic) puts the command in a process group of its own, which has the terminal while it runs: then Ctrl+Z stops the command,
+     * and the shell ends it, as the shell ends.
      */
     struct sigaction ignored;
     memset(&ignored, 0, sizeof(ignored));
@@ -285,18 +339,26 @@ void command_output_run(CommandOutput *self, const char *command)
         snprintf(self->error, sizeof(self->error), "cannot run the command: %s", strerror(code));
         return;
     }
+    CommandShell shell = command_shell();
+    /* Blocked, so that they wait instead of being ignored, and tell afterwards that Ctrl+C or Ctrl+\\ was pressed. */
+    sigset_t interrupts;
+    sigset_t old_mask;
+    bool blocked = sigemptyset(&interrupts) == 0 && sigaddset(&interrupts, SIGINT) == 0 && sigaddset(&interrupts, SIGQUIT) == 0 &&
+                   sigprocmask(SIG_BLOCK, &interrupts, &old_mask) == 0;
+    if (!blocked)
+        SYSTEM_ERROR("sigprocmask", errno, "the signals while a command runs");
     pid_t child = fork();
     if (child == 0)
     {
         if (close(ends[0]) != 0)
             _exit(127);
-        become_shell(command, ends[1]);
+        become_shell(&shell, command, ends[1]);
     }
     if (close(ends[1]) != 0)
         SYSTEM_ERROR("close", errno, "the command's pipe");
     if (child < 0)
     {
-        snprintf(self->error, sizeof(self->error), "cannot start %s: %s", SHELL_PATH, strerror(errno));
+        snprintf(self->error, sizeof(self->error), "cannot start %s: %s", shell.path, strerror(errno));
     }
     else
     {
@@ -326,17 +388,22 @@ void command_output_run(CommandOutput *self, const char *command)
         {
             /* Without its status, the command's end is unknown: never reported as a success. */
             int code = errno;
-            SYSTEM_ERROR("waitpid", code, SHELL_PATH);
-            snprintf(self->error, sizeof(self->error), "cannot tell how %s ended: %s", SHELL_PATH, strerror(code));
+            SYSTEM_ERROR("waitpid", code, shell.path);
+            snprintf(self->error, sizeof(self->error), "cannot tell how %s ended: %s", shell.path, strerror(code));
         }
         else
         {
             self->end = WIFSIGNALED(status) ? COMMAND_STOPPED : COMMAND_EXITED;
             self->exit_status = WIFEXITED(status) ? WEXITSTATUS(status) : WTERMSIG(status);
+            if (self->end == COMMAND_EXITED && (was_interrupted() || reports_stop(&shell, self->exit_status)))
+                self->end = COMMAND_STOPPED;
         }
     }
     if (close(ends[0]) != 0)
         SYSTEM_ERROR("close", errno, "the command's pipe");
+    /* A signal that waits is ignored when it is let through, as the handlers are still SIG_IGN. */
+    if (blocked && sigprocmask(SIG_SETMASK, &old_mask, NULL) != 0)
+        SYSTEM_ERROR("sigprocmask", errno, "the signals after a command");
     if (sigaction(SIGINT, &old_interrupt, NULL) != 0 || sigaction(SIGQUIT, &old_quit, NULL) != 0 ||
         sigaction(SIGTSTP, &old_stop, NULL) != 0)
         SYSTEM_ERROR("sigaction", errno, "the signals after a command");

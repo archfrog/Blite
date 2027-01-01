@@ -302,10 +302,10 @@ print('shell, folder gone:', shell_folders(['../gone/three.c'], lambda: shutil.r
 os.chmod(s + '/a b/c', 0o600)
 print('shell, no access:', shell_folders(['../a b/c/two.c'], Z)); os.chmod(s + '/a b/c', 0o755)
 
-# F10 run: the command runs with /bin/sh in Blite's current folder, and what it writes (standard error too) goes into a new,
-# read-only buffer without a file, called "(run: COMMAND)", which the next run uses again while it is read-only; the status line
-# tells how it ended. No output, no buffer. Ctrl+C stops the command and not Blite; output that is not UTF-8 is Latin-1, as in a
-# file; an open file the command changes is read again.
+# F10 run: the command runs with $SHELL -ic (/bin/sh here) in Blite's current folder, and what it writes (standard error too) goes
+# into a new, read-only buffer without a file, called "(run: COMMAND)", which the next run uses again while it is read-only; the
+# status line tells how it ended. No output, no buffer. Ctrl+C stops the command and not Blite; output that is not UTF-8 is
+# Latin-1, as in a file; an open file the command changes is read again.
 r = d + '/run'; shutil.rmtree(r, ignore_errors=True); os.makedirs(r + '/sub')
 open(r + '/sub/a.txt', 'w').write('text\n')
 e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16)
@@ -330,6 +330,20 @@ print('run, buffers:', buffers())
 run('echo again'); e.send('f10'); e.type('read_only off'); e.send('enter'); run('echo another')
 print('run, kept when writable:', buffers())
 e.send(alt('x')); e.wait_exit(); print('run: exit without questions')
+
+# F10 run with the user's bash as an interactive shell (-i +m -c): it reads ~/.bashrc, so the user's aliases and variables are
+# there, as at the prompt (Mikael's choice). Ctrl+Z does nothing, as with /bin/sh -c; Ctrl+C stops a command, and bash's exit
+# status for it, 130, is "stopped".
+bash = shutil.which('bash')
+h = r + '/home'; os.makedirs(h, exist_ok=True)
+open(h + '/.bashrc', 'w').write('[[ $- != *i* ]] && return\nalias hello="echo hello from bashrc"\nexport FROM_BASHRC=yes\n')
+e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16, env={'SHELL': bash, 'HOME': h})
+print('run, bash:', run('hello; echo "$FROM_BASHRC"; exit 4'))
+e.send('f10'); e.type('run echo start; sleep 2; echo after'); e.send('enter'); e.pump(0.5); e.send('\x1a')
+e.wait_status('Exit status'); print('run, bash, Ctrl+Z:', message(), [e.line(i).rstrip() for i in range(1, 3)])
+e.send('f10'); e.type('run sleep 30'); e.send('enter'); e.pump(0.5); e.send('\x03')
+e.wait_status('stopped'); print('run, bash, Ctrl+C:', message())
+e.send(alt('x')); e.wait_exit(); print('run, bash: exit without questions')
 
 # Error messages stand out on the status line: white on red, in every theme and both color depths (mono: bold, reverse video).
 for theme in ('brief', 'dark', 'light', 'mono'):
