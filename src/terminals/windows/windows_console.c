@@ -32,7 +32,10 @@
 #define RECORDS_PER_READ 64
 
 static const char *enter_sequence = "\x1b[?1049h\x1b[?7l\x1b[0m\x1b[H\x1b[2J";
-static const char *leave_sequence = "\x1b[0m\x1b]112\x1b\\\x1b[?7h\x1b[?25h\x1b[?1049l";
+/* The modes Blite sets, back as they were; then leaving the alternate screen, and clearing it to stay on it. */
+static const char *leave_modes_sequence = "\x1b[0m\x1b]112\x1b\\\x1b[?7h\x1b[?25h";
+static const char *leave_screen_sequence = "\x1b[?1049l";
+static const char *clear_screen_sequence = "\x1b[H\x1b[2J";
 
 typedef struct WindowsConsole
 {
@@ -192,21 +195,26 @@ static void restore_original_cursor(WindowsConsole *self)
     write_utf8(self, "\x1b[?12h", 6); /* blinking again, as a console's cursor is */
 }
 
+/* Gives the console back its modes and cursor, and its normal screen unless `suspension` keeps Blite's, cleared. */
+static void give_up_console(WindowsConsole *self, TerminalSuspension suspension)
+{
+    write_utf8(self, leave_modes_sequence, strlen(leave_modes_sequence));
+    const char *screen = suspension == SUSPEND_ON_EDITOR_SCREEN ? clear_screen_sequence : leave_screen_sequence;
+    write_utf8(self, screen, strlen(screen));
+    restore_original_cursor(self);
+    restore_original_modes(self);
+}
+
 static void console_close(Terminal *base)
 {
     WindowsConsole *self = (WindowsConsole *)base;
-    write_utf8(self, leave_sequence, strlen(leave_sequence));
-    restore_original_cursor(self);
-    restore_original_modes(self);
+    give_up_console(self, SUSPEND_TO_NORMAL_SCREEN);
     restore_code_page(self);
 }
 
-static void console_suspend(Terminal *base)
+static void console_suspend(Terminal *base, TerminalSuspension suspension)
 {
-    WindowsConsole *self = (WindowsConsole *)base;
-    write_utf8(self, leave_sequence, strlen(leave_sequence));
-    restore_original_cursor(self);
-    restore_original_modes(self);
+    give_up_console((WindowsConsole *)base, suspension);
 }
 
 static void console_set_cursor_shape(Terminal *base, CursorShape shape);

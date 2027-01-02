@@ -28,7 +28,10 @@
  * all, in reverse order.
  */
 static const char *enter_sequence = "\x1b[?1049h\x1b=\x1b[?2004h\x1b[?1004h\x1b[>4;1m\x1b[>1u\x1b[?7l\x1b[0m\x1b[H\x1b[2J";
-static const char *leave_sequence = "\x1b[0m\x1b[?7h\x1b[<u\x1b[>4m\x1b[?1004l\x1b[?2004l\x1b>\x1b[?25h\x1b[?1049l";
+/* The modes Blite sets, back as they were; then leaving the alternate screen, and clearing it to stay on it. */
+static const char *leave_modes_sequence = "\x1b[0m\x1b[?7h\x1b[<u\x1b[>4m\x1b[?1004l\x1b[?2004l\x1b>\x1b[?25h";
+static const char *leave_screen_sequence = "\x1b[?1049l";
+static const char *clear_screen_sequence = "\x1b[H\x1b[2J";
 
 typedef struct UnixTerminal
 {
@@ -117,19 +120,26 @@ static bool apply_raw_mode(const struct termios *original)
     return tcsetattr(STDIN_FILENO, TCSANOW, &raw) == 0;
 }
 
-static void unix_close(Terminal *base)
+/* Gives the terminal back its modes, and its normal screen unless `suspension` keeps Blite's, cleared. */
+static void give_up_terminal(UnixTerminal *self, TerminalSuspension suspension)
 {
-    UnixTerminal *self = (UnixTerminal *)base;
     const char *reset = self->is_linux_console ? "\x1b[?0c" : "\x1b[0 q\x1b]112\x1b\\";
     write_all(self, reset, strlen(reset));
-    write_all(self, leave_sequence, strlen(leave_sequence));
+    write_all(self, leave_modes_sequence, strlen(leave_modes_sequence));
+    const char *screen = suspension == SUSPEND_ON_EDITOR_SCREEN ? clear_screen_sequence : leave_screen_sequence;
+    write_all(self, screen, strlen(screen));
     if (tcsetattr(STDIN_FILENO, TCSANOW, &self->original) != 0)
         SYSTEM_ERROR("tcsetattr", errno, "restoring the terminal"); /* main prints it once Blite has ended */
 }
 
-static void unix_suspend(Terminal *base)
+static void unix_close(Terminal *base)
 {
-    unix_close(base);
+    give_up_terminal((UnixTerminal *)base, SUSPEND_TO_NORMAL_SCREEN);
+}
+
+static void unix_suspend(Terminal *base, TerminalSuspension suspension)
+{
+    give_up_terminal((UnixTerminal *)base, suspension);
 }
 
 static void unix_resume(Terminal *base)

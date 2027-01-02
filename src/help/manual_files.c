@@ -266,8 +266,8 @@ static const struct
 /* manual/commands.md */
 static const struct
 {
-    char part0[3988];
-    char part1[727];
+    char part0[3891];
+    char part1[972];
 } text3 =
 {
     "# Commands (F10)\n"
@@ -328,10 +328,12 @@ static const struct
     "Without `$SHELL` it is `/bin/sh`, and on Windows `cmd.exe`.\n"
     "\n"
     "Blite steps aside as for Alt+Z, so you see the output as it comes, and Ctrl+C stops the command, not Blite; Ctrl+Z does nothing.\n"
-    "\n"
+    "Unlike Alt+Z, the output is shown on Blite's own screen, not on the one you started Blite from, so that this one is left as it was\n"
+    "when Blite ends.\n"
+    "\n",
     "Keys you type meanwhile that the command doesn't read are dropped when it ends, so that they can't change your text.\n"
     "\n"
-    "Then Blite comes back with what the command wrote, standard error too, in a buffer without a file, called \"(run: make)\" in its\n",
+    "Then Blite comes back with what the command wrote, standard error too, in a buffer without a file, called \"(run: make)\" in its\n"
     "title and in the buffer list, and the status line gives its exit status.\n"
     "\n"
     "The buffer is read-only, so that a stray key doesn't change the output, and the next `run` puts its output in the same buffer; F10\n"

@@ -318,6 +318,12 @@ e.type('x'); print('run, read-only:', repr(e.line(0).strip('═ ')), message(), 
 print('run:', run('true'))
 print('run:', run(''))
 print('run:', run('pwd'))
+# RUN-THRASHES-CONSOLE: run stays on Blite's alternate screen, cleared, so that its output doesn't end up on the normal screen,
+# which the terminal shows again when Blite ends; Alt+Z's shell goes to the normal screen, where the user's session is.
+mark = len(e.output); run('echo on the screen'); raw = e.output[mark:]
+print('run, alternate screen kept:', b'\x1b[?1049l' not in raw, b'\x1b[H\x1b[2Jon the screen' in raw.replace(b'Running echo on the screen (Ctrl+C stops it)\r\n', b''))
+shell = Ed(['--no-restore'], cwd=r, env={'SHELL': s + '/sh'}); mark = len(shell.output); shell.send(Z); shell.pump(0.5)
+print('Alt+Z, normal screen:', b'\x1b[?1049l' in shell.output[mark:], 'Line:' in shell.status()); shell.close()
 e.send('f10'); e.type('run echo start; sleep 30; echo never'); e.send('enter'); e.pump(0.5); e.send('\x03')
 e.wait_status('stopped'); print('run, Ctrl+C:', message(), e.line(1).rstrip())
 # Octal escapes: /bin/sh can be dash (Debian, Ubuntu), whose printf has no \x.

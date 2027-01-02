@@ -56,6 +56,8 @@ run, read-only: '(run: printf "one\\ntwo æøå\\n"; echo err >&2; exit 3)' Buff
 run: ('Exit status 0, and there is no output.', ['one', 'two æøå', 'err'])
 run: ('Use run COMMAND, such as run make.', ['one', 'two æøå', 'err'])
 run: ('Exit status 0.', ['/tmp/blite-XXXXXX/t_more/run', '', ''])
+run, alternate screen kept: True True
+Alt+Z, normal screen: True True
 run, Ctrl+C: The command was stopped. start
 run, Latin-1: ('Exit status 0.', ['æø', '', '']) True
 run, reloaded: Exit status 0, and there is no output. changed

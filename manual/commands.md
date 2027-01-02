@@ -56,6 +56,8 @@ they read your settings (`~/.bashrc`, `~/.zshrc`), and your aliases and variable
 Without `$SHELL` it is `/bin/sh`, and on Windows `cmd.exe`.
 
 Blite steps aside as for Alt+Z, so you see the output as it comes, and Ctrl+C stops the command, not Blite; Ctrl+Z does nothing.
+Unlike Alt+Z, the output is shown on Blite's own screen, not on the one you started Blite from, so that this one is left as it was
+when Blite ends.
 
 Keys you type meanwhile that the command doesn't read are dropped when it ends, so that they can't change your text.
 

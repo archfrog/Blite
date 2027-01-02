@@ -2,13 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### RUN-THRASHES-CONSOLE: F10 `run` leaves its output in the console Blite was started in
-Mikael (2027-01-02): F10 `run` trashes the console that Blite was started in, which should be left unchanged: after Blite ends,
-the console shows what the command wrote instead of what was there before Blite started. Probably because `run` steps aside as
-Alt+Z does (`terminal_suspend` leaves the alternate screen), so that the output is shown as it comes, and it then lands on the
-normal screen, which the console shows again when Blite ends. As Blite keeps the output in a buffer anyway, `run` could show it
-on the alternate screen instead. Check whether Alt+Z's shell does the same, and whether it should.
-
 ### WINDOWS-SLASHES: Forward slashes allowed everywhere on Windows
 Mikael (2026-12-26): it must be possible to use Blite on Windows with `/` alone, at Alt+E, Alt+R, Alt+O, Alt+W, on the command line
 and in the configuration files, never needing `\`. What the code does: `fs_is_separator` takes both, buffers are kept by

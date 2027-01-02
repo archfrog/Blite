@@ -16,11 +16,18 @@ typedef struct TerminalSize
 
 typedef struct Terminal Terminal;
 
+/* What the terminal shows while Blite has given it up to another program. */
+typedef enum TerminalSuspension
+{
+    SUSPEND_TO_NORMAL_SCREEN, /* the screen from before Blite started, as a shell expects (Alt+Z) */
+    SUSPEND_ON_EDITOR_SCREEN  /* Blite's own screen, cleared: what is written there goes when Blite ends (F10 run) */
+} TerminalSuspension;
+
 /* The operations of a terminal (the ITerminal interface). */
 typedef struct TerminalOperations
 {
     void (*close)(Terminal *terminal);
-    void (*suspend)(Terminal *terminal);
+    void (*suspend)(Terminal *terminal, TerminalSuspension suspension);
     void (*resume)(Terminal *terminal);
     TerminalSize (*get_size)(Terminal *terminal);
     void (*write)(Terminal *terminal, const char *text, size_t length);
@@ -46,7 +53,8 @@ struct Terminal
 /* Opens the terminal of this platform; NULL (with *error) if standard input is not a terminal. */
 Terminal *terminal_open(const char **error);
 void terminal_close(Terminal *self);
-void terminal_suspend(Terminal *self);
+/* Gives the terminal back its own modes, for another program to use it until terminal_resume. */
+void terminal_suspend(Terminal *self, TerminalSuspension suspension);
 void terminal_resume(Terminal *self);
 TerminalSize terminal_get_size(Terminal *self);
 void terminal_write(Terminal *self, const char *text, size_t length);

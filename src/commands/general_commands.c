@@ -85,7 +85,7 @@ void general_shell(void *context)
 {
     Editor *editor = ((GeneralCommands *)context)->editor;
     Terminal *terminal = editor->terminal;
-    terminal_suspend(terminal);
+    terminal_suspend(terminal, SUSPEND_TO_NORMAL_SCREEN); /* The shell's session goes on where the user left it. */
     terminal_write_text(terminal, "Type 'exit' to return to the editor.\n");
     char error[256];
     char *folder = shell_folder(editor);
@@ -181,7 +181,7 @@ void general_run(Editor *editor, const char *command)
         return;
     }
     Terminal *terminal = editor->terminal;
-    terminal_suspend(terminal);
+    terminal_suspend(terminal, SUSPEND_ON_EDITOR_SCREEN); /* The output is kept in a buffer: the normal screen stays as it was. */
     StringBuilder heading;
     sb_init(&heading);
     sb_append_format(&heading, "Running %s (Ctrl+C stops it)\n", command);

@@ -22,9 +22,9 @@ void terminal_close(Terminal *self)
     self->operations->close(self);
 }
 
-void terminal_suspend(Terminal *self)
+void terminal_suspend(Terminal *self, TerminalSuspension suspension)
 {
-    self->operations->suspend(self);
+    self->operations->suspend(self, suspension);
 }
 
 void terminal_resume(Terminal *self)
