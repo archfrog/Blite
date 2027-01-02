@@ -61,8 +61,8 @@ Alt+Z, normal screen: True True
 run, Ctrl+C: The command was stopped. start
 run, Latin-1: ('Exit status 0.', ['æø', '', '']) True
 run, reloaded: Exit status 0, and there is no output. changed
-run, buffers: ['1)  a.txt                      /tmp/blite-XXXXXX/t_more/run/sub', '2)  (run: printf "\\346\\370\\n") (no file)']
-run, kept when writable: ['1)  (run: echo another) (no file)', '2)  a.txt               /tmp/blite-XXXXXX/t_more/run/sub', '3)  (run: echo again)   (no file)']
+run, buffers: ['1)  a.txt                       /tmp/blite-XXXXXX/t_more/run/sub', '2)  (run: printf "\\346\\370\\n")  (no file)']
+run, kept when writable: ['1)  (run: echo another)  (no file)', '2)  a.txt                /tmp/blite-XXXXXX/t_more/run/sub', '3)  (run: echo again)    (no file)']
 run: exit without questions
 run, bash: ('Exit status 4.', ['hello from bashrc', 'yes', 'exit'])
 run, bash, Ctrl+Z: Exit status 0. ['start', 'after']

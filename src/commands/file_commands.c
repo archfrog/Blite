@@ -916,6 +916,9 @@ void files_delete_current_buffer(void *context)
 
 /* Names wider than this don't widen the name column; their path moves right instead. */
 #define BUFFER_LIST_MAX_NAME_WIDTH 40
+/* Between a name and its folder: two spaces, as one is easy to miss (Mikael's choice). */
+#define BUFFER_LIST_GAP "  "
+#define BUFFER_LIST_GAP_WIDTH 2
 
 static int digit_count(int number)
 {
@@ -980,7 +983,8 @@ static char *list_folder_of(const Document *document)
 static int list_path_column(const FileCommands *self, const Document *document)
 {
     int name_width = display_width_of_text(list_name_of(document));
-    return self->number_width + 3 + (name_width > self->name_width ? name_width : self->name_width) + 1; /* "12) *name " */
+    /* "12) *name  " */
+    return self->number_width + 3 + (name_width > self->name_width ? name_width : self->name_width) + BUFFER_LIST_GAP_WIDTH;
 }
 
 /*
@@ -1047,7 +1051,7 @@ static void buffer_list_items(void *context, StringList *items)
         sb_append_format(&item, "%*d) %s%s", self->number_width, number + 1, document_is_modified(document) ? "*" : " ", name);
         int padding = self->name_width - display_width_of_text(name);
         sb_append_repeat(&item, ' ', padding > 0 ? padding : 0);
-        sb_append_char(&item, ' ');
+        sb_append(&item, BUFFER_LIST_GAP);
         sb_append(&item, path);
         free(path);
         strlist_add_owned(items, sb_take(&item));
@@ -1126,7 +1130,7 @@ static void buffer_list_colors_of(void *context, int index, const unsigned char 
     const char *name = list_name_of(document);
     int name_start = self->number_width + 3; /* "12) *" */
     int padding = self->name_width - display_width_of_text(name);
-    int path_start = name_start + utf8_length(name) + (padding > 0 ? padding : 0) + 1;
+    int path_start = name_start + utf8_length(name) + (padding > 0 ? padding : 0) + BUFFER_LIST_GAP_WIDTH;
     char *shown = list_shown_folder_of(self, document);
     int size = path_start + utf8_length(shown);
     if (size > self->colors_size)

@@ -175,7 +175,7 @@ try:
     e.send(alt('b'))
     rows = [line.strip(' ║') for line in e.screen.display if ') ' in line and '║' in line]
     e.send(K['esc'])
-    check(rows == ['1)  blite-test-never-written.txt C:\\'], 'a file in C:\\ has the folder C:\\ in the buffer list: %s' % rows, e)
+    check(rows == ['1)  blite-test-never-written.txt  C:\\'], 'a file in C:\\ has the folder C:\\ in the buffer list: %s' % rows, e)
 finally:
     e.close()
     vm.stop()

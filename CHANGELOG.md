@@ -1,5 +1,6 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The buffer list has two spaces between a name and its folder, as one was easy to miss.
 - Blite's one-line description is now "a supercharged, portable BRIEF-style console editor in a single file", in `--help`, Alt+V
   (without "in a single file", to fit 80 columns), the README, the manual and the AUR, .deb and .rpm packages.
 - On Windows, Tab completes a folder with the separator typed last: `src/di` and Tab gives `src/dialogs/`, no longer
