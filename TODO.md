@@ -2,6 +2,70 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
+### OPEN-FILE-WILDCARDS: Tab after a wildcard says "No matches."
+Mikael (2026-12-27): at Alt+E, Tab after a wildcard pattern (`*`, `*.c`, `a*`) says "No matches." although Enter opens the files
+it matches. Tab should expand the pattern first, for example by listing the files it matches to choose from, before saying
+there are none. Also look at Tab when it has nothing more to add: in a folder with only one file, the first Tab completes it
+and a second does nothing, so the navigator (and its `..`) can't be reached there; `..` and Tab doesn't add the separator
+either. Claude suggested that a Tab with nothing more to add opens the list anyway; to be decided with this task.
+
+### ROUTINES-LIST-TOO-HIGH: The routines list window is one line too high when using maximum size.
+Seen by Mikael (2026-12-27) with Ctrl+G in `src/documents/document.c`, whose routines don't fit on the screen: the list is as
+large as it can be, and leaves one empty, see-through line or column on every side of the screen except the bottom, where it
+reaches the status line. It should be one line lower, so that the gap is the same all the way round.
+
+### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
+Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
+Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
+replaces it, if and only if it was never changed (nothing typed or read into it, so nothing can be lost). Check what BRIEF did.
+
+### RUN-THRASHES-CONSOLE: F10 `run` leaves its output in the console Blite was started in
+Mikael (2027-01-02): F10 `run` trashes the console that Blite was started in, which should be left unchanged: after Blite ends,
+the console shows what the command wrote instead of what was there before Blite started. Probably because `run` steps aside as
+Alt+Z does (`terminal_suspend` leaves the alternate screen), so that the output is shown as it comes, and it then lands on the
+normal screen, which the console shows again when Blite ends. As Blite keeps the output in a buffer anyway, `run` could show it
+on the alternate screen instead. Check whether Alt+Z's shell does the same, and whether it should.
+
+### WINDOWS-SLASHES: Forward slashes allowed everywhere on Windows
+Mikael (2026-12-26): it must be possible to use Blite on Windows with `/` alone, at Alt+E, Alt+R, Alt+O, Alt+W, on the command line
+and in the configuration files, never needing `\`. What the code does: `fs_is_separator` takes both, buffers are kept by
+`GetFullPathNameW`'s path (so `a/b.txt` and `a\b.txt` are one buffer), and wildcards split on both. But Tab completion adds
+`fs_separator()`, Windows' `\`, after a completed folder (`file_name_completer.c`, `completion_popup.c`: `src/di` Tab gives
+`src/dialogs\`, and `~` becomes `~\`): make it add the separator the user typed last (`\` if none was typed). Mikael's choices:
+what Blite shows (the window title, the buffer list, Alt+F) keeps the system's own separator, `\` on Windows; what is typed may use
+`/` on Windows, and completion keeps it. On Linux and macOS `\` stays an ordinary character in a name. Try everything on
+Windows (or with WINDOWS-VM), also `C:/Users/...`, `//server/share/...`, and names differing only in case (one buffer or two?).
+
+### AUR-BLITE-PORTABLE: The blite-bin AUR package needs a new description.
+The description is currently:
+
+	A BRIEF-style portable console editor, with the keys and behavior of BRIEF 3.1, the DOS programmer's editor
+
+I'd like the official description of Blite to read:
+
+	An advanced, portable single-file BRIEF-style console editor.
+
+We're only two weeks into the project.  In half a year, Blite will have spell checking and tons of other features we don't know
+yet.  We might as well prepare for that.  Also, I think it is important to emphasize that Blite is intuitive and superpowered.
+Most people today don't even know what "BRIEF" is or means, so to attract new users, we must sell the product for what it is.
+
+### WEBSITE-PORTABLE: The website still reads "for Linux and Windows"
+Mikael (2026-12-26): Blite is now "a BRIEF-style portable console editor" everywhere (0e82d2b, 6d0c307), and the website
+(the website's own repository, Hugo) must say so too, as that is how Blite is presented now. Found on 2026-12-26:
+`layouts/home.html` line 8, "Linux and Windows, x64 and ARM64. One program of about 700 KB." (a list of facts, like README's table
+of downloads: maybe keep the systems there, but not as what Blite is), and the built pages in `public/` still have "for Linux and
+Windows" in the title and the description (`index.html`, `404.html`), as `public/` was not built again after 4d59436 changed the
+title. Search the sources again, rebuild, check the pages, and ask Mikael before publishing.
+
+### WEBSITE-PICTURES: The website's pictures show `/home/me/...` where Blite now shows `~/...`
+Mikael (2026-12-26): the pictures in the website's `assets/img/` (hero, navigator, columns, routines, help, the four
+themes) were taken before d8abf65, so the window titles of all but one read `/home/me/blite/src/...`. They come from the website's
+own `tools/screenshots.py`, which runs Blite in a sandbox whose home folder is `/home/me` (so nothing private shows): run it again
+with the 2.3.0 Blite and the titles show `~/...` by themselves. Other changes since will show up too, so look at every picture: the
+routine list (line numbers first, `→`, modifiers) and the popups' hints (`Enter open` is now `Enter=open`). Best done at the 2.3.0
+release, together with WEBSITE-PORTABLE; ask Mikael before publishing.
+
+## Later
 ### WINDOWS-VM: Make the Windows 11 VM test more without Mikael
 The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virtual machine"; libvirt domain `win11`, Windows 11
 26H2, a Danish keyboard layout), and Claude reaches it as `tester`, a standard user, with `ssh win11-vm`. What works: copying
@@ -67,19 +131,6 @@ screen), closed with one Enter or Esc. Look also at the other places that can gi
 the status line (several notes and errors, where only one may fit or be kept), wildcard patterns at Alt+E, and the failed system
 calls (`show_system_errors`, also a popup each).
 
-### HELP-HINT: `Alt+H=Help` always on the status line
-Mikael (2026-12-27): the status line should always show `Alt+H=Help`, just before the encoding field (`UTF-8`), so that a new
-user sees where the help is. It changes a decision in CLAUDE.md (the status line's fields and their order), which must be
-updated with it, and the manual's description of the status line. Decide where it goes first when the screen is too narrow
-(probably before the syntax name), and whether it is shown while a popup or a prompt has its own hint on the status line.
-
-### OPEN-FILE-WILDCARDS: Tab after a wildcard says "No matches."
-Mikael (2026-12-27): at Alt+E, Tab after a wildcard pattern (`*`, `*.c`, `a*`) says "No matches." although Enter opens the files
-it matches. Tab should expand the pattern first, for example by listing the files it matches to choose from, before saying
-there are none. Also look at Tab when it has nothing more to add: in a folder with only one file, the first Tab completes it
-and a second does nothing, so the navigator (and its `..`) can't be reached there; `..` and Tab doesn't add the separator
-either. Claude suggested that a Tab with nothing more to add opens the list anyway; to be decided with this task.
-
 ### LIST-INCONSISTENCIES: The lists look and work differently
 Mikael (2026-12-27): there are quite a few differences between the buffer list (Alt+B) and the routine list (Ctrl+G), and all
 lists should steer towards the routine list's look: its colored parts and its title (`Routines — f.c`), not the other way
@@ -99,23 +150,6 @@ help's menus and the Keys popup; the help's pages and the error popups may diffe
 
 Compare all of them side by side (each theme, 16 and 256 colors) before choosing, and update CLAUDE.md's decisions on the
 routine list's colors and on popups with it.
-
-### ROUTINES-LIST-TOO-HIGH: The routines list window is one line too high when using maximum size.
-Seen by Mikael (2026-12-27) with Ctrl+G in `src/documents/document.c`, whose routines don't fit on the screen: the list is as
-large as it can be, and leaves one empty, see-through line or column on every side of the screen except the bottom, where it
-reaches the status line. It should be one line lower, so that the gap is the same all the way round.
-
-### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
-Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
-Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
-replaces it, if and only if it was never changed (nothing typed or read into it, so nothing can be lost). Check what BRIEF did.
-
-### RUN-THRASHES-CONSOLE: F10 `run` leaves its output in the console Blite was started in
-Mikael (2027-01-02): F10 `run` trashes the console that Blite was started in, which should be left unchanged: after Blite ends,
-the console shows what the command wrote instead of what was there before Blite started. Probably because `run` steps aside as
-Alt+Z does (`terminal_suspend` leaves the alternate screen), so that the output is shown as it comes, and it then lands on the
-normal screen, which the console shows again when Blite ends. As Blite keeps the output in a buffer anyway, `run` could show it
-on the alternate screen instead. Check whether Alt+Z's shell does the same, and whether it should.
 
 ### DOCUMENT-BUILD-DEPENDENCIES: We need to document ALL dependencies that must be installed on the development box.
 Mikael (2026-12-25): list every tool a development machine needs, with the package names per distribution, in CONTRIBUTING.md.
@@ -192,45 +226,6 @@ Make it `tools/coverage.sh`: a summary per file and the functions no test calls,
 The review (below) asks for the same as `make coverage`, to keep its gaps from coming back. It can use LEAK-CHECK's signal (done on
 2026-12-26: the harness sends SIGUSR1, and `platform/leak_check.c` acts on it in sanitizer builds), so that a Blite ended by the
 harness writes its counters (`__gcov_dump()`) instead of the patch in the copy: else 66% instead of 92%.
-
-### WINDOWS-SLASHES: Forward slashes everywhere on Windows
-Mikael (2026-12-26): it must be possible to use Blite on Windows with `/` alone, at Alt+E, Alt+R, Alt+O, Alt+W, on the command line
-and in the configuration files, never needing `\`. What the code does: `fs_is_separator` takes both, buffers are kept by
-`GetFullPathNameW`'s path (so `a/b.txt` and `a\b.txt` are one buffer), and wildcards split on both. But Tab completion adds
-`fs_separator()`, Windows' `\`, after a completed folder (`file_name_completer.c`, `completion_popup.c`: `src/di` Tab gives
-`src/dialogs\`, and `~` becomes `~\`): make it add the separator the user typed last (`\` if none was typed). Mikael's choices:
-what Blite shows (the window title, the buffer list, Alt+F) keeps the system's own separator, `\` on Windows; what is typed may use
-`/` on Windows, and completion keeps it. On Linux and macOS `\` stays an ordinary character in a name. Try everything on
-Windows (or with WINDOWS-VM), also `C:/Users/...`, `//server/share/...`, and names differing only in case (one buffer or two?).
-
-### AUR-BLITE-PORTABLE: The blite-bin AUR package needs a new description.
-The description is currently:
-
-	A BRIEF-style portable console editor, with the keys and behavior of BRIEF 3.1, the DOS programmer's editor
-
-I'd like the official description of Blite to read:
-
-	An intuitive BRIEF-style superpowered portable console editor.
-
-We're only two weeks into the project.  In half a year, Blite will have spell checking and tons of other features we don't know
-yet.  We might as well prepare for that.  Also, I think it is important to emphasize that Blite is intuitive and superpowered.
-Most people today don't even know what "BRIEF" is or means, so to attract new users, we must sell the product for what it is.
-
-### WEBSITE-PORTABLE: The website still reads "for Linux and Windows"
-Mikael (2026-12-26): Blite is now "a BRIEF-style portable console editor" everywhere (0e82d2b, 6d0c307), and the website
-(the website's own repository, Hugo) must say so too, as that is how Blite is presented now. Found on 2026-12-26:
-`layouts/home.html` line 8, "Linux and Windows, x64 and ARM64. One program of about 700 KB." (a list of facts, like README's table
-of downloads: maybe keep the systems there, but not as what Blite is), and the built pages in `public/` still have "for Linux and
-Windows" in the title and the description (`index.html`, `404.html`), as `public/` was not built again after 4d59436 changed the
-title. Search the sources again, rebuild, check the pages, and ask Mikael before publishing.
-
-### WEBSITE-PICTURES: The website's pictures show `/home/me/...` where Blite now shows `~/...`
-Mikael (2026-12-26): the pictures in the website's `assets/img/` (hero, navigator, columns, routines, help, the four
-themes) were taken before d8abf65, so the window titles of all but one read `/home/me/blite/src/...`. They come from the website's
-own `tools/screenshots.py`, which runs Blite in a sandbox whose home folder is `/home/me` (so nothing private shows): run it again
-with the 2.3.0 Blite and the titles show `~/...` by themselves. Other changes since will show up too, so look at every picture: the
-routine list (line numbers first, `→`, modifiers) and the popups' hints (`Enter open` is now `Enter=open`). Best done at the 2.3.0
-release, together with WEBSITE-PORTABLE; ask Mikael before publishing.
 
 ### ARGUMENT-CHECKING: Use `assert()` to check **all** arguments thoroughly in every single function.
 Every single argument should be checked with the `assert()` macro.  If impossible to check, it should use a custom `accept()` macro
