@@ -3,9 +3,9 @@
 <!-- keys: F5 M-s M-F5 S-F5 -->
 | Key | What it does |
 | :-- | :-- |
-| F5, Alt+S | Searches forward from the cursor |
-| Alt+F5 | Searches backward from the cursor |
-| Shift+F5 | Searches again, in the direction of the last search |
+| F5, Alt+S | Searches forward from the cursor. |
+| Alt+F5 | Searches backward from the cursor. |
+| Shift+F5 | Searches again, in the direction of the last search. |
 
 F5 and Alt+F5 ask for a pattern. The match is highlighted and the cursor goes to its start.
 
@@ -16,18 +16,18 @@ brings back the earlier patterns; searching and translating share them.
 <!-- keys: F6 M-t M-F6 S-F6 -->
 | Key | What it does |
 | :-- | :-- |
-| F6, Alt+T | Translates (searches and replaces) forward from the cursor |
-| Alt+F6 | Translates backward from the cursor |
-| Shift+F6 | Translates again |
+| F6, Alt+T | Translates (searches and replaces) forward from the cursor. |
+| Alt+F6 | Translates backward from the cursor. |
+| Shift+F6 | Translates again. |
 
 F6 and Alt+F6 ask for a pattern and a replacement, and then for each match: `Change [Yes|No|Global|One]?`.
 
 | Answer | What it does |
 | :-- | :-- |
-| Yes | Changes the match and goes on |
-| No | Goes on without changing it |
-| Global | Changes this match and all the others without asking |
-| One | Changes this match and stops |
+| Yes | Changes the match and goes on. |
+| No | Goes on without changing it. |
+| Global | Changes this match and all the others without asking. |
+| One | Changes this match and stops. |
 
 As in searching, an emptied pattern ends the command, but an empty replacement is an answer: the matches are deleted.
 
@@ -38,8 +38,8 @@ expressions](#regular-expressions).
 <!-- keys: C-F5 C-F6 -->
 | Key | What it does |
 | :-- | :-- |
-| Ctrl+F5 | Toggles case sensitivity |
-| Ctrl+F6 | Toggles regular expressions |
+| Ctrl+F5 | Toggles case sensitivity. |
+| Ctrl+F6 | Toggles regular expressions. |
 
 Searches tell capital letters from small ones, and the pattern is a regular expression, as in BRIEF. Without regular expressions
 the pattern is the text itself.

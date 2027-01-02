@@ -52,11 +52,11 @@ a file `(no file)`.
 
 | Key | What it does |
 | :-- | :-- |
-| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case |
-| Backspace | Takes the last character typed back |
-| Enter, Alt+E | Shows the selected buffer in the window |
-| Alt+D, Del, Keypad − | Deletes the selected buffer |
-| Alt+W | Writes the selected buffer to its file, if it was changed ("Buffer not modified." if not) |
+| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case. |
+| Backspace | Takes the last character typed back. |
+| Enter, Alt+E | Shows the selected buffer in the window. |
+| Alt+D, Del, Keypad − | Deletes the selected buffer. |
+| Alt+W | Writes the selected buffer to its file, if it was changed ("Buffer not modified." if not). |
 
 Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the title ("Buffer List
 (filter: d)") and the bottom of the list's frame, and marked in the names. The buffers keep their numbers, so a buffer that seems
@@ -79,8 +79,8 @@ the other, stopping to ask about modified ones.
 <!-- keys: M-n M-- -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+N | Shows the next buffer in the current window |
-| Alt+Minus | Shows the previous buffer in the current window |
+| Alt+N | Shows the next buffer in the current window. |
+| Alt+Minus | Shows the previous buffer in the current window. |
 
 ## Deleting a buffer
 <!-- keys: C-- -->
@@ -96,8 +96,8 @@ Alt+R asks for a file's name and inserts the file at the cursor.
 <!-- keys: M-w M-o -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+W | Writes the buffer to its file, or the marked block to a file |
-| Alt+O | Changes the name the buffer is written to |
+| Alt+W | Writes the buffer to its file, or the marked block to a file. |
+| Alt+O | Changes the name the buffer is written to. |
 
 Only a buffer you have changed is written, as in BRIEF: for one you haven't, or have undone back to the text as it was saved, Alt+W
 says "File has not been modified -- not written.", and leaves the file as it is, also the trailing spaces and empty lines that
@@ -130,8 +130,8 @@ With backups on, the first save of a file in a session also keeps the old file a
 <!-- keys: M-x C-x -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+X | Exits Blite, asking first about modified buffers |
-| Ctrl+X | Writes all modified buffers and exits |
+| Alt+X | Exits Blite, asking first about modified buffers. |
+| Ctrl+X | Writes all modified buffers and exits. |
 
 Alt+X asks `2 buffers have not been saved. Exit [ynw]?`, where y exits without saving them and w writes them first.
 

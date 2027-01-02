@@ -14,37 +14,37 @@ and `indent` for `auto_indent`.
 ## The commands
 | Command | What it does |
 | :-- | :-- |
-| `auto_indent [on\|off]` | Indents a new line as the one above |
-| `auto_reload [on\|off]` | Reads files changed by other programs again |
-| `backups [on\|off]` | Keeps the old file as `.bak` when saving, as Ctrl+W |
-| `cd [FOLDER]` | Shows or changes the current folder |
-| `colors [16\|256]` | Uses 16 or 256 colors |
-| `crlf [on\|off]` | Gives every line Windows line endings (off: Linux ones) |
-| `del FILE` | Deletes a file |
-| `edit_file FILE` | Opens a file, as Alt+E |
-| `exit` | Exits Blite, as Alt+X |
-| `goto_line N` | Goes to a line, as Alt+G; without N it asks for the number |
-| `highlight_line [on\|off]` | Highlights the line with the cursor |
-| `line_ending [lf\|crlf\|cr]` | Shows the line endings, or gives every line one kind |
-| `read_only [on\|off]` | Protects the buffer against changes |
-| `reform [N]` | Reformats the marked paragraphs or the current one |
-| `ruler [N\|off]` | Draws a vertical ruler at column N |
-| `run COMMAND` | Runs a command and shows its output in a buffer |
-| `show_tabs [on\|off]` | Shows tabs as an arrow and dots |
-| `sort [nocase] [reverse]` | Sorts the marked lines or the whole buffer |
-| `strip_empty_lines [on\|off]` | Removes empty lines at the end when saving |
-| `strip_trailing [on\|off]` | Removes trailing spaces and tabs when saving |
-| `swap_anchor` | Goes to the other end of the marked block |
-| `syntax [on\|off\|NAME]` | Toggles syntax coloring, or picks another language |
-| `syntax_coloring [on\|off]` | Toggles syntax coloring |
+| `auto_indent [on\|off]` | Indents a new line as the one above. |
+| `auto_reload [on\|off]` | Reads files changed by other programs again. |
+| `backups [on\|off]` | Keeps the old file as `.bak` when saving, as Ctrl+W. |
+| `cd [FOLDER]` | Shows or changes the current folder. |
+| `colors [16\|256]` | Uses 16 or 256 colors. |
+| `crlf [on\|off]` | Gives every line Windows line endings (off: Linux ones). |
+| `del FILE` | Deletes a file. |
+| `edit_file FILE` | Opens a file, as Alt+E. |
+| `exit` | Exits Blite, as Alt+X. |
+| `goto_line N` | Goes to a line, as Alt+G; without N it asks for the number. |
+| `highlight_line [on\|off]` | Highlights the line with the cursor. |
+| `line_ending [lf\|crlf\|cr]` | Shows the line endings, or gives every line one kind. |
+| `read_only [on\|off]` | Protects the buffer against changes. |
+| `reform [N]` | Reformats the marked paragraphs or the current one. |
+| `ruler [N\|off]` | Draws a vertical ruler at column N. |
+| `run COMMAND` | Runs a command and shows its output in a buffer. |
+| `show_tabs [on\|off]` | Shows tabs as an arrow and dots. |
+| `sort [nocase] [reverse]` | Sorts the marked lines or the whole buffer. |
+| `strip_empty_lines [on\|off]` | Removes empty lines at the end when saving. |
+| `strip_trailing [on\|off]` | Removes trailing spaces and tabs when saving. |
+| `swap_anchor` | Goes to the other end of the marked block. |
+| `syntax [on\|off\|NAME]` | Toggles syntax coloring, or picks another language. |
+| `syntax_coloring [on\|off]` | Toggles syntax coloring. |
 | `tab_width [N]` | Shows or sets the distance between the tab stops: `tab_width 4` for stops at 5, 9, 13 ... |
 | `tabs [STOPS]` | Sets the tab stops by their columns, as in BRIEF: `tabs 5 9 20` for stops at 5, 9, 20, 31, 42 ... |
-| `theme [brief\|dark\|light\|mono]` | Shows or changes the color theme |
-| `tolower` | Changes the marked block or the line to lowercase |
-| `toupper` | Changes the marked block or the line to uppercase |
-| `use_tabs [on\|off]` | Inserts tab characters, not spaces |
-| `wrap [on\|off\|N]` | Wraps the lines while typing, as `reform` |
-| `write_buffer` | Saves the buffer, or writes the marked block, as Alt+W |
+| `theme [brief\|dark\|light\|mono]` | Shows or changes the color theme. |
+| `tolower` | Changes the marked block or the line to lowercase. |
+| `toupper` | Changes the marked block or the line to uppercase. |
+| `use_tabs [on\|off]` | Inserts tab characters, not spaces. |
+| `wrap [on\|off\|N]` | Wraps the lines while typing, as `reform`. |
+| `write_buffer` | Saves the buffer, or writes the marked block, as Alt+W. |
 
 More about [reform and wrap](editing.md#reformatting-paragraphs), [sort](editing.md#case-and-sorting), [colors and
 themes](screen.md#themes-and-colors) and [the ruler](screen.md#the-ruler-tabs-and-the-current-line).

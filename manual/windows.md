@@ -3,8 +3,8 @@
 <!-- keys: F1 S-Up S-Down S-Left S-Right -->
 | Key | What it does |
 | :-- | :-- |
-| F1, then an arrow | Goes to the window the arrow points to |
-| Shift+Up, Shift+Down, Shift+Left, Shift+Right | Goes at once to the window in that direction |
+| F1, then an arrow | Goes to the window the arrow points to. |
+| Shift+Up, Shift+Down, Shift+Left, Shift+Right | Goes at once to the window in that direction. |
 
 F1 asks for the arrow (`Point to destination (use cursor keys).`), as in BRIEF. Shift and an arrow is Blite's own.
 

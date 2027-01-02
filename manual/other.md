@@ -3,9 +3,9 @@
 <!-- keys: F7 S-F7 F8 -->
 | Key | What it does |
 | :-- | :-- |
-| F7 | Starts remembering keystrokes, and stops again |
-| Shift+F7 | Pauses and resumes the remembering |
-| F8 | Plays the keystrokes back |
+| F7 | Starts remembering keystrokes, and stops again. |
+| Shift+F7 | Pauses and resumes the remembering. |
+| F8 | Plays the keystrokes back. |
 
 F7 says `Defining keystroke macro.` when it starts and `Keystroke macro defined.` when it stops. The status line shows `Rec` or
 `Paused` while F7 is on.

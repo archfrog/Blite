@@ -12,9 +12,9 @@ only with `--no-use-tabs`.
 <!-- keys: Enter S-Enter C-Enter C-m -->
 | Key | What it does |
 | :-- | :-- |
-| Enter, Shift+Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line |
-| Ctrl+Enter, Ctrl+J | Opens a new line after the current one, whatever the cursor's place in it |
-| Ctrl+M | Splits the line at the cursor, also in overstrike |
+| Enter, Shift+Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line. |
+| Ctrl+Enter, Ctrl+J | Opens a new line after the current one, whatever the cursor's place in it. |
+| Ctrl+M | Splits the line at the cursor, also in overstrike. |
 
 With auto-indent, on by default (`--no-auto-indent`, F10 `auto_indent off`), a new line starts at the indentation of the line
 above.
@@ -27,8 +27,8 @@ Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J works everywhere.
 <!-- keys: Tab S-Tab -->
 | Key | What it does |
 | :-- | :-- |
-| Tab | Inserts a tab character, or spaces up to the next tab stop; in overstrike it moves to the next tab stop |
-| Shift+Tab | Moves back to the previous tab stop |
+| Tab | Inserts a tab character, or spaces up to the next tab stop; in overstrike it moves to the next tab stop. |
+| Shift+Tab | Moves back to the previous tab stop. |
 
 Tab inserts spaces with `--no-use-tabs` (F10 `use_tabs off`).
 
@@ -54,8 +54,8 @@ Tab insert spaces, which look the same everywhere.
 <!-- keys: Bksp S-Bksp Del -->
 | Key | What it does |
 | :-- | :-- |
-| Backspace, Shift+Backspace | Deletes the character before the cursor |
-| Del | Deletes the character at the cursor, or the marked block |
+| Backspace, Shift+Backspace | Deletes the character before the cursor. |
+| Del | Deletes the character at the cursor, or the marked block. |
 
 A tab goes as a whole, also with the cursor inside it. Past the end of a line, Backspace only goes to the line's end, as in BRIEF.
 
@@ -71,11 +71,11 @@ Below the end of the file, the keys that delete do nothing.
 <!-- keys: M-d M-k C-k C-Bksp M-Bksp -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+D | Deletes the line |
-| Alt+K | Deletes to the end of the line |
-| Ctrl+K | Deletes to the start of the line |
-| Ctrl+Backspace | Deletes the word before the cursor |
-| Alt+Backspace | Deletes the word after the cursor |
+| Alt+D | Deletes the line. |
+| Alt+K | Deletes to the end of the line. |
+| Ctrl+K | Deletes to the start of the line. |
+| Ctrl+Backspace | Deletes the word before the cursor. |
+| Alt+Backspace | Deletes the word after the cursor. |
 
 The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words).
 
@@ -83,8 +83,8 @@ The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md
 <!-- keys: M-u Pad* C-u -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+U, Keypad \* | Undoes the last change |
-| Ctrl+U | Redoes what was undone |
+| Alt+U, Keypad \* | Undoes the last change. |
+| Ctrl+U | Redoes what was undone. |
 
 Typing is taken back word by word, and every other change one at a time. Moves of the cursor (also PgDn, Go to line and searches)
 and setting or removing a mark are steps too, as in BRIEF, so you can look at another place in the file and undo your way back. The

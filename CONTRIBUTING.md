@@ -51,7 +51,8 @@ The manual (`manual/`) is also the help, so its sections must be easy to scan:
   down one page". Keys that do the same thing share a row (`Keypad +, Ctrl+Ins`).
 - A section with one key names it in its first sentence: "Alt+G asks for a line number and goes there."
 - Below the table, each paragraph is about one feature, and starts with its key or its subject where it can.
-- Rows say what the key does, as "Moves", "Deletes" and "Toggles", and so do the tables of options and F10 commands.
+- Rows say what the key does, as "Moves", "Deletes" and "Toggles", and so do the tables of options and F10 commands. Every
+  "What it does" cell ends with a period, also a short one, as a cell can wrap over several lines.
 
 The screenshots in `images/` show the real Blite on its own source code, drawn cell by cell from the screen: they are taken with
 `tools/screenshots.py` of the website's repository (<https://github.com/archfrog/brief-editor.org>), as the website's are.

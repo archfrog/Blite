@@ -28,15 +28,15 @@
 2 first section: 'Characters and lines' 19 lines
     Key    What it does
     ────────────────────────────────────────────────────────────────────────
-    Up     Moves up one line, in the same column
+    Up     Moves up one line, in the same column.
     Down   Moves down one line, in the same column, also below the end of
-    the file
-    Left   Moves left one character
-    Right  Moves right one character, also past the end of the line
+    the file.
+    Left   Moves left one character.
+    Right  Moves right one character, also past the end of the line.
     Home   Moves to the start of the line; pressed again, to the top of the
-    window, and a third time, to the top of the buffer
+    window, and a third time, to the top of the buffer.
     End    Moves to the end of the line; pressed again, to the end of the
-    window, and a third time, to the end of the buffer
+    window, and a third time, to the end of the buffer.
     The cursor moves freely past the end of a line and into the space a tab
     takes. This is BRIEF's virtual space: nothing changes until you type
     there, and then the gap is filled with tabs and spaces (spaces only with
@@ -47,7 +47,7 @@
 2 Esc, the page menu again: 'Moving the cursor'
 2 quick reference: 'Quick reference' ['Cursor movement', '', 'Key         What it does']
 2 more below: True more above: False
-2 after PgDn PgDn: Enter            Inserts a new line (overstrike: goes to the next line) | above: True
+2 after PgDn PgDn: Enter            Inserts a new line (overstrike: goes to the next line). | above: True
 2 End: ['', 'Commands (F10) tells more about each command, such as the names theme', 'takes.']
 2 Home: Cursor movement
 3 Keypad minus: 'Help Menu'
@@ -55,23 +55,23 @@
 3 link selected: True | status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=back
 3 followed: 'Editing' 18 lines
     Key              What it does
-    ───────────────────────────────────────────────────────────────────────
-    Alt+I            Switches between insert and overstrike
-    Enter            Inserts a new line (overstrike: goes to the next line)
-    Ctrl+Enter       Opens a new line after the current one
-    Tab              Inserts a tab (overstrike: moves to the next tab stop)
-    Shift+Tab        Moves back to the previous tab stop
-    Backspace        Deletes the previous character
-    Del              Deletes the current character, or the marked block
-    Alt+D            Deletes the line
-    Alt+K            Deletes to the end of the line
-    Ctrl+K           Deletes to the start of the line
-    Ctrl+Backspace   Deletes the previous word
-    Alt+Backspace    Deletes the next word
-    Alt+Q            Inserts the next key as it is
-    Alt+U, Keypad *  Undoes the last change (also cursor moves and marks)
-    Ctrl+U           Redoes what was undone
-    Ctrl+R           Repeats the next command N times
+    ────────────────────────────────────────────────────────────────────────
+    Alt+I            Switches between insert and overstrike.
+    Enter            Inserts a new line (overstrike: goes to the next line).
+    Ctrl+Enter       Opens a new line after the current one.
+    Tab              Inserts a tab (overstrike: moves to the next tab stop).
+    Shift+Tab        Moves back to the previous tab stop.
+    Backspace        Deletes the previous character.
+    Del              Deletes the current character, or the marked block.
+    Alt+D            Deletes the line.
+    Alt+K            Deletes to the end of the line.
+    Ctrl+K           Deletes to the start of the line.
+    Ctrl+Backspace   Deletes the previous word.
+    Alt+Backspace    Deletes the next word.
+    Alt+Q            Inserts the next key as it is.
+    Alt+U, Keypad *  Undoes the last change (also cursor moves and marks).
+    Ctrl+U           Redoes what was undone.
+    Ctrl+R           Repeats the next command N times.
     status: ↑↓=scroll  Tab=link  Enter=follow  Bksp=back  Keypad −=menu  Esc=back
 3 back: 'Words'
 3 back again: 'Moving the cursor'
@@ -90,9 +90,9 @@
     Key        What it does
     ────────────────────────────────────
     Alt+Right  Moves to the bracket that
-    closes the pair
+    closes the pair.
     Alt+Left   Moves to the bracket that
-    opens the pair
+    opens the pair.
     On an opening bracket, (, [ or {,
     Alt+Right goes to the one that
     closes it, and on a closing bracket

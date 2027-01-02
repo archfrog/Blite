@@ -3,12 +3,12 @@
 <!-- keys: Up Down Left Right Home End -->
 | Key | What it does |
 | :-- | :-- |
-| Up | Moves up one line, in the same column |
-| Down | Moves down one line, in the same column, also below the end of the file |
-| Left | Moves left one character |
-| Right | Moves right one character, also past the end of the line |
-| Home | Moves to the start of the line; pressed again, to the top of the window, and a third time, to the top of the buffer |
-| End | Moves to the end of the line; pressed again, to the end of the window, and a third time, to the end of the buffer |
+| Up | Moves up one line, in the same column. |
+| Down | Moves down one line, in the same column, also below the end of the file. |
+| Left | Moves left one character. |
+| Right | Moves right one character, also past the end of the line. |
+| Home | Moves to the start of the line; pressed again, to the top of the window, and a third time, to the top of the buffer. |
+| End | Moves to the end of the line; pressed again, to the end of the window, and a third time, to the end of the buffer. |
 
 The cursor moves freely past the end of a line and into the space a tab takes. This is BRIEF's *virtual space*: nothing changes
 until you type there, and then the gap is filled with tabs and spaces (spaces only with `--no-use-tabs`). In virtual space the
@@ -23,26 +23,26 @@ scroll the file out of sight.)
 <!-- keys: PgUp PgDn C-PgUp C-PgDn -->
 | Key | What it does |
 | :-- | :-- |
-| PgUp | Moves up one page |
-| PgDn | Moves down one page, also below the end of the file, keeping its last line in the window |
-| Ctrl+PgUp | Moves to the start of the buffer |
-| Ctrl+PgDn | Moves to the end of the buffer |
+| PgUp | Moves up one page. |
+| PgDn | Moves down one page, also below the end of the file, keeping its last line in the window. |
+| Ctrl+PgUp | Moves to the start of the buffer. |
+| Ctrl+PgDn | Moves to the end of the buffer. |
 
 ## The window
 <!-- keys: C-Home C-End S-Home S-End M-Home M-End -->
 | Key | What it does |
 | :-- | :-- |
-| Ctrl+Home | Moves to the top line of the window, in the same column |
-| Ctrl+End | Moves to the bottom line of the window, in the same column |
-| Shift+Home, Alt+Home | Moves to the left side of the window |
-| Shift+End, Alt+End | Moves to the right side of the window |
+| Ctrl+Home | Moves to the top line of the window, in the same column. |
+| Ctrl+End | Moves to the bottom line of the window, in the same column. |
+| Shift+Home, Alt+Home | Moves to the left side of the window. |
+| Shift+End, Alt+End | Moves to the right side of the window. |
 
 ## Words
 <!-- keys: C-Left C-Right -->
 | Key | What it does |
 | :-- | :-- |
-| Ctrl+Left | Moves to the previous word |
-| Ctrl+Right | Moves to the next word |
+| Ctrl+Left | Moves to the previous word. |
+| Ctrl+Right | Moves to the next word. |
 
 Both stop at every word (letters, digits and `_`) and at every run of punctuation, such as `->`, `]++;` or `----`, as BRIEF does in
 C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+Backspace delete to the same stops: see
@@ -52,8 +52,8 @@ C files. On the last word of the file, Ctrl+Right stays. Ctrl+Backspace and Alt+
 <!-- keys: M-Left M-Right -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+Right | Moves to the bracket that closes the pair |
-| Alt+Left | Moves to the bracket that opens the pair |
+| Alt+Right | Moves to the bracket that closes the pair. |
+| Alt+Left | Moves to the bracket that opens the pair. |
 
 On an opening bracket, `(`, `[` or `{`, Alt+Right goes to the one that closes it, and on a closing bracket Alt+Left goes back to
 the one that opens it. Elsewhere they go to the brackets of the pair the cursor is in, such as the `{` and `}` of a block.
@@ -65,8 +65,8 @@ over.
 <!-- keys: M-g C-g -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+G | Goes to a line by its number |
-| Ctrl+G | Lists the buffer's routines and goes to the one chosen |
+| Alt+G | Goes to a line by its number. |
+| Ctrl+G | Lists the buffer's routines and goes to the one chosen. |
 
 Alt+G asks for a line number and goes there. A number past the end of the file goes to the last line, and the status line says so;
 an empty answer does nothing, as Esc.
@@ -108,8 +108,8 @@ Each of Blite's own languages has patterns of its own; the others use general on
 <!-- keys: C-d C-e C-t C-b C-c -->
 | Key | What it does |
 | :-- | :-- |
-| Ctrl+D | Scrolls the buffer down one line in the window |
-| Ctrl+E | Scrolls the buffer up one line in the window |
-| Ctrl+T | Scrolls the current line to the top of the window |
-| Ctrl+B | Scrolls the current line to the bottom of the window |
-| Ctrl+C | Scrolls the current line to the middle of the window |
+| Ctrl+D | Scrolls the buffer down one line in the window. |
+| Ctrl+E | Scrolls the buffer up one line in the window. |
+| Ctrl+T | Scrolls the current line to the top of the window. |
+| Ctrl+B | Scrolls the current line to the bottom of the window. |
+| Ctrl+C | Scrolls the current line to the middle of the window. |
