@@ -58,6 +58,11 @@ help names Ctrl+] (1D) -> Ctrl+]
 help names Ctrl+^ (1E) -> Ctrl+^
 help names Esc Esc -> Alt+Esc
 help names Alt+Esc as CSI 27 ; 3 u (kitty) -> Alt+Esc
+help names Alt+F2 as ESC ESC [ 12 ~ (urxvt) -> its section, Zooming
+help names Alt+F2 as ESC ESC O Q -> its section, Zooming
+help names Alt+Up as ESC ESC [ A (urxvt) -> Alt+Up
+help names Alt+PgUp as ESC ESC [ 5 ~ (urxvt) -> Alt+PgUp
+help names Ctrl+Alt+F1 as ESC ESC [ 11 ^ (urxvt) -> Ctrl+Alt+F1
 help names Ctrl+F1 as CSI 11 ^ (rxvt) -> Ctrl+F1
 help names Ctrl+Shift+PgUp as CSI 5 @ (rxvt) -> Ctrl+Shift+PgUp
 help names Ctrl+F1 as SS3 ESC O 5 P -> Ctrl+F1

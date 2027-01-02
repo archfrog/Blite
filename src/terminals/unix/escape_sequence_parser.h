@@ -26,7 +26,8 @@ FunctionKeyLayout function_key_layout_for(const char *term);
 
 /*
  * Turns terminal input bytes into key events: control characters, UTF-8,
- * ESC-prefixed Alt keys, CSI and SS3 sequences (xterm, Linux console),
+ * ESC-prefixed Alt keys, also before a whole sequence (rxvt's Alt+F2 is
+ * ESC ESC [ 12 ~), CSI and SS3 sequences (xterm, Linux console),
  * modifyOtherKeys, bracketed paste. An ESC alone is the Escape key after a
  * short wait (longer over SSH, or BLITE_ESCDELAY ms); if the rest of a
  * sequence arrives late (slow links), it is still recognized.
@@ -41,6 +42,7 @@ typedef struct EscapeSequenceParser
     FunctionKeyLayout function_keys;
     int escape_timeout_ms;
     long long lone_escape_time;
+    int prefix_modifiers; /* MODIFIER_ALT while decoding a sequence that an ESC of its own came before, else none */
 } EscapeSequenceParser;
 
 void escape_parser_init(EscapeSequenceParser *self, ByteReader read, void *read_context, EventSink emit,

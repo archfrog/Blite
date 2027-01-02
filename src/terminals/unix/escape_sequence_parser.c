@@ -48,6 +48,7 @@ void escape_parser_init(EscapeSequenceParser *self, ByteReader read, void *read_
     self->function_keys = function_keys;
     self->escape_timeout_ms = choose_escape_timeout();
     self->lone_escape_time = NEVER;
+    self->prefix_modifiers = MODIFIER_NONE;
 }
 
 static bool try_next(EscapeSequenceParser *self, int timeout_ms, unsigned char *byte)
@@ -57,12 +58,12 @@ static bool try_next(EscapeSequenceParser *self, int timeout_ms, unsigned char *
 
 static void emit_key(EscapeSequenceParser *self, KeyCode key, int modifiers)
 {
-    self->emit(self->emit_context, input_event_key(key, modifiers));
+    self->emit(self->emit_context, input_event_key(key, modifiers | self->prefix_modifiers));
 }
 
 static void emit_character(EscapeSequenceParser *self, rune character, int modifiers)
 {
-    self->emit(self->emit_context, input_event_character(character, modifiers));
+    self->emit(self->emit_context, input_event_character(character, modifiers | self->prefix_modifiers));
 }
 
 static void handle_escape(EscapeSequenceParser *self, int modifiers);
@@ -175,7 +176,28 @@ static void handle_escape(EscapeSequenceParser *self, int modifiers)
 {
     if ((modifiers & MODIFIER_ALT) != 0)
     {
-        emit_key(self, KEY_ESCAPE, modifiers); /* ESC ESC */
+        /*
+         * ESC ESC: Alt+Esc, or Alt with the key whose sequence follows, as rxvt and urxvt send Alt with a function key or an
+         * arrow (ESC ESC [ 12 ~ for Alt+F2). Alt+Esc alone waits as long as a lone Esc does.
+         */
+        unsigned char next;
+        if (!try_next(self, self->escape_timeout_ms, &next))
+        {
+            emit_key(self, KEY_ESCAPE, modifiers);
+            return;
+        }
+        if (next != '[' && next != 'O')
+        {
+            emit_key(self, KEY_ESCAPE, modifiers);
+            escape_parser_handle(self, next, MODIFIER_NONE);
+            return;
+        }
+        self->prefix_modifiers = MODIFIER_ALT;
+        if (next == '[')
+            handle_csi(self);
+        else
+            handle_ss3(self);
+        self->prefix_modifiers = MODIFIER_NONE;
         return;
     }
     unsigned char next;
@@ -604,6 +626,7 @@ static void handle_csi(EscapeSequenceParser *self)
     if (!sequence.is_complete)
     {
         emit_character(self, '[', MODIFIER_ALT);
+        self->prefix_modifiers = MODIFIER_NONE; /* the rest is text, typed without Alt */
         replay_as_text(self, &sequence);
         return;
     }

@@ -114,6 +114,8 @@ def help_name(sequence):
     """The key's name as the key-specific help gives it; "nothing" if Blite ignored it (the marker's name is still shown)."""
     e.send('\x1b[24;7~')  # the marker: Ctrl+Alt+F12, a key without a command that nothing here tests
     e.send(sequence)
+    if sequence.endswith('\x1b'):
+        e.pump(0.5)  # Esc Esc waits, as a lone Esc does, for a sequence that may follow (urxvt's Alt with a key)
     if e.status().strip().startswith("The help doesn't describe Ctrl+Alt+F12."):
         return 'nothing'
     found = re.search(r"doesn't describe (.*)\. Press another key", e.status())
@@ -126,6 +128,10 @@ for name, sequence in [
         ('F11 (CSI 23 ~)', '\x1b[23~'), ('F12 (CSI 24 ~)', '\x1b[24~'), ('Shift+F12 (CSI 24 ; 2 ~)', '\x1b[24;2~'),
         ('Ctrl+Space (NUL)', '\x00'), ('Ctrl+\\ (1C)', '\x1c'), ('Ctrl+] (1D)', '\x1d'), ('Ctrl+^ (1E)', '\x1e'),
         ('Esc Esc', '\x1b\x1b'), ('Alt+Esc as CSI 27 ; 3 u (kitty)', '\x1b[27;3u'),
+        # urxvt sends Alt with a function key, an arrow or PgUp as ESC and then the key's own sequence (ESC-FUNCTION-KEYS).
+        ('Alt+F2 as ESC ESC [ 12 ~ (urxvt)', '\x1b\x1b[12~'), ('Alt+F2 as ESC ESC O Q', '\x1b\x1bOQ'),
+        ('Alt+Up as ESC ESC [ A (urxvt)', '\x1b\x1b[A'), ('Alt+PgUp as ESC ESC [ 5 ~ (urxvt)', '\x1b\x1b[5~'),
+        ('Ctrl+Alt+F1 as ESC ESC [ 11 ^ (urxvt)', '\x1b\x1b[11^'),
         ('Ctrl+F1 as CSI 11 ^ (rxvt)', '\x1b[11^'), ('Ctrl+Shift+PgUp as CSI 5 @ (rxvt)', '\x1b[5@'),
         ('Ctrl+F1 as SS3 ESC O 5 P', '\x1bO5P'), ('Ctrl+F1 as ESC O 1 ; 5 P', '\x1bO1;5P'),
         ('Alt+F1 as ESC O 1 ; 3 P', '\x1bO1;3P'), ('Shift+F3 as ESC O 2 R', '\x1bO2R'),

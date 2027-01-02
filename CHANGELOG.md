@@ -1,5 +1,8 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Fixed on Linux: in rxvt-unicode (urxvt), which sends Alt with a function key or an arrow as Esc followed by the key's own
+  sequence, Alt+F1, Alt+F2, Alt+F5 and Alt+F6 typed part of that sequence, such as `[12~`, into the text instead of doing their
+  work. Esc before a whole key's sequence is now Alt with that key.
 - The manual (the help, Alt+H) is easier to scan: every section with keys starts with a table of them, one row per function, and
   each paragraph below it is about one feature. The quick reference has one function to a row too.
 - The help (Alt+H) grows wider on a wide screen for a table or code that needs it, up to the screen less two columns on each side,
