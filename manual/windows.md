@@ -23,8 +23,9 @@ Alt+F2, or Ctrl+Z, zooms the current window to the whole screen, and back.
 
 ## Borders
 <!-- keys: M-F1 -->
-Each window has a border on all sides, shared with its neighbors, and the current window's is a double line. Alt+F1 turns the
-borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for
+Each window has a border on all sides, shared with its neighbors, and the current window's is a double line, with its title in
+yellow (orange on the `light` theme, bold and underlined on `mono`), so that you see at once which window you are in. Alt+F1 turns
+the borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for
 text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.
 
 Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,

@@ -3,6 +3,8 @@
 #include <ctype.h>
 #include <string.h>
 
+#include "color_attributes.h"
+
 #define COUNT_OF(array) ((int)(sizeof(array) / sizeof((array)[0])))
 
 const int themes_standard_shades[16] = { 16, 160, 34, 178, 26, 127, 37, 251, 244, 203, 83, 227, 69, 207, 87, 231 };
@@ -96,6 +98,7 @@ static const UiColor brief_colors[] =
     { 22, 252, false, "0;30;46" },   /* HelpCode */
     { 19, 252, false, "0;34;47" },   /* HelpLink */
     { 231, 19, true, "0;1;97;44" },  /* RoutineName */
+    { 226, 19, true, "0;1;93;44" },  /* CurrentTitleName: bright yellow, so that the current window is seen at once */
 };
 
 static const UiColor dark_colors[] =
@@ -119,6 +122,7 @@ static const UiColor dark_colors[] =
     { 150, 237, false, "0;30;46" },
     { 117, 237, false, "0;34;47" },
     { 231, 16, true, "0;1;97;40" },
+    { 226, 16, true, "0;1;93;40" },
 };
 
 static const UiColor light_colors[] =
@@ -142,6 +146,7 @@ static const UiColor light_colors[] =
     { 22, 254, false, "0;30;46" },
     { 19, 254, false, "0;34;47" },
     { 16, 231, true, "0;1;30;107" },
+    { 130, 231, true, "0;1;91;107" }, /* no yellow can be read on white: dark orange, or bright red as light_foregrounds' yellow */
 };
 
 static const UiColor mono_colors[] =
@@ -165,7 +170,14 @@ static const UiColor mono_colors[] =
     { -1, -1, false, "0;7" },
     { -1, -1, false, "0;4;7" },
     { -1, -1, false, "0;1" },
+    { -1, -1, false, "0;1;4" }, /* no colors: bold and underlined */
 };
+
+/* Every theme has a color for every part of the screen (a missing one would be read past the end of its list). */
+typedef char brief_colors_are_complete[COUNT_OF(brief_colors) == COLOR_ATTRIBUTE_COUNT ? 1 : -1];
+typedef char dark_colors_are_complete[COUNT_OF(dark_colors) == COLOR_ATTRIBUTE_COUNT ? 1 : -1];
+typedef char light_colors_are_complete[COUNT_OF(light_colors) == COLOR_ATTRIBUTE_COUNT ? 1 : -1];
+typedef char mono_colors_are_complete[COUNT_OF(mono_colors) == COLOR_ATTRIBUTE_COUNT ? 1 : -1];
 
 const Theme theme_brief =
 {

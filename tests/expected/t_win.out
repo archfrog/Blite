@@ -210,3 +210,11 @@ Shift+Left: one True
 Shift+Left again, no window there: one True
 Shift+Right: two True
 Shift+Right again, no window there: two True
+title colors, brief 16: current brightbrown bold, line brightwhite | other brightcyan, line brightcyan
+title colors, brief 256: current ffff00 bold, line ffffff | other 87d7ff, line 87d7ff
+title colors, dark 16: current brightbrown bold, line brightwhite | other white, line white
+title colors, dark 256: current ffff00 bold, line ffffff | other 8a8a8a, line 8a8a8a
+title colors, light 16: current brightred bold, line blue | other black, line black
+title colors, light 256: current af5f00 bold, line 000000 | other 767676, line 767676
+title colors, mono 16: current default bold underlined, line default | other default, line default
+title colors, mono 256: current default bold underlined, line default | other default, line default

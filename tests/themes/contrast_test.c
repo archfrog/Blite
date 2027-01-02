@@ -67,7 +67,7 @@ static const char *part_names[COLOR_ATTRIBUTE_COUNT] =
 {
     "text", "block", "title", "current title", "separator", "status line", "error", "search match", "popup",
     "popup selection", "control character", "virtual space", "ruler", "tab", "current line", "help heading", "help code",
-    "help link", "routine name",
+    "help link", "routine name", "current title name",
 };
 
 /* A 16-color cell: palette indexes (0 to 15), as a terminal shows SGR codes. */

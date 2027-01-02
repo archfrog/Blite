@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The current window's title is yellow (orange on the `light` theme, bold and underlined on `mono`), so that the current window is
+  seen at once: its double line alone could be hard to see, as in urxvt. BRIEF 3.1 had a color of its own for it too.
 - Cutting (Keypad −, Shift+Del) says "Line cut to scrap." and "Block cut to scrap.", like "Block copied to scrap.": "deleted", as
   before, sounded as if the text were gone. BRIEF 3.1 said "Line cut to scrap." too, and "Block deleted to scrap." for a block.
 - The buffer list (Alt+B) has two spaces between a buffer's number and its name, and a modified buffer's `*` right before the name

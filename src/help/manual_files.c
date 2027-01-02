@@ -1156,7 +1156,7 @@ static const struct
 /* manual/windows.md */
 static const struct
 {
-    char part0[2404];
+    char part0[2540];
 } text13 =
 {
     "# Windows\n"
@@ -1184,8 +1184,9 @@ static const struct
     "\n"
     "## Borders\n"
     "<!-- keys: M-F1 -->\n"
-    "Each window has a border on all sides, shared with its neighbors, and the current window's is a double line. Alt+F1 turns the\n"
-    "borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for\n"
+    "Each window has a border on all sides, shared with its neighbors, and the current window's is a double line, with its title in\n"
+    "yellow (orange on the `light` theme, bold and underlined on `mono`), so that you see at once which window you are in. Alt+F1 turns\n"
+    "the borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for\n"
     "text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.\n"
     "\n"
     "Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,\n"

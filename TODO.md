@@ -51,11 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### YELLOW-TITLE: Yellow title on the active buffer only.
-We just had the issue today that it was next to impossible to see which buffer is the active buffer in `urxvt`.  So, the abandoned
-old approach of coloring the window title of the *active* buffer yellow should come back.  I event think Claude implemented it once
-original.  This task overrides the "Left out of on purpose" decision on the same topic.
-
 ### REFORM-BUG-1: Reform fails to format `TODO.md`.
 Several lines in the `TODO.md` are not reformatted at all for reasons unknown to me when doing `F10`, "ruler 80", `F10`, "reform".
 
@@ -631,7 +626,6 @@ F10 `backups on|off` exists since 2.1.0, so Ctrl+W could be freed, but it stays 
 This one is the only worth including in Blite according to Mikael.
 
 ## Left out on purpose
-- A yellow title on the current window, as in BRIEF 3.1: the double line already shows which window is the current one.
 - A macro language.
 - Compiler support for compiling (Alt+F10) as this is a pretty big and wide-ranging change, and requires constant maintenace.
   Sensible compiling support is almost there with the `F10` + "run ..." command (sentence added by Mikael).  We just need to be

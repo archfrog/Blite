@@ -54,7 +54,8 @@ static char *shortened_label(const char *label, int room)
  */
 void window_painter_paint_title(Editor *editor, EditorWindow *window, bool is_current)
 {
-    unsigned char attribute = is_current ? COLOR_CURRENT_TITLE : COLOR_TITLE;
+    /* The current window's is yellow (Mikael's choice, as BRIEF's could be): its double line was hard to see in some terminals. */
+    unsigned char attribute = is_current ? COLOR_CURRENT_TITLE_NAME : COLOR_TITLE;
     Document *document = window->document;
     const char *path = document_full_path(document);
     bool modified = document_is_modified(document);

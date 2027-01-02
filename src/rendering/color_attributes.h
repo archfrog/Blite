@@ -27,7 +27,8 @@ enum
     COLOR_HELP_CODE = 16,
     COLOR_HELP_LINK = 17,
     COLOR_ROUTINE_NAME = 18, /* The names in the routine list (Ctrl+G): a little brighter than the text. */
-    COLOR_ATTRIBUTE_COUNT = 19,
+    COLOR_CURRENT_TITLE_NAME = 19, /* The current window's title (its path), yellow as BRIEF's "selected title color" could be */
+    COLOR_ATTRIBUTE_COUNT = 20,
 };
 
 #endif

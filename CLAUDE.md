@@ -193,9 +193,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   can confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No
   path for a buffer without a file; one can have a label instead (`document_set_label`: F10 `run`'s "(run: make)").
 - **Window borders** on all sides by default, as in BRIEF: neighbors share the border between them, and the current window has a
-  double line all around (`window_borders.c`). Alt+F1, `--no-borders` and `borders = no` leave only the title rows and a line
-  between side-by-side windows, so the titles are always there. The test harness starts Blite with `--no-borders`, except in
-  `t_borders`.
+  double line all around (`window_borders.c`), and its title, the path, is yellow (`COLOR_CURRENT_TITLE_NAME`; Mikael's choice,
+  2027-01-02, after the double line alone was hard to see in urxvt; BRIEF had a "selected title color"). Alt+F1, `--no-borders` and
+  `borders = no` leave only the title rows and a line between side-by-side windows, so the titles are always there. The test
+  harness starts Blite with `--no-borders`, except in `t_borders`.
 - **Trailing spaces and tabs** always get a green background from the highlighter itself (not from rules in the syntax files): in
   every syntax, without one, and with syntax coloring off. **Saving can strip them** (undoable): off by default,
   `--strip-trailing`, `strip_trailing = yes|no` in `[settings]`; never in Markdown and diff/patch files (by syntax name or

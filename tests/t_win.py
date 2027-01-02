@@ -30,3 +30,18 @@ e.send('sleft'); print('Shift+Left again, no window there:', current(), e.cursor
 e.send('sright'); print('Shift+Right:', current(), e.cursor()[1] >= 40)
 e.send('sright'); print('Shift+Right again, no window there:', current(), e.cursor()[1] >= 40)
 e.close()
+
+# The current window's title, its path, is yellow (Mikael's choice, as BRIEF's "selected title color" could be), as its double line
+# alone was hard to see in some terminals; on white, where no yellow can be read, orange or bright red, and bold and underlined
+# without colors. Its line and the other windows' titles keep their colors.
+for theme in 'brief', 'dark', 'light', 'mono':
+    for colors in '16', '256':
+        e = Ed(['--no-restore', '--theme', theme, '--colors', colors, 'one.c'], cwd=d, cols=60, rows=12)
+        e.send('f3', 'down')
+        def look(y):
+            cell = e.screen.buffer[y][e.screen.display[y].index('one.c')]
+            return '%s%s%s, line %s' % (cell.fg, ' bold' if cell.bold else '', ' underlined' if cell.underscore else '',
+                                        e.screen.buffer[y][1].fg)
+        other, current = [y for y, line in enumerate(e.screen.display) if 'one.c' in line]
+        print('title colors, %s %s: current %s | other %s' % (theme, colors, look(current), look(other)))
+        e.close()
