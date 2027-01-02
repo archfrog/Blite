@@ -372,6 +372,11 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   its buffers, the first one shown in the current window. Only open buffers are recorded (nothing about closed or deleted ones),
   and only files inside the project folder tree: paths leading outside it are neither written nor read. A later change must keep
   reading version 2, or raise the version. Blite 1.6's `.blite-session` files are not read.
+- **No check for new versions** (considered by Mikael and Claude, 2027-01-02, and not done): telling on the status line at the
+  start that a newer Blite is out would be nice, but it is a lot of work (HTTP over TLS from C99 on Linux and Windows, without
+  libraries Blite doesn't have), and Blite would go on the Internet at every start: a server would learn who uses it and when, a
+  machine without a network could wait for it, and it is one more thing that can fail. Package managers (the AUR's `blite-bin`)
+  already tell users about new versions, and GitHub's Releases page can be watched. Don't suggest it again unless Mikael asks.
 - **Wildcards** (`*`, `?`, `[a-c]`, `**`) are expanded by Blite itself, on the command line and in Alt+E, identically on Linux and
   Windows.
 
