@@ -54,6 +54,12 @@ must stay readable: each test's kept together, as `tests/run_suites.sh` does for
 ### GCOV-PERCENTAGE: Include the `gcov` coverage percentage high up in the README.md file.
 We should report the current `gcov` coverage percentage to our potential users so that most see it :-)
 
+### ESC-FUNCTION-KEYS: Esc before a function key's sequence types part of it
+A terminal that sends Alt with a function key as Esc and then the key's own sequence (rxvt-unicode, urxvt: `ESC ESC [12~` for
+Alt+F2) makes Blite insert the rest into the text: `[12~`, or `OQ` for `ESC ESC O Q`. So Alt+F1, Alt+F2, Alt+F4, Alt+F5 and Alt+F6
+may type garbage in urxvt, and Esc pressed just before a function key may too. Found with the test harness's byte sequences while
+doing ALT-F4-CLOSE (2027-01-02); not yet tried in a real urxvt. `ESC` followed by a whole key sequence should be Alt with that key.
+
 ### VISIBLE-CONTROL-CHARACTERS: Add feature to show all non-printable characters.
 Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This should really be `show_all [on|off]`.  It is
 very useful to be able to see embedded control characters and most importantly tabs, trailing spaces, and line endings.  Blite
