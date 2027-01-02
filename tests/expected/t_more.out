@@ -64,7 +64,7 @@ run, kept when writable: ['1)   (run: echo another) (no file)', '2)   a.txt     
 run: exit without questions
 run, bash: ('Exit status 4.', ['hello from bashrc', 'yes', 'exit'])
 run, bash, Ctrl+Z: Exit status 0. ['start', 'after']
-run, bash, Ctrl+C: The command was stopped.
+run, bash, Ctrl+C: True
 run, bash: exit without questions
 run, Ctrl+Z while .bashrc runs: Exit status 0. ['start', 'after']
   keys typed meanwhile dropped: True

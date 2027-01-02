@@ -362,7 +362,8 @@ def running_under_blite(name):
     return False
 e.send('f10'); e.type('run sleep 30'); e.send('enter')
 e.wait_screen(lambda _: running_under_blite('sleep'), 'sleep running'); e.send('\x03')
-e.wait_status('stopped'); print('run, bash, Ctrl+C:', message())
+# bash 5.3 writes a line break for it and 5.2 on CI's ARM64 runner nothing ("..., and there is no output."), so only the start.
+e.wait_status('stopped'); print('run, bash, Ctrl+C:', message().startswith('The command was stopped'))
 e.send(alt('x')); e.wait_exit(); print('run, bash: exit without questions')
 # Ctrl+Z while bash still reads ~/.bashrc stops nothing: the terminal's suspend key is off while a command runs. (It stopped a
 # program the .bashrc ran, and bash, without job control, waited for it forever.) Keys typed meanwhile that the command doesn't
