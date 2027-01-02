@@ -167,5 +167,13 @@ for typed in ('m*', '*.c', 'source/*.c', 'z*'):
 e.send(alt('e')); e.type('*.txt'); e.send('tab', 'bksp'); print('pattern *.txt, Bksp:', popup())
 e.send('esc', 'esc'); e.send(alt('e')); e.type('ma*'); e.send('tab', 'down', 'enter'); print('pattern ma*, Down, Enter:', title())
 e.close()
+# A Tab with nothing more to add opens the list anyway, with the name selected, so that a folder with one file still has its list
+# and its ../; and `..` is completed with the separator, as other folders are.
+os.makedirs(d + '/single', exist_ok=True); open(d + '/single/only.txt', 'w').write('x\n'); start()
+e.send(alt('e')); e.type('single/'); e.send('tab'); print('one file, Tab:', repr(prompt()), popup())
+e.send('tab'); print('  Tab again:', popup()); e.send('enter'); print('  Enter:', title())
+e.send(alt('e')); e.type('single/..'); e.send('tab'); print('.. Tab:', repr(prompt())); e.send('esc', 'esc')
+e.send('f10'); e.type('exit'); e.send('tab', 'enter'); print('F10 exit, Tab, Enter:', repr(prompt())); e.send('esc', 'esc')
+e.close()
 e = Ed(['--no-restore', '--no-backups'], cwd=here, cols=90, rows=32); e.type('x'); e.send(alt('w')); e.type('unnamed.txt'); e.send('enter')
 print('folder, a buffer without a file:', message(), sorted(n for n in os.listdir(here) if n.endswith('.txt'))); e.close()

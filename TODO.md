@@ -2,13 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### OPEN-FILE-WILDCARDS: Tab after a wildcard says "No matches."
-Mikael (2026-12-27): at Alt+E, Tab after a wildcard pattern (`*`, `*.c`, `a*`) says "No matches." although Enter opens the files
-it matches. Tab should expand the pattern first, for example by listing the files it matches to choose from, before saying
-there are none. Also look at Tab when it has nothing more to add: in a folder with only one file, the first Tab completes it
-and a second does nothing, so the navigator (and its `..`) can't be reached there; `..` and Tab doesn't add the separator
-either. Claude suggested that a Tab with nothing more to add opens the list anyway; to be decided with this task.
-
 ### ROUTINES-LIST-TOO-HIGH: The routines list window is one line too high when using maximum size.
 Seen by Mikael (2026-12-27) with Ctrl+G in `src/documents/document.c`, whose routines don't fit on the screen: the list is as
 large as it can be, and leaves one empty, see-through line or column on every side of the screen except the bottom, where it

@@ -111,9 +111,9 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3942];
-    char part1[3993];
-    char part2[236];
+    char part0[3975];
+    char part1[3996];
+    char part2[388];
 } text2 =
 {
     "# Buffers and files\n"
@@ -134,8 +134,9 @@ static const struct
     "Blite can have any number of buffers, and each one remembers where its cursor was.\n"
     "\n"
     "## Questions about files\n"
-    "At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree. When it can't get any further, it\n"
-    "opens a list:\n"
+    "At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree, and `..` to the folder above. When it\n"
+    "can't get any further, it opens a list, also when the name is complete already: then it is selected among the others of its\n"
+    "folder, so that `../` can be reached in a folder with one file. The list:\n"
     "\n"
     "- The arrows (or Tab and Shift+Tab) select, typing more of the name shortens the list, Enter chooses, and Esc goes back to what\n"
     "  you had typed.\n"
@@ -172,9 +173,9 @@ static const struct
     "a file `(no file)`.\n"
     "\n"
     "| Key | What it does |\n"
-    "| :-- | :-- |\n"
+    "| :-- | :-- |\n",
     "| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case. |\n"
-    "| Backspace | Takes the last character typed back. |\n",
+    "| Backspace | Takes the last character typed back. |\n"
     "| Enter, Alt+E | Shows the selected buffer in the window. |\n"
     "| Alt+D, Del, Keypad \342\210\222 | Deletes the selected buffer. |\n"
     "| Alt+W | Writes the selected buffer to its file, if it was changed (\"Buffer not modified.\" if not). |\n"
@@ -248,12 +249,12 @@ static const struct
     "With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`.\n"
     "\n"
     "## Exiting\n"
-    "<!-- keys: M-x C-x -->\n"
+    "<!-- keys: M-x C-x -->\n",
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Alt+X | Exits Blite, asking first about modified buffers. |\n"
     "| Ctrl+X | Writes all modified buffers and exits. |\n"
-    "\n",
+    "\n"
     "Alt+X asks `2 buffers have not been saved. Exit [ynw]\?`, where y exits without saving them and w writes them first.\n"
     "\n"
     "In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).\n",

@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- A Tab with nothing more to complete opens the list anyway, with the name selected: in a folder with only one file, its list and
+  `../` could not be reached before. Tab after `..` adds the separator, as after other folders.
 - Tab after a wildcard pattern at Alt+E and the other questions about files (`*.c`, `src/ma*`) lists the files it matches, to
   choose from, or completes the only one; before, it said "No matches." although Enter opened them.
 - The status line always shows `Alt+H=Help` as its first field, so that new users find the help; the message at the start is now

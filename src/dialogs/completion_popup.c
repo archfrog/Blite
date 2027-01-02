@@ -362,7 +362,8 @@ static PopupResponse handle_key(void *context, const InputEvent *input, int sele
     return popup_response_other_items(0);
 }
 
-CompletionChoice completion_popup_choose(Editor *editor, const char *label, const char *answer, const Completer *completer)
+CompletionChoice completion_popup_choose(Editor *editor, const char *label, const char *answer, const Completer *completer,
+                                         const char *selected)
 {
     CompletionPopup self;
     self.completer = completer;
@@ -378,7 +379,14 @@ CompletionChoice completion_popup_choose(Editor *editor, const char *label, cons
         self.minimum_length = self.list.start;
         char *title = title_of(&self);
         const char *hint = completer->lists_folders ? folder_keys_hint : name_keys_hint;
-        popup_list_show(editor->popup, title, add_items, shows_parent(&self) ? 1 : 0, hint, handle_key, &self, NULL);
+        int first_name = shows_parent(&self) ? 1 : 0;
+        int selection = first_name;
+        for (int i = 0; selected != NULL && i < self.list.names.length; i++)
+        {
+            if (strcmp(self.list.names.data[i], selected) == 0)
+                selection = first_name + i;
+        }
+        popup_list_show(editor->popup, title, add_items, selection, hint, handle_key, &self, NULL);
         free(title);
     }
     completion_list_free(&self.list);

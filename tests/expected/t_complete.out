@@ -79,7 +79,7 @@ write_buffer  Save the buffer, or write the marked block
 'indent o' ('Command: indent o', ['on', 'off'])
 'syntax c' Command: syntax C
 'syntax CSH' ('Command: syntax CSH', ['CSH  C shell', 'csharp  C#'])
-'syntax on' Command: syntax on
+'syntax on' ('Command: syntax', ['on  color the text', 'off  no colors', '/etc/hosts  Hosts', 'Apacheconf  Apache', 'AsciiDoc  AsciiDoc', 'Beancount  Beancount', 'Brewfile  Brewfile', 'CSH  C shell', 'CSS  CSS', 'CSV  CSV', 'CoffeeScript  CoffeeScript', 'Conf  Conf', 'Conky  Conky', 'Creole  Creole', 'Cython  Cython', 'D  D', 'DOT  DOT', 'Dockerfile  Dockerfile', 'EXPECT  Expect', 'Ebuild  Ebuild', 'Elixir  Elixir', 'F#  F#', 'Fish  Fish', 'GLSL  GLSL', 'Groff  Groff', 'HTML  HTML', 'Haml  Haml', 'INI  INI', 'Inputrc  Inputrc', 'JSX  JSX', 'Jade  Jade', 'Keymap  Keymap', 'KickStart  Kickstart', 'Ledger  Ledger'])
 'syntax o' ('Command: syntax o', ['on  color the text', 'off  no colors', 'ocaml  OCaml'])
 '  so' Command:   sort
 'cd ' ('Command: cd', ['source/', 'æbler/'])
@@ -144,4 +144,9 @@ pattern source/*.c: ('File: source/*.c', ['one.c', 'two.c']) ↑↓=select
 pattern z*: 'File: z*' File: z*
 pattern *.txt, Bksp: ('File: *', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'my file.txt.bak', 'notes.txt', 'prog.o', 'tabbed.txt'])
 pattern ma*, Down, Enter: /tmp/blite-XXXXXX/t_complete/main.h
+one file, Tab: 'File: single/only.txt' None
+  Tab again: ('File: single/', ['../', 'only.txt'])
+  Enter: /tmp/blite-XXXXXX/t_complete/single/only.txt
+.. Tab: 'File: single/../'
+F10 exit, Tab, Enter: 'Command: exit'
 folder, a buffer without a file: Write successful. ['top.txt', 'unnamed.txt']

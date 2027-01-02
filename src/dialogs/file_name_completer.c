@@ -96,6 +96,13 @@ static void complete(const char *answer, const char *base, int only_folders, Com
     }
     list->start = length_of_folder(answer);
     const char *partial = answer + list->start;
+    if (strcmp(partial, "..") == 0)
+    {
+        /* The folder above, which no folder lists: Tab adds the separator, as it does after other folders. */
+        char parent[] = { '.', '.', fs_separator(), '\0' };
+        completion_list_add(list, partial, parent, "");
+        return;
+    }
     char *typed_folder = mem_strndup(answer, list->start);
     char *folder = file_names_from_answer(list->start == 0 ? "." : typed_folder, base);
     if (!only_folders && wildcards_has_wildcards(partial) && !wildcards_has_wildcards(typed_folder))

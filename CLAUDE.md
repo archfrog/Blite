@@ -236,9 +236,10 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   reports the rest, links that lead nowhere, keys that no `<!-- keys: -->` comment names, and keys lines too wide.
 - **The manual's sections** start with a synopsis table of their keys, one row per function, and then have one feature to a
   paragraph (Mikael's choice, 2027-01-02; the rules are in CONTRIBUTING.md, "Writing the manual").
-- **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list. The
-  F10 commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command
-  only goes there (and in the manual, `manual/commands.md`).
+- **Completion** (Tab at the prompts): completes as far as all names agree; only when that adds nothing does it open a list, also
+  when the answer is already the only name (which is then selected among the others; Mikael's choice, 2027-01-02). The F10
+  commands, their descriptions and what can follow them are in one table, `commands` in `extended_commands.c`: a new command only
+  goes there (and in the manual, `manual/commands.md`).
 - **Empty lines at the end of the file** are removed when saving (`--strip-empty-lines`, `strip_empty_lines`): on by default, never
   in diff/patch files, but also in Markdown. `strip_trailing` stays off by default, as trailing whitespace can mean something and
   removing it changes lines the user never touched; and nothing in between, such as only changed lines (Mikael's choice).

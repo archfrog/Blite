@@ -16,8 +16,9 @@ asks for a file, naming the device: "AUX is a device in Windows, not a file."
 Blite can have any number of buffers, and each one remembers where its cursor was.
 
 ## Questions about files
-At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree. When it can't get any further, it
-opens a list:
+At Alt+E, Alt+R, Alt+W and Alt+O, Tab completes the name as far as all matching names agree, and `..` to the folder above. When it
+can't get any further, it opens a list, also when the name is complete already: then it is selected among the others of its
+folder, so that `../` can be reached in a folder with one file. The list:
 
 - The arrows (or Tab and Shift+Tab) select, typing more of the name shortens the list, Enter chooses, and Esc goes back to what
   you had typed.

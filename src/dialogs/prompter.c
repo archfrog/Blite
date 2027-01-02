@@ -82,7 +82,10 @@ typedef struct CompletionOutcome
     bool answers_question; /* A name chosen from the list answers the question, as Enter would. */
 } CompletionOutcome;
 
-/* Completes the answer as far as possible, or lets the user choose if that adds nothing. */
+/*
+ * Completes the answer as far as possible, or lets the user choose if that adds nothing: among the names, or, when the answer is
+ * the only name already, among all those it is one of, with it selected (so that a folder with one file still has its list).
+ */
 static CompletionOutcome complete_answer(Prompter *self, const char *label, const Completer *completer, PromptAnswer *answer)
 {
     CompletionOutcome outcome;
@@ -93,10 +96,20 @@ static CompletionOutcome complete_answer(Prompter *self, const char *label, cons
     completion_list_fill(&list, completer, typed);
     outcome.note = list.names.length == 0 ? "No matches." : "";
     char *completed = completion_list_common_answer(&list, typed);
-    if (list.names.length > 1 && strcmp(completed, typed) == 0)
+    if (list.names.length > 0 && strcmp(completed, typed) == 0)
     {
         free(completed);
-        CompletionChoice choice = completion_popup_choose(self->editor, label, typed, completer);
+        CompletionChoice choice;
+        if (list.names.length > 1)
+        {
+            choice = completion_popup_choose(self->editor, label, typed, completer, NULL);
+        }
+        else
+        {
+            char *before_name = mem_strndup(typed, list.start);
+            choice = completion_popup_choose(self->editor, label, before_name, completer, list.names.data[0]);
+            free(before_name);
+        }
         completed = choice.answer;
         outcome.answers_question = choice.answers_question;
     }
