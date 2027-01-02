@@ -134,6 +134,34 @@ within Blite. Blite then asks the terminal to set the clipboard (OSC 52), as it 
 tmux only with `set -g set-clipboard on`, and only up to 75,000 bytes, and what other programs have copied can then only be pasted
 with the terminal's own key, often Ctrl+Shift+V. Windows needs nothing for the clipboard.
 
+## Uninstalling
+Remove the program in the way it was installed:
+
+| System | How to remove it |
+| :-- | :-- |
+| Debian, Ubuntu, Linux Mint | `sudo apt remove blite` |
+| Fedora | `sudo dnf remove blite` |
+| openSUSE | `sudo zypper remove blite` |
+| Arch Linux, CachyOS, Manjaro | `sudo pacman -R blite-bin` |
+| Other Linux distributions | Delete the `blite` you copied, such as `~/.local/bin/blite` |
+| Windows 10 and 11 | Delete the `blite.exe` you copied |
+
+Blite changes nothing else on the system, and it has no installer on Windows and writes nothing in the registry. The packages leave
+your own files alone, as packages do; these are all that Blite can have left:
+
+| What | Linux | Windows |
+| :-- | :-- | :-- |
+| Your settings and syntax files, if you made them | `~/.config/blite` | `%USERPROFILE%\.config\blite` |
+| Recovery files of unsaved text | `~/.local/state/blite` | `%LOCALAPPDATA%\Blite` |
+| Project settings and sessions, where you asked for them | `.blite.cfg` in the project's folder | the same |
+| Backups, if you turned them on | `notes.txt.bak` beside each `notes.txt` saved | the same |
+
+To remove the first two on Linux, `rm -r ~/.config/blite ~/.local/state/blite` (`$XDG_CONFIG_HOME/blite` and
+`$XDG_STATE_HOME/blite` instead, if you have set those variables), and in PowerShell on Windows,
+`Remove-Item -Recurse "$env:USERPROFILE\.config\blite", "$env:LOCALAPPDATA\Blite"`. `find ~ -name .blite.cfg` lists your
+project files on Linux. If you opened files with Blite through File Explorer's "Open with", Windows itself keeps Blite in that
+list; delete the key `HKEY_CURRENT_USER\Software\Classes\Applications\blite.exe` with the Registry Editor to remove it.
+
 ## Using Blite
     blite file.c             # edit a file
     blite 'src/**/*.c'       # edit every .c file below src

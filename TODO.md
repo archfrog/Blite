@@ -51,9 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### UNINSTALL-SECTION: A section on uninstalling Blite in README.md
-SignPath mandates it (see SIGNING). It must cover all documented host platforms.
-
 ### MANUAL-GOTO-WRAPS: The manuals wraps a lot in `Goto a line or a routine`.  This should be made more readable by tolerating a
 max. popup width of the maximum width of the terminal minus two minus the width of the horizontal borders (none = 0).
 
