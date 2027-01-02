@@ -2,14 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### WEBSITE-PORTABLE: The website still reads "for Linux and Windows"
-Mikael (2026-12-26): Blite is now "a BRIEF-style portable console editor" everywhere (0e82d2b, 6d0c307), and the website
-(the website's own repository, Hugo) must say so too, as that is how Blite is presented now. Found on 2026-12-26:
-`layouts/home.html` line 8, "Linux and Windows, x64 and ARM64. One program of about 700 KB." (a list of facts, like README's table
-of downloads: maybe keep the systems there, but not as what Blite is), and the built pages in `public/` still have "for Linux and
-Windows" in the title and the description (`index.html`, `404.html`), as `public/` was not built again after 4d59436 changed the
-title. Search the sources again, rebuild, check the pages, and ask Mikael before publishing.
-
 ### WEBSITE-PICTURES: The website's pictures show `/home/me/...` where Blite now shows `~/...`
 Mikael (2026-12-26): the pictures in the website's `assets/img/` (hero, navigator, columns, routines, help, the four
 themes) were taken before d8abf65, so the window titles of all but one read `/home/me/blite/src/...`. They come from the website's
