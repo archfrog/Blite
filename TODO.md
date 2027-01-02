@@ -70,9 +70,10 @@ It should break right after "use" and before "`/`", but it doesn't.
 ### LIST-BRIEFS-SIZE: Compare Blite's size with BRIEF's in README.md and on the website
 Mikael (2027-01-02): BRIEF was about 900 KB in size. README.md and the website should both compare Blite's size with BRIEF's.
 For the record: the BRIEF 3.1 installed in dosemu2 is 742,152 bytes in 71 files (the editor, `B.EXE`, 158,357 bytes; `BD.EXE`
-178,181; the compiled macros 254,379 bytes; the help 76,817), so about 900 KB is likely the whole set as it came, with the macro
-sources; check which figure to quote. Blite is one file of about 760 KB (the static Linux x64 release build, 758,480 bytes for
-2.3.0 so far), with the syntax files and the manual inside it.
+178,181; the compiled macros 254,379 bytes; the help 76,817). `du -hs` says 900K for it, as for Mikael's copy: that counts the disk
+blocks, which 71 small files fill only partly; the files hold 725 KB (`du -hs --apparent-size`), so quote that. Blite is one file
+of about 760 KB (the static Linux x64 release build, 758,480 bytes for 2.3.0 so far), with the syntax files and the manual inside
+it.
 
 ### UNINSTALL-SECTION: A section on uninstalling Blite in README.md
 SignPath mandates it (see SIGNING). It must cover all documented host platforms.
