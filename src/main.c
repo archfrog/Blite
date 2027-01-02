@@ -25,7 +25,7 @@
 /* What --version prints. */
 static const char *const version_text =
     "Blite " EDITOR_VERSION "\n"
-    "Copyright (C) 2026 Mikael Egevig.  License GPLv3+: GNU GPL version 3 or later.\n"
+    "Copyright (C) 2026-2027 Mikael Egevig.  License GPLv3+: GNU GPL version 3 or later.\n"
     "This is free software, with no warranty.  Syntax files by others: see LICENSE-SYNTAXES.md.\n"
     "Home page: " EDITOR_HOME_PAGE;
 

@@ -53,6 +53,9 @@ shutil.rmtree(STATE_FOLDER, ignore_errors=True)
 
 def alt(c): return '\x1b' + c
 def ctrl(c): return chr(ord(c.lower()) - 96)
+def without_version(text):
+    """The text with Blite's version (the start message, "Blite 2.3.0.") as "Blite VERSION.", so that a release changes no output."""
+    return re.sub(r'Blite \d+\.\d+\.\d+\.', 'Blite VERSION.', text)
 
 class Ed:
     def __init__(self, args, cols=100, rows=30, cwd=None, env=None, options='--no-borders'):

@@ -63,7 +63,7 @@ old_session = '# Blite session\ncurrent\tmy file.txt\nbuffer\tmy file.txt\t5\t0\
 open(d + '/.blite-session', 'w').write(old_session)
 open(session, 'w').write('[session]\nversion = 1\ncurrent = "my file.txt"\n[buffer]\npath = "my file.txt"\nline = 5\n')
 e = Ed([], cwd=d, cols=80, rows=20)
-print('4', e.status().strip()[:40], '|', titles().strip())
+print('4', without_version(e.status().strip())[:40], '|', titles().strip())
 e.send(alt('x')); e.wait_exit()
 print('4 rewritten:', [line for line in open(session).read().splitlines() if not line.startswith('#')][:3])
 print('4 .blite-session untouched:', open(d + '/.blite-session').read() == old_session)

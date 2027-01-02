@@ -105,7 +105,7 @@ global_text = ('# mine\n[settings]\ntab_width = 5\nruler = 30\ntheme = dark\ncol
 open(global_cfg, 'w').write(global_text)
 GLOBAL = {'XDG_CONFIG_HOME': config}
 start([], cwd=d + '/sub', env=GLOBAL)
-print('8 global, no files:', e.status().strip()[:40])
+print('8 global, no files:', without_version(e.status().strip())[:40])
 e.send(alt('x')); e.wait_exit()
 start(['eight.txt'], cwd=d + '/sub', env=GLOBAL)
 report('8 global', 'eight.txt', ['\t', 'x'])
@@ -152,7 +152,7 @@ print('10 session paths:', [line for line in open(cfg).read().splitlines() if li
 os.remove(cfg)
 open(global_cfg, 'w').write('[startup]\nopen = "~/todo.md"\n')
 start([], cwd=d + '/sub', env=STARTUP)
-print('10 alone:', e.line(0).strip('═ '), '|', e.status().strip()[:20])
+print('10 alone:', e.line(0).strip('═ '), '|', without_version(e.status().strip())[:20])
 e.send(alt('x')); e.wait_exit()
 open(global_cfg, 'w').write('[startup]\nopen = "~todo.md"\n')  # "~" before a name is not the home folder: a relative path
 start([], cwd=d + '/sub', env=STARTUP, cols=120)

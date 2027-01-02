@@ -87,7 +87,7 @@ e.send(alt('x')); e.pump(0.3); e.send('y'); print('exited:', e.wait_exit(3), 're
 
 # A recovery file of a Blite that still runs is not offered; once that Blite is gone, it is.
 start('a.txt', args=ARGS + ['--autosave', '1']); e.type('ALIVE '); e.pump(1.8); first = e
-start('a.txt'); e.pump(0.8); print('while the other runs:', message()); e.close()
+start('a.txt'); e.pump(0.8); print('while the other runs:', without_version(message())); e.close()
 first.close()  # killed: it can't write anything
 start('a.txt'); print('after it was killed:', wait_for_question()); e.send('y'); e.pump(0.3); print(repr(e.line(1)))
 e.send(alt('x')); e.pump(0.3); e.send('y'); e.wait_exit(3); e.close(); print('left:', recovery_files())

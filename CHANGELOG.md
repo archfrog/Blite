@@ -1,5 +1,5 @@
 # Changelog
-## Blite 2.3.0 (not released yet) C99
+## Blite 2.3.0 (2027.01.02) C99
 - The buffer list has two spaces between a name and its folder, as one was easy to miss.
 - Blite's one-line description is now "a supercharged, portable BRIEF-style console editor in a single file", in `--help`, Alt+V
   (without "in a single file", to fit 80 columns), the README, the manual and the AUR, .deb and .rpm packages.
@@ -18,7 +18,7 @@
 - Tab after a wildcard pattern at Alt+E and the other questions about files (`*.c`, `src/ma*`) lists the files it matches, to
   choose from, or completes the only one; before, it said "No matches." although Enter opened them.
 - The status line always shows `Alt+H=Help` as its first field, so that new users find the help; the message at the start is now
-  only Blite's version. A narrow screen leaves it out first, before the syntax.
+  only Blite's version. A narrow screen, or a long message, leaves it out first, before the syntax.
 - Fixed on Linux: in rxvt-unicode (urxvt), which sends Alt with a function key or an arrow as Esc followed by the key's own
   sequence, Alt+F1, Alt+F2, Alt+F5 and Alt+F6 typed part of that sequence, such as `[12~`, into the text instead of doing their
   work. Esc before a whole key's sequence is now Alt with that key.
@@ -37,7 +37,7 @@
 - The buffer list (Alt+B) has two spaces between a buffer's number and its name, and a modified buffer's `*` right before the name
   (`3) *notes.txt`), where it is easy to see in a long list. Before, there were three, with the `*` in the middle one.
 - The buffer list (Alt+B) shows each buffer's folder after its name, not its whole path, which repeated the name and took the room
-  that long folders need (`3) *notes.txt ~/notes`); typing a `/` still searches the whole path. The name is the full path's, so on
+  that long folders need (`3) *notes.txt  ~/notes`); typing a `/` still searches the whole path. The name is the full path's, so on
   Windows a file given by its short name (`SOME_L~1.TXT`) is listed by its long one, as in the title.
 - F10 `reform` reformats the text between fences whose language is `md` or `markdown` as Markdown, keeping its headings, lists,
   tables and fences, and that of `text` and `txt` fences as plain paragraphs, so that a document quoting Markdown can be made

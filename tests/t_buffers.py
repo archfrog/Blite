@@ -153,7 +153,7 @@ for args, flags in ((['p.txt', '-r', 'q.txt'], ''), (['-r', 'p.txt', '-w', 'q.tx
     print('-r/-w', ' '.join(args), '| BLITE_FLAGS=' + flags if flags else '', '->', access(args, flags))
 # -w on a file that can't be written says so; without -w, such a file just opens read-only, as always.
 for args in ['-w', 'locked.txt'], ['locked.txt'], ['-r', 'locked.txt']:
-    e = Ed(['--no-backups', '--no-restore'] + args, cwd=d); print('message', ' '.join(args), '->', repr(e.status().split('   ')[0].strip())); e.close()
+    e = Ed(['--no-backups', '--no-restore'] + args, cwd=d); print('message', ' '.join(args), '->', repr(without_version(e.status().split('   ')[0].strip()))); e.close()
 os.chmod(d + '/locked.txt', 0o644)
 print("ok read-only buffers")
 

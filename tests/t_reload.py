@@ -131,7 +131,7 @@ e.send('left'); e.send(FOCUS); print('14 told once:', repr(message()), access())
 chmod(0o644); print('14 modified, writable:', message(), access()); e.close()
 for args in ['-r', 'a.txt'], ['--no-auto-reload', 'a.txt']:
     start(args, 'one\n'); before = access(); chmod(0o444); after = access(); chmod(0o644)
-    print('14', ' '.join(args) + ':', before, after, access(), '| message:', repr(message())); e.close()
+    print('14', ' '.join(args) + ':', before, after, access(), '| message:', repr(without_version(message()))); e.close()
 start(['a.txt'], 'one\n'); chmod(0o444); e.send(alt('w')); print('14 Alt+W, read-only on disk:', message()); e.close()
 os.chmod(d + '/a.txt', 0o644); start(['a.txt'], 'one\n'); e.type('x'); chmod(0o444); e.send(alt('w'))
 print('14 Alt+W, modified:', [l.strip(' ║') for l in e.screen.display if '║' in l and l.strip(' ║')][:2], read('a.txt') == 'one\n')

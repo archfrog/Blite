@@ -226,7 +226,7 @@ Blite is free software: you can redistribute it and/or modify it under the terms
 published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is
 distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; see `LICENSE` for the details.
 
-    Copyright (C) 2026 Mikael Egevig
+    Copyright (C) 2026-2027 Mikael Egevig
 
 The executable holds syntax files by others, under the same license (see below). [LICENSE-SYNTAXES.md](LICENSE-SYNTAXES.md) has
 their authors and notices; keep it and `LICENSE` with the executable when you pass it on. Before version 2.0 Blite was under the

@@ -25,7 +25,7 @@
 #include "terminals/terminal.h"
 #include "tiling/window_manager.h"
 
-#define EDITOR_VERSION "2.2.1"
+#define EDITOR_VERSION "2.3.0"
 #define EDITOR_HOME_PAGE "https://brief-editor.org"
 #define EDITOR_ISSUES_PAGE "https://github.com/archfrog/Blite/issues"
 /* The command name recorded for typed characters. */
