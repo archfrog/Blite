@@ -18,6 +18,7 @@
 #include "platform/error_reason.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
+#include "platform/windows_path.h"
 
 #ifdef _WIN32
 #include "foundation/memory.h"
@@ -74,6 +75,18 @@ static bool is_shell(const wchar_t *path)
             return true;
     }
     return false;
+}
+
+/* True if `shell` (UTF-8, a path or a name) is cmd.exe. */
+static bool is_cmd(const char *shell)
+{
+    const char *name = shell;
+    for (const char *c = shell; *c != '\0'; c++)
+    {
+        if (*c == '\\' || *c == '/')
+            name = c + 1;
+    }
+    return _stricmp(name, "cmd.exe") == 0 || _stricmp(name, "cmd") == 0;
 }
 
 /*
@@ -149,6 +162,12 @@ static void enter_folder(const char *folder)
 int process_run_shell(const char *shell, const char *folder, char *error, size_t error_size)
 {
 #ifdef _WIN32
+    if (folder != NULL && is_cmd(shell) && windows_path_is_too_long_for_current_folder(folder))
+    {
+        /* It would say that the current folder is invalid, and run in another one. */
+        snprintf(error, error_size, "cmd.exe cannot start in a folder of %d characters or more", MAX_PATH);
+        return -1;
+    }
     wchar_t *command = command_line_of(shell);
     /* CMD.EXE cannot start in a network folder (\\server\share) and would go to the Windows folder instead. */
     wchar_t *start_folder = folder != NULL && strncmp(folder, "\\\\", 2) != 0 ? wide_text_from_utf8(folder) : NULL;

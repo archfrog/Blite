@@ -18,6 +18,7 @@
 #include "foundation/memory.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
+#include "platform/windows_path.h"
 
 /* Changes are reported after a pause this long, but not later than the limit after the first one. */
 #define PAUSE_MS 100
@@ -69,7 +70,7 @@ static bool start_watching(FileWatcher *self, WatchedFolder *folder)
 {
     if (self->folder_count >= FILE_WATCHER_MAX_HANDLES)
         return false;
-    wchar_t *path = wide_text_from_utf8(folder->path);
+    wchar_t *path = windows_path_for_api(folder->path);
     /* FILE_NOTIFY_CHANGE_ATTRIBUTES: a file made read-only or writable (attrib), which changes neither contents nor time. */
     folder->handle = FindFirstChangeNotificationW(path, FALSE, FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE |
                                                   FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_ATTRIBUTES);

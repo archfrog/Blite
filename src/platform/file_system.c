@@ -10,6 +10,7 @@
 #include "platform/error_reason.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
+#include "platform/windows_path.h"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -68,7 +69,7 @@ bool fs_ignores_case(void)
 
 static FILE *open_file(const char *path, const char *mode)
 {
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     wchar_t *wide_mode = wide_text_from_utf8(mode);
     FILE *file = _wfopen(wide_path, wide_mode);
     free(wide_path);
@@ -85,7 +86,7 @@ static void close_handle(HANDLE file, const char *path)
 
 bool fs_file_exists(const char *path)
 {
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     DWORD attributes = GetFileAttributesW(wide_path);
     free(wide_path);
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
@@ -115,7 +116,7 @@ static bool is_read_only(const wchar_t *wide_path)
 
 bool fs_is_read_only(const char *path)
 {
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     bool read_only = is_read_only(wide_path);
     free(wide_path);
     return read_only;
@@ -123,7 +124,7 @@ bool fs_is_read_only(const char *path)
 
 bool fs_directory_exists(const char *path)
 {
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     DWORD attributes = GetFileAttributesW(wide_path);
     free(wide_path);
     return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
@@ -133,7 +134,7 @@ FileStamp fs_file_stamp(const char *path)
 {
     FileStamp stamp = { false, 0, 0 };
     WIN32_FILE_ATTRIBUTE_DATA data;
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     BOOL found = GetFileAttributesExW(wide_path, GetFileExInfoStandard, &data);
     free(wide_path);
     if (found && (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
@@ -226,7 +227,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
     sb_init(&temporary);
     sb_append(&temporary, path);
     sb_append(&temporary, name);
-    wchar_t *wide_temporary = wide_text_from_utf8(sb_text(&temporary));
+    wchar_t *wide_temporary = windows_path_for_api(sb_text(&temporary));
     HANDLE file = CreateFileW(wide_temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
     int result = 0;
     bool keeps_temporary = false; /* the only copy of the new text */
@@ -291,7 +292,7 @@ static int save_by_replacing(const wchar_t *wide_path, const char *path, const c
 
 int fs_save_file(const char *path, const char *data, size_t length)
 {
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     int result = save_by_replacing(wide_path, path, data, length);
     if (result == 1)
         result = save_in_place(wide_path, data, length);
@@ -341,7 +342,10 @@ char *fs_current_directory(void)
     DWORD length = GetCurrentDirectoryW(32768, buffer);
     if (length == 0 || length >= 32768)
         return mem_strdup(".");
-    return wide_text_to_utf8(buffer);
+    char *folder = wide_text_to_utf8(buffer);
+    char *plain = without_long_path_prefix(folder); /* as a program that started Blite may have given it */
+    free(folder);
+    return plain;
 }
 
 char *fs_executable_directory(void)
@@ -359,7 +363,7 @@ char *fs_executable_directory(void)
 bool fs_list_directory(const char *path, bool folders, StringList *names)
 {
     char *pattern = fs_join(path, "*");
-    wchar_t *wide_pattern = wide_text_from_utf8(pattern);
+    wchar_t *wide_pattern = windows_path_for_api(pattern);
     free(pattern);
     WIN32_FIND_DATAW data;
     HANDLE handle = FindFirstFileW(wide_pattern, &data);
@@ -741,7 +745,7 @@ int fs_create_private_folder(const char *path)
     if (!parent_ok)
         return -1;
 #ifdef _WIN32
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     DWORD error = CreateDirectoryW(wide_path, NULL) ? NO_ERROR : GetLastError(); /* before free, which may change it */
     free(wide_path);
     if (error != NO_ERROR && error != ERROR_ALREADY_EXISTS)
@@ -763,6 +767,10 @@ int fs_create_private_folder(const char *path)
 int fs_change_directory(const char *path)
 {
 #ifdef _WIN32
+    /*
+     * Not the \\?\ form of windows_path_for_api: Windows allows a current folder of MAX_PATH or more only to a long-path-aware
+     * program, which takes it as it is, and with the prefix the current folder would keep it (and look like a share's).
+     */
     wchar_t *wide_path = wide_text_from_utf8(path);
     DWORD error = SetCurrentDirectoryW(wide_path) ? NO_ERROR : GetLastError(); /* before free, which may change it */
     free(wide_path);
@@ -786,7 +794,7 @@ int fs_change_directory(const char *path)
 static int delete_file(const char *path, bool missing_is_deleted)
 {
 #ifdef _WIN32
-    wchar_t *wide_path = wide_text_from_utf8(path);
+    wchar_t *wide_path = windows_path_for_api(path);
     DWORD error = DeleteFileW(wide_path) ? NO_ERROR : GetLastError(); /* before free, which may change it */
     free(wide_path);
     if (error != NO_ERROR && !(missing_is_deleted && error == ERROR_FILE_NOT_FOUND))

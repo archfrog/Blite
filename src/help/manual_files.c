@@ -509,8 +509,8 @@ static const struct
 static const struct
 {
     char part0[3926];
-    char part1[3912];
-    char part2[607];
+    char part1[3906];
+    char part2[798];
 } text6 =
 {
     "# Files on disk\n"
@@ -604,18 +604,21 @@ static const struct
     "(`$XDG_STATE_HOME/blite/recovery` if that is set), `%LOCALAPPDATA%\\Blite\\recovery` on Windows.\n"
     "\n"
     "## Long paths on Windows\n"
-    "Windows refuses paths of 260 characters or more (the folders and the file's name together) unless long paths are turned on, so\n"
-    "without that Blite can't open or save a file in a deep folder, such as one inside `node_modules`. We recommend turning them on:\n",
-    "Git, npm and many other programs need it as well. It takes an administrator once, in a Command Prompt run as administrator:\n"
+    "Blite opens and saves files in folders of any depth, also where the path (the folders and the file's name together) is 260\n"
+    "characters or more, such as deep inside `node_modules`. Most programs can't: Windows refuses such paths unless long paths are\n",
+    "turned on, so we recommend turning them on anyway, as Git, npm and many other programs need it. It takes an administrator once,\n"
+    "in a Command Prompt run as administrator:\n"
     "\n"
     "```\n"
     "reg add HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem ^\n"
     "    /v LongPathsEnabled /t REG_DWORD /d 1 /f\n"
     "```\n"
     "\n"
-    "Then restart Windows. Command Prompt and Windows PowerShell can't work in such a deep folder even then (\"The current directory is\n"
-    "invalid\"), as Windows allows no current folder that long: start Blite from a folder higher up with the file's full path, or with\n"
-    "Open with in File Explorer. F10 `run` and the Alt+Z shell can't start there either. Linux has no such limit.\n",
+    "Then restart Windows. Only one thing in Blite needs it: F10 `cd` into such a folder (otherwise it says \"File name too long\").\n"
+    "\n"
+    "Command Prompt and Windows PowerShell can't work in such a deep folder even then (\"The current directory is invalid\"), so start\n"
+    "Blite from a folder higher up with the file's full path, or with Open with in File Explorer. F10 `run` can't run commands there,\n"
+    "and the Alt+Z shell can't start in the folder of a file there when it is Command Prompt; Blite says so. Linux has no such limit.\n",
 };
 
 /* manual/help.md */

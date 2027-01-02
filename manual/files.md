@@ -89,15 +89,18 @@ chose not to save. The files are kept in a private folder: `~/.local/state/blite
 (`$XDG_STATE_HOME/blite/recovery` if that is set), `%LOCALAPPDATA%\Blite\recovery` on Windows.
 
 ## Long paths on Windows
-Windows refuses paths of 260 characters or more (the folders and the file's name together) unless long paths are turned on, so
-without that Blite can't open or save a file in a deep folder, such as one inside `node_modules`. We recommend turning them on:
-Git, npm and many other programs need it as well. It takes an administrator once, in a Command Prompt run as administrator:
+Blite opens and saves files in folders of any depth, also where the path (the folders and the file's name together) is 260
+characters or more, such as deep inside `node_modules`. Most programs can't: Windows refuses such paths unless long paths are
+turned on, so we recommend turning them on anyway, as Git, npm and many other programs need it. It takes an administrator once,
+in a Command Prompt run as administrator:
 
 ```
 reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem ^
     /v LongPathsEnabled /t REG_DWORD /d 1 /f
 ```
 
-Then restart Windows. Command Prompt and Windows PowerShell can't work in such a deep folder even then ("The current directory is
-invalid"), as Windows allows no current folder that long: start Blite from a folder higher up with the file's full path, or with
-Open with in File Explorer. F10 `run` and the Alt+Z shell can't start there either. Linux has no such limit.
+Then restart Windows. Only one thing in Blite needs it: F10 `cd` into such a folder (otherwise it says "File name too long").
+
+Command Prompt and Windows PowerShell can't work in such a deep folder even then ("The current directory is invalid"), so start
+Blite from a folder higher up with the file's full path, or with Open with in File Explorer. F10 `run` can't run commands there,
+and the Alt+Z shell can't start in the folder of a file there when it is Command Prompt; Blite says so. Linux has no such limit.

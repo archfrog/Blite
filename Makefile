@@ -39,7 +39,7 @@ windows: dist/blite-win-x64.exe dist/blite-win-arm64.exe
 
 # Windows checks of what the tests in tests/ can't reach there (they need a Unix pty); CI runs them on its Windows runners.
 SAVE_TEST_SOURCES := tests/windows/save_test.c src/platform/file_system.c src/platform/system_errors.c src/platform/error_reason.c \
-                     src/platform/wide_text.c \
+                     src/platform/wide_text.c src/platform/windows_path.c \
                      src/foundation/memory.c src/foundation/string_builder.c \
                      src/foundation/utf8.c src/foundation/string_list.c src/foundation/rune_list.c
 
@@ -74,8 +74,14 @@ dist/tests/paste-test-win-arm64.exe: $(PASTE_TEST_SOURCES) src/terminals/paste_b
 	@mkdir -p dist/tests
 	$(ZIG) $(ZFLAGS) -Wall -Wextra -pedantic -target aarch64-windows-gnu -o $@ $(PASTE_TEST_SOURCES)
 
-vm-tests: dist/blite-win-x64.exe dist/tests/console-dump-win-x64.exe dist/tests/key-sender-win-x64.exe
+vm-tests: dist/blite-win-x64.exe dist/tests/console-dump-win-x64.exe dist/tests/key-sender-win-x64.exe \
+          dist/tests/blite-short-paths-win-x64.exe
 	python3 tests/windows/vm_tests.py
+
+# Blite without its manifest, so not long-path aware: as Blite is on a Windows without LongPathsEnabled (vm_long_paths.py).
+dist/tests/blite-short-paths-win-x64.exe: $(SOURCES)
+	@mkdir -p dist/tests
+	$(ZIG) $(ZFLAGS) -target x86_64-windows-gnu -o $@ $(SOURCES) -lshell32 -luser32
 
 dist/tests/console-dump-win-x64.exe: $(CONSOLE_DUMP_SOURCES) src/foundation/string_builder.h
 	@mkdir -p dist/tests

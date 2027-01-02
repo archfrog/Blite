@@ -25,10 +25,13 @@
 - Fixed on Windows: an emoji or another character beyond U+FFFF became two `�` when it was typed over SSH or pasted with the
   console window's own Paste (Windows delivers it there as two Alt+keypad entries, one for each half of its UTF-16 surrogate pair,
   and Blite took each half on its own). In a file's name at Alt+E too.
-- On Windows, Blite can open and save files whose path is 260 characters or longer, once long paths are turned on in Windows (the
-  manual's "Long paths on Windows" says how): blite.exe now says in its manifest that it can use them. A file that File Explorer
-  hands over in the `\\?\C:\...` form it uses for such paths is taken as `C:\...`, so that the title, the buffer list and Tab at
-  Alt+E work, and it is the same buffer as the file opened by its plain name.
+- On Windows, Blite opens, saves, watches and lists files whose path is 260 characters or longer, also where long paths are not
+  turned on in Windows (which takes an administrator): it hands such paths to Windows in their `\\?\C:\...` form, which works
+  everywhere. Where they are turned on (the manual's "Long paths on Windows" says how), F10 `cd` can go into such folders too, as
+  blite.exe now says in its manifest that it can use them. A file that File Explorer hands over in the `\\?\` form is taken as
+  `C:\...`, so that the title, the buffer list and Tab at Alt+E work, and it is the same buffer as the file opened by its plain
+  name. F10 `run` and the Alt+Z shell (Command Prompt) say that they can't start in such a folder, instead of running somewhere
+  else.
 - A buffer without a file that was typed into and emptied again no longer gets a recovery file, so the next start doesn't ask
   about a buffer that holds nothing.
 - The 16-color themes can be read in every terminal: several colors could hardly be seen with some terminals' own palettes, such as

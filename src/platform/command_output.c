@@ -16,8 +16,10 @@
 
 #include "foundation/memory.h"
 #include "platform/error_reason.h"
+#include "platform/file_system.h"
 #include "platform/system_errors.h"
 #include "platform/wide_text.h"
+#include "platform/windows_path.h"
 
 #ifdef _WIN32
 #include "foundation/utf8.h"
@@ -176,6 +178,14 @@ void command_output_run(CommandOutput *self, const char *command)
     if (is_network_folder())
     {
         snprintf(self->error, sizeof(self->error), "cmd.exe cannot run commands in a network folder (\\\\server\\share)");
+        return;
+    }
+    char *current = fs_current_directory();
+    bool is_too_long = windows_path_is_too_long_for_current_folder(current);
+    free(current);
+    if (is_too_long)
+    {
+        snprintf(self->error, sizeof(self->error), "cmd.exe cannot run commands in a folder of %d characters or more", MAX_PATH);
         return;
     }
     SECURITY_ATTRIBUTES inherited = { sizeof(SECURITY_ATTRIBUTES), NULL, TRUE };

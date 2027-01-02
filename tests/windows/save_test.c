@@ -1,7 +1,8 @@
 /*
  * Checks fs_save_file and fs_is_root on Windows, where the tests in tests/ can't run: attributes, hard links, read-only files
  * (also by their permissions), files shared with others, new and empty files, no temporary files left, and the top folders of
- * drives and shares; and the reasons given for failures (error_reason.h). CI runs it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder
+ * drives and shares; the reasons given for failures (error_reason.h); and paths longer than MAX_PATH, which work although the
+ * program has no long-path manifest, as Blite on a Windows without LongPathsEnabled (windows_path.h). CI runs it on its Windows runners ("make windows-tests"); it also runs under Wine. It works in a new folder
  * in %TEMP%. Exits with 0 if every check passed.
  */
 #include <stdbool.h>
@@ -11,8 +12,10 @@
 #include <errno.h>
 #include <windows.h>
 
+#include "foundation/string_list.h"
 #include "platform/error_reason.h"
 #include "platform/file_system.h"
+#include "platform/windows_path.h"
 
 static int failures = 0;
 
@@ -140,6 +143,63 @@ static void check_reasons(void)
           "a missing folder can't be entered: \"No such file or directory\"");
 }
 
+/* True if `wide` is `expected` (ASCII). */
+static bool is_wide(const wchar_t *wide, const char *expected)
+{
+    size_t length = strlen(expected);
+    if (wcslen(wide) != length)
+    {
+        return false;
+    }
+    for (size_t i = 0; i < length; i++)
+    {
+        if (wide[i] != (wchar_t)(unsigned char)expected[i])
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+/* A folder 8 names deep, over 300 characters as a full path, in the current folder. */
+static const char *const deep_folder = "long_folder_name_0_abcdefghijklmnopqrstuvwxyz\\long_folder_name_1_abcdefghijklmnopqrstuvwxyz\\"
+                                       "long_folder_name_2_abcdefghijklmnopqrstuvwxyz\\long_folder_name_3_abcdefghijklmnopqrstuvwxyz\\"
+                                       "long_folder_name_4_abcdefghijklmnopqrstuvwxyz\\long_folder_name_5_abcdefghijklmnopqrstuvwxyz";
+
+static void check_long_paths(void)
+{
+    wchar_t *wide = windows_path_for_api("a.txt");
+    check(is_wide(wide, "a.txt"), "a short path goes to Windows as it is");
+    free(wide);
+    wide = windows_path_for_api("\\\\?\\C:\\x");
+    check(is_wide(wide, "\\\\?\\C:\\x"), "  and one with the prefix too");
+    free(wide);
+    char share[400];
+    snprintf(share, sizeof(share), "\\\\server\\share\\%s\\f.txt", deep_folder);
+    wide = windows_path_for_api(share);
+    char expected[420];
+    snprintf(expected, sizeof(expected), "\\\\?\\UNC\\server\\share\\%s\\f.txt", deep_folder);
+    check(is_wide(wide, expected), "a long path on a share gets \\\\?\\UNC\\");
+    free(wide);
+
+    check(fs_create_private_folder(deep_folder) == 0 && fs_directory_exists(deep_folder), "make a folder over 300 characters deep");
+    char file[400];
+    snprintf(file, sizeof(file), "%s\\deep.txt", deep_folder);
+    char *full = fs_full_path(file);
+    printf("      %d characters: %s\n", (int)strlen(full), full);
+    check(strlen(full) > 300 && strncmp(full, "\\\\?\\", 4) != 0, "  its full path has no prefix");
+    check(fs_save_file(full, "deep", 4) == 0 && has_text(full, "deep"), "  save a file in it and read it back");
+    check(fs_file_exists(full) && fs_file_stamp(full).exists, "  it exists");
+    check(fs_save_file(full, "again", 5) == 0 && has_text(full, "again"), "  save it again, replacing it");
+    StringList names;
+    strlist_init(&names);
+    check(fs_list_directory(deep_folder, false, &names) && names.length == 1 && strcmp(names.data[0], "deep.txt") == 0,
+          "  list the folder: the file, and no temporary one");
+    strlist_free(&names);
+    check(fs_delete_file(full) == 0 && !fs_file_exists(full), "  delete the file");
+    free(full);
+}
+
 static void check_roots(void)
 {
     static const char *const roots[] = { "C:\\", "C:/", "\\", "\\\\server\\share\\", "\\\\server\\share", "//server/share/" };
@@ -210,6 +270,7 @@ int main(void)
     check_shared_file();
     check_file_in_use();
     check_reasons();
+    check_long_paths();
     check_roots();
 
     check(fs_save_file("empty.txt", "", 0) == 0 && has_text("empty.txt", ""), "save an empty file");

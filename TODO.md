@@ -51,23 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### WINDOWS-LONG-PATHS: Long paths on Windows without the registry setting
-Found in the Windows VM (2026-12-27): a file 314 characters deep can't be opened, and the error popup says that its folder "doesn't
-exist", though it does. Windows refuses paths of MAX_PATH (260) or more unless the registry's LongPathsEnabled is set and the
-program's manifest says it is long-path aware; since 2026-12-27 Blite's does (`src/resources/blite.manifest`), and the manual
-recommends the registry setting ("Long paths on Windows" in files.md). Left for those who can't set it (no administrator): one
-function that gives the `\\?\` form of a long absolute path (`\\?\UNC\server\share\...` for a share), used wherever `platform/`
-hands a path to Windows (about 15 places, most in `file_system.c`; also the file watcher and wildcards). And the error popup should
-not say that an existing folder doesn't exist. F10 `run` and the Alt+Z shell can't start in such a folder, as `cmd.exe` can't; they
-should say so.
-
-Mikael (2026-12-27, Windows 11 Pro 26H2 laptop, LongPathsEnabled set): PowerShell and cmd.exe say that the current directory is
-invalid in a folder of ten long names, their own limit (neither is long-path aware, and Windows allows no current folder of 260
-characters or more). Blite with the manifest opens a file there, as Notepad does (Explorer's Open with), as in the VM; the manual
-says that the shells can't go into such folders. Tab at Alt+E said "No matches." there: File Explorer hands the file over as
-`\\?\C:\...`, in which Windows doesn't resolve `.`; since 2026-12-27 `fs_full_path` drops the prefix (vm_long_paths.py tests it).
-Without LongPathsEnabled such a file can then no longer be opened from Explorer, until the `\\?\` form above is done.
-
 ### LONG-PATHS-SHOWN: The buffer list and the status line don't shorten long paths
 Mikael (2026-12-27, a file in a folder of ten long names on Windows): the window title shortens a path that is too wide
 (`file_names_shorten`: `C:\…\folder8\folder9\deep.txt`), but the buffer list (Alt+B) shows only the start of the folder, cut at its
