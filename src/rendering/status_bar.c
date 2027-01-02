@@ -97,11 +97,13 @@ static void append_block_size(const EditorWindow *window, StringBuilder *output)
     sb_append_format(output, "Size: %lld  ", marked_block_character_count(&block, window->document));
 }
 
-/* The fields on the right, in order; see status_bar.h. */
+/* The fields on the right, in order, the help's one if `shows_help`; see status_bar.h. */
 static void append_fields(const EditorWindow *window, const char *syntax_name, bool insert_mode, const KeystrokeRecorder *recorder,
-                          StringBuilder *output)
+                          bool shows_help, StringBuilder *output)
 {
     const Document *document = window->document;
+    if (shows_help)
+        append_field(output, "Alt+H=Help");
     if (!insert_mode)
         append_field(output, "Ovr");
     if (recorder->is_recording)
@@ -123,13 +125,20 @@ void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *
     screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
     StringBuilder right;
     sb_init(&right);
-    append_fields(window, syntax_name, insert_mode, recorder, &right);
+    append_fields(window, syntax_name, insert_mode, recorder, true, &right);
     int right_width = display_width_of_text(sb_text(&right));
     if (right_width >= width)
     {
-        /* Too narrow for all the fields: leave out the syntax, which is the longest and the least needed. */
+        /* Too narrow for all the fields: leave out the help's, a reminder only. */
         sb_clear(&right);
-        append_fields(window, "none", insert_mode, recorder, &right);
+        append_fields(window, syntax_name, insert_mode, recorder, false, &right);
+        right_width = display_width_of_text(sb_text(&right));
+    }
+    if (right_width >= width)
+    {
+        /* Still too narrow: leave out the syntax too, which is the longest and the least needed of the others. */
+        sb_clear(&right);
+        append_fields(window, "none", insert_mode, recorder, false, &right);
         right_width = display_width_of_text(sb_text(&right));
     }
     if (right_width < width)

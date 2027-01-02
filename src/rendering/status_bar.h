@@ -9,9 +9,10 @@
 
 /*
  * The bottom line: a message on the left and fields on the right, each followed by two spaces and none padded to a fixed width:
- * the mode flags while they are on (Ovr; Rec or Paused), the syntax if there is one, the encoding, the line endings, RO or RW
- * (read-only or not), the size of the marked block if there is one, and the cursor position (Line and Char). A screen too narrow
- * for them all leaves out the syntax.
+ * "Alt+H=Help", always first so that new users find the help and the fields are seen to begin there, the mode flags while they
+ * are on (Ovr; Rec or Paused), the syntax if there is one, the encoding, the line endings, RO or RW (read-only or not), the size
+ * of the marked block if there is one, and the cursor position (Line and Char). A screen too narrow for them all leaves out
+ * "Alt+H=Help", and then the syntax.
  */
 typedef struct StatusBar
 {

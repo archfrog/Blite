@@ -218,7 +218,7 @@ if os.path.exists(d + '/w.txt'): os.remove(d + '/w.txt')
 e.send(alt('l'), 'down', alt('w')); e.type('w.txt'); e.send('enter'); e.wait_status('Write successful.'); e.close()
 assert open(d + '/w.txt', 'rb').read() == b'a\r\nb\n', open(d + '/w.txt', 'rb').read()
 # A reload that changes only the line endings, and back.
-open(d + '/p.txt', 'wb').write(M); e = Ed(['--no-backups', 'p.txt'], cwd=d); assert 'MIXED' in e.status(), e.status()
+open(d + '/p.txt', 'wb').write(M); e = Ed(['--no-backups', 'p.txt'], cwd=d, cols=130); assert 'MIXED' in e.status(), e.status()
 open(d + '/p.txt', 'wb').write(b'a\nb\nc\n'); e.send('\x1b[I'); e.wait_status('LF')
 print('reloaded as LF:', 'MIXED' not in e.status())
 open(d + '/p.txt', 'wb').write(M); e.send('\x1b[O', '\x1b[I'); e.wait_status('MIXED'); e.type('x'); e.send('bksp', alt('w'))

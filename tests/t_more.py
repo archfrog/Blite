@@ -101,7 +101,7 @@ os.makedirs(d+'/alone', exist_ok=True); original = os.environ.get('BL_BIN'); ass
 shutil.copy(original, d+'/alone/blite'); os.chmod(d+'/alone/blite', 0o755); os.environ['BL_BIN'] = d+'/alone/blite'
 for name, syntax in {'a.cs': 'C#', 'a.lua': 'Lua', 'a.adb': 'Ada', 'a.kt': 'Kotlin'}.items():
     open(d+'/'+name,'w').write('x\n'); e = Ed(['--no-restore', name], cwd=d, cols=160, rows=8)
-    assert e.status().split('for help.')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
+    assert e.status().split('Alt+H=Help')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
 os.environ['BL_BIN'] = original
 
 # Files known from the more-syntax folder, also where one pattern there is more general than another ("nginx.conf" and "x.conf");
@@ -110,9 +110,9 @@ for name, syntax in {'Cargo.toml': 'TOML', 'Dockerfile': 'Dockerfile', 'a.kt': '
                      'COMMIT_EDITMSG': 'Git commit', '.env': '.env', '.zshenv': 'Zsh', 'a.rst': 'reStructuredText', 'a.mdx': 'Markdown',
                      'a.cs': 'C#', 'a.py': 'Python', 'a.ino': 'C', 'a.ts': 'TypeScript', 'a.d.mts': 'TypeScript', 'a.tsx': 'TSX', 'a.js': 'JavaScript'}.items():
     open(d+'/'+name,'w').write('x\n'); e = Ed(['--no-restore', name], cwd=d, cols=160, rows=8)
-    assert e.status().split('for help.')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
+    assert e.status().split('Alt+H=Help')[1].split('UTF-8')[0].strip() == syntax, (name, e.status()); e.close()
 os.makedirs(d+'/bible cls', exist_ok=True); open(d+'/bible cls/notes.txt','w').write('x\n')
-e = Ed(['--no-restore', 'bible cls/notes.txt'], cwd=d, cols=160, rows=8); assert e.status().split('for help.')[1].split()[0] == 'UTF-8', e.status(); e.close()
+e = Ed(['--no-restore', 'bible cls/notes.txt'], cwd=d, cols=160, rows=8); assert e.status().split('Alt+H=Help')[1].split()[0] == 'UTF-8', e.status(); e.close()
 
 # Those that share their file name ending with another language are chosen by name.
 e = Ed(['--no-restore', 'a.cs'], cwd=d, cols=160, rows=8)
@@ -309,7 +309,7 @@ print('shell, no access:', shell_folders(['../a b/c/two.c'], Z)); os.chmod(s + '
 r = d + '/run'; shutil.rmtree(r, ignore_errors=True); os.makedirs(r + '/sub')
 open(r + '/sub/a.txt', 'w').write('text\n')
 e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16)
-def message(): return re.split(r'\s{2,}(?:UTF-8|Latin-1)\b', e.status())[0].strip()
+def message(): return re.split(r'\s{2,}(?:Alt\+H=Help|UTF-8|Latin-1)\b', e.status())[0].strip()
 def run(command):
     e.send('f10'); e.type('run' + (' ' + command if command else '')); e.send('enter')
     return message(), [e.line(i).rstrip() for i in range(1, 4)]

@@ -228,7 +228,9 @@ for name in ('t.c', 't.zz', 't.below', 't.hidden', 't.notes', 't.py'):
 def colored(args, name, env=None):
     """The syntax on the status line, and whether "word" has another color than the ";" after it."""
     start(args + ['--no-restore', name], cols=160, env=env)
-    syntax = e.status().split('for help.')[1].split('UTF-8')[0].strip() if 'for help.' in e.status() else e.status()
+    shown = e.status().split('Alt+H=Help')
+    is_start_message = len(shown) == 2 and shown[0].strip().startswith('Blite ')
+    syntax = shown[1].split('UTF-8')[0].strip() if is_start_message else e.status()
     row = e.screen.buffer[1]
     result = syntax, row[4].fg != row[8].fg
     e.close()

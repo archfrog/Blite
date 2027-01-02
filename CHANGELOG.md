@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The status line always shows `Alt+H=Help` as its first field, so that new users find the help; the message at the start is now
+  only Blite's version. A narrow screen leaves it out first, before the syntax.
 - Fixed on Linux: in rxvt-unicode (urxvt), which sends Alt with a function key or an arrow as Esc followed by the key's own
   sequence, Alt+F1, Alt+F2, Alt+F5 and Alt+F6 typed part of that sequence, such as `[12~`, into the text instead of doing their
   work. Esc before a whole key's sequence is now Alt with that key.

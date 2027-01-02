@@ -548,7 +548,7 @@ void editor_start(Editor *self, const CommandLine *command_line, const ConfigFil
     }
     else
     {
-        status_bar_show(&self->status, "Blite " EDITOR_VERSION ".  Alt+H for help.");
+        status_bar_show(&self->status, "Blite " EDITOR_VERSION ".");
     }
     strlist_free(&messages);
 }

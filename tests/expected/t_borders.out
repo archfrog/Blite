@@ -146,5 +146,5 @@ int a;
 borders = no | int a;
 borders = yes | ║int a;                                                    ║
 end of file (4, 16) ║                                                          ║ | ╚══
-Page Down C  UTF-8  LF  RW  Line: 14  Char: 1
+Page Down Alt+H=Help  C  UTF-8  LF  RW  Line: 14  Char: 1
 moving [(8, 1), (8, 31), (1, 31), (1, 1), (8, 1)]

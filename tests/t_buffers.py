@@ -141,7 +141,7 @@ for name in 'p.txt', 'q.txt', 's.md', 't.md', 'locked.txt': open(d + '/' + name,
 os.chmod(d + '/locked.txt', 0o444)
 def access(args, flags=''):
     global e
-    e = Ed(['--no-backups', '--no-restore'] + args, cwd=d, env={'BLITE_FLAGS': flags}); states = []
+    e = Ed(['--no-backups', '--no-restore'] + args, cwd=d, cols=130, env={'BLITE_FLAGS': flags}); states = []
     for _ in range(len(args) + 3):  # more than the buffers: Alt+N comes round again
         states.append(title_of().replace(d + '/', '') + ' ' + re.search(r' (RO|RW)\b', e.screen.display[-1]).group(1))
         e.send(alt('n'))

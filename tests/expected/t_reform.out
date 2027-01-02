@@ -115,7 +115,7 @@ int a;
 // seven eight
 int b;
 int c;
---- Markdown: Reformatted 5 paragraphs to 36 columns.
+--- Markdown: Reformatted 5 paragraphs to 36 columns.  Alt+H=Help  Markdown  UTF-8  LF  RW  Size: 935  Line: 38  Char: 47
 ---
 title: something that is longer than the margin is
 ---
@@ -155,7 +155,7 @@ text in HTML that is longer than the margin is
 > be broken
 # Not a comment sign here, but another heading
 Nothing to reformat at 36 columns.
---- fences: Reformatted 10 paragraphs to 36 columns.
+--- fences: Reformatted 10 paragraphs to 36 columns. Alt+H=Help  Markdown  UTF-8  LF  RW  Size: 983  Line: 45  Char: 61
 Before the fences, a paragraph that
 is long enough to be broken
 ````md

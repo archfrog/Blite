@@ -85,6 +85,11 @@ for name, syntax in {'T.md': 'Markdown  ', 'T.cs': 'C#  ', 'T.py': 'Python  ', '
     row = status_row([name]); assert row.endswith('  ' + syntax + plain), row
 row = status_row(['T.md'], [alt('i')]); assert row.endswith('  Ovr  Markdown  ' + plain), row
 row = status_row(['--no-syntax-coloring', 'T.md']); assert row.endswith('  ' + plain) and 'Markdown' not in row, row
+# Alt+H=Help is the first field, before Ovr too, so that it never moves; a screen too narrow for all the fields leaves it out
+# first, and then the syntax (below).
+row = status_row(['T.md'], ['right', alt('i')], cols=100); assert row.endswith('  Alt+H=Help  Ovr  Markdown  UTF-8  LF  RW  Line: 1  Char: 2  '), row
+row = status_row(['T.md'], ['right'], cols=56); assert row == ' Alt+H=Help  Markdown  UTF-8  LF  RW  Line: 1  Char: 2  ', row
+row = status_row(['T.md'], ['right'], cols=55); assert row.strip() == 'Markdown  UTF-8  LF  RW  Line: 1  Char: 2', row
 # The current window's syntax; and left out, alone, when the screen is too narrow for all the fields.
 row = status_row(['T.md', 'T.py'], ['f3', 'right', alt('n')]); assert 'Python' in row and 'Markdown' not in row, row
 row = status_row(['T.md'], ['right'], cols=44); assert row == ' Markdown  UTF-8  LF  RW  Line: 1  Char: 2  ', row

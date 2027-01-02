@@ -134,7 +134,7 @@ folder, F10 edit_file c.txt: ~/sub/c.txt
 folder, Alt+R c.txt: File read. ['see', 'one']
 folder, Alt+W block b.txt: Write successful. ['a.txt', 'b.txt', 'c.txt', 'c2.txt']
 folder, Alt+O fills in: 'Enter new output file name: a.txt'
-  Enter: 'UTF-8  LF  RW  Line: 1  Char: 1'
+  Enter: 'Alt+H=Help  UTF-8  LF  RW  Line: 1  Char: 1'
 folder, Alt+O new.txt: ~/sub/new.txt*
 folder, F10 del b.txt: File deleted. ['a.txt', 'c.txt', 'c2.txt']
 folder, F10 cd: H

@@ -47,9 +47,13 @@ missed.
 
 The fields are:
 
+- `Alt+H=Help`, which is always first, so that the fields are seen to begin there;
 - `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;
 - the syntax that colors the file, such as `Markdown` (nothing for plain text);
 - the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings (`LF`, `CRLF`, `CR`, or `MIXED`);
 - `RO` or `RW`;
 - the size of the marked block, if there is one;
 - the cursor's position: `Line` and `Char`.
+
+On a narrow screen, `Alt+H=Help` is left out first, and then the syntax. In popups and at questions, the status line shows their
+keys instead.

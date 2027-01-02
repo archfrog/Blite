@@ -1343,7 +1343,7 @@ static const struct
 /* manual/windows.md */
 static const struct
 {
-    char part0[2667];
+    char part0[2894];
 } text13 =
 {
     "# Windows\n"
@@ -1395,12 +1395,16 @@ static const struct
     "\n"
     "The fields are:\n"
     "\n"
+    "- `Alt+H=Help`, which is always first, so that the fields are seen to begin there;\n"
     "- `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;\n"
     "- the syntax that colors the file, such as `Markdown` (nothing for plain text);\n"
     "- the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`) and the line endings (`LF`, `CRLF`, `CR`, or `MIXED`);\n"
     "- `RO` or `RW`;\n"
     "- the size of the marked block, if there is one;\n"
-    "- the cursor's position: `Line` and `Char`.\n",
+    "- the cursor's position: `Line` and `Char`.\n"
+    "\n"
+    "On a narrow screen, `Alt+H=Help` is left out first, and then the syntax. In popups and at questions, the status line shows their\n"
+    "keys instead.\n",
 };
 
 const ManualFile manual_files[] =

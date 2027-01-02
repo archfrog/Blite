@@ -10,7 +10,7 @@ def write(name, text, mode='w'):
 def read(name):
     with open(d + '/' + name, newline='') as f: return f.read()
 def numbered(first, last): return ''.join('line %d\n' % i for i in range(first, last + 1))
-def start(args, text=None, cols=110, rows=12, cwd=d, env=None):
+def start(args, text=None, cols=130, rows=12, cwd=d, env=None):
     global e
     if text is not None: write('a.txt', text)
     e = Ed(['--no-restore', '--no-backups'] + args, cwd=cwd, cols=cols, rows=rows, env=env)

@@ -7,7 +7,7 @@ def start(name, text, *args, cols=60, options='--no-borders'):
     global e
     if text is not None: open(d+'/'+name, 'w', newline='').write(text)
     e = Ed(['--no-restore', '--no-backups', '--no-highlight-line', name] + list(args), cwd=d, cols=cols, rows=12, options=options)
-def f10(command): e.send('f10'); e.type(command); e.send('enter'); return e.status().split('   ')[0].strip()
+def f10(command): e.send('f10'); e.type(command); e.send('enter'); return re.split(r'   |Alt\+H=Help', e.status())[0].strip()
 def color(x, y=1): c = e.screen.buffer[y][x]; return (c.fg, c.bg) + (('reverse',) if c.reverse else ())
 code = '\tint a;\nab\tc\n1234567\tx\n12345678\ty\n中\tz\n/* one\n\ttwo */\nend\t\n'
 start('a.c', code); assert not any(c in e.text() for c in '→·'), e.text(); plain = e.text()
@@ -46,10 +46,10 @@ print('ok visible tabs')
 start('t.txt', '\tx\n', '--show-tabs', cols=100)
 for command in ['tabs 4', 'tabs 5 9', 'tab_width 2', 'tab_width', 'tabs 2 12', 'tab_width 0', 'tab_width 33', 'tab_width x',
                 'tab_width 32', 'tabs 34']:
-    f10(command); message = e.status().split('UTF-8')[0].strip(); print('%-13s %-66s %r' % (command, message, e.line(1)[:12]))
-e.send(alt('e')); e.type('u.txt'); e.send('enter'); f10('tab_width'); print('another buffer:', e.status().split('UTF-8')[0].strip()); e.close()
+    f10(command); message = re.split(r'Alt\+H=Help|UTF-8', e.status())[0].strip(); print('%-13s %-66s %r' % (command, message, e.line(1)[:12]))
+e.send(alt('e')); e.type('u.txt'); e.send('enter'); f10('tab_width'); print('another buffer:', re.split(r'Alt\+H=Help|UTF-8', e.status())[0].strip()); e.close()
 # Uneven stops, as in BRIEF 3.1 (measured in it): tabs 5 9 20 puts the letters after Tab at 5, 9, 20, then every 11: 31, 42.
-def message(): return e.status().split('UTF-8')[0].strip()
+def message(): return re.split(r'Alt\+H=Help|UTF-8', e.status())[0].strip()
 def char(): return int(re.search(r'Char: (\d+)', e.status()).group(1))
 start('u.txt', '', cols=100); print('tabs 5 9 20:', f10('tabs 5 9 20'))
 for letter in 'abcde': e.send('tab'); e.type(letter)
