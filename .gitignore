@@ -23,3 +23,6 @@ __pycache__/
 /IDEAS.md
 /RELEASE.md
 /TEST.md
+
+# Windows test packages and scripts for trying Blite by hand, fetched from here (TEST.md)
+/hand-tests/
