@@ -22,6 +22,7 @@
 #include "foundation/utf8.h"
 #include "platform/file_system.h"
 #include "rendering/color_attributes.h"
+#include "rendering/status_bar.h"
 #include "sessions/recovery_store.h"
 
 FileCommands *file_commands_new(Editor *editor)
@@ -202,12 +203,25 @@ void files_display_file_name(void *context)
 {
     Editor *editor = ((FileCommands *)context)->editor;
     Document *document = command_document(editor);
+    StringBuilder details; /* after the name, which is shortened to leave room for them */
+    sb_init(&details);
+    if (document_is_modified(document))
+        sb_append_char(&details, '*');
+    sb_append_format(&details, "  (%d lines, %s, %s", document_line_count(document),
+                     document_line_ending_name(document), document_is_latin1(document) ? "Latin-1" : "UTF-8");
+    if (document_has_byte_order_mark(document))
+        sb_append(&details, ", BOM");
+    if (document_is_read_only(document))
+        sb_append(&details, document_access(document) == DOCUMENT_READ_ONLY_DISK ? ", read-only on disk" : ", read-only");
+    sb_append_format(&details, ", syntax: %s)", syntax_highlighter_name_for(editor->highlighter, document));
+    const char *label = "File: ";
     StringBuilder text;
     sb_init(&text);
-    sb_append(&text, "File: ");
+    sb_append(&text, label);
     if (document_full_path(document)[0] != '\0')
     {
-        char *shown = file_names_for_display(document_full_path(document));
+        int room = status_bar_path_room(editor->screen, sb_text(&details)) - display_width_of_text(label);
+        char *shown = file_names_for_display_within(document_full_path(document), room);
         sb_append(&text, shown);
         free(shown);
     }
@@ -215,17 +229,10 @@ void files_display_file_name(void *context)
     {
         sb_append(&text, document_display_name(document));
     }
-    if (document_is_modified(document))
-        sb_append_char(&text, '*');
-    sb_append_format(&text, "  (%d lines, %s, %s", document_line_count(document),
-                     document_line_ending_name(document), document_is_latin1(document) ? "Latin-1" : "UTF-8");
-    if (document_has_byte_order_mark(document))
-        sb_append(&text, ", BOM");
-    if (document_is_read_only(document))
-        sb_append(&text, document_access(document) == DOCUMENT_READ_ONLY_DISK ? ", read-only on disk" : ", read-only");
-    sb_append_format(&text, ", syntax: %s)", syntax_highlighter_name_for(editor->highlighter, document));
+    sb_append(&text, sb_text(&details));
     status_bar_show(&editor->status, sb_text(&text));
     sb_free(&text);
+    sb_free(&details);
 }
 
 /* Writing a marked block failed: says why in an error popup, like a save that failed. */
@@ -450,10 +457,11 @@ static bool may_write_over(Editor *editor, const char *path, const char *given)
         return false;
     if (!fs_file_exists(path))
         return true;
-    char *shown = file_names_for_display(given);
+    const char *asked = " already exists.  Overwrite it [yn]? ";
+    char *shown = file_names_for_display_within(given, status_bar_path_room(editor->screen, asked));
     StringBuilder question;
     sb_init(&question);
-    sb_append_format(&question, "%s already exists.  Overwrite it [yn]? ", shown);
+    sb_append_format(&question, "%s%s", shown, asked);
     free(shown);
     bool agreed = prompter_ask_letter(editor->prompter, sb_text(&question), "yn") == 'y';
     sb_free(&question);
@@ -751,20 +759,32 @@ static bool read_text(FileCommands *self, const char *name, const char *typed, R
     }
     if (refuse_device(editor, name))
         return false;
-    char *shown = file_names_for_display(typed);
     StringBuilder message;
     sb_init(&message);
     size_t length;
     char *data = NULL;
-    char *missing = file_names_missing_message(typed, name, "read");
+    char *missing = file_names_missing_message(typed, name, "read", status_bar_path_room(editor->screen, ""));
     if (missing != NULL)
+    {
         sb_append(&message, missing);
+    }
     else if (fs_directory_exists(name))
+    {
+        char *shown = file_names_for_display_within(typed, status_bar_path_room(editor->screen, " is a folder."));
         sb_append_format(&message, "%s is a folder.", shown);
+        free(shown);
+    }
     else if ((data = fs_read_all(name, &length)) == NULL)
+    {
+        StringBuilder words;
+        sb_init(&words);
+        sb_append_format(&words, "Unable to read : %s.", fs_last_error());
+        char *shown = file_names_for_display_within(typed, status_bar_path_room(editor->screen, sb_text(&words)));
         sb_append_format(&message, "Unable to read %s: %s.", shown, fs_last_error());
+        free(shown);
+        sb_free(&words);
+    }
     free(missing);
-    free(shown);
     if (data == NULL)
     {
         status_bar_show_error(&editor->status, sb_text(&message));
@@ -905,6 +925,26 @@ static char *list_path_of(const Document *document)
     return path[0] != '\0' ? file_names_for_display(path) : mem_strdup("(no file)");
 }
 
+/* Where the path starts in the buffer list's item for `document`, in screen columns: after its number, mark and name. */
+static int list_path_column(const FileCommands *self, const Document *document)
+{
+    int name_width = display_width_of_text(list_name_of(document));
+    return self->number_width + 4 + (name_width > self->name_width ? name_width : self->name_width) + 1; /* "12) * name " */
+}
+
+/*
+ * The path the buffer list shows for a buffer (malloc'd): list_path_of's, shortened as the window title's (file_names_shorten)
+ * when the list at its widest, the screen's less 4, has no room for it, so that its end, which tells files apart, stays in sight.
+ */
+static char *list_shown_path_of(const FileCommands *self, const Document *document)
+{
+    char *path = list_path_of(document);
+    int room = screen_width(self->editor->screen) - 8 - list_path_column(self, document); /* the frame and its margins */
+    char *shown = file_names_shorten(path, room > 10 ? room : 10);
+    free(path);
+    return shown;
+}
+
 /* True if the buffer list's filter searches the paths: once a folder separator is typed (Mikael's choice). */
 static bool filter_searches_paths(const FileCommands *self)
 {
@@ -948,7 +988,7 @@ static void buffer_list_items(void *context, StringList *items)
     {
         int number = list_filter_item(&self->buffer_filter, i);
         Document *document = self->buffer_order.data[number];
-        char *path = list_path_of(document);
+        char *path = list_shown_path_of(self, document);
         const char *name = list_name_of(document);
         StringBuilder item;
         sb_init(&item);
@@ -960,6 +1000,40 @@ static void buffer_list_items(void *context, StringList *items)
         free(path);
         strlist_add_owned(items, sb_take(&item));
     }
+}
+
+/*
+ * Marks the typed text in the path the list shows (`shown`, list_shown_path_of), in `colors`, one for each of its characters. The
+ * filter found it in the whole path, so in a shortened one its characters are where they are shown: those in the kept start and
+ * end in their places, and those left out on the "…".
+ */
+static void mark_path_match(FileCommands *self, int index, const Document *document, const char *shown, unsigned char *colors)
+{
+    char *path = list_path_of(document);
+    int path_length = 0;
+    int shown_length = 0;
+    rune *path_runes = utf8_code_points(path, &path_length);
+    rune *shown_runes = utf8_code_points(shown, &shown_length);
+    unsigned char *marked = mem_zalloc((size_t)(path_length > 0 ? path_length : 1));
+    list_filter_mark_match(&self->buffer_filter, index, marked, path_length, 0);
+    int head = 0; /* the characters kept at the start: up to the "…", where the two differ */
+    while (head < shown_length && head < path_length && shown_runes[head] == path_runes[head])
+        head++;
+    int tail = shown_length == path_length ? 0 : shown_length - head - 1; /* those kept at the end, after the "…" */
+    for (int i = 0; i < path_length; i++)
+    {
+        if (marked[i] == 0)
+            continue;
+        int at = i;
+        if (shown_length != path_length)
+            at = i < head ? i : (i >= path_length - tail ? head + 1 + i - (path_length - tail) : head);
+        if (at >= 0 && at < shown_length)
+            colors[at] = marked[i];
+    }
+    free(marked);
+    free(shown_runes);
+    free(path_runes);
+    free(path);
 }
 
 /* The buffer list's colors: the popup's, with the typed text marked in the names or paths as a search match. */
@@ -977,16 +1051,19 @@ static void buffer_list_colors_of(void *context, int index, const unsigned char 
     int name_start = self->number_width + 4; /* "12) * " */
     int padding = self->name_width - display_width_of_text(name);
     int path_start = name_start + utf8_length(name) + (padding > 0 ? padding : 0) + 1;
-    char *path = list_path_of(document);
-    int size = path_start + utf8_length(path);
-    free(path);
+    char *shown = list_shown_path_of(self, document);
+    int size = path_start + utf8_length(shown);
     if (size > self->colors_size)
     {
         self->colors = mem_realloc(self->colors, (size_t)size);
         self->colors_size = size;
     }
     memset(self->colors, 0, (size_t)size);
-    list_filter_mark_match(&self->buffer_filter, index, self->colors, size, filter_searches_paths(self) ? path_start : name_start);
+    if (filter_searches_paths(self))
+        mark_path_match(self, index, document, shown, self->colors + path_start);
+    else
+        list_filter_mark_match(&self->buffer_filter, index, self->colors, size, name_start);
+    free(shown);
     *colors = self->colors;
     *count = size;
 }

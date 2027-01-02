@@ -33,9 +33,10 @@ char *file_names_for_display(const char *full_path);
 /*
  * Why the file `given` (as the user typed it, `~` expanded; `path` the name to look it up by) can't be found, for a command that
  * would have `verb` it ("deleted", "read"): "notes.txt doesn't exist." or "old/notes.txt can't be read: the folder old doesn't
- * exist." (malloc'd). NULL if a file or folder of that name exists, so that the failure has another reason.
+ * exist." (malloc'd), made to fit `max_width` columns by shortening the paths (file_names_shorten), unless even short ones can't;
+ * NULL if a file or folder of that name exists, so that the failure has another reason.
  */
-char *file_names_missing_message(const char *given, const char *path, const char *verb);
+char *file_names_missing_message(const char *given, const char *path, const char *verb, int max_width);
 /*
  * Why `path` can't be a file: on Windows, a name Windows keeps for a device (CON, PRN, AUX, NUL, COM0 to COM9, LPT0 to LPT9,
  * CONIN$, CONOUT$, in any case, also with an extension or spaces after it, as Windows 10 takes "aux.txt" for AUX), or a path in
@@ -58,5 +59,7 @@ int file_names_compare(const char *a, const char *b);
  * file name's beginning is replaced by "…" ("…ain.c"). Empty if `max_width` is less than 1.
  */
 char *file_names_shorten(const char *path, int max_width);
+/* A full path as file_names_for_display shows it, made to fit `max_width` columns as file_names_shorten does (malloc'd). */
+char *file_names_for_display_within(const char *full_path, int max_width);
 
 #endif

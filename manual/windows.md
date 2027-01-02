@@ -29,7 +29,8 @@ text and makes it easier to copy text with the terminal's mouse. `--no-borders`,
 
 Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,
 as in `~/notes/TODO.md`, so that a file outside it stands out. A path too long for the window keeps its first folder and as many of
-the last ones as fit, with `…` for the rest: `~/…/src/main.c`.
+the last ones as fit, with `…` for the rest: `~/…/src/main.c`. The buffer list and the status line's messages, such as Alt+F's,
+shorten a path too long for them in the same way, so that its end, which tells files apart, is always in sight.
 
 ## The status line
 The status line shows messages on the left and these fields on the right. An error message, such as `Pattern not found.`, is

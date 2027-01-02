@@ -21,7 +21,8 @@ def titles():
 def buffer_list():
     """The names in the buffer list (Alt+B), which is closed again."""
     e.send(alt('b'))
-    names = [re.sub(r'\s+/tmp/\S.*$', '', m.group(1)).strip() for line in e.screen.display
+    # The path follows the name: /tmp/..., or …/... when the list shortens a path too wide for it.
+    names = [re.sub(r'\s+(/tmp/|…/)\S.*$', '', m.group(1)).strip() for line in e.screen.display
              for m in [re.search(r'\d\)\s+(.*?)\s*║', line)] if m]
     e.send('esc')
     return names

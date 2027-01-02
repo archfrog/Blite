@@ -25,6 +25,13 @@ void status_bar_show(StatusBar *self, const char *message);
 void status_bar_show_error(StatusBar *self, const char *message);
 void status_bar_clear(StatusBar *self);
 bool status_bar_has_message(const StatusBar *self);
+/*
+ * The screen columns a path can take in a message whose other text (the message without the path) is `other_text`, so that the
+ * whole message fits on the line (a message too long for the fields beside it takes the whole line); at least
+ * STATUS_BAR_PATH_MIN_WIDTH, so that a path is never cut to nothing. For file_names_shorten.
+ */
+#define STATUS_BAR_PATH_MIN_WIDTH 20
+int status_bar_path_room(const Screen *screen, const char *other_text);
 /* `syntax_name` is the name syntax_highlighter_name_for gives for the window's document. */
 void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, const char *syntax_name,
                      bool insert_mode, const KeystrokeRecorder *recorder);

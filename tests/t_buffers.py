@@ -211,3 +211,50 @@ e = Ed(['--no-restore', 'top.h'], cwd=w, cols=100, rows=40)
 e.send(alt('e')); e.type('src/**/*.h\r'); print('wildcard at Alt+E, src/**/*.h:', opened(), '| shown:', title_of().replace(w, 'W'))
 e.send(alt('e')); e.type('zz*\r'); print('wildcard at Alt+E, no match:', e.status().strip()[:30])
 e.close()
+
+# Long paths are shortened as the window title's are (file_names_shorten: "…" for folders in the middle), so that their ends,
+# which tell files apart, stay in sight: in the buffer list, which marks the typed text where it is shown ("…" for a part left
+# out), and in the status line's messages that show a path (Alt+F, F10 cd, Alt+R, "already exists"), which then fit the line.
+deep = d + '/long/' + '/'.join('folder_number_%d_of_a_deep_tree' % i for i in range(1, 5))
+for side in ('left_side', 'right_side'):
+    os.makedirs(deep + '/' + side); open(deep + '/' + side + '/same.txt', 'w').write(side + '\n')
+def shown_end(text):
+    """What follows the "…" (the part of the test's folder kept is the same on every machine), or the text if it has none."""
+    return text.split('…', 1)[1] if '…' in text else text
+def list_rows():
+    return [line.strip(' ║') for line in e.screen.display if ') ' in line and '║' in line]
+e = Ed(['--colors', '256', '--no-restore', deep + '/left_side/same.txt', deep + '/right_side/same.txt'], cwd=d, cols=70, rows=12)
+e.send(alt('b'))
+rows = list_rows()
+print('deep paths in the buffer list:', [shown_end(row) for row in rows], '| fit:', all(r.endswith('same.txt') for r in rows))
+e.type('_side/')  # kept at the end; the selected row is never marked, so the second one is looked at
+row = [y for y, line in enumerate(e.screen.display) if ') ' in line and '║' in line][1]
+x = e.screen.display[row].index('_side/') - 1
+marked = ''.join('#' if e.screen.buffer[row][x + i].bg == 'ffd700' else '.' for i in range(len('_side/') + 2))
+print('  typed _side/: marked where shown:', marked, '| rows:', len(list_rows()))
+for _ in '_side/':
+    e.send('bksp')
+e.type('/long/')  # in the part left out: marked on the "…"
+row = [y for y, line in enumerate(e.screen.display) if ') ' in line and '║' in line][1]
+x = e.screen.display[row].index('…', e.screen.display[row].index(') '))
+print('  typed /long/, left out: the … marked:', e.screen.buffer[row][x].bg == 'ffd700', '| rows:', len(list_rows()))
+e.send('esc')
+e.send(alt('f')); e.wait_status('File:')
+message = re.split(r'\s{3,}', e.status().strip())[0]
+print('Alt+F:', shown_end(message), '| fits:', message.endswith(')') and len(message) <= 68)
+e.send('f10'); e.type('cd ' + deep + '/right_side\r')
+message = e.status().strip()
+print('F10 cd:', shown_end(message), '| fits:', message.endswith('right_side') and len(message) <= 68)
+e.send(alt('r')); e.type(deep + '/left_side/missing.txt\r')
+message = e.status().strip()
+print('Alt+R, missing:', shown_end(message), '| fits:', message.endswith("doesn't exist.") and len(message) <= 68)
+e.send(alt('r')); e.type(deep + '/nowhere/missing.txt\r')
+message = e.status().strip()
+print('Alt+R, missing folder:', [shown_end(part) for part in message.split(': the folder ')], '| fits:', len(message) <= 68)
+e.close()
+e = Ed(['--no-restore', '--no-backups'], cwd=d, cols=70, rows=12)
+e.type('new'); e.send(alt('w')); e.type(deep + '/left_side/same.txt\r')
+question = e.status().strip()
+print('Write as an existing file:', shown_end(question), '| fits:', question.endswith('[yn]?') and len(question) <= 68)
+e.send('n'); e.close()
+print('ok long paths shortened')

@@ -258,28 +258,45 @@ char *file_names_shorten(const char *path, int max_width)
     return end_of(name, max_width);
 }
 
-char *file_names_missing_message(const char *given, const char *path, const char *verb)
+char *file_names_for_display_within(const char *full_path, int max_width)
+{
+    char *shown = file_names_for_display(full_path);
+    char *result = file_names_shorten(shown, max_width);
+    free(shown);
+    return result;
+}
+
+char *file_names_missing_message(const char *given, const char *path, const char *verb, int max_width)
 {
     if (fs_file_exists(path) || fs_directory_exists(path))
         return NULL;
     char *full_path = fs_full_path(path);
     char *folder = fs_folder_of(full_path);
-    char *shown_file = file_names_for_display(given);
     StringBuilder message;
     sb_init(&message);
     if (!fs_is_root(full_path) && !fs_directory_exists(folder))
     {
         char *given_folder = fs_folder_of(given);
-        char *shown_folder = file_names_for_display(given_folder[0] != '\0' ? given_folder : folder);
+        /* The two paths share the room the words leave, the file's name and its folder's. */
+        StringBuilder words;
+        sb_init(&words);
+        sb_append_format(&words, " can't be %s: the folder  doesn't exist.", verb);
+        int room = (max_width - display_width_of_text(sb_text(&words))) / 2;
+        sb_free(&words);
+        room = room > 10 ? room : 10;
+        char *shown_file = file_names_for_display_within(given, room);
+        char *shown_folder = file_names_for_display_within(given_folder[0] != '\0' ? given_folder : folder, room);
         sb_append_format(&message, "%s can't be %s: the folder %s doesn't exist.", shown_file, verb, shown_folder);
         free(shown_folder);
+        free(shown_file);
         free(given_folder);
     }
     else
     {
+        char *shown_file = file_names_for_display_within(given, max_width - display_width_of_text(" doesn't exist."));
         sb_append_format(&message, "%s doesn't exist.", shown_file);
+        free(shown_file);
     }
-    free(shown_file);
     free(folder);
     free(full_path);
     return sb_take(&message);

@@ -51,12 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### LONG-PATHS-SHOWN: The buffer list and the status line don't shorten long paths
-Mikael (2026-12-27, a file in a folder of ten long names on Windows): the window title shortens a path that is too wide
-(`file_names_shorten`: `C:\…\folder8\folder9\deep.txt`), but the buffer list (Alt+B) shows only the start of the folder, cut at its
-column's 40 characters, and the status line's messages show the whole path. They should use the same shortening, so that the end of
-the path, the part that tells files apart, stays in sight.
-
 ### MARKDOWN-FENCE-REFORM: Markdown fences can't be reformed
 Mikael (2026-12-27): F10 `reform` to 80 or 100 columns leaves the lines between fences alone, so a document with wide lines there
 (EXPERIENCE.md has 24 lines over 100 columns, all in ```` ```md ```` fences) still gets a horizontal scroll bar on GitHub. Reform

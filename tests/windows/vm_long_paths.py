@@ -93,7 +93,8 @@ def check_build(label, is_long_path_aware):
         check(refused, 'Alt+Z in its folder: %r' % message(e), e)
         f10(e, 'cd ' + top + '\\' + deep)
         e.wait_screen(lambda ed: message(ed) != '', 'the answer to cd')
-        entered = message(e).startswith(top + '\\folder00_')  # the folder, as wide as the status line shows it
+        # The folder, shortened to fit the status line as the title is: its start and its end.
+        entered = message(e).startswith('C:\\…\\') and message(e).endswith('\\folder07_abcdefghijklmnopqrstuvwxyz')
         if is_long_path_aware and enabled == '1':
             check(entered, 'F10 cd into its folder: %r' % message(e)[-60:], e)
             f10(e, 'run dir /b')

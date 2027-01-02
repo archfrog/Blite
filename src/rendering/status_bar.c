@@ -50,6 +50,12 @@ bool status_bar_has_message(const StatusBar *self)
     return self->message[0] != '\0';
 }
 
+int status_bar_path_room(const Screen *screen, const char *other_text)
+{
+    int room = screen_width(screen) - 2 - display_width_of_text(other_text); /* the spaces before and after the message */
+    return room > STATUS_BAR_PATH_MIN_WIDTH ? room : STATUS_BAR_PATH_MIN_WIDTH;
+}
+
 /* Appends a field and the two spaces that follow every field. */
 static void append_field(StringBuilder *output, const char *text)
 {

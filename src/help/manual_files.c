@@ -98,7 +98,7 @@ static const struct
 static const struct
 {
     char part0[3918];
-    char part1[3235];
+    char part1[3419];
 } text2 =
 {
     "# Buffers and files\n"
@@ -160,6 +160,8 @@ static const struct
     "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n",
     "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n"
     "you type a `/` (or `\\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.\n"
+    "A path too long for the list is shortened as in the window's title (`~/\342\200\246/src/main.c`); what you typed is marked where it is\n"
+    "shown, and on the `\342\200\246` if it is in the folders left out.\n"
     "When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W\n"
     "for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
     "\n"
@@ -1147,7 +1149,7 @@ static const struct
 /* manual/windows.md */
 static const struct
 {
-    char part0[2227];
+    char part0[2404];
 } text13 =
 {
     "# Windows\n"
@@ -1181,7 +1183,8 @@ static const struct
     "\n"
     "Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,\n"
     "as in `~/notes/TODO.md`, so that a file outside it stands out. A path too long for the window keeps its first folder and as many of\n"
-    "the last ones as fit, with `\342\200\246` for the rest: `~/\342\200\246/src/main.c`.\n"
+    "the last ones as fit, with `\342\200\246` for the rest: `~/\342\200\246/src/main.c`. The buffer list and the status line's messages, such as Alt+F's,\n"
+    "shorten a path too long for them in the same way, so that its end, which tells files apart, is always in sight.\n"
     "\n"
     "## The status line\n"
     "The status line shows messages on the left and these fields on the right. An error message, such as `Pattern not found.`, is\n"

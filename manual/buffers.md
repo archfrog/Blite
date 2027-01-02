@@ -57,6 +57,8 @@ Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what
 title ("Buffer List (filter: d)") and the bottom of the list's frame, and marked in the names, and the buffers keep their
 numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once
 you type a `/` (or `\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.
+A path too long for the list is shortened as in the window's title (`~/…/src/main.c`); what you typed is marked where it is
+shown, and on the `…` if it is in the folders left out.
 When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W
 for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.
 

@@ -1,5 +1,9 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- A path too long for the buffer list (Alt+B) or for the status line is shortened as in the window's title, with `…` for folders in
+  the middle (`~/…/src/main.c`), so that its end, which tells files apart, stays in sight. Before, the buffer list cut it at the
+  frame, and messages that show a path (Alt+F, F10 `cd`, Alt+R's "doesn't exist", "already exists. Overwrite it?") ran off the
+  line, taking the rest of the message with them.
 - Error messages give the same reason on Linux and Windows, in the same words: "Permission denied", "No space left on device",
   "File in use by another program", and so on. On Windows, many said only a number before, such as "cannot write C:\a.txt (error
   32)", and F10 `cd` to a missing folder said "Could not find a part of the path"; the Linux builds, too, worded some errors

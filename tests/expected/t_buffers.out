@@ -63,3 +63,12 @@ wildcard */x.txt: ['Alpha/x.txt', 'Alpha/x.txt', 'Beta/x.txt'] |
 wildcard nothing*.txt: [] | 
 wildcard at Alt+E, src/**/*.h: ['src/deep/two.h', 'src/deep/two.h', 'top.h', 'src/one.h'] | shown: W/src/deep/two.h
 wildcard at Alt+E, no match: No files match zz*.           
+deep paths in the buffer list: ['/left_side/same.txt', '/right_side/same.txt'] | fit: True
+  typed _side/: marked where shown: .######. | rows: 2
+  typed /long/, left out: the … marked: True | rows: 2
+Alt+F: /same.txt  (1 lines, LF, UTF-8, syntax: default) | fits: True
+F10 cd: /folder_number_4_of_a_deep_tree/right_side | fits: True
+Alt+R, missing: /left_side/missing.txt doesn't exist. | fits: True
+Alt+R, missing folder: ["/missing.txt can't be read", "/nowhere doesn't exist."] | fits: True
+Write as an existing file: /left_side/same.txt already exists.  Overwrite it [yn]? | fits: True
+ok long paths shortened

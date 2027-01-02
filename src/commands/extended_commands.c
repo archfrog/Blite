@@ -25,6 +25,7 @@
 #include "highlighting/syntax_title.h"
 #include "paragraph_commands.h"
 #include "platform/file_system.h"
+#include "rendering/status_bar.h"
 #include "rendering/themes.h"
 
 ExtendedCommands *extended_commands_new(Editor *editor)
@@ -293,7 +294,9 @@ static void change_directory(Editor *editor, const char *argument)
         }
     }
     char *current = fs_current_directory();
-    status_bar_show(&editor->status, current);
+    char *shown = file_names_shorten(current, status_bar_path_room(editor->screen, ""));
+    status_bar_show(&editor->status, shown);
+    free(shown);
     free(current);
 }
 
@@ -311,7 +314,7 @@ static void delete_file(Editor *editor, const char *argument)
     }
     else
     {
-        char *missing = file_names_missing_message(argument, path, "deleted");
+        char *missing = file_names_missing_message(argument, path, "deleted", status_bar_path_room(editor->screen, ""));
         status_bar_show_error(&editor->status, missing != NULL ? missing : fs_last_error());
         free(missing);
     }
