@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Cutting (Keypad −, Shift+Del) says "Line cut to scrap." and "Block cut to scrap.", like "Block copied to scrap.": "deleted", as
+  before, sounded as if the text were gone. BRIEF 3.1 said "Line cut to scrap." too, and "Block deleted to scrap." for a block.
 - The buffer list (Alt+B) has two spaces between a buffer's number and its name, and a modified buffer's `*` right before the name
   (`3) *notes.txt`), where it is easy to see in a long list. Before, there were three, with the `*` in the middle one.
 - The buffer list (Alt+B) shows each buffer's folder after its name, not its whole path, which repeated the name and took the room

@@ -55,3 +55,6 @@ start_marked(aa, ['down', alt('l'), 'down']); e.send('kp-', 'kp*', 'down'); asse
 e.send('esc'); e.type('x'); e.send('kp*'); assert marked() == {}, marked()
 e.send('kp-', 'kp*'); assert marked() == {} and [e.line(i) for i in range(1, 5)] == ['aa aa aa'] * 4, e.text(); e.close()
 print('undo of a cut block: ok')
+# Cutting says "cut", as copying says "copied" (Mikael's choice over BRIEF 3.1's "Block deleted to scrap."): the text isn't gone.
+for label, mark in ('line', []), ('block', [alt('l'), 'down']):
+    start_marked(aa, mark); e.send('kp-'); print('cut, %s:' % label, e.status().split('   ')[0].strip()); e.close()

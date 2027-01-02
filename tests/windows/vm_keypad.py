@@ -47,7 +47,7 @@ try:
     vm.keys('up', 'up', 'up', 'kp-')
     screen = vm.screen()
     check(text_rows(screen, 4) == ['one', 'three', 'one', ''], 'keypad - cuts the line without a mark', screen)
-    check(screen.status.strip().startswith('Line deleted to scrap.'), 'and says so', screen)
+    check(screen.status.strip().startswith('Line cut to scrap.'), 'and says so', screen)
 
     vm.keys('kp*')
     screen = vm.screen()

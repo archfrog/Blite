@@ -51,12 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### BLITE-CUT-MESSAGE: Cutting says "cut to scrap", not "deleted to scrap"
-Mikael (2026-12-27): cutting (Keypad −, Shift+Del) says "Line deleted to scrap." or "Block deleted to scrap."
-(`block_commands.c`), and "deleted" rings an alarm bell: it sounds as if the text were gone. Make them "Line cut to scrap." and
-"Block cut to scrap.", like "Block copied to scrap.". Check what BRIEF 3.1 said (dosemu) for the record, and update the tests that
-read the messages (`tests/windows/vm_keypad.py` too).
-
 ### YELLOW-TITLE: Yellow title on the active buffer only.
 We just had the issue today that it was next to impossible to see which buffer is the active buffer in `urxvt`.  So, the abandoned
 old approach of coloring the window title of the *active* buffer yellow should come back.  I event think Claude implemented it once

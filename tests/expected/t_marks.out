@@ -1,2 +1,4 @@
 Esc: ok
 undo of a cut block: ok
+cut, line: Line cut to scrap.
+cut, block: Block cut to scrap.

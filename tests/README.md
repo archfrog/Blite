@@ -33,7 +33,7 @@ Every test chooses the editor through the `BL_BIN` environment variable (default
 | `t_more.py` | Joining, repeat, bracketed paste, Ctrl+K, encodings (UTF-8 / Latin-1 / CRLF), file name completion, Alt+Z, F10 `run` (also with bash reading a `.bashrc` of the test's own: its alias and variable; Ctrl+Z and Ctrl+C), exit, Alt+Minus, Alt+V, the commands Blite doesn't have, bookmarks 1 to 10, F10 `exit`, and `--check-syntax` finding an unusable pattern; messages for wrong answers at F10 and Alt+R |
 | `t_search.py` | Search, regex, translate with y/n/global, search again, translate again (also backward), case, regular expressions off, `\xHH`, and very long answers |
 | `t_blocks.py` | Search and translate in marked blocks: they stay inside the block and lock it |
-| `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back |
+| `t_marks.py` | Esc removes the mark; undoing a cut or deleted block brings it back; the messages of cutting a line and a block |
 | `t_columns.py` | Space in a column block, and the cursor after pasting columns |
 | `t_words.py` | Moving and deleting by words: where Ctrl+Left, Ctrl+Right, Ctrl+Backspace and Alt+Backspace stop, also against BRIEF 3.1's own stops on a C file; Alt+Left and Alt+Right to brackets |
 | `t_help.py` | The help (Alt+H): the menus, sections and pages, scrolling, links, Backspace and Keypad minus, key-specific help and its Keys box, Alt+H in every popup, narrow and too small screens, and `--check-manual` |

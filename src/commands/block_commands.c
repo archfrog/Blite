@@ -201,13 +201,14 @@ void blocks_cut(void *context)
     {
         editor_set_scrap(editor, scrap_of_current_line(self));
         editing_delete_line(editor->editing);
-        status_bar_show(&editor->status, "Line deleted to scrap.");
+        status_bar_show(&editor->status, "Line cut to scrap."); /* BRIEF 3.1's words */
         return;
     }
     MarkedBlock block = current_block(self);
     editor_set_scrap(editor, scrap_of(self, &block));
     blocks_delete_block(self);
-    status_bar_show(&editor->status, "Block deleted to scrap.");
+    /* BRIEF 3.1 said "Block deleted to scrap.", which sounds as if the text were gone (Mikael's choice over it). */
+    status_bar_show(&editor->status, "Block cut to scrap.");
 }
 
 static void delete_lines(Document *document, int first, int last)
