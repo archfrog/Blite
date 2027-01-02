@@ -51,17 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### REFORM-BUG-1: Reform fails to format `TODO.md`.
-Several lines in the `TODO.md` are not reformatted at all for reasons unknown to me when doing `F10`, "ruler 80", `F10`, "reform".
-
-Also, when reversing the reformat using `F10`, "ruler 132", `F10`, "reform", the line below is not reformatted properly:
-
-```
-what Blite shows (the window title, the buffer list, Alt+F) keeps the system's own separator, `\` on Windows; what is typed may use `/`
-```
-
-It should break right after "use" and before "`/`", but it doesn't.
-
 ### LIST-BRIEFS-SIZE: Compare Blite's size with BRIEF's in README.md and on the website
 Mikael (2027-01-02): BRIEF was about 900 KB in size. README.md and the website should both compare Blite's size with BRIEF's.
 For the record: the BRIEF 3.1 installed in dosemu2 is 742,152 bytes in 71 files (the editor, `B.EXE`, 158,357 bytes; `BD.EXE`
