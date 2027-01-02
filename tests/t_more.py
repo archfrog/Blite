@@ -341,7 +341,27 @@ e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16, env={'SHELL': ba
 print('run, bash:', run('hello; echo "$FROM_BASHRC"; exit 4'))
 e.send('f10'); e.type('run echo start; sleep 2; echo after'); e.send('enter'); e.pump(0.5); e.send('\x1a')
 e.wait_status('Exit status'); print('run, bash, Ctrl+Z:', message(), [e.line(i).rstrip() for i in range(1, 3)])
-e.send('f10'); e.type('run sleep 30'); e.send('enter'); e.pump(0.5); e.send('\x03')
+def running_under_blite(name):
+    """True if a program called `name` runs under Blite (/proc): Ctrl+C before it starts reaches only bash, which ignores it."""
+    processes = {}
+    for entry in os.listdir('/proc'):
+        if not entry.isdigit():
+            continue
+        try:
+            head, tail = open('/proc/%s/stat' % entry).read().rsplit(')', 1)
+        except OSError:
+            continue  # one that has just ended
+        processes[int(entry)] = (head.split('(', 1)[1], int(tail.split()[1]))
+    for command, parent in processes.values():
+        if command != name:
+            continue
+        while parent in processes and parent != e.pid:
+            parent = processes[parent][1]
+        if parent == e.pid:
+            return True
+    return False
+e.send('f10'); e.type('run sleep 30'); e.send('enter')
+e.wait_screen(lambda _: running_under_blite('sleep'), 'sleep running'); e.send('\x03')
 e.wait_status('stopped'); print('run, bash, Ctrl+C:', message())
 e.send(alt('x')); e.wait_exit(); print('run, bash: exit without questions')
 
