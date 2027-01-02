@@ -94,7 +94,7 @@ With a marked block, search and translate stay inside it, and the block stays as
 | Alt+O | Changes the output file name. |
 | Alt+F | Shows the file name. |
 | Ctrl+W | Toggles backups (also F10 `backups`). |
-| Alt+X, Alt+F4 | Exits. |
+| Alt+X | Exits. |
 | Ctrl+X | Writes all modified buffers and exits. |
 | Alt+Z | Starts a shell, in the folder of the current file. |
 

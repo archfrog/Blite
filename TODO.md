@@ -58,7 +58,8 @@ We should report the current `gcov` coverage percentage to our potential users s
 A terminal that sends Alt with a function key as Esc and then the key's own sequence (rxvt-unicode, urxvt: `ESC ESC [12~` for
 Alt+F2) makes Blite insert the rest into the text: `[12~`, or `OQ` for `ESC ESC O Q`. So Alt+F1, Alt+F2, Alt+F4, Alt+F5 and Alt+F6
 may type garbage in urxvt, and Esc pressed just before a function key may too. Found with the test harness's byte sequences while
-doing ALT-F4-CLOSE (2027-01-02); not yet tried in a real urxvt. `ESC` followed by a whole key sequence should be Alt with that key.
+trying Alt+F4 as Alt+X (2027-01-02); not yet tried in a real urxvt. `ESC` followed by a whole key sequence should be Alt with that
+key.
 
 ### VISIBLE-CONTROL-CHARACTERS: Add feature to show all non-printable characters.
 Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This should really be `show_all [on|off]`.  It is
@@ -617,3 +618,6 @@ This one is the only worth including in Blite according to Mikael.
 - Commands that only make sense in Emacs, such as its frames, menu bar and prefix keys.
 - Tab in a column block indents the whole lines, as in the BRIEF 3.1 manual (page 81), not only the column. To be changed only if
   Mikael cannot live with it.  People should probably be using spaces when they want to indent a column block: It already works.
+- Alt+F4 as Alt+X (2027-01-02): most desktops and Windows close the terminal's window with it before Blite sees it (COSMIC asks
+  whether to close a window with a program running), and the Linux console changes consoles. A key that works only sometimes would
+  teach users that it doesn't, so Mikael dropped the idea after trying it.

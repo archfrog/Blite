@@ -112,8 +112,8 @@ static const struct
 static const struct
 {
     char part0[3909];
-    char part1[3901];
-    char part2[387];
+    char part1[3888];
+    char part2[119];
 } text2 =
 {
     "# Buffers and files\n"
@@ -245,18 +245,14 @@ static const struct
     "With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`.\n"
     "\n"
     "## Exiting\n"
-    "<!-- keys: M-x M-F4 C-x -->\n"
+    "<!-- keys: M-x C-x -->\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
-    "| Alt+X, Alt+F4 | Exits Blite, asking first about modified buffers. |\n"
+    "| Alt+X | Exits Blite, asking first about modified buffers. |\n"
     "| Ctrl+X | Writes all modified buffers and exits. |\n"
     "\n"
     "Alt+X asks `2 buffers have not been saved. Exit [ynw]\?`, where y exits without saving them and w writes them first.\n"
     "\n",
-    "Alt+F4 is Blite's own, as most programs close with it, but many desktops and Windows close the terminal's window with it instead,\n"
-    "and the Linux console changes to its fourth console. Blite then keeps your unsaved changes in [recovery\n"
-    "files](files.md#recovery-files).\n"
-    "\n"
     "In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).\n",
 };
 
@@ -795,7 +791,7 @@ static const struct
 static const struct
 {
     char part0[3970];
-    char part1[3562];
+    char part1[3554];
 } text8 =
 {
     "# Quick reference\n"
@@ -894,7 +890,7 @@ static const struct
     "| Alt+O | Changes the output file name. |\n"
     "| Alt+F | Shows the file name. |\n"
     "| Ctrl+W | Toggles backups (also F10 `backups`). |\n"
-    "| Alt+X, Alt+F4 | Exits. |\n"
+    "| Alt+X | Exits. |\n"
     "| Ctrl+X | Writes all modified buffers and exits. |\n"
     "| Alt+Z | Starts a shell, in the folder of the current file. |\n"
     "\n"
