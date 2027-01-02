@@ -43,6 +43,14 @@ guest agent is not installed, as it would share the VM's clipboard with Mikael's
 only one open on the desktop, never near an administrator's shell. The laptop stays the last check before a release; ARM64 stays
 with CI's runners.
 
+### VM-TESTS-PARALLEL: Run the VM's SSH tests side by side
+`make vm-tests` runs its tests one at a time and takes about 12 minutes. The console tests (`vm_console.py`) must stay one at a
+time, as they press keys on the VM's one desktop, where Blite's window must be the only one open. The SSH tests (`vm_terminal.py`)
+could run side by side, if each had a folder of its own instead of the shared `C:\BliteTest` (Blite, its files and its state
+folder) and stopped only its own Blite, by its process id, instead of every `blite-win-x64.exe`. Then `vm_tests.py` can run them
+together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
+must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
+
 ### WINDOWS-LONG-PATHS: Long paths on Windows without the registry setting
 Found in the Windows VM (2026-12-27): a file 314 characters deep can't be opened, and the error popup says that its folder "doesn't
 exist", though it does. Windows refuses paths of MAX_PATH (260) or more unless the registry's LongPathsEnabled is set and the
