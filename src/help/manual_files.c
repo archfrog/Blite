@@ -790,7 +790,7 @@ static const struct
 static const struct
 {
     char part0[3981];
-    char part1[3666];
+    char part1[3421];
 } text8 =
 {
     "# Quick reference\n"
@@ -920,36 +920,38 @@ static const struct
     "| Command | What it does |\n"
     "| :-- | :-- |\n"
     "| `auto_indent [on\\|off]` | Indents a new line as the one above |\n"
-    "| `auto_reload [on\\|off]` | Reads files changed by other programs again |\n"
-    "| `backups [on\\|off]` | Keeps the old file as `.bak` when saving, as Ctrl+W |\n"
+    "| `auto_reload [on\\|off]` | Reloads files changed by other programs |\n"
+    "| `backups [on\\|off]` | Keeps a `.bak` of saved files, as Ctrl+W |\n"
     "| `cd [FOLDER]` | Shows or changes the current folder |\n"
     "| `colors [16\\|256]` | Uses 16 or 256 colors |\n"
-    "| `crlf [on\\|off]` | Gives every line Windows line endings (off: Linux ones) |\n"
+    "| `crlf [on\\|off]` | Gives every line CRLF (off: LF) |\n"
     "| `del FILE` | Deletes a file |\n"
     "| `edit_file FILE` | Edits a file, as Alt+E |\n"
     "| `exit` | Exits, as Alt+X |\n"
     "| `goto_line N` | Goes to a line, as Alt+G |\n"
     "| `highlight_line [on\\|off]` | Highlights the line with the cursor |\n"
-    "| `line_ending [lf\\|crlf\\|cr]` | Shows the buffer's line endings, or gives every line one kind |\n"
-    "| `read_only [on\\|off]` | Protects the buffer against changes (RO or RW on the status line) |\n"
-    "| `reform [N]` | Breaks the lines of the marked paragraphs, or the current one, at the ruler, column N, or column 70 |\n"
-    "| `ruler [N\\|off]` | Draws a vertical ruler at column N, as `--ruler N` |\n"
-    "| `run COMMAND` | Runs a command and shows its output in a buffer |\n"
+    "| `line_ending [lf\\|crlf\\|cr]` | Shows or sets the buffer's line endings |\n"
+    "| `read_only [on\\|off]` | Protects the buffer against changes |\n"
+    "| `reform [N]` | Reformats the current or marked paragraphs at column N, the ruler or column 70 |\n"
+    "| `ruler [N\\|off]` | Draws a vertical ruler at column N |\n"
+    "| `run COMMAND` | Runs a command, its output in a buffer |\n"
     "| `show_tabs [on\\|off]` | Shows tabs as an arrow and dots |\n"
-    "| `sort [nocase] [reverse]` | Sorts the marked lines or the whole buffer; by the marked columns of a column block |\n"
+    "| `sort [nocase] [reverse]` | Sorts the marked lines or the buffer |\n"
     "| `strip_empty_lines [on\\|off]` | Saving removes the empty lines at the end |\n"
     "| `strip_trailing [on\\|off]` | Saving removes trailing spaces and tabs |\n"
     "| `swap_anchor` | Goes to the other end of the marked block |\n"
-    "| `syntax [on\\|off\\|NAME]` | Toggles syntax coloring, or picks another language; Alt+F shows the current one |\n"
+    "| `syntax [on\\|off\\|NAME]` | Toggles coloring, or picks a syntax |\n"
     "| `syntax_coloring [on\\|off]` | Toggles syntax coloring |\n"
-    "| `tab_width [N]` | Shows or sets the distance between the tab stops |\n"
+    "| `tab_width [N]` | Shows or sets the tab stops' distance |\n"
     "| `tabs [STOPS]` | Sets the tab stops by their columns |\n"
-    "| `theme [brief\\|dark\\|light\\|mono]` | Shows or changes the color theme |\n"
-    "| `tolower` | Changes the marked block or the line to lowercase |\n"
-    "| `toupper` | Changes the marked block or the line to uppercase |\n"
+    "| `theme [NAME]` | Shows or changes the color theme |\n"
+    "| `tolower` | Makes the block or the line lowercase |\n"
+    "| `toupper` | Makes the block or the line uppercase |\n"
     "| `use_tabs [on\\|off]` | Inserts tab characters, not spaces |\n"
-    "| `wrap [on\\|off\\|N]` | Reformats while typing, as `reform` does, in this buffer, at the ruler or column 70, or column N |\n"
-    "| `write_buffer` | Writes the buffer (or the marked block), as Alt+W |\n",
+    "| `wrap [on\\|off\\|N]` | Reformats while typing, as `reform` |\n"
+    "| `write_buffer` | Writes the buffer or the block, as Alt+W |\n"
+    "\n"
+    "[Commands (F10)](commands.md#the-commands) tells more about each command, such as the names `theme` takes.\n",
 };
 
 /* manual/other.md */

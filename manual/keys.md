@@ -125,33 +125,35 @@ With a marked block, search and translate stay inside it, and the block stays as
 | Command | What it does |
 | :-- | :-- |
 | `auto_indent [on\|off]` | Indents a new line as the one above |
-| `auto_reload [on\|off]` | Reads files changed by other programs again |
-| `backups [on\|off]` | Keeps the old file as `.bak` when saving, as Ctrl+W |
+| `auto_reload [on\|off]` | Reloads files changed by other programs |
+| `backups [on\|off]` | Keeps a `.bak` of saved files, as Ctrl+W |
 | `cd [FOLDER]` | Shows or changes the current folder |
 | `colors [16\|256]` | Uses 16 or 256 colors |
-| `crlf [on\|off]` | Gives every line Windows line endings (off: Linux ones) |
+| `crlf [on\|off]` | Gives every line CRLF (off: LF) |
 | `del FILE` | Deletes a file |
 | `edit_file FILE` | Edits a file, as Alt+E |
 | `exit` | Exits, as Alt+X |
 | `goto_line N` | Goes to a line, as Alt+G |
 | `highlight_line [on\|off]` | Highlights the line with the cursor |
-| `line_ending [lf\|crlf\|cr]` | Shows the buffer's line endings, or gives every line one kind |
-| `read_only [on\|off]` | Protects the buffer against changes (RO or RW on the status line) |
-| `reform [N]` | Breaks the lines of the marked paragraphs, or the current one, at the ruler, column N, or column 70 |
-| `ruler [N\|off]` | Draws a vertical ruler at column N, as `--ruler N` |
-| `run COMMAND` | Runs a command and shows its output in a buffer |
+| `line_ending [lf\|crlf\|cr]` | Shows or sets the buffer's line endings |
+| `read_only [on\|off]` | Protects the buffer against changes |
+| `reform [N]` | Reformats the current or marked paragraphs at column N, the ruler or column 70 |
+| `ruler [N\|off]` | Draws a vertical ruler at column N |
+| `run COMMAND` | Runs a command, its output in a buffer |
 | `show_tabs [on\|off]` | Shows tabs as an arrow and dots |
-| `sort [nocase] [reverse]` | Sorts the marked lines or the whole buffer; by the marked columns of a column block |
+| `sort [nocase] [reverse]` | Sorts the marked lines or the buffer |
 | `strip_empty_lines [on\|off]` | Saving removes the empty lines at the end |
 | `strip_trailing [on\|off]` | Saving removes trailing spaces and tabs |
 | `swap_anchor` | Goes to the other end of the marked block |
-| `syntax [on\|off\|NAME]` | Toggles syntax coloring, or picks another language; Alt+F shows the current one |
+| `syntax [on\|off\|NAME]` | Toggles coloring, or picks a syntax |
 | `syntax_coloring [on\|off]` | Toggles syntax coloring |
-| `tab_width [N]` | Shows or sets the distance between the tab stops |
+| `tab_width [N]` | Shows or sets the tab stops' distance |
 | `tabs [STOPS]` | Sets the tab stops by their columns |
-| `theme [brief\|dark\|light\|mono]` | Shows or changes the color theme |
-| `tolower` | Changes the marked block or the line to lowercase |
-| `toupper` | Changes the marked block or the line to uppercase |
+| `theme [NAME]` | Shows or changes the color theme |
+| `tolower` | Makes the block or the line lowercase |
+| `toupper` | Makes the block or the line uppercase |
 | `use_tabs [on\|off]` | Inserts tab characters, not spaces |
-| `wrap [on\|off\|N]` | Reformats while typing, as `reform` does, in this buffer, at the ruler or column 70, or column N |
-| `write_buffer` | Writes the buffer (or the marked block), as Alt+W |
+| `wrap [on\|off\|N]` | Reformats while typing, as `reform` |
+| `write_buffer` | Writes the buffer or the block, as Alt+W |
+
+[Commands (F10)](commands.md#the-commands) tells more about each command, such as the names `theme` takes.

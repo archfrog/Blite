@@ -48,7 +48,7 @@
 2 quick reference: 'Quick reference' ['Cursor movement', '', 'Key         What it does']
 2 more below: True more above: False
 2 after PgDn PgDn: Enter            Inserts a new line (overstrike: goes to the next line) | above: True
-2 End: ['70, or column N', 'write_buffer                   Writes the buffer (or the marked block),', 'as Alt+W']
+2 End: ['', 'Commands (F10) tells more about each command, such as the names theme', 'takes.']
 2 Home: Cursor movement
 3 Keypad minus: 'Help Menu'
 3 section: 'Words'
