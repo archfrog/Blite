@@ -111,6 +111,8 @@ static void join_messages(const StringList *messages, StringBuilder *output)
     }
 }
 
+static void drop_replaced_buffer(FileCommands *self, Document *replaced, Document *shown);
+
 void files_edit(FileCommands *self, const char *file_name)
 {
     Editor *editor = self->editor;
@@ -122,6 +124,7 @@ void files_edit(FileCommands *self, const char *file_name)
     ptrlist_init(&open_before);
     for (int i = 0; i < document_list_count(editor->documents); i++)
         ptrlist_add(&open_before, document_list_get(editor->documents, i));
+    Document *replaced = command_document(editor);
     char *error = NULL;
     char *folder = files_answer_folder(editor);
     bool opened_all = document_list_open_matching(editor->documents, file_name, folder, &opened, &messages, &error);
@@ -142,6 +145,7 @@ void files_edit(FileCommands *self, const char *file_name)
     else
     {
         editor_window_show(command_window(editor), opened.data[0]);
+        drop_replaced_buffer(self, replaced, opened.data[0]);
         if (opened.length > 1)
         {
             char message[48];
@@ -866,6 +870,32 @@ static void remove_document(FileCommands *self, Document *document, Document *ne
         editor_clear_highlight(editor);
     recovery_store_forget(editor->recovery, document); /* The user chose to lose the changes. */
     document_free(document);
+}
+
+/*
+ * Deletes the buffer that an opened file has replaced in the current window, if it is an empty buffer without a file or a label,
+ * never changed (so that nothing can be lost), and no other window shows it: Blite's start without files gives one, and it would
+ * only be in the way. BRIEF had none to delete: it asked for a file at such a start.
+ */
+static void drop_replaced_buffer(FileCommands *self, Document *replaced, Document *shown)
+{
+    Editor *editor = self->editor;
+    if (replaced == shown || !is_unused(replaced) || document_label(replaced)[0] != '\0' ||
+        document_list_index_of(editor->documents, replaced) < 0)
+        return;
+    PointerList windows;
+    ptrlist_init(&windows);
+    window_manager_list_windows(editor->windows, &windows);
+    bool is_shown = false;
+    for (int i = 0; i < windows.length; i++)
+    {
+        const EditorWindow *window = windows.data[i];
+        if (window->document == replaced)
+            is_shown = true;
+    }
+    ptrlist_free(&windows);
+    if (!is_shown)
+        remove_document(self, replaced, shown);
 }
 
 void files_delete_current_buffer(void *context)

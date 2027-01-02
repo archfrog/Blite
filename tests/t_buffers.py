@@ -279,3 +279,15 @@ e.send('esc'); e.close()
 e = Ed(['--no-restore', '/blite-test-never-written.txt'], cwd=d)
 e.send(alt('b')); print('in the root folder:', [line.strip(' ║') for line in e.screen.display if ') ' in line and '║' in line])
 e.send('esc'); e.close()
+# NO-FILE-BUFFER: the empty buffer of a start without files goes when a file opened replaces it, as it holds nothing to lose; one
+# that was changed, or that another window still shows, stays.
+def listed():
+    e.send(alt('b')); names = buffers(); e.send('esc'); return names
+e = Ed(['--no-restore'], cwd=d); e.send(alt('e')); e.type('b1'); e.send('enter'); print('unused, Alt+E b1:', listed()); e.close()
+e = Ed(['--no-restore'], cwd=d); e.send(alt('e')); e.type('never-written.txt'); e.send('enter'); print('unused, Alt+E new:', listed())
+e.close()
+e = Ed(['--no-restore'], cwd=d); e.send('f10'); e.type('edit_file b1'); e.send('enter'); print('unused, F10 edit_file:', listed()); e.close()
+e = Ed(['--no-restore'], cwd=d); e.type('x'); e.send(alt('e')); e.type('b1'); e.send('enter'); print('typed in, Alt+E b1:', listed())
+e.close()
+e = Ed(['--no-restore'], cwd=d); e.send('f3', 'down', alt('e')); e.type('b1'); e.send('enter'); print('in two windows, Alt+E b1:', listed())
+e.close()

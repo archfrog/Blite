@@ -74,3 +74,8 @@ Write as an existing file: /left_side/same.txt already exists.  Overwrite it [yn
 ok long paths shortened
 modified marked: ['1) *changed.txt', '2)  plain.txt  ']
 in the root folder: ['1)  blite-test-never-written.txt /']
+unused, Alt+E b1: ['b1']
+unused, Alt+E new: ['never-written.txt']
+unused, F10 edit_file: ['b1']
+typed in, Alt+E b1: ['b1', '[No file]']
+in two windows, Alt+E b1: ['b1', '[No file]']

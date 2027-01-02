@@ -111,9 +111,9 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3975];
-    char part1[3996];
-    char part2[388];
+    char part0[3908];
+    char part1[3987];
+    char part2[709];
 } text2 =
 {
     "# Buffers and files\n"
@@ -126,6 +126,9 @@ static const struct
     "file named on the command line.\n"
     "\n"
     "The name may be a wildcard pattern, such as `*.c`, `src/**/*.h` or `file\?.txt`, which opens every file it matches.\n"
+    "\n"
+    "Blite started without files shows an empty buffer without a file, \"[No file]\". A file opened in its place removes it, as long as\n"
+    "nothing was ever typed or read into it and no other window shows it, so that it doesn't linger in the buffer list.\n"
     "\n"
     "On Windows, the names Windows keeps for devices are never files: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9` and `LPT0` to `LPT9`,\n"
     "in any case and also with an extension (`aux.txt`), which Windows 10 still takes for the device. Blite refuses them wherever it\n"
@@ -167,13 +170,13 @@ static const struct
     "matches. Alt+O ends too when you leave the name as it is.\n"
     "\n"
     "## The buffer list\n"
-    "<!-- keys: M-b -->\n"
+    "<!-- keys: M-b -->\n",
     "Alt+B lists the buffers, with the current one selected: their numbers, names and folders, as in `3) *notes.txt  ~/notes`. A\n"
     "modified buffer has a `*` right before its name. A file in the root folder has `/` (or `C:\\`) as its folder, and a buffer without\n"
     "a file `(no file)`.\n"
     "\n"
     "| Key | What it does |\n"
-    "| :-- | :-- |\n",
+    "| :-- | :-- |\n"
     "| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case. |\n"
     "| Backspace | Takes the last character typed back. |\n"
     "| Enter, Alt+E | Shows the selected buffer in the window. |\n"
@@ -241,7 +244,7 @@ static const struct
     "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n"
     "modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.\n"
     "\n"
-    "## Backups\n"
+    "## Backups\n",
     "<!-- keys: C-w -->\n"
     "Ctrl+W toggles backups while Blite runs; so does F10 `backups on|off`, and `--backups` or `backups = yes` starts with them on.\n"
     "They are off by default.\n"
@@ -249,7 +252,7 @@ static const struct
     "With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`.\n"
     "\n"
     "## Exiting\n"
-    "<!-- keys: M-x C-x -->\n",
+    "<!-- keys: M-x C-x -->\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Alt+X | Exits Blite, asking first about modified buffers. |\n"

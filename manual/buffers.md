@@ -9,6 +9,9 @@ file named on the command line.
 
 The name may be a wildcard pattern, such as `*.c`, `src/**/*.h` or `file?.txt`, which opens every file it matches.
 
+Blite started without files shows an empty buffer without a file, "[No file]". A file opened in its place removes it, as long as
+nothing was ever typed or read into it and no other window shows it, so that it doesn't linger in the buffer list.
+
 On Windows, the names Windows keeps for devices are never files: `CON`, `PRN`, `AUX`, `NUL`, `COM0` to `COM9` and `LPT0` to `LPT9`,
 in any case and also with an extension (`aux.txt`), which Windows 10 still takes for the device. Blite refuses them wherever it
 asks for a file, naming the device: "AUX is a device in Windows, not a file."

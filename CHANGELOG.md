@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The empty "[No file]" buffer of a start without files goes away when Alt+E (or F10 `edit_file`) opens a file in its place, as
+  long as nothing was ever put in it and no other window shows it; before, it stayed in the buffer list.
 - A list too long for the screen (Ctrl+G, Alt+B, the Tab lists, the help's menus) leaves one row or column of text on every side,
   inside the title row, the borders and the status line; before, it had none above it and, without borders, two below and at the
   sides.
