@@ -66,6 +66,8 @@ run, bash: ('Exit status 4.', ['hello from bashrc', 'yes', 'exit'])
 run, bash, Ctrl+Z: Exit status 0. ['start', 'after']
 run, bash, Ctrl+C: The command was stopped.
 run, bash: exit without questions
+run, Ctrl+Z while .bashrc runs: Exit status 0. ['start', 'after']
+  keys typed meanwhile dropped: True
 error color brief 16: white red bold | status line: black cyan
 error color brief 256: ffffff af0000 bold | status line: 00005f 87d7ff
 error color dark 16: white red bold | status line: black white

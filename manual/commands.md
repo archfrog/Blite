@@ -52,7 +52,8 @@ F10 `run` followed by a command, such as `run make` or `run diff -r old new`, ru
 with your own shell, `$SHELL`, as if you typed it at your prompt: bash, zsh and their kind start as an interactive shell, so that
 they read your settings (`~/.bashrc`, `~/.zshrc`), and your aliases and variables are there; fish and csh read theirs anyway.
 Without `$SHELL` it is `/bin/sh`, and on Windows `cmd.exe`. Blite steps aside as for Alt+Z, so you see the output as it comes, and
-Ctrl+C stops the command, not Blite; Ctrl+Z does nothing.
+Ctrl+C stops the command, not Blite; Ctrl+Z does nothing. Keys you type meanwhile that the command doesn't read are dropped when
+it ends, so that they can't change your text.
 
 Then Blite comes back with what the command wrote, standard error too, in a buffer without a file, called "(run: make)" in its
 title and in the buffer list, and the status line gives its exit status. The buffer is read-only, so that a stray key doesn't

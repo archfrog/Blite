@@ -1,8 +1,9 @@
 """
 Checks F10 `run` and `cd` on Windows, where commands run with cmd.exe, in the Windows VM over SSH (vm_terminal.py;
 CONTRIBUTING.md, "Testing on Windows in a virtual machine"): the output in a read-only buffer, the exit status, a command without
-output, æøå in the output (cmd's own and a UTF-8 file's), `cd` showing and changing the folder commands run in, and an open file
-that a command changes being read again. Run it on the Linux side, after `make windows`:
+output, æøå in the output (cmd's own and a UTF-8 file's), `cd` showing and changing the folder commands run in, an open file
+that a command changes being read again, and keys typed while a command runs being dropped. Run it on the Linux side, after
+`make windows`:
 
     python3 tests/windows/vm_run.py
 
@@ -95,6 +96,18 @@ try:
     except AssertionError:
         pass
     check(title(e) == 'C:\\BliteTest\\run\\c.txt' and text(e) == ['changed'], 'an open file the command changed is read again', e)
+
+    # Keys typed while a command runs that it doesn't read are dropped when it ends (Mikael's choice), Ctrl+Z (zoom) too.
+    e.send(K['f10'], 'run ping -n 3 127.0.0.1 > nul', '\r')
+    e.wait_screen(lambda ed: 'ping' in ''.join(ed.screen.display), 'the command running', 15)
+    e.send('xyz', '\x1a')
+    try:  # before, the keys were typed into c.txt afterwards, over the exit status
+        e.wait_screen(lambda ed: 'Exit status' in ed.status() or
+                      (title(ed) == 'C:\\BliteTest\\run\\c.txt' and text(ed) != ['changed']), 'the command ended', 20)
+    except AssertionError:
+        pass
+    check(title(e) == 'C:\\BliteTest\\run\\c.txt' and text(e) == ['changed'] and 'Only one window' not in e.status(),
+          'keys typed while a command ran are dropped: %s %s' % (text(e), message(e)), e)
 finally:
     e.close()
     vm.stop()

@@ -364,6 +364,17 @@ e.send('f10'); e.type('run sleep 30'); e.send('enter')
 e.wait_screen(lambda _: running_under_blite('sleep'), 'sleep running'); e.send('\x03')
 e.wait_status('stopped'); print('run, bash, Ctrl+C:', message())
 e.send(alt('x')); e.wait_exit(); print('run, bash: exit without questions')
+# Ctrl+Z while bash still reads ~/.bashrc stops nothing: the terminal's suspend key is off while a command runs. (It stopped a
+# program the .bashrc ran, and bash, without job control, waited for it forever.) Keys typed meanwhile that the command doesn't
+# read are dropped when it ends (Mikael's choice), so that they don't change the text afterwards.
+open(h + '/.bashrc', 'w').write('[[ $- != *i* ]] && return\nsleep 1\n')
+e = Ed(['--no-restore', 'sub/a.txt'], cwd=r, cols=120, rows=16, env={'SHELL': bash, 'HOME': h})
+e.send('f10'); e.type('run echo start; echo after'); e.send('enter'); e.pump(0.3); e.send('\x1a'); e.type('typed')
+e.wait_status('Exit status'); print('run, Ctrl+Z while .bashrc runs:', message(), [e.line(i).rstrip() for i in range(1, 3)])
+e.send('esc', alt('b')); e.type('a.txt'); e.send('enter')
+first = open(r + '/sub/a.txt').read().split('\n')[0]  # as the tests above left it
+print('  keys typed meanwhile dropped:', e.line(1).rstrip() == first and not e.status().startswith(' Only one window'))
+e.send(alt('x')); e.wait_exit()
 
 # Error messages stand out on the status line: white on red, in every theme and both color depths (mono: bold, reverse video).
 for theme in ('brief', 'dark', 'light', 'mono'):

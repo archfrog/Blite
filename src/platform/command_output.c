@@ -11,6 +11,7 @@
 #include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <termios.h>
 #include <unistd.h>
 #endif
 
@@ -67,6 +68,71 @@ static CommandShell command_shell(void)
 static bool reports_stop(const CommandShell *shell, int exit_status)
 {
     return shell->is_interactive && (exit_status == 128 + SIGINT || exit_status == 128 + SIGQUIT);
+}
+
+/*
+ * The terminal's settings while a command runs, kept to be restored after it. The terminal's suspend key (Ctrl+Z) is turned off
+ * then, so that it sends no signal at all: an interactive shell gives the terminal to a process group of its own, and a program it
+ * starts while reading its settings (~/.bashrc) would be stopped by Ctrl+Z, and the shell, without job control, would wait for it
+ * forever, and Blite too.
+ */
+typedef struct CommandTerminal
+{
+    bool is_terminal;         /* standard input is a terminal, whose settings were read */
+    struct termios original;  /* as they were before the command */
+} CommandTerminal;
+
+/* Turns the terminal's suspend key off for the command; returns what to restore with give_terminal_back. */
+static CommandTerminal take_suspend_key(void)
+{
+    CommandTerminal terminal;
+    memset(&terminal, 0, sizeof(terminal));
+    if (!isatty(STDIN_FILENO))
+        return terminal;
+    if (tcgetattr(STDIN_FILENO, &terminal.original) != 0)
+    {
+        SYSTEM_ERROR("tcgetattr", errno, "the terminal before a command");
+        return terminal;
+    }
+    terminal.is_terminal = true;
+    struct termios settings = terminal.original;
+    settings.c_cc[VSUSP] = _POSIX_VDISABLE;
+    if (tcsetattr(STDIN_FILENO, TCSANOW, &settings) != 0)
+        SYSTEM_ERROR("tcsetattr", errno, "the terminal's suspend key before a command");
+    return terminal;
+}
+
+/*
+ * After the command: makes Blite's process group the terminal's foreground one again, should a shell not have given it back
+ * (one that was killed), as Blite couldn't read its keys otherwise, and restores the terminal's settings. Keys typed while the
+ * command ran that it didn't read are dropped (Mikael's choice): they were meant for the command, or were a Ctrl+Z, which does
+ * nothing then, and must not edit the buffer afterwards.
+ */
+static void give_terminal_back(const CommandTerminal *terminal)
+{
+    if (!terminal->is_terminal)
+        return;
+    /* A process group in the background that changes the terminal gets SIGTTOU, which would stop Blite. */
+    struct sigaction ignored;
+    memset(&ignored, 0, sizeof(ignored));
+    ignored.sa_handler = SIG_IGN;
+    sigemptyset(&ignored.sa_mask);
+    struct sigaction old_output;
+    if (sigaction(SIGTTOU, &ignored, &old_output) != 0)
+    {
+        SYSTEM_ERROR("sigaction", errno, "SIGTTOU after a command");
+        return;
+    }
+    pid_t group = getpgrp();
+    pid_t foreground = tcgetpgrp(STDIN_FILENO);
+    if (foreground < 0)
+        SYSTEM_ERROR("tcgetpgrp", errno, "the terminal after a command");
+    else if (foreground != group && tcsetpgrp(STDIN_FILENO, group) != 0)
+        SYSTEM_ERROR("tcsetpgrp", errno, "the terminal after a command");
+    if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &terminal->original) != 0)
+        SYSTEM_ERROR("tcsetattr", errno, "the terminal after a command");
+    if (sigaction(SIGTTOU, &old_output, NULL) != 0)
+        SYSTEM_ERROR("sigaction", errno, "SIGTTOU after a command");
 }
 
 /* Whether Ctrl+C or Ctrl+\\ came while the command ran: their signals wait, blocked, until the command has ended. */
@@ -249,6 +315,14 @@ void command_output_run(CommandOutput *self, const char *command)
         SYSTEM_ERROR_WINDOWS("CloseHandle", "cmd.exe's process");
     if (!CloseHandle(process.hThread))
         SYSTEM_ERROR_WINDOWS("CloseHandle", "cmd.exe's thread");
+    /*
+     * Keys typed while the command ran that it didn't read are dropped (Mikael's choice), as on Linux: they were meant for the
+     * command, or were a Ctrl+Z, which does nothing then, and must not edit the buffer afterwards.
+     */
+    HANDLE input = GetStdHandle(STD_INPUT_HANDLE);
+    DWORD mode;
+    if (input != INVALID_HANDLE_VALUE && input != NULL && GetConsoleMode(input, &mode) && !FlushConsoleInputBuffer(input))
+        SYSTEM_ERROR_WINDOWS("FlushConsoleInputBuffer", "the keys typed while a command ran");
     if (!has_exit_code)
     {
         /* Without its exit code, the command's end is unknown: never reported as a success. */
@@ -330,8 +404,8 @@ void command_output_run(CommandOutput *self, const char *command)
     /*
      * The shell starts in Blite's process group, so the keys that send signals reach both: Ctrl+C and Ctrl+\ must stop only the
      * command, and Ctrl+Z, which would stop Blite too, while it waits for the command, does nothing. An interactive shell ($SHELL
-     * -ic) puts the command in a process group of its own, which has the terminal while it runs: then Ctrl+Z stops the command,
-     * and the shell ends it, as the shell ends.
+     * -ic) puts the command in a process group of its own, which has the terminal while it runs; the terminal's suspend key is off
+     * meanwhile (take_suspend_key), so that Ctrl+Z can't stop what that group runs either.
      */
     struct sigaction ignored;
     memset(&ignored, 0, sizeof(ignored));
@@ -358,6 +432,7 @@ void command_output_run(CommandOutput *self, const char *command)
                    sigprocmask(SIG_BLOCK, &interrupts, &old_mask) == 0;
     if (!blocked)
         SYSTEM_ERROR("sigprocmask", errno, "the signals while a command runs");
+    CommandTerminal terminal = take_suspend_key();
     pid_t child = fork();
     if (child == 0)
     {
@@ -411,6 +486,7 @@ void command_output_run(CommandOutput *self, const char *command)
                 self->end = COMMAND_STOPPED;
         }
     }
+    give_terminal_back(&terminal);
     if (close(ends[0]) != 0)
         SYSTEM_ERROR("close", errno, "the command's pipe");
     /* A signal that waits is ignored when it is let through, as the handlers are still SIG_IGN. */
