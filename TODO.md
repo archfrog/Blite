@@ -2,14 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### WEBSITE-PICTURES: The website's pictures show `/home/me/...` where Blite now shows `~/...`
-Mikael (2026-12-26): the pictures in the website's `assets/img/` (hero, navigator, columns, routines, help, the four
-themes) were taken before d8abf65, so the window titles of all but one read `/home/me/blite/src/...`. They come from the website's
-own `tools/screenshots.py`, which runs Blite in a sandbox whose home folder is `/home/me` (so nothing private shows): run it again
-with the 2.3.0 Blite and the titles show `~/...` by themselves. Other changes since will show up too, so look at every picture: the
-routine list (line numbers first, `→`, modifiers) and the popups' hints (`Enter open` is now `Enter=open`). Best done at the 2.3.0
-release, together with WEBSITE-PORTABLE; ask Mikael before publishing.
-
 ## Later
 ### WINDOWS-VM: Make the Windows 11 VM test more without Mikael
 The VM is there since 2026-12-27 (CONTRIBUTING.md, "Testing on Windows in a virtual machine"; libvirt domain `win11`, Windows 11
