@@ -38,8 +38,11 @@ static bool is_excluded(const char *name)
     return false;
 }
 
-/* Adds the entries of `folder` that start with `partial`; hidden ones only if `partial` starts with a dot too. */
-static void add_entries(const char *folder, const char *partial, bool are_folders, StringList *names)
+/*
+ * Adds the entries of `folder` that start with `partial`, folders followed by `separator`; hidden ones only if `partial` starts
+ * with a dot too.
+ */
+static void add_entries(const char *folder, const char *partial, bool are_folders, char separator, StringList *names)
 {
     StringList entries;
     strlist_init(&entries);
@@ -54,7 +57,7 @@ static void add_entries(const char *folder, const char *partial, bool are_folder
         sb_init(&entry);
         sb_append(&entry, name);
         if (are_folders)
-            sb_append_char(&entry, fs_separator());
+            sb_append_char(&entry, separator);
         strlist_add_owned(names, sb_take(&entry));
     }
     strlist_free(&entries);
@@ -88,9 +91,10 @@ static void add_matches(const char *folder, const char *partial, CompletionList 
 static void complete(const char *answer, const char *base, int only_folders, CompletionList *list)
 {
     list->ignores_case = fs_ignores_case();
+    char separator = file_names_typed_separator(answer);
     if (strcmp(answer, "~") == 0)
     {
-        char home[] = { '~', fs_separator(), '\0' };
+        char home[] = { '~', separator, '\0' };
         completion_list_add(list, answer, home, "");
         return;
     }
@@ -99,7 +103,7 @@ static void complete(const char *answer, const char *base, int only_folders, Com
     if (strcmp(partial, "..") == 0)
     {
         /* The folder above, which no folder lists: Tab adds the separator, as it does after other folders. */
-        char parent[] = { '.', '.', fs_separator(), '\0' };
+        char parent[] = { '.', '.', separator, '\0' };
         completion_list_add(list, partial, parent, "");
         return;
     }
@@ -115,9 +119,9 @@ static void complete(const char *answer, const char *base, int only_folders, Com
     }
     StringList names;
     strlist_init(&names);
-    add_entries(folder, partial, true, &names);
+    add_entries(folder, partial, true, separator, &names);
     if (!only_folders)
-        add_entries(folder, partial, false, &names);
+        add_entries(folder, partial, false, separator, &names);
     strlist_sort(&names, strlist_compare_ordinal);
     for (int i = 0; i < names.length; i++)
         completion_list_add(list, partial, names.data[i], "");

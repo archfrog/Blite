@@ -100,6 +100,57 @@ finally:
     vm.stop()
     vm.ssh('attrib -r %s' % vm.path('paths/ro.txt'))
 
+# WINDOWS-SLASHES: / alone works everywhere. Completion adds the separator typed last (\ when none was), also after ~ and ..,
+# and in the list's folders and ../; Alt+R, Alt+W and Alt+O take names with /; what Blite shows keeps \.
+def answer(e):
+    return e.status().strip()
+
+
+e = vm.ed([], cwd='paths')
+try:
+    e.send(alt('e'), 'su', K['tab'])
+    check(answer(e) == 'File: sub\\', 'nothing typed: Tab adds \\: %s' % answer(e), e)
+    e.send(K['esc'])
+    e.wait_screen(lambda ed: 'File:' not in ed.status(), 'the question closed')
+    e.send(alt('e'), './su', K['tab'])
+    check(answer(e) == 'File: ./sub/', './su and Tab give ./sub/: %s' % answer(e), e)
+    e.send('b', K['tab'])
+    check(answer(e) == 'File: ./sub/bravo.txt', 'and then the name: %s' % answer(e), e)
+    e.send(K['esc'])
+    e.wait_screen(lambda ed: 'File:' not in ed.status(), 'the question closed')
+    e.send(alt('e'), 'C:/BliteTest/path', K['tab'])
+    check(answer(e) == 'File: C:/BliteTest/paths/', 'C:/BliteTest/path gives C:/BliteTest/paths/: %s' % answer(e), e)
+    e.send(K['esc'])
+    e.wait_screen(lambda ed: 'File:' not in ed.status(), 'the question closed')
+    e.send(alt('e'), 'C:\\BliteTest/path', K['tab'])
+    check(answer(e) == 'File: C:\\BliteTest/paths/', 'mixed: the last one typed: %s' % answer(e), e)
+    e.send(K['esc'])
+    e.wait_screen(lambda ed: 'File:' not in ed.status(), 'the question closed')
+    e.send(alt('e'), 'sub/..', K['tab'])
+    check(answer(e) == 'File: sub/../', 'sub/.. gives sub/../: %s' % answer(e), e)
+    e.send(K['esc'])
+    e.wait_screen(lambda ed: 'File:' not in ed.status(), 'the question closed')
+    e.send(alt('e'), 'wild/', K['tab'])
+    rows = [line.strip(' ║') for line in e.screen.display if '║' in line]
+    check(rows[:1] == ['../'], 'the list of wild/ starts with ../: %s' % rows[:3], e)
+    e.send(K['esc'], K['esc'])
+    e.wait_screen(lambda ed: 'File:' not in ed.status(), 'the question closed')
+
+    e.send(alt('e'), 'sub/a.txt', '\r')
+    check(title(e) == 'C:\\BliteTest\\paths\\sub\\a.txt', 'sub/a.txt opens, shown with \\: %s' % title(e), e)
+    e.send(alt('r'), '../sub/bravo.txt', '\r')
+    check([e.line(i).rstrip() for i in (1, 2)] == ['beta', 'alpha'], 'Alt+R reads ../sub/bravo.txt', e)
+    e.send(alt('l'), alt('w'), '../sub/block.txt', '\r')
+    e.wait_status('Write successful.')
+    check(vm.read_file('paths/sub/block.txt') == b'beta\r\n', 'Alt+W writes a block to ../sub/block.txt', e)
+    e.send(alt('o'))
+    e.send(*([K['bksp']] * 40))
+    e.send('../sub/renamed.txt', '\r')
+    check(title(e).rstrip('*') == 'C:\\BliteTest\\paths\\sub\\renamed.txt', 'Alt+O takes ../sub/renamed.txt: %s' % title(e), e)
+finally:
+    e.close()
+    vm.stop()
+
 # Short names: the VM's C: has them (C:\BLITET~1 for C:\BliteTest); cmd's %~sI gives a file's.
 vm.copy_in({'long_folder_name/some_long_file.txt': 'short\r\n'}, 'paths')
 long_file = vm.path('paths/long_folder_name/some_long_file.txt')

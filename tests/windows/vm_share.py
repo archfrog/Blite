@@ -96,6 +96,17 @@ try:
           'and F10 run says cmd.exe can\'t run there: %s' % message(screen), screen)
 
     vm.keys('alt+e')
+    vm.type('//win11/BliteShare/share/su')
+    vm.keys('tab')
+    screen = vm.screen()
+    check(screen.status.strip() == 'File: //win11/BliteShare/share/sub/', 'a share with / completes with /: %s' % screen.status.strip(),
+          screen)
+    vm.type('b.txt')
+    vm.keys('enter')
+    screen = vm.screen()
+    check(title(screen) == SHARE + '\\share\\sub\\b.txt', 'and opens, shown with \\: %s' % title(screen), screen)
+
+    vm.keys('alt+e')
     vm.type('\\\\nosuch\\x\\a.txt')
     vm.keys('enter')
     screen = vm.wait_screen(lambda s: not s.status.strip().startswith('File:'))

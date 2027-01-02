@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- On Windows, Tab completes a folder with the separator typed last: `src/di` and Tab gives `src/dialogs/`, no longer
+  `src/dialogs\`, so that `/` alone can be used everywhere (`\` if none was typed). What Blite shows still uses `\`.
 - F10 `run` shows the command's output on Blite's own screen (the terminal's alternate screen), so that the screen Blite was
   started from is left as it was: before, the output was written there, and the terminal showed it when Blite ended. Alt+Z's shell
   still goes to that screen, where the user's session goes on.

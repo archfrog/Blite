@@ -96,6 +96,17 @@ bool file_names_starts_with_home(const char *path)
     return path[0] == '~' && (path[1] == '\0' || fs_is_separator(path[1]));
 }
 
+char file_names_typed_separator(const char *typed)
+{
+    char separator = fs_separator();
+    for (const char *c = typed; *c != '\0'; c++)
+    {
+        if (fs_is_separator(*c))
+            separator = *c;
+    }
+    return separator;
+}
+
 char *file_names_expand_home(const char *name)
 {
     if (file_names_starts_with_home(name) && home_folder()[0] != '\0')

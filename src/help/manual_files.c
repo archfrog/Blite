@@ -111,9 +111,9 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3908];
-    char part1[3987];
-    char part2[709];
+    char part0[3943];
+    char part1[3993];
+    char part2[1101];
 } text2 =
 {
     "# Buffers and files\n"
@@ -160,9 +160,14 @@ static const struct
     "In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\\` on Windows): `~/notes/TODO.md`. A name such\n"
     "as `~notes.txt` is a file of that name, not the home folder.\n"
     "\n"
+    "On Windows, `/` works wherever `\\` does, in the questions, on the command line and in the configuration files, so you never need\n"
+    "`\\`: `C:/Users/me/notes.txt` and `//server/share/a.txt` too. Tab completes a folder with the separator you typed last, or `\\` if\n"
+    "you typed none. What Blite shows, such as the window title and the buffer list, uses `\\`. A name is the same file in any case and\n"
+    "with either separator, so it is one buffer.\n"
+    "\n"
     "At any question, Up brings back the earlier answers to that kind of question, the newest first, and stops at the oldest; an answer\n"
     "equal to the one shown is skipped, so the first Up at F5, which opens with the last pattern, shows the one before it. Down goes\n"
-    "forward again, and past the newest answer brings back what the question showed before the first Up: the answer filled in, or what\n"
+    "forward again, and past the newest answer brings back what the question showed before the first Up: the answer filled in, or what\n",
     "you had begun to type. File names, search patterns, replacements, line numbers, F10 commands, tab stops and bookmarks each have\n"
     "their own list, which lasts while Blite runs.\n"
     "\n"
@@ -170,7 +175,7 @@ static const struct
     "matches. Alt+O ends too when you leave the name as it is.\n"
     "\n"
     "## The buffer list\n"
-    "<!-- keys: M-b -->\n",
+    "<!-- keys: M-b -->\n"
     "Alt+B lists the buffers, with the current one selected: their numbers, names and folders, as in `3) *notes.txt  ~/notes`. A\n"
     "modified buffer has a `*` right before its name. A file in the root folder has `/` (or `C:\\`) as its folder, and a buffer without\n"
     "a file `(no file)`.\n"
@@ -236,7 +241,7 @@ static const struct
     "When a file of that name exists, both ask whether to overwrite it: y replaces it, n and Esc write nothing. See\n"
     "[Saving](files.md#saving) for how Blite writes files.\n"
     "\n"
-    "Alt+O's name is the one the buffer is written to from then on. It must not be the name of a file that exists. In a read-only buffer\n"
+    "Alt+O's name is the one the buffer is written to from then on. It must not be the name of a file that exists. In a read-only buffer\n",
     "it works too, and the buffer can then be changed, as the new name is a file of its own.\n"
     "\n"
     "## The file's name\n"
@@ -244,7 +249,7 @@ static const struct
     "Alt+F shows the buffer's full file name on the status line. The window's title shows it too, followed by `*` when the buffer is\n"
     "modified: `~/TEST.md*`. Your home folder is shown as `~` there and in the buffer list, so that a file outside it stands out.\n"
     "\n"
-    "## Backups\n",
+    "## Backups\n"
     "<!-- keys: C-w -->\n"
     "Ctrl+W toggles backups while Blite runs; so does F10 `backups on|off`, and `--backups` or `backups = yes` starts with them on.\n"
     "They are off by default.\n"

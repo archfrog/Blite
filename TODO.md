@@ -2,16 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### WINDOWS-SLASHES: Forward slashes allowed everywhere on Windows
-Mikael (2026-12-26): it must be possible to use Blite on Windows with `/` alone, at Alt+E, Alt+R, Alt+O, Alt+W, on the command line
-and in the configuration files, never needing `\`. What the code does: `fs_is_separator` takes both, buffers are kept by
-`GetFullPathNameW`'s path (so `a/b.txt` and `a\b.txt` are one buffer), and wildcards split on both. But Tab completion adds
-`fs_separator()`, Windows' `\`, after a completed folder (`file_name_completer.c`, `completion_popup.c`: `src/di` Tab gives
-`src/dialogs\`, and `~` becomes `~\`): make it add the separator the user typed last (`\` if none was typed). Mikael's choices:
-what Blite shows (the window title, the buffer list, Alt+F) keeps the system's own separator, `\` on Windows; what is typed may use
-`/` on Windows, and completion keeps it. On Linux and macOS `\` stays an ordinary character in a name. Try everything on
-Windows (or with WINDOWS-VM), also `C:/Users/...`, `//server/share/...`, and names differing only in case (one buffer or two?).
-
 ### AUR-BLITE-PORTABLE: The blite-bin AUR package needs a new description.
 The description is currently:
 

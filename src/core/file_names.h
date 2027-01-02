@@ -11,6 +11,11 @@ bool file_names_starts_with_home(const char *path);
 /* "~/x" to the home folder's "x" (malloc'd copy otherwise, also of "~x"); see file_names_starts_with_home. */
 char *file_names_expand_home(const char *name);
 /*
+ * The separator to add to a name typed at a file question, as completion does after a folder: the last one typed in it, or the
+ * system's if none was (on Windows, `/` and `\\` both separate, and a user who types `/` keeps getting `/`).
+ */
+char file_names_typed_separator(const char *typed);
+/*
  * A name typed at a file question as a path (malloc'd): `~` expanded, and a relative name taken from `folder`, the current
  * buffer's folder (NULL: the current folder, which the system uses anyway). A name with a drive ("C:x") is left to the system.
  */

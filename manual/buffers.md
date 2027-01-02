@@ -42,6 +42,11 @@ current folder always.
 In a file's name, `~` is your home folder when it stands alone or before a `/` (or `\` on Windows): `~/notes/TODO.md`. A name such
 as `~notes.txt` is a file of that name, not the home folder.
 
+On Windows, `/` works wherever `\` does, in the questions, on the command line and in the configuration files, so you never need
+`\`: `C:/Users/me/notes.txt` and `//server/share/a.txt` too. Tab completes a folder with the separator you typed last, or `\` if
+you typed none. What Blite shows, such as the window title and the buffer list, uses `\`. A name is the same file in any case and
+with either separator, so it is one buffer.
+
 At any question, Up brings back the earlier answers to that kind of question, the newest first, and stops at the oldest; an answer
 equal to the one shown is skipped, so the first Up at F5, which opens with the last pattern, shows the one before it. Down goes
 forward again, and past the newest answer brings back what the question showed before the first Up: the answer filled in, or what

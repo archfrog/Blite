@@ -52,14 +52,14 @@ static bool is_folder_name(const char *name)
     return length > 0 && fs_is_separator(name[length - 1]);
 }
 
-/* The first `length` bytes of `folder`, then "..", then a separator; malloc'd. */
+/* The first `length` bytes of `folder`, then "..", then the separator typed in it; malloc'd. */
 static char *folder_with_dot_dot(const char *folder, size_t length)
 {
     StringBuilder parent;
     sb_init(&parent);
     sb_append_n(&parent, folder, length);
     sb_append(&parent, "..");
-    sb_append_char(&parent, fs_separator());
+    sb_append_char(&parent, file_names_typed_separator(folder));
     return sb_take(&parent);
 }
 
@@ -170,7 +170,7 @@ static void add_items(void *context, StringList *items)
     const CompletionList *list = &self->list;
     if (shows_parent(self))
     {
-        char up[] = { '.', '.', fs_separator(), '\0' };
+        char up[] = { '.', '.', file_names_typed_separator(sb_text(&self->typed)), '\0' };
         strlist_add(items, up);
     }
     if (list->names.length == 0)
