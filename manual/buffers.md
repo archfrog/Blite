@@ -43,8 +43,9 @@ matches. Alt+O ends too when you leave the name as it is.
 
 ## The buffer list
 <!-- keys: M-b -->
-Alt+B lists the buffers, with the current one selected: their numbers, names and paths. A modified buffer has a `*` right
-before its name, as in `3) *notes.txt`.
+Alt+B lists the buffers, with the current one selected: their numbers, names and folders, as in `3) *notes.txt  ~/notes`. A
+modified buffer has a `*` right before its name. A file in the root folder has `/` (or `C:\`) as its folder, and a buffer without
+a file `(no file)`.
 
 | Key | What it does |
 | :-- | :-- |
@@ -58,8 +59,9 @@ Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what
 title ("Buffer List (filter: d)") and the bottom of the list's frame, and marked in the names, and the buffers keep their
 numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once
 you type a `/` (or `\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.
-A path too long for the list is shortened as in the window's title (`~/…/src/main.c`); what you typed is marked where it is
-shown, and on the `…` if it is in the folders left out.
+Folder and name are searched together, so `src/main` finds `main.c` in `src`. A folder too long for the list is shortened as in
+the window's title (`~/…/src/blite`); what you typed is marked where it is shown, in the name and the folder, and on the `…` if it
+is in the folders left out.
 When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W
 for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.
 

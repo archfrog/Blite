@@ -32,12 +32,18 @@ def check(ok, what, e=None):
             print('\n'.join(line.rstrip() for line in e.screen.display if line.strip()))
 
 
+def full_path(row):
+    """The path of a buffer list row, which shows the number, the name (after a "*" if modified) and then the folder."""
+    parts = row.strip(' ║').split()
+    return parts[-1].rstrip('\\') + '\\' + parts[1].lstrip('*')
+
+
 def buffer_names(e):
-    """The paths the buffer list shows (closed again)."""
+    """The paths of the buffers the buffer list shows (closed again)."""
     e.send(alt('b'))
     rows = [line for line in e.screen.display if ') ' in line and '║' in line]
     e.send(K['esc'])
-    return sorted(row.strip(' ║').split()[-1] for row in rows)
+    return sorted(full_path(row) for row in rows)
 
 
 def leave(e):

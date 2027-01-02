@@ -898,11 +898,14 @@ static int digit_count(int number)
     return digits;
 }
 
-/* The name in the buffer list: the file's name without its folders, or a buffer's label as it is (it can hold a "/"). */
+/*
+ * The name in the buffer list: the last part of the file's full path, as in the title (so a long name, never the short one it was
+ * given by on Windows), or a buffer's label as it is (it can hold a "/").
+ */
 static const char *list_name_of(const Document *document)
 {
-    const char *name = document_display_name(document);
-    return document_full_path(document)[0] != '\0' ? fs_file_name(name) : name;
+    const char *path = document_full_path(document);
+    return path[0] != '\0' ? fs_file_name(path) : document_display_name(document);
 }
 
 /* The widest file name in the list (in screen columns), up to BUFFER_LIST_MAX_NAME_WIDTH. */
@@ -925,7 +928,25 @@ static char *list_path_of(const Document *document)
     return path[0] != '\0' ? file_names_for_display(path) : mem_strdup("(no file)");
 }
 
-/* Where the path starts in the buffer list's item for `document`, in screen columns: after its number, mark and name. */
+/*
+ * The folder the buffer list shows for a buffer (malloc'd), in a column of its own after the name (Mikael's choice, so that the
+ * name isn't shown twice and the folder has the room): list_path_of's without the name and the separator before it, "~" for
+ * the home folder itself, the root's separator kept ("/", "C:\\"), or "(no file)". It is always the start of list_path_of's.
+ */
+static char *list_folder_of(const Document *document)
+{
+    char *path = list_path_of(document);
+    if (document_full_path(document)[0] == '\0')
+        return path;
+    size_t end = (size_t)(fs_file_name(path) - path);
+    bool is_root = end == 1 || (end == 3 && path[1] == ':');
+    if (end > 0 && !is_root)
+        end--;
+    path[end] = '\0';
+    return path;
+}
+
+/* Where the folder starts in the buffer list's item for `document`, in screen columns: after its number, mark and name. */
 static int list_path_column(const FileCommands *self, const Document *document)
 {
     int name_width = display_width_of_text(list_name_of(document));
@@ -933,12 +954,12 @@ static int list_path_column(const FileCommands *self, const Document *document)
 }
 
 /*
- * The path the buffer list shows for a buffer (malloc'd): list_path_of's, shortened as the window title's (file_names_shorten)
- * when the list at its widest, the screen's less 4, has no room for it, so that its end, which tells files apart, stays in sight.
+ * The folder the buffer list shows for a buffer (malloc'd): list_folder_of's, shortened as the window title's path
+ * (file_names_shorten) when the list at its widest, the screen's less 4, has no room for it, so that its end stays in sight.
  */
-static char *list_shown_path_of(const FileCommands *self, const Document *document)
+static char *list_shown_folder_of(const FileCommands *self, const Document *document)
 {
-    char *path = list_path_of(document);
+    char *path = list_folder_of(document);
     int room = screen_width(self->editor->screen) - 8 - list_path_column(self, document); /* the frame and its margins */
     char *shown = file_names_shorten(path, room > 10 ? room : 10);
     free(path);
@@ -988,7 +1009,7 @@ static void buffer_list_items(void *context, StringList *items)
     {
         int number = list_filter_item(&self->buffer_filter, i);
         Document *document = self->buffer_order.data[number];
-        char *path = list_shown_path_of(self, document);
+        char *path = list_shown_folder_of(self, document);
         const char *name = list_name_of(document);
         StringBuilder item;
         sb_init(&item);
@@ -1004,40 +1025,64 @@ static void buffer_list_items(void *context, StringList *items)
 }
 
 /*
- * Marks the typed text in the path the list shows (`shown`, list_shown_path_of), in `colors`, one for each of its characters. The
- * filter found it in the whole path, so in a shortened one its characters are where they are shown: those in the kept start and
- * end in their places, and those left out on the "…".
+ * Marks in `colors` the characters of `shown` (one color each) that are marked in `full[0..length)` (`marked`), where `shown` is
+ * `full`, or `full` shortened by file_names_shorten: then those in its kept start and end are in their places, and those left
+ * out on the "…".
  */
-static void mark_path_match(FileCommands *self, int index, const Document *document, const char *shown, unsigned char *colors)
+static void mark_in_shortened(const unsigned char *marked, const rune *full, int length, const char *shown, unsigned char *colors)
 {
-    char *path = list_path_of(document);
-    int path_length = 0;
     int shown_length = 0;
-    rune *path_runes = utf8_code_points(path, &path_length);
     rune *shown_runes = utf8_code_points(shown, &shown_length);
-    unsigned char *marked = mem_zalloc((size_t)(path_length > 0 ? path_length : 1));
-    list_filter_mark_match(&self->buffer_filter, index, marked, path_length, 0);
     int head = 0; /* the characters kept at the start: up to the "…", where the two differ */
-    while (head < shown_length && head < path_length && shown_runes[head] == path_runes[head])
+    while (head < shown_length && head < length && shown_runes[head] == full[head])
         head++;
-    int tail = shown_length == path_length ? 0 : shown_length - head - 1; /* those kept at the end, after the "…" */
-    for (int i = 0; i < path_length; i++)
+    int tail = shown_length == length ? 0 : shown_length - head - 1; /* those kept at the end, after the "…" */
+    for (int i = 0; i < length; i++)
     {
         if (marked[i] == 0)
             continue;
         int at = i;
-        if (shown_length != path_length)
-            at = i < head ? i : (i >= path_length - tail ? head + 1 + i - (path_length - tail) : head);
+        if (shown_length != length)
+            at = i < head ? i : (i >= length - tail ? head + 1 + i - (length - tail) : head);
         if (at >= 0 && at < shown_length)
             colors[at] = marked[i];
     }
-    free(marked);
     free(shown_runes);
+}
+
+/*
+ * Marks the typed text in a row of the list when the filter searches paths. It found the text in the whole path (list_path_of),
+ * folder and name, so its characters are marked where they are shown: those of the name in the name (`name_colors`), and those
+ * of the folder in the folder the list shows (`shown`, list_shown_folder_of; `folder_colors`). The separator between them is in
+ * neither.
+ */
+static void mark_path_match(FileCommands *self, int index, const Document *document, const char *shown, unsigned char *name_colors,
+                            unsigned char *folder_colors)
+{
+    char *path = list_path_of(document);
+    int path_length = 0;
+    rune *path_runes = utf8_code_points(path, &path_length);
+    unsigned char *marked = mem_zalloc((size_t)(path_length > 0 ? path_length : 1));
+    list_filter_mark_match(&self->buffer_filter, index, marked, path_length, 0);
+    if (document_full_path(document)[0] == '\0')
+    {
+        mark_in_shortened(marked, path_runes, path_length, shown, folder_colors); /* "(no file)" */
+    }
+    else
+    {
+        int name_start = path_length - utf8_length(fs_file_name(path));
+        for (int i = name_start; i < path_length; i++)
+            name_colors[i - name_start] = marked[i];
+        char *folder = list_folder_of(document);
+        mark_in_shortened(marked, path_runes, utf8_length(folder), shown, folder_colors);
+        free(folder);
+    }
+    free(marked);
     free(path_runes);
     free(path);
 }
 
-/* The buffer list's colors: the popup's, with the typed text marked in the names or paths as a search match. */
+/* The buffer list's colors: the popup's, with the typed text marked in the names, or names and folders, as a search match. */
 static void buffer_list_colors_of(void *context, int index, const unsigned char **colors, int *count)
 {
     FileCommands *self = context;
@@ -1052,7 +1097,7 @@ static void buffer_list_colors_of(void *context, int index, const unsigned char 
     int name_start = self->number_width + 3; /* "12) *" */
     int padding = self->name_width - display_width_of_text(name);
     int path_start = name_start + utf8_length(name) + (padding > 0 ? padding : 0) + 1;
-    char *shown = list_shown_path_of(self, document);
+    char *shown = list_shown_folder_of(self, document);
     int size = path_start + utf8_length(shown);
     if (size > self->colors_size)
     {
@@ -1061,7 +1106,7 @@ static void buffer_list_colors_of(void *context, int index, const unsigned char 
     }
     memset(self->colors, 0, (size_t)size);
     if (filter_searches_paths(self))
-        mark_path_match(self, index, document, shown, self->colors + path_start);
+        mark_path_match(self, index, document, shown, self->colors + name_start, self->colors + path_start);
     else
         list_filter_mark_match(&self->buffer_filter, index, self->colors, size, name_start);
     free(shown);

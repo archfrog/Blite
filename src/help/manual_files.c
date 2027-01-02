@@ -98,7 +98,7 @@ static const struct
 static const struct
 {
     char part0[3902];
-    char part1[3541];
+    char part1[3760];
 } text2 =
 {
     "# Buffers and files\n"
@@ -146,8 +146,9 @@ static const struct
     "\n"
     "## The buffer list\n"
     "<!-- keys: M-b -->\n"
-    "Alt+B lists the buffers, with the current one selected: their numbers, names and paths. A modified buffer has a `*` right\n"
-    "before its name, as in `3) *notes.txt`.\n"
+    "Alt+B lists the buffers, with the current one selected: their numbers, names and folders, as in `3) *notes.txt  ~/notes`. A\n"
+    "modified buffer has a `*` right before its name. A file in the root folder has `/` (or `C:\\`) as its folder, and a buffer without\n"
+    "a file `(no file)`.\n"
     "\n"
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
@@ -156,13 +157,14 @@ static const struct
     "| Enter, Alt+E | Shows the selected buffer in the window |\n"
     "| Alt+D, Del, Keypad \342\210\222 | Deletes the selected buffer |\n"
     "| Alt+W | Writes the selected buffer to its file, if it was changed (\"Buffer not modified.\" if not) |\n"
-    "\n"
-    "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n",
+    "\n",
+    "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the\n"
     "title (\"Buffer List (filter: d)\") and the bottom of the list's frame, and marked in the names, and the buffers keep their\n"
     "numbers, so a buffer that seems to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). Once\n"
     "you type a `/` (or `\\` on Windows), the paths are searched instead of the names, so `dialogs/` lists the files of that folder.\n"
-    "A path too long for the list is shortened as in the window's title (`~/\342\200\246/src/main.c`); what you typed is marked where it is\n"
-    "shown, and on the `\342\200\246` if it is in the folders left out.\n"
+    "Folder and name are searched together, so `src/main` finds `main.c` in `src`. A folder too long for the list is shortened as in\n"
+    "the window's title (`~/\342\200\246/src/blite`); what you typed is marked where it is shown, in the name and the folder, and on the `\342\200\246` if it\n"
+    "is in the folders left out.\n"
     "When no buffer is left, Enter and the other commands do nothing until Backspace brings them back. BRIEF used plain E, D and W\n"
     "for the commands; in Blite every character is typed into the filter, the `-` of names such as `my-notes.txt` too.\n"
     "\n"

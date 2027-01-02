@@ -199,8 +199,16 @@ for name in ('a1.txt', 'b1.txt', 'c1.txt', 'd1.txt', 'ab.txt', 'a+b.txt', '[x.tx
              'src/one.h', 'src/one.c', 'src/deep/two.h', 'src/.secret/three.h', 'Alpha/x.txt', 'Beta/x.txt', 'Another/y.txt'):
     os.makedirs(os.path.dirname(w + '/' + name), exist_ok=True); open(w + '/' + name, 'w').write(name + '\n')
 def opened():
-    """The shown file (the window's title), then the open buffers' paths below the test folder, in the buffer list's order."""
-    e.send(alt('b')); rows = [m.group(1) for line in e.screen.display for m in [re.search(re.escape(w) + r'/(\S+)', line)] if m]
+    """The shown file (the window's title), then the open buffers' paths below the test folder, in the buffer list's order: the
+    list shows each one's name and then its folder."""
+    e.send(alt('b')); rows = []
+    for line in e.screen.display:
+        row = re.search(r'\d\) [ *](\S+) +' + re.escape(w) + r'(/\S+)? *║', line)
+        title = re.search(re.escape(w) + r'/(\S+)', line)
+        if row:
+            rows.append((row.group(2)[1:] + '/' if row.group(2) else '') + row.group(1))
+        elif title:
+            rows.append(title.group(1))
     e.send('esc'); return rows
 for pattern in ('?1.txt', '[a-c]1.txt', '[!a-c]1.txt', '[^a-c]1.txt', 'a?.txt', '[x.txt', 'a+b.txt', '*.txt', '.*.txt',
                 'src/**/*.h', '**/*.h', 'src/**', 'A*/x.txt', '*/x.txt', 'nothing*.txt'):
@@ -213,8 +221,8 @@ e.send(alt('e')); e.type('zz*\r'); print('wildcard at Alt+E, no match:', e.statu
 e.close()
 
 # Long paths are shortened as the window title's are (file_names_shorten: "…" for folders in the middle), so that their ends,
-# which tell files apart, stay in sight: in the buffer list, which marks the typed text where it is shown ("…" for a part left
-# out), and in the status line's messages that show a path (Alt+F, F10 cd, Alt+R, "already exists"), which then fit the line.
+# which tell files apart, stay in sight: in the buffer list's folders, which mark the typed text where it is shown (in the name
+# and the folder, as it is searched for in the whole path; "…" for a part left out), and in the status line's messages that show a path (Alt+F, F10 cd, Alt+R, "already exists"), which then fit the line.
 deep = d + '/long/' + '/'.join('folder_number_%d_of_a_deep_tree' % i for i in range(1, 5))
 for side in ('left_side', 'right_side'):
     os.makedirs(deep + '/' + side); open(deep + '/' + side + '/same.txt', 'w').write(side + '\n')
@@ -226,13 +234,14 @@ def list_rows():
 e = Ed(['--colors', '256', '--no-restore', deep + '/left_side/same.txt', deep + '/right_side/same.txt'], cwd=d, cols=70, rows=12)
 e.send(alt('b'))
 rows = list_rows()
-print('deep paths in the buffer list:', [shown_end(row) for row in rows], '| fit:', all(r.endswith('same.txt') for r in rows))
-e.type('_side/')  # kept at the end; the selected row is never marked, so the second one is looked at
+print('deep folders in the buffer list:', [shown_end(row) for row in rows], '| fit:', all(r.endswith('_side') for r in rows))
+def marks(row, x, count): return ''.join('#' if e.screen.buffer[row][x + i].bg == 'ffd700' else '.' for i in range(count))
+e.type('ide/sa')  # the folder's end and the name's start; the selected row is never marked, so the second one is looked at
 row = [y for y, line in enumerate(e.screen.display) if ') ' in line and '║' in line][1]
-x = e.screen.display[row].index('_side/') - 1
-marked = ''.join('#' if e.screen.buffer[row][x + i].bg == 'ffd700' else '.' for i in range(len('_side/') + 2))
-print('  typed _side/: marked where shown:', marked, '| rows:', len(list_rows()))
-for _ in '_side/':
+line = e.screen.display[row]; folder_end = line.rindex('_side') + len('_side')
+print('  typed ide/sa: in the folder', marks(row, folder_end - 4, 5), '| in the name', marks(row, line.index('same.txt'), 4),
+      '| rows:', len(list_rows()))
+for _ in 'ide/sa':
     e.send('bksp')
 e.type('/long/')  # in the part left out: marked on the "…"
 row = [y for y, line in enumerate(e.screen.display) if ') ' in line and '║' in line][1]
@@ -265,4 +274,8 @@ for name in 'plain.txt', 'changed.txt':
 e = Ed(['--no-restore', 'plain.txt', 'changed.txt'], cwd=d)
 e.send(alt('n')); e.type('x'); e.send(alt('b'))
 print('modified marked:', [line.strip(' ║')[:len('2) *changed.txt')] for line in e.screen.display if ') ' in line and '║' in line])
+e.send('esc'); e.close()
+# A file in the root folder keeps its folder's separator, so that the column is never empty (never written: a new file).
+e = Ed(['--no-restore', '/blite-test-never-written.txt'], cwd=d)
+e.send(alt('b')); print('in the root folder:', [line.strip(' ║') for line in e.screen.display if ') ' in line and '║' in line])
 e.send('esc'); e.close()

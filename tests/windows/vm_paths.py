@@ -38,12 +38,18 @@ def title(e):
     return e.screen.display[0].strip(' ═')
 
 
+def full_path(row):
+    """The path of a buffer list row, which shows the number, the name (after a "*" if modified) and then the folder."""
+    parts = row.strip(' ║').split()
+    return parts[-1].rstrip('\\') + '\\' + parts[1].lstrip('*')
+
+
 def buffer_names(e):
-    """The paths the buffer list shows (closed again)."""
+    """The paths of the buffers the buffer list shows (closed again)."""
     e.send(alt('b'))
     rows = [line for line in e.screen.display if ') ' in line and '║' in line]
     e.send(K['esc'])
-    return [row.strip(' ║').split()[-1] for row in rows]
+    return [full_path(row) for row in rows]
 
 
 vm = VmTerminal()
@@ -108,6 +114,17 @@ try:
     e.send(alt('e'), short_folder + '\\new.txt', '\r')
     new_file = vm.path('paths/long_folder_name/new.txt')
     check(title(e) == new_file, 'a new file in a folder given by its short name gets the folder\'s long one: %s' % title(e), e)
+finally:
+    e.close()
+    vm.stop()
+
+# The buffer list shows a file's folder after its name: C:\ for one in the root folder, with its separator (never written).
+e = vm.ed(['C:\\blite-test-never-written.txt'], cwd='paths')
+try:
+    e.send(alt('b'))
+    rows = [line.strip(' ║') for line in e.screen.display if ') ' in line and '║' in line]
+    e.send(K['esc'])
+    check(rows == ['1)  blite-test-never-written.txt C:\\'], 'a file in C:\\ has the folder C:\\ in the buffer list: %s' % rows, e)
 finally:
     e.close()
     vm.stop()

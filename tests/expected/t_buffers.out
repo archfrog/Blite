@@ -38,7 +38,7 @@ unchanged name: 'UTF-8  LF  RW  Line: 1  Char: 1' /tmp/blite-XXXXXX/t_buffers/o.
 a file that exists: File already exists.
 new name: Output file changed. /tmp/blite-XXXXXX/t_buffers/new.txt*
 title in the home folder: ~/notes/todo.txt | outside: D/outside.txt
-buffer list: ['1)  outside.txt D/outside.txt', '2)  todo.txt    ~/notes/todo.txt']
+buffer list: ['1)  outside.txt D', '2)  todo.txt    ~/notes']
 Alt+F: File: ~/notes/todo.txt  (1 lin
 modified: ~/notes/todo.txt*
 missing folder at the start: nosuch/a.txt can't be opened: the folder nosuch doesn't exist.
@@ -63,8 +63,8 @@ wildcard */x.txt: ['Alpha/x.txt', 'Alpha/x.txt', 'Beta/x.txt'] |
 wildcard nothing*.txt: [] | 
 wildcard at Alt+E, src/**/*.h: ['src/deep/two.h', 'src/deep/two.h', 'top.h', 'src/one.h'] | shown: W/src/deep/two.h
 wildcard at Alt+E, no match: No files match zz*.           
-deep paths in the buffer list: ['/left_side/same.txt', '/right_side/same.txt'] | fit: True
-  typed _side/: marked where shown: .######. | rows: 2
+deep folders in the buffer list: ['/folder_number_4_of_a_deep_tree/left_side', '/folder_number_4_of_a_deep_tree/right_side'] | fit: True
+  typed ide/sa: in the folder .###. | in the name ##.. | rows: 2
   typed /long/, left out: the … marked: True | rows: 2
 Alt+F: /same.txt  (1 lines, LF, UTF-8, syntax: default) | fits: True
 F10 cd: /folder_number_4_of_a_deep_tree/right_side | fits: True
@@ -73,3 +73,4 @@ Alt+R, missing folder: ["/missing.txt can't be read", "/nowhere doesn't exist."]
 Write as an existing file: /left_side/same.txt already exists.  Overwrite it [yn]? | fits: True
 ok long paths shortened
 modified marked: ['1) *changed.txt', '2)  plain.txt  ']
+in the root folder: ['1)  blite-test-never-written.txt /']
