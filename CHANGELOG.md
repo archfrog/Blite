@@ -1,5 +1,8 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The help (Alt+H) grows wider on a wide screen for a table or code that needs it, up to the screen less two columns on each side,
+  so that the examples in "Go to a line or a routine" take one line each; the paragraphs stay wrapped at 80 columns, as they are
+  easier to read so.
 - F10 `reform` no longer leaves lines wider than the margin when a word that may not start a line (`-`, `+`, `*`, or one without
   letters, which could be a rule such as `----`) falls at its end: it goes down with the word before it (`keypad's + - *`). Before,
   it stayed on the line, past the margin.

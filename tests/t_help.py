@@ -121,6 +121,20 @@ e.send(alt('h')); print('6c error popup:', keys()); e.send('esc')
 e.wait_screen(lambda ed: keys() is None, 'the Keys popup to close'); print('6c error popup still there:', title())
 e.send('esc'); e.close(); os.chmod(locked, 0o755); os.chmod(locked + '/f.txt', 0o644)
 
+# 6d. A table or code wider than the text widens the popup on a wide screen, up to the screen less two columns on each side; the
+# paragraphs stay wrapped as on 80 columns. "Go to a line or a routine" has a table of examples.
+for cols in (160, 100):
+    e = Ed(['--no-restore'], cols=cols, rows=50)
+    e.send(alt('h'), 'm', 'enter', 'g', 'enter')
+    rows = [l for l in e.screen.display if '\u2551' in l]
+    left, right = rows[0].index('\u2551'), rows[0].rindex('\u2551')
+    text = [l[left + 2:right].rstrip() for l in rows]
+    row = [l for l in text if l.startswith('public static async')]
+    widest_paragraph = max(len(l) for l in text if l and not l.startswith(('In the file', '\u2500')) and '  ' not in l.strip())
+    print('6d', cols, 'columns: frame', right - left + 1, 'wide at', left, '| the row:', row,
+          '| widest paragraph line', widest_paragraph)
+    e.send('esc', 'esc', 'esc'); e.close()
+
 # 7. --check-manual: every key is described and nothing else is wrong, so the exit status is 0.
 r = subprocess.run([BLITE, '--check-manual'], capture_output=True, text=True)
 lines = r.stdout.splitlines()

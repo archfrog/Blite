@@ -634,7 +634,7 @@ static const struct
 /* manual/help.md */
 static const struct
 {
-    char part0[1431];
+    char part0[1619];
 } text7 =
 {
     "# Help on help\n"
@@ -662,7 +662,8 @@ static const struct
     "\n"
     "Esc goes back one step at a time, so that Esc in the Help Menu leaves the help. (BRIEF left the help from a page at once.)\n"
     "\n"
-    "The bottom of the frame lists the keys that the page describes.\n"
+    "The bottom of the frame lists the keys that the page describes. A page is at most 80 columns wide, but a table or an example of\n"
+    "code that needs more makes it wider on a wide screen, so that its lines aren't broken; the rest of the text stays as it is.\n"
     "\n"
     "The help is also a manual: these pages are the files of the `manual` folder in Blite's repository, and GitHub shows them there.\n"
     "\n"

@@ -107,5 +107,7 @@
 6c help menu: ['↑↓ choose', 'Enter open', 'Esc close', 'Enter/Esc=close'] | closed, the popup is back: True
 6c error popup: ['Enter another name', 'Esc close', 'Enter/Esc=close']
 6c error popup still there: Error
+6d 160 columns: frame 116 wide at 22 | the row: ['public static async Task<int> LoadAsync(string path)  LoadAsync(string path) → Task<int> [public, static, async]'] | widest paragraph line 76
+6d 100 columns: frame 96 wide at 2 | the row: ['public static async Task<int>                  LoadAsync(string path) → Task<int> [public,'] | widest paragraph line 76
 7 exit 0 | 0 problems | other than keys: []
 ok help

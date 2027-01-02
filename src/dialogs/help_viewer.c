@@ -18,8 +18,14 @@
 static const char *const keys_hint =
     "\xE2\x86\x91\xE2\x86\x93=scroll  Tab=link  Enter=follow  Bksp=back  Keypad \xE2\x88\x92=menu  Esc=back";
 
-/* The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen. */
+/*
+ * The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen; wider only for a table or code
+ * that needs it, up to the screen's width but for two columns on each side.
+ */
 #define MAX_WIDTH 80
+/* The columns on each side of the popup, and from its sides to the text. */
+#define SCREEN_MARGIN 2
+#define TEXT_MARGIN 2
 /* The fewest rows of text the popup has, so that a short topic still looks like a page. */
 #define MIN_ROWS 3
 /* The pages Backspace can go back to; older ones are forgotten. */
@@ -38,7 +44,8 @@ struct HelpViewer
     Editor *editor;
     const Manual *manual; /* while a topic is shown */
     HelpLayout layout;
-    int layout_width; /* the width `layout` was made for, or 0 to make it again */
+    int layout_width;      /* the width `layout` was made for, or 0 to make it again */
+    int layout_wide_width; /* the width it was made for tables and code */
     HelpPlace here;
     HelpPlace history[HISTORY_DEPTH];
     int history_count;
@@ -85,13 +92,29 @@ static HelpFrame frame_of(const Screen *screen)
     int screen_w = screen_width(screen);
     int screen_h = screen_height(screen);
     HelpFrame frame;
-    frame.width = screen_w - 4 < MAX_WIDTH ? screen_w - 4 : MAX_WIDTH;
+    frame.width = screen_w - 2 * SCREEN_MARGIN < MAX_WIDTH ? screen_w - 2 * SCREEN_MARGIN : MAX_WIDTH;
     frame.height = screen_h - 4;
     frame.x = (screen_w - frame.width) / 2;
     frame.y = (screen_h - 1 - frame.height) / 2;
     frame.rows = frame.height - 2;
-    frame.text_width = frame.width - 4;
+    frame.text_width = frame.width - 2 * TEXT_MARGIN;
     return frame;
+}
+
+/* The widest text the popup can hold, for tables and code: as wide as the screen but for the margins. */
+static int wide_text_width(const Screen *screen)
+{
+    return screen_width(screen) - 2 * SCREEN_MARGIN - 2 * TEXT_MARGIN;
+}
+
+/* Makes the popup as wide as the topic's widest line (a table or code) needs, if that is wider, centered again on the screen. */
+static void fit_width(HelpFrame *frame, int widest, int screen_w)
+{
+    if (widest <= frame->text_width)
+        return;
+    frame->text_width = widest;
+    frame->width = widest + 2 * TEXT_MARGIN;
+    frame->x = (screen_w - frame->width) / 2;
 }
 
 /* Makes the popup no taller than the topic's `line_count` lines need (at least MIN_ROWS), centered again on the screen. */
@@ -106,13 +129,14 @@ static void fit_height(HelpFrame *frame, int line_count, int screen_h)
     }
 }
 
-static void lay_out(HelpViewer *self, int width)
+static void lay_out(HelpViewer *self, int width, int wide_width)
 {
-    if (self->layout_width == width)
+    if (self->layout_width == width && self->layout_wide_width == wide_width)
         return;
     const MarkdownPage *page = manual_page(self->manual, self->here.topic.page);
-    help_layout_build(&self->layout, page, self->here.topic.first, self->here.topic.end, width, true);
+    help_layout_build(&self->layout, page, self->here.topic.first, self->here.topic.end, width, wide_width, true);
     self->layout_width = width;
+    self->layout_wide_width = wide_width;
     if (self->here.link >= self->layout.link_count)
         self->here.link = -1;
 }
@@ -309,7 +333,8 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
             result = HELP_VIEWER_CLOSE;
             break;
         }
-        lay_out(self, frame.text_width);
+        lay_out(self, frame.text_width, wide_text_width(self->editor->screen));
+        fit_width(&frame, help_layout_widest(&self->layout), screen_width(self->editor->screen));
         fit_height(&frame, self->layout.line_count, screen_height(self->editor->screen));
         int last_top = self->layout.line_count - frame.rows;
         self->here.top = clamp(self->here.top, 0, last_top > 0 ? last_top : 0);

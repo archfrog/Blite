@@ -43,10 +43,14 @@ typedef struct HelpLayout
 void help_layout_init(HelpLayout *self);
 void help_layout_free(HelpLayout *self);
 /*
- * Lays out blocks `first` to `end` (not included) of `page` at `width` (at least 10 is used), replacing what the layout held. With
- * `skips_first_heading`, a heading at `first` is left out: it is the title of the popup.
+ * Lays out blocks `first` to `end` (not included) of `page` at `width` (at least 10 is used), replacing what the layout held:
+ * tables and code, which are hard to read wrapped, may take up to `wide_width` (at least `width` is used), so that the lines can
+ * be longer than `width`. With `skips_first_heading`, a heading at `first` is left out: it is the title of the popup.
  */
-void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, int end, int width, bool skips_first_heading);
+void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, int end, int width, int wide_width,
+                       bool skips_first_heading);
+/* The width of the widest line, in cells. */
+int help_layout_widest(const HelpLayout *self);
 /* The first piece of link `link`, or NULL. */
 const HelpLinkPiece *help_layout_first_piece(const HelpLayout *self, int link);
 

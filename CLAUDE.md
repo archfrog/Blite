@@ -296,10 +296,11 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
   `### BLOCK-INDENT: Tab on a block keeps the whitespace`, with a short name in capitals, never a table row or a `- [ ]` item, so
   that Ctrl+G (Go to routine, which lists a Markdown file's headings) finds them all. A finished task's heading is removed, in the
   commit that finishes it.
-- **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists
-  and the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`)
-  and at most the screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no
-  taller than its text (at least 3 rows). A new popup must do the same, never take a fixed size.
+- **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists and
+  the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`) and at most the
+  screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no taller than its
+  text (at least 3 rows); only a table or code that needs more widens it, up to the screen less two columns on each side, while
+  its paragraphs stay wrapped as before (Mikael's choice, 2027-01-02). A new popup must do the same, never take a fixed size.
 - **The routine list** (Ctrl+G; `navigation/routine_signature.h`, `routine_filter.h`): the line number first (a mental map of the
   file), then the name, a little brighter (`COLOR_ROUTINE_NAME`), the parameters, and `→` (not `->`, which is code in C++, Rust and
   Python) with the type returned, `void` too; then the modifiers (`static`, `public`, `async`, ...) in brackets in their order,

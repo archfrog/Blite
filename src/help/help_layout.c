@@ -400,10 +400,12 @@ static int compare_pieces(const void *a, const void *b)
     return first->start < second->start ? -1 : (first->start > second->start ? 1 : 0);
 }
 
-void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, int end, int width, bool skips_first_heading)
+void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, int end, int width, int wide_width,
+                       bool skips_first_heading)
 {
     clear(self);
     width = width < 10 ? 10 : width;
+    wide_width = wide_width < width ? width : wide_width;
     int content_indent[MAX_DEPTH];
     memset(content_indent, 0, sizeof(content_indent));
     MarkdownBlockKind previous = MARKDOWN_PARAGRAPH;
@@ -434,10 +436,10 @@ void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, in
                 break;
             }
             case MARKDOWN_CODE:
-                lay_out_code(self, block, indent + 2, width);
+                lay_out_code(self, block, indent + 2, wide_width);
                 break;
             case MARKDOWN_TABLE:
-                lay_out_table(self, block, indent, width);
+                lay_out_table(self, block, indent, wide_width);
                 break;
             case MARKDOWN_RULE:
                 underline(self, width - indent);
@@ -453,6 +455,17 @@ void help_layout_build(HelpLayout *self, const MarkdownPage *page, int first, in
     }
     if (self->piece_count > 1)
         qsort(self->pieces, (size_t)self->piece_count, sizeof(HelpLinkPiece), compare_pieces);
+}
+
+int help_layout_widest(const HelpLayout *self)
+{
+    int widest = 0;
+    for (int line = 0; line < self->line_count; line++)
+    {
+        int cells = line_width(self, line);
+        widest = cells > widest ? cells : widest;
+    }
+    return widest;
 }
 
 const HelpLinkPiece *help_layout_first_piece(const HelpLayout *self, int link)
