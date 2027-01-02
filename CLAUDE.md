@@ -70,6 +70,11 @@ Also run them with the static musl build that the releases use (`make linux-x64`
 
     make linux-x64 && tests/run_suites.sh $PWD/dist/blite-linux-x64
 
+Then with the static ARM64 build, the one CI tests, which runs here through qemu's user mode (`qemu-user-static` and
+`qemu-user-static-binfmt`; if the kernel has forgotten the format, `sudo systemctl restart systemd-binfmt`):
+
+    make linux-arm64 && tests/run_suites.sh $PWD/dist/blite-linux-arm64
+
 `compile_flags.txt` gives clangd (the editor plugin) the Makefile's `CFLAGS`; keep the two in step.
 
 **Gotcha:** `make CFLAGS=...` on the command line replaces the Makefile's `CFLAGS += -std=c99 -Isrc ...` entirely and the build
