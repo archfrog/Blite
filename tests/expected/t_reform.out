@@ -53,11 +53,17 @@ See
 https://example.org/a/very/long/address/that/does/not/fit
 for more
 --- line starts: Reformatted 2 paragraphs to 36 columns.
-one two three four five six seven ei -
-dash
+one two three four five six seven
+ei - dash
 
 one two three four five six seven
 eigh 12. number
+--- kept together: Reformatted 2 paragraphs to 36 columns.
+ordinary keys arrive but the
+keypad's + - * and Ctrl+Enter don't
+
+what is typed at the prompts may
+use `/` too
 --- widths: Reformatted 1 paragraph to 36 columns.
 See 日本語 and 中文字 words with 😀
 emoji widths here now, ééé too

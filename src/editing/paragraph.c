@@ -1,9 +1,19 @@
 #include "paragraph.h"
 
 #include <stdbool.h>
+#include <stdlib.h>
 
 #include "characters/display_width.h"
+#include "foundation/memory.h"
 #include "line_start.h"
+
+/* A word waiting to be put on a line, with the spaces before it. It points into the lines being filled. */
+typedef struct WaitingWord
+{
+    const rune *text; /* borrowed */
+    int length;
+    int spaces;
+} WaitingWord;
 
 /* The lines being filled. */
 typedef struct Filling
@@ -17,6 +27,15 @@ typedef struct Filling
     bool has_word;       /* The line has more than its prefix. */
     rune last_character; /* of the word added last */
     int sentence_spaces; /* between sentences that are joined */
+    /*
+     * The words since the last one that may start a line, with it: a word that may not (a list marker, a rule, "*" + "/"; see
+     * line_start_allows_word) goes on a line with the one before it, so the line breaks before them both.
+     */
+    WaitingWord *waiting; /* owned */
+    int waiting_count;
+    int waiting_capacity;
+    const rune *last_word; /* borrowed: the word queued last, to tell whether it ends a sentence */
+    int last_word_length;
 } Filling;
 
 void paragraph_init(Paragraph *self)
@@ -71,32 +90,63 @@ static void start_line(Filling *self, const RuneList *prefix)
     self->has_word = false;
 }
 
-static void add_word(Filling *self, const rune *word, int length, int spaces)
+/* Puts the waiting words on the line, or on a new one if they don't fit on it together. */
+static void place_waiting_words(Filling *self)
 {
-    int width = display_width_of_line(word, length, self->tabs);
-    /* In Markdown, a "\" at the end of a line is a line break. */
-    bool can_break = line_start_allows_word(word, length, self->paragraph->is_markdown) &&
-                     !(self->paragraph->is_markdown && self->last_character == '\\');
-    if (self->has_word && can_break && self->width + spaces + width > self->margin)
+    if (self->waiting_count == 0)
+        return;
+    int width = 0;
+    for (int i = 0; i < self->waiting_count; i++)
+    {
+        const WaitingWord *word = &self->waiting[i];
+        width += (i > 0 ? word->spaces : 0) + display_width_of_line(word->text, word->length, self->tabs);
+    }
+    if (self->has_word && self->width + self->waiting[0].spaces + width > self->margin)
     {
         linelist_add_moved(self->filled, &self->line);
         start_line(self, &self->paragraph->rest_prefix);
     }
-    if (self->has_word)
+    for (int i = 0; i < self->waiting_count; i++)
     {
-        runelist_add_repeat(&self->line, ' ', spaces);
-        self->width += spaces;
+        const WaitingWord *word = &self->waiting[i];
+        if (self->has_word)
+        {
+            runelist_add_repeat(&self->line, ' ', word->spaces);
+            self->width += word->spaces;
+        }
+        runelist_add_range(&self->line, word->text, word->length);
+        self->width += display_width_of_line(word->text, word->length, self->tabs);
+        self->has_word = true;
     }
-    runelist_add_range(&self->line, word, length);
-    self->width += width;
-    self->has_word = true;
+    self->waiting_count = 0;
+}
+
+static void add_word(Filling *self, const rune *word, int length, int spaces)
+{
+    /* In Markdown, a "\" at the end of a line is a line break. */
+    bool can_start_line = line_start_allows_word(word, length, self->paragraph->is_markdown) &&
+                          !(self->paragraph->is_markdown && self->last_character == '\\');
+    if (can_start_line)
+        place_waiting_words(self);
+    if (self->waiting_count == self->waiting_capacity)
+    {
+        self->waiting_capacity = self->waiting_capacity > 0 ? self->waiting_capacity * 2 : 8;
+        self->waiting = mem_realloc(self->waiting, (size_t)self->waiting_capacity * sizeof(WaitingWord));
+    }
+    WaitingWord *waiting = &self->waiting[self->waiting_count++];
+    waiting->text = word;
+    waiting->length = length;
+    waiting->spaces = spaces;
     self->last_character = word[length - 1];
+    self->last_word = word;
+    self->last_word_length = length;
 }
 
 static void add_words_of_line(Filling *self, const RuneList *text, int start)
 {
-    int spaces = self->has_word ? 1 : 0;
-    if (self->has_word && self->sentence_spaces == 2 && ends_sentence(self->line.data, self->line.length))
+    bool has_words = self->has_word || self->waiting_count > 0;
+    int spaces = has_words ? 1 : 0;
+    if (has_words && self->sentence_spaces == 2 && ends_sentence(self->last_word, self->last_word_length))
         spaces = 2;
     int i = line_start_skip_blanks(text->data, start, text->length);
     while (i < text->length)
@@ -124,10 +174,17 @@ void paragraph_fill(const Paragraph *self, const RuneList *lines, int margin, co
     filling.tabs = tabs;
     filling.last_character = 0;
     filling.sentence_spaces = find_sentence_spaces(self, lines);
+    filling.waiting = NULL;
+    filling.waiting_count = 0;
+    filling.waiting_capacity = 0;
+    filling.last_word = NULL;
+    filling.last_word_length = 0;
     runelist_init(&filling.line);
     start_line(&filling, &self->first_prefix);
     for (int line = self->first_line; line <= self->last_line; line++)
         add_words_of_line(&filling, &lines[line], self->text_starts.data[line - self->first_line]);
+    place_waiting_words(&filling);
+    free(filling.waiting);
     if (self->has_hard_break)
         runelist_add_repeat(&filling.line, ' ', 2);
     linelist_add_moved(filled, &filling.line);

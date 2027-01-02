@@ -31,6 +31,9 @@ show('joined', 'One\ntwo\nthree.\nFour\n\n  Indented first\nand the others not, 
 show('two spaces', 'Some people do.  They write two.\nOthers\ndo not.\n\nOne only. As here.\nAnd here.\n')
 show('long words', 'See https://example.org/a/very/long/address/that/does/not/fit for more\n')
 show('line starts', 'one two three four five six seven ei - dash\n\none two three four five six seven eigh 12. number\n')
+# A word that may not start a line goes down with the one before it, so no line is wider than the margin (REFORM-BUG-1: they
+# stayed on the line, past it): "keypad's + - *" and "use `/`" (no letters: it could be a rule such as "----") as a whole.
+show('kept together', "ordinary keys arrive but the keypad's + - * and Ctrl+Enter don't\n\nwhat is typed at the prompts may use `/` too\n", 'reform 36')
 show('widths', 'See 日本語 and 中文字 words with 😀 emoji widths here now, e\u0301e\u0301e\u0301 too\n')
 show('lists', '* An item that is long enough to be broken\n* Two\n  joined\n  1. Nested item that is long enough to break\n\n10) Ten that is long enough to be broken too\n')
 # Comments, also without a mark: the code next to them is left alone.

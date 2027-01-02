@@ -1,5 +1,8 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- F10 `reform` no longer leaves lines wider than the margin when a word that may not start a line (`-`, `+`, `*`, or one without
+  letters, which could be a rule such as `----`) falls at its end: it goes down with the word before it (`keypad's + - *`). Before,
+  it stayed on the line, past the margin.
 - The current window's title is yellow (orange on the `light` theme, bold and underlined on `mono`), so that the current window is
   seen at once: its double line alone could be hard to see, as in urxvt. BRIEF 3.1 had a color of its own for it too.
 - Cutting (Keypad −, Shift+Del) says "Line cut to scrap." and "Block cut to scrap.", like "Block copied to scrap.": "deleted", as
