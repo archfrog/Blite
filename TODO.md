@@ -155,6 +155,13 @@ Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[N
 Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer
 replaces it, if and only if it was never changed (nothing typed or read into it, so nothing can be lost). Check what BRIEF did.
 
+### RUN-THRASHES-CONSOLE: F10 `run` leaves its output in the console Blite was started in
+Mikael (2027-01-02): F10 `run` trashes the console that Blite was started in, which should be left unchanged: after Blite ends,
+the console shows what the command wrote instead of what was there before Blite started. Probably because `run` steps aside as
+Alt+Z does (`terminal_suspend` leaves the alternate screen), so that the output is shown as it comes, and it then lands on the
+normal screen, which the console shows again when Blite ends. As Blite keeps the output in a buffer anyway, `run` could show it
+on the alternate screen instead. Check whether Alt+Z's shell does the same, and whether it should.
+
 ### DOCUMENT-BUILD-DEPENDENCIES: We need to document ALL dependencies that must be installed on the development box.
 Mikael (2026-12-25): list every tool a development machine needs, with the package names per distribution, in CONTRIBUTING.md.
 Today it names some of them in passing (gcc or clang, Python 3 + pyte, astyle, zig through `pip install ziglang`), but not all, and
