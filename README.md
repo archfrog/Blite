@@ -1,5 +1,5 @@
 # Blite
-Blite stands for "BRIEF Lite" and is a BRIEF-style portable console editor in C99 with many enhancements.
+Blite stands for "BRIEF Lite" and is a supercharged, portable BRIEF-style console editor in a single file, written in C99.
 
 Blite is a small console editor.  It was coded entirely by Claude Opus 5.5 under the helpful guidance of
 Mikael Egevig.  It was made mostly to see how useful "vibe coding" (pure AI coding) is, and because Mikael has missed BRIEF deeply

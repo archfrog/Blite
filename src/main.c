@@ -1,5 +1,5 @@
 /*
- * Blite - a BRIEF-style portable console editor.
+ * Blite - a supercharged, portable BRIEF-style console editor in a single file.
  * This is the C99 version of the C# program of the same name.
  */
 #include <stdio.h>

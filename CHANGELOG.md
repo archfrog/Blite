@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Blite's one-line description is now "a supercharged, portable BRIEF-style console editor in a single file", in `--help`, Alt+V
+  (without "in a single file", to fit 80 columns), the README, the manual and the AUR, .deb and .rpm packages.
 - On Windows, Tab completes a folder with the separator typed last: `src/di` and Tab gives `src/dialogs/`, no longer
   `src/dialogs\`, so that `/` alone can be used everywhere (`\` if none was typed). What Blite shows still uses `\`.
 - F10 `run` shows the command's output on Blite's own screen (the terminal's alternate screen), so that the screen Blite was

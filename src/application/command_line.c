@@ -16,7 +16,7 @@
 #include "rendering/themes.h"
 
 const char *const command_line_usage =
-    "Blite \xE2\x80\x94 a BRIEF-style portable console editor\n"
+    "Blite \xE2\x80\x94 a supercharged, portable BRIEF-style console editor in a single file\n"
     "\n"
     "usage: blite [options] [+line] [file ...]\n"
     "\n"

@@ -60,10 +60,11 @@ void general_help(void *context)
     help_browser_show(self->editor->help);
 }
 
+/* Blite's description without "in a single file", which the user knows, so that it fits on an 80-column status line. */
 void general_show_version(void *context)
 {
     status_bar_show(&((GeneralCommands *)context)->editor->status,
-                    "Blite " EDITOR_VERSION " \xE2\x80\x94 a BRIEF-style portable console editor.");
+                    "Blite " EDITOR_VERSION " \xE2\x80\x94 a supercharged, portable BRIEF-style console editor.");
 }
 
 /* The folder of the current buffer's file; NULL (the current folder) for a buffer without a file, or if it does not exist. */

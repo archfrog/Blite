@@ -4,11 +4,12 @@
 /* manual/README.md */
 static const struct
 {
-    char part0[763];
+    char part0[812];
 } text0 =
 {
     "# The Blite manual\n"
-    "Blite is a console text editor for Linux and Windows with the keys and the behavior of BRIEF 3.1, the DOS programmer's editor.\n"
+    "Blite is a supercharged, portable BRIEF-style console editor in a single file, for Linux and Windows, with the keys and the\n"
+    "behavior of BRIEF 3.1, the DOS programmer's editor.\n"
     "This manual is also its help: Alt+H shows these pages in Blite, and the menu there lists them in the order below.\n"
     "\n"
     "- [Help on help](help.md)\n"

@@ -2,19 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### AUR-BLITE-PORTABLE: The blite-bin AUR package needs a new description.
-The description is currently:
-
-	A BRIEF-style portable console editor, with the keys and behavior of BRIEF 3.1, the DOS programmer's editor
-
-I'd like the official description of Blite to read:
-
-	An advanced, portable single-file BRIEF-style console editor.
-
-We're only two weeks into the project.  In half a year, Blite will have spell checking and tons of other features we don't know
-yet.  We might as well prepare for that.  Also, I think it is important to emphasize that Blite is intuitive and superpowered.
-Most people today don't even know what "BRIEF" is or means, so to attract new users, we must sell the product for what it is.
-
 ### WEBSITE-PORTABLE: The website still reads "for Linux and Windows"
 Mikael (2026-12-26): Blite is now "a BRIEF-style portable console editor" everywhere (0e82d2b, 6d0c307), and the website
 (the website's own repository, Hugo) must say so too, as that is how Blite is presented now. Found on 2026-12-26:

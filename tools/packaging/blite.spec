@@ -8,7 +8,7 @@
 Name:           blite
 Version:        %{blite_version}
 Release:        1
-Summary:        BRIEF-style portable console editor
+Summary:        Supercharged, portable BRIEF-style console editor in a single file
 License:        GPL-3.0-or-later
 URL:            https://brief-editor.org
 AutoReqProv:    no
@@ -16,10 +16,10 @@ Suggests:       wl-clipboard
 Suggests:       xclip
 
 %description
-Blite is a BRIEF-style portable console editor that uses the keymap and
-behavior of BRIEF 3.1, the DOS programmer's editor. It has multiple buffers,
-tiled windows, UTF-8, syntax coloring for more than 120 languages and
-sessions.
+Blite is a supercharged, portable BRIEF-style console editor in a single
+file. It uses the keymap and behavior of BRIEF 3.1, the DOS programmer's
+editor, and has multiple buffers, tiled windows, UTF-8, syntax coloring for
+more than 120 languages and sessions.
 
 Copying to and pasting from other programs needs wl-clipboard (Wayland) or
 xclip (X11).
