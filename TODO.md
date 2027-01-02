@@ -54,11 +54,6 @@ must stay readable: each test's kept together, as `tests/run_suites.sh` does for
 ### GCOV-PERCENTAGE: Include the `gcov` coverage percentage high up in the README.md file.
 We should report the current `gcov` coverage percentage to our potential users so that most see it :-)
 
-### ALT-F4-CLOSE: Alt+F4 closes the current terminal instead of BRIEF.
-I know that Alt+F4 is not a standard BRIEF key but many users (including myself) use it a lot because it works in most programs.
-I'd like Alt+F4 to be an alias of Alt+X, if possible.  If there are terminal issues (terminals eating the key and so on), we'll
-have to drop this idea.  It is not a must-have, only a please-can-we-have :-)
-
 ### VISIBLE-CONTROL-CHARACTERS: Add feature to show all non-printable characters.
 Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This should really be `show_all [on|off]`.  It is
 very useful to be able to see embedded control characters and most importantly tabs, trailing spaces, and line endings.  Blite

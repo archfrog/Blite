@@ -57,6 +57,7 @@ void file_commands_register(FileCommands *self, Keymap *keymap)
     keymap_bind(keymap, "C--", files_delete_current_buffer, self);
     keymap_bind(keymap, "M-b", files_buffer_list, self);
     keymap_bind(keymap, "M-x", files_exit, self);
+    keymap_bind(keymap, "M-F4", files_exit, self); /* not BRIEF's, but what most programs close with */
     keymap_bind(keymap, "C-x", files_write_all_and_exit, self);
 }
 

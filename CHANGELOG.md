@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Alt+F4 exits as Alt+X does, where it reaches Blite: many desktops and Windows close the terminal's window with it first (Blite
+  then keeps unsaved changes in recovery files).
 - The manual (the help, Alt+H) is easier to scan: every section with keys starts with a table of them, one row per function, and
   each paragraph below it is about one feature. The quick reference has one function to a row too.
 - The help (Alt+H) grows wider on a wide screen for a table or code that needs it, up to the screen less two columns on each side,

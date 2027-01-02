@@ -44,6 +44,7 @@ assert 'copied' in e.status() and 'Line: 2 ' in e.status(), e.status()
 e.send(alt('l'), '\x1b[57412u'); assert e.line(2) == 'two', repr(e.line(2))  # keypad - cuts the line
 e.send('\x1b[57425u'); assert e.line(2) == '1./one' and e.line(3) == 'two', (e.line(2), e.line(3))  # keypad Ins pastes
 e.send('\x1b[100;3u'); assert e.line(2) == '1./one' and e.line(3) == '', (e.line(2), e.line(3))  # Alt+D deletes 'two'
+e.send('\x1b[1;3S'); print('Alt+F4 asks as Alt+X:', e.status().strip()[:40]); e.send('esc')
 e.send('\x1b[120;3u')  # Alt+X asks whether to save
 assert 'save' in e.status().lower(), e.status()
 e.send('\x1b[27u'); assert 'save' not in e.status().lower(), e.status()  # Esc cancels

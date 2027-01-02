@@ -127,12 +127,16 @@ They are off by default.
 With backups on, the first save of a file in a session also keeps the old file as `.bak` next to it: `foo.c.bak`.
 
 ## Exiting
-<!-- keys: M-x C-x -->
+<!-- keys: M-x M-F4 C-x -->
 | Key | What it does |
 | :-- | :-- |
-| Alt+X | Exits Blite, asking first about modified buffers. |
+| Alt+X, Alt+F4 | Exits Blite, asking first about modified buffers. |
 | Ctrl+X | Writes all modified buffers and exits. |
 
 Alt+X asks `2 buffers have not been saved. Exit [ynw]?`, where y exits without saving them and w writes them first.
+
+Alt+F4 is Blite's own, as most programs close with it, but many desktops and Windows close the terminal's window with it instead,
+and the Linux console changes to its fourth console. Blite then keeps your unsaved changes in [recovery
+files](files.md#recovery-files).
 
 In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).
