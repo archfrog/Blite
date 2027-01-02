@@ -79,7 +79,7 @@ for name in 'use_tab_char off', 'use_tab_char on', 'autoindent off', 'indent on'
 print('not offered:', [n for n in ('use_tab_char', 'autoindent', 'indent') if any(i.split('  ')[0] == n for i in items)])
 e.send('f10'); e.type('nonsense'); e.send('enter'); print(message()); e.close()
 # The other prompts have no completion; a small screen; a playback chooses the same.
-start('main.c', cols=40, rows=10); e.send('f5'); e.type('ma'); e.send('tab'); assert popup() is None and 'ma' in status(), status(); e.send('esc', 'f10', 'tab'); title, items = popup(); assert title == 'Command:' and len(items) == 4, items
+start('main.c', cols=40, rows=10); e.send('f5'); e.type('ma'); e.send('tab'); assert popup() is None and 'ma' in status(), status(); e.send('esc', 'f10', 'tab'); title, items = popup(); assert title == 'Command:' and len(items) == 3, items
 e.send('end'); assert popup()[1][-1].startswith('write_buffer'), popup(); e.send('esc', 'esc'); e.close()
 start('main.c'); e.send('f7', 'f10'); e.type('theme '); e.send('tab', 'down', 'down', 'enter', 'enter', 'f7'); e.send('f10'); e.type('theme dark\r'); e.send('f8', wait=0.5); assert 'Theme light' in e.status(), e.status(); e.close()
 # A folder with nothing to show stays open: Backspace goes back, Enter takes the folder as the answer, Esc goes back to the question.

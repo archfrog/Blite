@@ -2,11 +2,6 @@
 The tasks for Blite 2.3.0, aimed at a few weeks from now.
 
 ## 2.3.0
-### ROUTINES-LIST-TOO-HIGH: The routines list window is one line too high when using maximum size.
-Seen by Mikael (2026-12-27) with Ctrl+G in `src/documents/document.c`, whose routines don't fit on the screen: the list is as
-large as it can be, and leaves one empty, see-through line or column on every side of the screen except the bottom, where it
-reaches the status line. It should be one line lower, so that the gap is the same all the way round.
-
 ### NO-FILE-BUFFER: The [No file] buffer stays when another file is opened
 Mikael (2026-12-27): Blite started without file names shows an empty buffer, `[No file]`, and it stays in the buffer list after
 Alt+E opens a file (or a new one is created). Not serious, but surprising. It should go away by itself when another buffer

@@ -243,7 +243,14 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
             kept_width = width;
             kept_rows = wanted_rows;
         }
-        int height = (wanted_rows < screen_h - 6 ? wanted_rows : screen_h - 6) + 2;
+        /*
+         * At most as tall as leaves two rows above it and two above the status line, as the sides leave two columns; on a screen
+         * too small for that, the gaps shrink so that three rows still fit.
+         */
+        int max_rows = screen_h - 1 - 4 - 2;
+        int small_screen_rows = screen_h - 1 - 2 < 3 ? screen_h - 1 - 2 : 3;
+        max_rows = max_rows > small_screen_rows ? max_rows : small_screen_rows;
+        int height = (wanted_rows < max_rows ? wanted_rows : max_rows) + 2;
         if (height < 3 || width < 10)
         {
             free(title);
