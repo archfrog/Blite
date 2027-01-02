@@ -299,8 +299,9 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 - **Popups fit their contents** (Mikael's choice): every list (`popup_list_show`: the buffer list, Go to routine, the Tab lists and
   the file navigator, the help's menus) is as wide as its items and title need, at least 20 columns (`MIN_WIDTH`) and at most the
   screen's width. A help page (`help_viewer.c`) is up to 80 columns wide, as its text is wrapped to it, and no taller than its
-  text (at least 3 rows); only a table or code that needs more widens it, up to the screen less two columns on each side, while
-  its paragraphs stay wrapped as before (Mikael's choice, 2027-01-02). A new popup must do the same, never take a fixed size.
+  text (at least 3 rows); only a table or code that needs more widens it, up to the screen less two columns on each side, and
+  then all its text is wrapped to that width (Mikael's choice, 2027-01-02). A new popup must do the same, never take a fixed
+  size.
 - **The routine list** (Ctrl+G; `navigation/routine_signature.h`, `routine_filter.h`): the line number first (a mental map of the
   file), then the name, a little brighter (`COLOR_ROUTINE_NAME`), the parameters, and `→` (not `->`, which is code in C++, Rust and
   Python) with the type returned, `void` too; then the modifiers (`static`, `public`, `async`, ...) in brackets in their order,

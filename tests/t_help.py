@@ -122,7 +122,7 @@ e.wait_screen(lambda ed: keys() is None, 'the Keys popup to close'); print('6c e
 e.send('esc'); e.close(); os.chmod(locked, 0o755); os.chmod(locked + '/f.txt', 0o644)
 
 # 6d. A table or code wider than the text widens the popup on a wide screen, up to the screen less two columns on each side; the
-# paragraphs stay wrapped as on 80 columns. "Go to a line or a routine" has a table of examples.
+# paragraphs are wrapped to that width too. "Go to a line or a routine" has a table of examples.
 for cols in (160, 100):
     e = Ed(['--no-restore'], cols=cols, rows=50)
     e.send(alt('h'), 'm', 'enter', 'g', 'enter')

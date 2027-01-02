@@ -20,7 +20,7 @@ static const char *const keys_hint =
 
 /*
  * The popup is as wide as the screen allows, up to this, as BRIEF's was on an 80-column screen; wider only for a table or code
- * that needs it, up to the screen's width but for two columns on each side.
+ * that needs it, up to the screen's width but for two columns on each side, and then all its text is wrapped to that width.
  */
 #define MAX_WIDTH 80
 /* The columns on each side of the popup, and from its sides to the text. */
@@ -44,8 +44,9 @@ struct HelpViewer
     Editor *editor;
     const Manual *manual; /* while a topic is shown */
     HelpLayout layout;
-    int layout_width;      /* the width `layout` was made for, or 0 to make it again */
-    int layout_wide_width; /* the width it was made for tables and code */
+    int layout_width;      /* the text width `layout` was asked for, or 0 to make it again */
+    int layout_wide_width; /* the widest it could be, for tables and code */
+    int layout_text_width; /* the width it was made at: layout_width, or wider for a table or code */
     HelpPlace here;
     HelpPlace history[HISTORY_DEPTH];
     int history_count;
@@ -107,13 +108,13 @@ static int wide_text_width(const Screen *screen)
     return screen_width(screen) - 2 * SCREEN_MARGIN - 2 * TEXT_MARGIN;
 }
 
-/* Makes the popup as wide as the topic's widest line (a table or code) needs, if that is wider, centered again on the screen. */
-static void fit_width(HelpFrame *frame, int widest, int screen_w)
+/* Makes the popup as wide as the layout's text, if that is wider (a table or code), centered again on the screen. */
+static void fit_width(HelpFrame *frame, int text_width, int screen_w)
 {
-    if (widest <= frame->text_width)
+    if (text_width <= frame->text_width)
         return;
-    frame->text_width = widest;
-    frame->width = widest + 2 * TEXT_MARGIN;
+    frame->text_width = text_width;
+    frame->width = text_width + 2 * TEXT_MARGIN;
     frame->x = (screen_w - frame->width) / 2;
 }
 
@@ -129,12 +130,23 @@ static void fit_height(HelpFrame *frame, int line_count, int screen_h)
     }
 }
 
+/*
+ * Lays out the topic at `width`, with tables and code at up to `wide_width`. When one of them is wider than `width`, the popup
+ * will be as wide as it, so everything is laid out again at that width, the text wrapped to it too.
+ */
 static void lay_out(HelpViewer *self, int width, int wide_width)
 {
     if (self->layout_width == width && self->layout_wide_width == wide_width)
         return;
     const MarkdownPage *page = manual_page(self->manual, self->here.topic.page);
     help_layout_build(&self->layout, page, self->here.topic.first, self->here.topic.end, width, wide_width, true);
+    int widest = help_layout_widest(&self->layout);
+    self->layout_text_width = width;
+    if (widest > width)
+    {
+        help_layout_build(&self->layout, page, self->here.topic.first, self->here.topic.end, widest, widest, true);
+        self->layout_text_width = widest;
+    }
     self->layout_width = width;
     self->layout_wide_width = wide_width;
     if (self->here.link >= self->layout.link_count)
@@ -334,7 +346,7 @@ HelpViewerExit help_viewer_show(HelpViewer *self, const Manual *manual, HelpTopi
             break;
         }
         lay_out(self, frame.text_width, wide_text_width(self->editor->screen));
-        fit_width(&frame, help_layout_widest(&self->layout), screen_width(self->editor->screen));
+        fit_width(&frame, self->layout_text_width, screen_width(self->editor->screen));
         fit_height(&frame, self->layout.line_count, screen_height(self->editor->screen));
         int last_top = self->layout.line_count - frame.rows;
         self->here.top = clamp(self->here.top, 0, last_top > 0 ? last_top : 0);

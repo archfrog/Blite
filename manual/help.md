@@ -24,7 +24,8 @@ On a page of help:
 Esc goes back one step at a time, so that Esc in the Help Menu leaves the help. (BRIEF left the help from a page at once.)
 
 The bottom of the frame lists the keys that the page describes. A page is at most 80 columns wide, but a table or an example of
-code that needs more makes it wider on a wide screen, so that its lines aren't broken; the rest of the text stays as it is.
+code that needs more makes it wider on a wide screen, so that its lines aren't broken, and the rest of the text is wrapped to that
+width too.
 
 The help is also a manual: these pages are the files of the `manual` folder in Blite's repository, and GitHub shows them there.
 
