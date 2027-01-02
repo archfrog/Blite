@@ -43,6 +43,16 @@ and US English. Before a change is done, `make` must give no warnings, and `make
 generated: `make generate` after changing a `.nanorc` file, `manual/` or the number of tests, and `make unicode` for the Unicode
 tables.
 
+### Writing the manual
+The manual (`manual/`) is also the help, so its sections must be easy to scan:
+
+- A section with two or more keys starts with a synopsis table, `| Key | What it does |`, right below its `<!-- keys: -->`
+  comment: one row per function, such as "Moves up one page" and "Moves down one page" on rows of their own, never "Moves up or
+  down one page". Keys that do the same thing share a row (`Keypad +, Ctrl+Ins`).
+- A section with one key names it in its first sentence: "Alt+G asks for a line number and goes there."
+- Below the table, each paragraph is about one feature, and starts with its key or its subject where it can.
+- Rows say what the key does, as "Moves", "Deletes" and "Toggles", and so do the tables of options and F10 commands.
+
 The screenshots in `images/` show the real Blite on its own source code, drawn cell by cell from the screen: they are taken with
 `tools/screenshots.py` of the website's repository (<https://github.com/archfrog/brief-editor.org>), as the website's are.
 

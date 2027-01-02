@@ -51,11 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### MANUAL-NEWLINES: The manual should split separate items up in separate blocks.
-The help entry for `Ctrl+X` is written in the same passage as the help entry for `Alt+X`.  There should be a blank line in between
-so that the human reader intuitively gets that we're talking about two different things.  This probably goes for several help
-items.  Mikael can review the source files, if only Claude tells where they are and if Claude accepts that Mikael edits them.
-
 ### GCOV-PERCENTAGE: Include the `gcov` coverage percentage high up in the README.md file.
 We should report the current `gcov` coverage percentage to our potential users so that most see it :-)
 

@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The manual (the help, Alt+H) is easier to scan: every section with keys starts with a table of them, one row per function, and
+  each paragraph below it is about one feature. The quick reference has one function to a row too.
 - The help (Alt+H) grows wider on a wide screen for a table or code that needs it, up to the screen less two columns on each side,
   so that the examples in "Go to a line or a routine" take one line each; the rest of the section is then wrapped to that width
   too.

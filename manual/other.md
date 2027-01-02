@@ -1,15 +1,24 @@
 # Other keys
 ## Keystroke macros
 <!-- keys: F7 S-F7 F8 -->
-F7 starts remembering keystrokes (`Defining keystroke macro.`), and F7 again stops (`Keystroke macro defined.`). Shift+F7 pauses
-and resumes the remembering. F8 plays the keystrokes back. The status line shows `Rec` or `Paused` while F7 is on. There is one
-keystroke macro, which lasts while Blite runs.
+| Key | What it does |
+| :-- | :-- |
+| F7 | Starts remembering keystrokes, and stops again |
+| Shift+F7 | Pauses and resumes the remembering |
+| F8 | Plays the keystrokes back |
+
+F7 says `Defining keystroke macro.` when it starts and `Keystroke macro defined.` when it stops. The status line shows `Rec` or
+`Paused` while F7 is on.
+
+There is one keystroke macro, which lasts while Blite runs.
 
 ## A shell
 <!-- keys: M-z -->
-Alt+Z suspends Blite and starts a shell in the folder of the current file; type `exit` to return. The shell is `$SHELL` on Linux;
-on Windows it is the one Blite was started from, such as PowerShell, or else `cmd.exe`. Files that changed meanwhile are read
-again; for modified buffers, Blite asks.
+Alt+Z suspends Blite and starts a shell in the folder of the current file; type `exit` to return.
+
+The shell is `$SHELL` on Linux; on Windows it is the one Blite was started from, such as PowerShell, or else `cmd.exe`.
+
+Files that changed meanwhile are read again; for modified buffers, Blite asks.
 
 ## The version
 <!-- keys: M-v -->

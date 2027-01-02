@@ -13,13 +13,19 @@ On a page of help:
 
 | Key | What it does |
 | :-- | :-- |
-| Up, Down, PgUp, PgDn, Home, End | Scroll the page |
-| Tab, Shift+Tab | Select the next or the previous link |
-| Enter | Follow the selected link |
-| Backspace | Go back to the page before |
-| Keypad − | Back to the menu |
-| Alt+H | Show these keys |
-| Esc | Back one step: to the menu, or to the question of key-specific help |
+| Up | Scrolls the page up one line |
+| Down | Scrolls the page down one line |
+| PgUp | Scrolls the page up one screen |
+| PgDn | Scrolls the page down one screen |
+| Home | Goes to the top of the page |
+| End | Goes to the end of the page |
+| Tab | Selects the next link |
+| Shift+Tab | Selects the previous link |
+| Enter | Follows the selected link |
+| Backspace | Goes back to the page before |
+| Keypad − | Goes back to the menu |
+| Alt+H | Shows these keys |
+| Esc | Goes back one step: to the menu, or to the question of key-specific help |
 
 Esc goes back one step at a time, so that Esc in the Help Menu leaves the help. (BRIEF left the help from a page at once.)
 

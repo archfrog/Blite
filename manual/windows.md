@@ -1,8 +1,12 @@
 # Windows
 ## Changing window
 <!-- keys: F1 S-Up S-Down S-Left S-Right -->
-F1 and then an arrow goes to the window the arrow points to (`Point to destination (use cursor keys).`), as in BRIEF. Shift and an
-arrow does the same at once; that is Blite's own.
+| Key | What it does |
+| :-- | :-- |
+| F1, then an arrow | Goes to the window the arrow points to |
+| Shift+Up, Shift+Down, Shift+Left, Shift+Right | Goes at once to the window in that direction |
+
+F1 asks for the arrow (`Point to destination (use cursor keys).`), as in BRIEF. Shift and an arrow is Blite's own.
 
 ## Creating a window
 <!-- keys: F3 -->
@@ -23,10 +27,12 @@ Alt+F2, or Ctrl+Z, zooms the current window to the whole screen, and back.
 
 ## Borders
 <!-- keys: M-F1 -->
-Each window has a border on all sides, shared with its neighbors, and the current window's is a double line, with its title in
-yellow (orange on the `light` theme, bold and underlined on `mono`), so that you see at once which window you are in. Alt+F1 turns
-the borders off and on; without them there are only the titles and a line between side-by-side windows, which leaves more room for
-text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without them.
+Alt+F1 toggles the windows' borders. Without them there are only the titles and a line between side-by-side windows, which leaves
+more room for text and makes it easier to copy text with the terminal's mouse. `--no-borders`, or `borders = no`, starts without
+them.
+
+Each window has a border on all sides, shared with its neighbors. The current window's is a double line, with its title in yellow
+(orange on the `light` theme, bold and underlined on `mono`), so that you see at once which window you are in.
 
 Each window's title shows the full path of its file, followed by `*` when the buffer is modified. Your home folder is shown as `~`,
 as in `~/notes/TODO.md`, so that a file outside it stands out. A path too long for the window keeps its first folder and as many of
@@ -34,8 +40,12 @@ the last ones as fit, with `…` for the rest: `~/…/src/main.c`. The buffer li
 shorten a path too long for them in the same way, so that its end, which tells files apart, is always in sight.
 
 ## The status line
-The status line shows messages on the left and these fields on the right. An error message, such as `Pattern not found.`, is
-white on red (in the `mono` theme bold and in reverse video), so that it is not missed. The fields are:
+The status line shows messages on the left and fields on the right.
+
+An error message, such as `Pattern not found.`, is white on red (in the `mono` theme bold and in reverse video), so that it is not
+missed.
+
+The fields are:
 
 - `Ovr` in overstrike mode, and `Rec` or `Paused` while keystrokes are remembered;
 - the syntax that colors the file, such as `Markdown` (nothing for plain text);

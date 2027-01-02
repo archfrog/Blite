@@ -1,78 +1,98 @@
 # Editing
 ## Insert and overstrike
 <!-- keys: M-i -->
-Typing inserts text at the cursor. Alt+I switches to overstrike, where typing replaces the text, and back; the status line shows
-`Ovr` while it is on. The insert cursor is a thick underline and the overstrike cursor a block, as in BRIEF.
+Alt+I switches between insert, where typing inserts text at the cursor, and overstrike, where typing replaces the text. The
+status line shows `Ovr` while overstrike is on. The insert cursor is a thick underline and the overstrike cursor a block, as in
+BRIEF.
 
-Typing in virtual space, past the end of a line or below the end of the file, first fills the gap: with tabs and spaces, or
-spaces only with `--no-use-tabs`.
+Typing in virtual space, past the end of a line or below the end of the file, first fills the gap: with tabs and spaces, or spaces
+only with `--no-use-tabs`.
 
 ## New lines
 <!-- keys: Enter S-Enter C-Enter C-m -->
 | Key | What it does |
 | :-- | :-- |
-| Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line |
-| Ctrl+Enter | Opens a new line after the current one, whatever the cursor's place in it |
+| Enter, Shift+Enter | Splits the line at the cursor; in overstrike it only goes to the start of the next line |
+| Ctrl+Enter, Ctrl+J | Opens a new line after the current one, whatever the cursor's place in it |
 | Ctrl+M | Splits the line at the cursor, also in overstrike |
 
-Shift+Enter works as Enter. With auto-indent, on by default (`--no-auto-indent`, F10 `auto_indent off`), a new line starts at the
-indentation of the line above. Below the end of the file Enter only moves down.
+With auto-indent, on by default (`--no-auto-indent`, F10 `auto_indent off`), a new line starts at the indentation of the line
+above.
 
-Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J also works.
+Below the end of the file Enter only moves down.
+
+Ctrl+Enter needs a terminal that reports it; most do. Ctrl+J works everywhere.
 
 ## Tabs
 <!-- keys: Tab S-Tab -->
-Tab inserts a tab character, or spaces up to the next tab stop with `--no-use-tabs` (F10 `use_tabs off`). In overstrike it
-moves to the next tab stop instead. Shift+Tab moves back to the previous tab stop.
+| Key | What it does |
+| :-- | :-- |
+| Tab | Inserts a tab character, or spaces up to the next tab stop; in overstrike it moves to the next tab stop |
+| Shift+Tab | Moves back to the previous tab stop |
+
+Tab inserts spaces with `--no-use-tabs` (F10 `use_tabs off`).
 
 With a marked block, and auto-indent on as it is by default, Tab and Shift+Tab indent and outdent its lines: see
 [Blocks](blocks.md#indenting-and-columns).
 
 The tab stops are 8 apart unless `--tab-width N` (`-t N`) or `tab_width = N` says otherwise. For the current buffer, F10
-`tab_width` sets the distance in the same way (`tab_width 4`), and F10 `tabs` sets the stops by their columns, as in BRIEF, with
-spaces or commas between them: `tabs 5 9 20` (or `tabs 5,9,20`) gives stops at 5, 9 and 20, then the distance between the last
-two again and again: 31, 42 and so on. `tabs 5` gives 5, 9, 13 ..., the same as `tab_width 4`. Without columns, `tabs` asks for
-them a stop at a time, as BRIEF did, until you press Enter on an empty answer; Esc forgets them all. Up to 32 stops, from column 2
-to 9999, can be given, and the last two can be at most 32 apart. Both commands show the stops, and `tab_width` alone shows them.
+`tab_width` sets the distance in the same way (`tab_width 4`); alone, it shows the stops.
+
+F10 `tabs` sets the current buffer's stops by their columns, as in BRIEF, with spaces or commas between them: `tabs 5 9 20` (or
+`tabs 5,9,20`) gives stops at 5, 9 and 20, then the distance between the last two again and again: 31, 42 and so on. `tabs 5` gives
+5, 9, 13 ..., the same as `tab_width 4`. Without columns, `tabs` asks for them a stop at a time, as BRIEF did, until you press
+Enter on an empty answer; Esc forgets them all. Up to 32 stops, from column 2 to 9999, can be given, and the last two can be at
+most 32 apart. It shows the stops it has set.
+
 In a project, the session keeps the stops you set for a buffer.
 
-Tab, Shift+Tab, indenting a block and the tabs that fill virtual space all use the buffer's stops. A file keeps its tab
-characters, so another program shows them at its own stops, usually 8 apart: with uneven stops, `--no-use-tabs` (or F10
-`use_tabs off`) makes Tab insert spaces, which look the same everywhere.
+Tab, Shift+Tab, indenting a block and the tabs that fill virtual space all use the buffer's stops. A file keeps its tab characters,
+so another program shows them at its own stops, usually 8 apart: with uneven stops, `--no-use-tabs` (or F10 `use_tabs off`) makes
+Tab insert spaces, which look the same everywhere.
 
 ## Deleting characters
 <!-- keys: Bksp S-Bksp Del -->
-| Key | Deletes |
+| Key | What it does |
 | :-- | :-- |
-| Backspace | The character before the cursor (also Shift+Backspace) |
-| Del | The character at the cursor, or the marked block |
+| Backspace, Shift+Backspace | Deletes the character before the cursor |
+| Del | Deletes the character at the cursor, or the marked block |
 
-A tab goes as a whole, also with the cursor inside it, and past the end of a line Backspace only goes to the line's end, as in
-BRIEF. In overstrike, Backspace turns the character into a space (the line's last character is deleted), and over a tab only moves
-the cursor left. At the start of a line, Backspace joins it to the line above (in overstrike it only goes to the end of that
-line), except in the window's top line. BRIEF did nothing there; joining is Blite's own. Below the end of the file, the keys that
-delete do nothing.
+A tab goes as a whole, also with the cursor inside it. Past the end of a line, Backspace only goes to the line's end, as in BRIEF.
+
+In overstrike, Backspace turns the character into a space (the line's last character is deleted), and over a tab only moves the
+cursor left.
+
+At the start of a line, Backspace joins it to the line above (in overstrike it only goes to the end of that line), except in the
+window's top line. BRIEF did nothing there; joining is Blite's own.
+
+Below the end of the file, the keys that delete do nothing.
 
 ## Deleting words and lines
 <!-- keys: M-d M-k C-k C-Bksp M-Bksp -->
-| Key | Deletes |
+| Key | What it does |
 | :-- | :-- |
-| Alt+D | The line |
-| Alt+K | To the end of the line |
-| Ctrl+K | To the start of the line |
-| Ctrl+Backspace | The word before the cursor |
-| Alt+Backspace | The word after the cursor |
+| Alt+D | Deletes the line |
+| Alt+K | Deletes to the end of the line |
+| Ctrl+K | Deletes to the start of the line |
+| Ctrl+Backspace | Deletes the word before the cursor |
+| Alt+Backspace | Deletes the word after the cursor |
 
 The words are those that Ctrl+Left and Ctrl+Right stop at: see [Words](cursor.md#words).
 
 ## Undo and redo
 <!-- keys: M-u Pad* C-u -->
-Alt+U, or Keypad \*, takes back the last change. Typing is taken back word by word, and every other change one at a time. Moves of
-the cursor (also PgDn, Go to line and searches) and setting or removing a mark are steps too, as in BRIEF, so you can look at
-another place in the file and undo your way back. The latest moves are undone one at a time, older ones five at a time.
+| Key | What it does |
+| :-- | :-- |
+| Alt+U, Keypad \* | Undoes the last change |
+| Ctrl+U | Redoes what was undone |
 
-Ctrl+U redoes what was undone, also after moving the cursor; only a change to the text throws it away. Each buffer has its own
-steps.
+Typing is taken back word by word, and every other change one at a time. Moves of the cursor (also PgDn, Go to line and searches)
+and setting or removing a mark are steps too, as in BRIEF, so you can look at another place in the file and undo your way back. The
+latest moves are undone one at a time, older ones five at a time.
+
+Redo works also after moving the cursor; only a change to the text throws it away.
+
+Each buffer has its own steps.
 
 ## Repeating a command
 <!-- keys: C-r -->

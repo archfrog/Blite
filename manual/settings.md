@@ -23,7 +23,7 @@ On Linux, put a pattern with `**` in quotes, as in `blite 'src/**/*.c'`. Otherwi
 | `--colors N` | 16 or 256 colors |
 | `--line-ending KIND` | `lf`, `crlf` or `cr` for new files and files without any line ending (LF; CRLF on Windows) |
 | `--ruler N` | A vertical ruler at column N (`off`: none) |
-| `--syntax-folder DIR` | Use the `.nanorc` files below this folder before the built-in syntaxes |
+| `--syntax-folder DIR` | Uses the `.nanorc` files below this folder before the built-in syntaxes |
 | `--theme NAME` | `brief`, `dark`, `light` or `mono` |
 | `--check-syntax` | Reports syntax patterns that cannot be used |
 | `--check-manual` | Reports problems in this manual |
@@ -33,18 +33,18 @@ These are on or off, and each has a `--no-` form, such as `--no-auto-indent`:
 
 | Option | Default | What it does |
 | :-- | :-- | :-- |
-| `--auto-indent` | on | Indent a new line as the one above |
-| `--auto-reload` | on | Read files changed by other programs again |
-| `--backups` | off | Keep the old version of a saved file as `.bak` |
-| `--borders` | on | Borders on all sides of the windows (off: only titles) |
-| `--clipboard` | on | Copy to and paste from the system's clipboard |
-| `--highlight-line` | on | Highlight the line with the cursor (256 colors) |
-| `--restore-session` | on | Restore and save the project's session (`--restore` for short) |
-| `--show-tabs` | off | Show tab characters as an arrow and dots |
-| `--strip-empty-lines` | on | Remove empty lines at the end of the file when saving |
-| `--strip-trailing` | off | Remove trailing whitespace when saving |
-| `--syntax-coloring` | on | Color the text by its syntax |
-| `--use-tabs` | on | Insert tab characters, not spaces |
+| `--auto-indent` | on | Indents a new line as the one above |
+| `--auto-reload` | on | Reads files changed by other programs again |
+| `--backups` | off | Keeps the old version of a saved file as `.bak` |
+| `--borders` | on | Draws borders on all sides of the windows (off: only titles) |
+| `--clipboard` | on | Copies to and pastes from the system's clipboard |
+| `--highlight-line` | on | Highlights the line with the cursor (256 colors) |
+| `--restore-session` | on | Restores and saves the project's session (`--restore` for short) |
+| `--show-tabs` | off | Shows tab characters as an arrow and dots |
+| `--strip-empty-lines` | on | Removes empty lines at the end of the file when saving |
+| `--strip-trailing` | off | Removes trailing whitespace when saving |
+| `--syntax-coloring` | on | Colors the text by its syntax |
+| `--use-tabs` | on | Inserts tab characters, not spaces |
 
 A value can follow a space or `=`: `--ruler 132` or `--ruler=132`. Options can also be put in the `BLITE_FLAGS` environment
 variable.
@@ -90,7 +90,9 @@ use_tabs = no            # insert spaces instead of tab characters
 ```
 
 Leave out what you don't want to change.
+
 An unknown setting or a bad value is reported on the status line when Blite starts, and the other settings still apply.
+
 `syntax_folder` is read only from the global file, so that a project from somebody else cannot point Blite at other files.
 
 ## Files to open at every start
@@ -126,9 +128,11 @@ tab_stops = "5 9 20"
 
 `read-only` is `true` when you made the buffer read-only and `disk` when its file could not be written; `wrap` is there when F10
 `wrap` is on; `tab_stops` is there when F10 `tabs` or `tab_width` set the buffer's tab stops, as `tabs` takes them (`"5"` for
-`tab_width 4`), and a buffer without it has those of `--tab-width`. A damaged section is skipped on its own, and a damaged window
-layout gives one window.
+`tab_width 4`), and a buffer without it has those of `--tab-width`.
 
-`-n` (`--no-restore`), or `restore_session = no`, neither reads nor writes the session. Blite rewrites only the session's sections
-of the file, and keeps the others and the comments before them as they are. If you delete `.blite.cfg`, Blite doesn't create it
-again.
+A damaged section is skipped on its own, and a damaged window layout gives one window.
+
+`-n` (`--no-restore`), or `restore_session = no`, neither reads nor writes the session.
+
+Blite rewrites only the session's sections of the file, and keeps the others and the comments before them as they are. If you
+delete `.blite.cfg`, Blite doesn't create it again.
