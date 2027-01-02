@@ -77,8 +77,8 @@ static bool is_shell(const wchar_t *path)
     return false;
 }
 
-/* True if `shell` (UTF-8, a path or a name) is cmd.exe. */
-static bool is_cmd(const char *shell)
+/* The name of `shell` (UTF-8, a path or a name) without its folder: "pwsh.exe"; points into `shell`. */
+static const char *program_name(const char *shell)
 {
     const char *name = shell;
     for (const char *c = shell; *c != '\0'; c++)
@@ -86,7 +86,7 @@ static bool is_cmd(const char *shell)
         if (*c == '\\' || *c == '/')
             name = c + 1;
     }
-    return _stricmp(name, "cmd.exe") == 0 || _stricmp(name, "cmd") == 0;
+    return name;
 }
 
 /*
@@ -162,10 +162,13 @@ static void enter_folder(const char *folder)
 int process_run_shell(const char *shell, const char *folder, char *error, size_t error_size)
 {
 #ifdef _WIN32
-    if (folder != NULL && is_cmd(shell) && windows_path_is_too_long_for_current_folder(folder))
+    if (folder != NULL && windows_path_is_too_long_for_current_folder(folder))
     {
-        /* It would say that the current folder is invalid, and run in another one. */
-        snprintf(error, error_size, "cmd.exe cannot start in a folder of %d characters or more", MAX_PATH);
+        /*
+         * Windows starts no program in such a folder, not even a long-path-aware one (PowerShell 7 was tried): the shell would
+         * start in Blite's own folder instead, without a word.
+         */
+        snprintf(error, error_size, "%s cannot start in a folder of %d characters or more", program_name(shell), MAX_PATH);
         return -1;
     }
     wchar_t *command = command_line_of(shell);

@@ -103,4 +103,5 @@ Then restart Windows. Only one thing in Blite needs it: F10 `cd` into such a fol
 
 Command Prompt and Windows PowerShell can't work in such a deep folder even then ("The current directory is invalid"), so start
 Blite from a folder higher up with the file's full path, or with Open with in File Explorer. F10 `run` can't run commands there,
-and the Alt+Z shell can't start in the folder of a file there when it is Command Prompt; Blite says so. Linux has no such limit.
+and Windows starts no shell in such a folder, not even PowerShell 7, so the Alt+Z shell can't start in the folder of a file there;
+Blite says so. Linux has no such limit.

@@ -30,8 +30,7 @@
   everywhere. Where they are turned on (the manual's "Long paths on Windows" says how), F10 `cd` can go into such folders too, as
   blite.exe now says in its manifest that it can use them. A file that File Explorer hands over in the `\\?\` form is taken as
   `C:\...`, so that the title, the buffer list and Tab at Alt+E work, and it is the same buffer as the file opened by its plain
-  name. F10 `run` and the Alt+Z shell (Command Prompt) say that they can't start in such a folder, instead of running somewhere
-  else.
+  name. F10 `run` and the Alt+Z shell say that they can't start in such a folder, instead of running somewhere else.
 - Fixed on Windows: a file given by its short name (NTFS's 8.3 names, such as `C:\BLITE\FOLDER~1\DEEP.TXT`, which File Explorer
   hands over for a file in a deep folder) showed that name in the title and the buffer list, and opened as a second buffer beside
   the same file opened by its long name. Blite now uses the long names.
