@@ -30,7 +30,7 @@ one LF in four: Mixed line endings in m.txt: 1 LF, 3 CRLF; saving keeps them. b'
 mostly LF: Mixed line endings in m.txt: 2 LF, 1 CRLF; saving keeps them. b'a\nb\r\nc\n'
 CRLF only: - b'a\r\nb\r\n'
 last line without ending: - b'a\r\nb\r\nc'
-Alt+E: Mixed line endings in m.txt: 2 LF, 2 CRLF; saving keeps them.
+Alt+E: Mixed line endings in m.txt: 2 LF, 2 CRLF; saving keeps them.  UTF-8  MIXED  RW  Line: 1  Char: 1
 ok mixed line endings
 kept b'a\r\nb\nc\r\n': MIXED
 kept b'a\r\nb\nc\rd\r\n': MIXED

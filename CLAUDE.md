@@ -183,13 +183,14 @@ manual (`manual/`, which is the Alt+H help) with it, and README.md's feature lis
 ## Decisions already made (don't undo without asking)
 - **Status line:** messages on the left, fields on the right, every field followed by two spaces and none padded to a fixed width,
   in this order: `Alt+H=Help` (always first, so that it never moves: new users find the help, and it marks where the fields
-  begin; Mikael's choice, 2027-01-02; left out first when the screen is too narrow, and not shown in popups and at prompts, whose
-  hints take the whole line), `Ovr`, then `Rec`/`Paused` (only while on), the syntax (`Markdown`; names in `syntax_title.c`;
-  nothing for nano's `default` syntax or with coloring off, and left out next when the screen is too narrow), the encoding
-  (`UTF-8`, `UTF-8 BOM` or `Latin-1`), the line endings (`LF`/`CRLF`/`CR`, or `MIXED`), `RO`/`RW`, `Size:` (only while a block is
-  marked: `lines x chars` for Alt+C, the total number of characters for the others, Alt+L included), `Line:` and `Char:`. No
-  asterisk for a modified buffer: that is in the window title. There is **no clock**: it was removed in 1.6.0 together with the
-  `-c` option, and Blite now sleeps until input instead of waking every minute. Don't bring either back.
+  begin; Mikael's choice, 2027-01-02; left out first when the screen is too narrow for the fields, or for them and a message, and
+  not shown in popups and at prompts, whose hints take the whole line), `Ovr`, then `Rec`/`Paused` (only while on), the syntax
+  (`Markdown`; names in `syntax_title.c`; nothing for nano's `default` syntax or with coloring off, and left out next, likewise;
+  a message too long for the fields left takes the whole line), the encoding (`UTF-8`, `UTF-8 BOM` or `Latin-1`), the line
+  endings (`LF`/`CRLF`/`CR`, or `MIXED`), `RO`/`RW`, `Size:` (only while a block is marked: `lines x chars` for Alt+C, the total
+  number of characters for the others, Alt+L included), `Line:` and `Char:`. No asterisk for a modified buffer: that is in the
+  window title. There is **no clock**: it was removed in 1.6.0 together with the `-c` option, and Blite now sleeps until input
+  instead of waking every minute. Don't bring either back.
 - **Window title:** the file's full path, with `~` for the home folder (`file_names_for_display`; Mikael's choice: a file outside
   it stands out; also in the buffer list and Alt+F), then `*` if modified: `~/TEST.md*`. Not the syntax: it was there briefly, but
   can confuse users, so it is on the status line. When the path is too wide, `file_names_shorten` puts `…` for middle folders. No

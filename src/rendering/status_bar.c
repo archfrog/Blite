@@ -117,48 +117,82 @@ static void append_fields(const EditorWindow *window, const char *syntax_name, b
     sb_append_format(output, "Char: %d  ", window->cursor_column + 1);
 }
 
+/* What the fields on the right leave out to fit: the help's is a reminder only, the syntax the longest and least needed. */
+typedef enum FieldsLeftOut
+{
+    LEAVE_OUT_NOTHING,
+    LEAVE_OUT_HELP,
+    LEAVE_OUT_HELP_AND_SYNTAX
+} FieldsLeftOut;
+
+/* The fields on the right, as text (malloc'd; NULL if none fit) and their width on the screen. */
+typedef struct StatusFields
+{
+    char *text;
+    int width;
+} StatusFields;
+
+/* The most fields that fit in `available` columns, always leaving at least one column of the line's `width` for the rest. */
+static StatusFields fitting_fields(const EditorWindow *window, const char *syntax_name, bool insert_mode,
+                                   const KeystrokeRecorder *recorder, int width, int available)
+{
+    StatusFields fields = { NULL, 0 };
+    for (FieldsLeftOut left_out = LEAVE_OUT_NOTHING; left_out <= LEAVE_OUT_HELP_AND_SYNTAX && fields.text == NULL; left_out++)
+    {
+        StringBuilder right;
+        sb_init(&right);
+        append_fields(window, left_out == LEAVE_OUT_HELP_AND_SYNTAX ? "none" : syntax_name, insert_mode, recorder,
+                      left_out == LEAVE_OUT_NOTHING, &right);
+        int right_width = display_width_of_text(sb_text(&right));
+        if (right_width < width && right_width <= available)
+        {
+            fields.text = sb_take(&right);
+            fields.width = right_width;
+        }
+        else
+        {
+            sb_free(&right);
+        }
+    }
+    return fields;
+}
+
 void status_bar_draw(const StatusBar *self, Screen *screen, const EditorWindow *window, const char *syntax_name,
                      bool insert_mode, const KeystrokeRecorder *recorder)
 {
     int y = screen_height(screen) - 1;
     int width = screen_width(screen);
     screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
-    StringBuilder right;
-    sb_init(&right);
-    append_fields(window, syntax_name, insert_mode, recorder, true, &right);
-    int right_width = display_width_of_text(sb_text(&right));
-    if (right_width >= width)
-    {
-        /* Too narrow for all the fields: leave out the help's, a reminder only. */
-        sb_clear(&right);
-        append_fields(window, syntax_name, insert_mode, recorder, false, &right);
-        right_width = display_width_of_text(sb_text(&right));
-    }
-    if (right_width >= width)
-    {
-        /* Still too narrow: leave out the syntax too, which is the longest and the least needed of the others. */
-        sb_clear(&right);
-        append_fields(window, "none", insert_mode, recorder, false, &right);
-        right_width = display_width_of_text(sb_text(&right));
-    }
-    if (right_width < width)
-        screen_text(screen, width - right_width, y, sb_text(&right), COLOR_STATUS, right_width);
-    sb_free(&right);
-    if (!status_bar_has_message(self))
-        return;
-    unsigned char attribute = self->is_error ? COLOR_ERROR : COLOR_STATUS;
+    bool has_message = status_bar_has_message(self);
     StringBuilder text;
     sb_init(&text);
-    sb_append_char(&text, ' ');
-    sb_append(&text, self->message);
-    sb_append_char(&text, ' ');
-    int max_width = width - right_width;
-    if (display_width_of_text(sb_text(&text)) > max_width)
+    if (has_message)
     {
-        /* A long message takes the whole line. */
-        max_width = width;
-        screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
+        sb_append_char(&text, ' ');
+        sb_append(&text, self->message);
+        sb_append_char(&text, ' ');
     }
-    screen_text(screen, 0, y, sb_text(&text), attribute, max_width);
+    int message_width = display_width_of_text(sb_text(&text));
+    /* The most fields that fit beside the message; if none do, those that fit the screen, and a long message takes the line. */
+    StatusFields fields = fitting_fields(window, syntax_name, insert_mode, recorder, width, width - message_width);
+    if (fields.text == NULL)
+        fields = fitting_fields(window, syntax_name, insert_mode, recorder, width, width);
+    char *right = fields.text;
+    int right_width = fields.width;
+    if (right != NULL)
+        screen_text(screen, width - right_width, y, right, COLOR_STATUS, right_width);
+    free(right);
+    if (has_message)
+    {
+        unsigned char attribute = self->is_error ? COLOR_ERROR : COLOR_STATUS;
+        int max_width = width - right_width;
+        if (message_width > max_width)
+        {
+            /* A long message takes the whole line. */
+            max_width = width;
+            screen_fill(screen, 0, y, width, ' ', COLOR_STATUS);
+        }
+        screen_text(screen, 0, y, sb_text(&text), attribute, max_width);
+    }
     sb_free(&text);
 }
