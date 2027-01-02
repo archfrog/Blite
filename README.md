@@ -67,6 +67,7 @@ Blite also has features of its own:
 * Wildcards in file names, such as `src/**/*.c`, on the command line and in Alt+E
 * `~` for your home folder in file names, on Linux and Windows alike: on the command line, at the prompts, in the settings
   files, and in the window titles and the buffer list
+* No network code: Blite never goes on the Internet, so it can't send anything anywhere
 
 Blite differs from BRIEF v3.1 on purpose in a few places, where we think another way works better. If you know BRIEF well, these
 are the ones to know about:
