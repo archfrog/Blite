@@ -1,8 +1,9 @@
 """
 Checks Windows paths in Blite, in the Windows VM over SSH (vm_terminal.py; CONTRIBUTING.md, "Testing on Windows in a virtual
 machine"): \\ and / between folders and names in any case naming one buffer, completion and .. at Alt+E, wildcards, absolute
-paths with a drive, a folder whose name has spaces and æøå (typed, as SSH passes command lines on lossily), and a file whose
-read-only attribute is set. Run it on the Linux side, after `make windows`:
+paths with a drive, a folder whose name has spaces and æøå (typed, as SSH passes command lines on lossily), a file whose
+read-only attribute is set, and short names (NTFS's 8.3 names, LONG_F~1, as File Explorer hands over a deep file): the title has
+the long ones, and the file is one buffer by either name. Run it on the Linux side, after `make windows`:
 
     python3 tests/windows/vm_paths.py
 
@@ -92,6 +93,24 @@ finally:
     e.close()
     vm.stop()
     vm.ssh('attrib -r %s' % vm.path('paths/ro.txt'))
+
+# Short names: the VM's C: has them (C:\BLITET~1 for C:\BliteTest); cmd's %~sI gives a file's.
+vm.copy_in({'long_folder_name/some_long_file.txt': 'short\r\n'}, 'paths')
+long_file = vm.path('paths/long_folder_name/some_long_file.txt')
+short_file = vm.ssh('for %%I in (%s) do @echo %%~sI' % long_file).strip()
+short_folder = short_file.rsplit('\\', 1)[0]
+print('      %s' % short_file)
+e = vm.ed([short_file], cwd='paths')
+try:
+    check('~' in short_file and title(e) == long_file, 'a file given by its short name has its long one in the title: %s' % title(e), e)
+    e.send(alt('e'), long_file, '\r')
+    check(buffer_names(e) == [long_file], 'and is the same buffer by its long name: %s' % buffer_names(e), e)
+    e.send(alt('e'), short_folder + '\\new.txt', '\r')
+    new_file = vm.path('paths/long_folder_name/new.txt')
+    check(title(e) == new_file, 'a new file in a folder given by its short name gets the folder\'s long one: %s' % title(e), e)
+finally:
+    e.close()
+    vm.stop()
 
 print('all ok' if failures == 0 else '%d failed' % failures)
 sys.exit(0 if failures == 0 else 1)

@@ -32,6 +32,9 @@
   `C:\...`, so that the title, the buffer list and Tab at Alt+E work, and it is the same buffer as the file opened by its plain
   name. F10 `run` and the Alt+Z shell (Command Prompt) say that they can't start in such a folder, instead of running somewhere
   else.
+- Fixed on Windows: a file given by its short name (NTFS's 8.3 names, such as `C:\BLITE\FOLDER~1\DEEP.TXT`, which File Explorer
+  hands over for a file in a deep folder) showed that name in the title and the buffer list, and opened as a second buffer beside
+  the same file opened by its long name. Blite now uses the long names.
 - A buffer without a file that was typed into and emptied again no longer gets a recovery file, so the next start doesn't ask
   about a buffer that holds nothing.
 - The 16-color themes can be read in every terminal: several colors could hardly be seen with some terminals' own palettes, such as

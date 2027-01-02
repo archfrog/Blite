@@ -323,17 +323,65 @@ static char *without_long_path_prefix(const char *path)
     return mem_strdup(has_drive ? rest : path); /* a volume's GUID path (\\?\Volume{...}) keeps the prefix it needs */
 }
 
+/* `full` (a full path) with the long names of its files and folders (malloc'd), or NULL if it names nothing that exists. */
+static char *with_long_names(const char *full)
+{
+    wchar_t *wide = windows_path_for_api(full); /* GetLongPathNameW takes a long path only in the \\?\ form */
+    wchar_t *buffer = mem_alloc(sizeof(wchar_t) * 32768);
+    DWORD length = GetLongPathNameW(wide, buffer, 32768);
+    free(wide);
+    char *result = NULL;
+    if (length > 0 && length < 32768)
+    {
+        char *long_names = wide_text_to_utf8(buffer);
+        result = without_long_path_prefix(long_names);
+        free(long_names);
+    }
+    free(buffer);
+    return result;
+}
+
+/*
+ * `full` with the long names of its parts where it has short ones (NTFS's 8.3 names, such as FOLDER~1, which File Explorer hands
+ * over for a deep file), so that a file has one name in Blite; malloc'd. A file that doesn't exist yet keeps its name, and gets
+ * its folder's long names. Only a path with a ~ can have short names, so no other needs the disk.
+ */
+static char *without_short_names(const char *full)
+{
+    if (strchr(full, '~') == NULL)
+        return mem_strdup(full);
+    char *result = with_long_names(full);
+    if (result != NULL)
+        return result;
+    char *folder = fs_directory_name(full);
+    char *long_folder = folder[0] != '\0' && strcmp(folder, full) != 0 ? with_long_names(folder) : NULL;
+    result = long_folder != NULL ? fs_join(long_folder, fs_file_name(full)) : mem_strdup(full);
+    free(long_folder);
+    free(folder);
+    return result;
+}
+
 char *fs_full_path(const char *path)
 {
     char *plain = without_long_path_prefix(path);
     wchar_t *wide_path = wide_text_from_utf8(plain);
     free(plain);
-    wchar_t buffer[32768];
+    wchar_t *buffer = mem_alloc(sizeof(wchar_t) * 32768);
     DWORD length = GetFullPathNameW(wide_path, 32768, buffer, NULL);
     free(wide_path);
+    char *result = NULL;
     if (length == 0 || length >= 32768)
-        return mem_strdup(path);
-    return wide_text_to_utf8(buffer);
+    {
+        result = mem_strdup(path);
+    }
+    else
+    {
+        char *full = wide_text_to_utf8(buffer);
+        result = without_short_names(full);
+        free(full);
+    }
+    free(buffer);
+    return result;
 }
 
 char *fs_current_directory(void)

@@ -47,7 +47,10 @@ int fs_save_file(const char *path, const char *data, size_t length);
 /* A message for the last error of the functions above. */
 const char *fs_last_error(void);
 
-/* The absolute form of a path (does not need to exist), on Windows without a \\?\ prefix (C:\..., \\server\...); malloc'd. */
+/*
+ * The absolute form of a path (does not need to exist); malloc'd. On Windows without a \\?\ prefix (C:\..., \\server\...),
+ * and with the long names of files and folders that have short ones (FOLDER~1), so that a file has one name.
+ */
 char *fs_full_path(const char *path);
 /*
  * A path that finds the same file also when the current folder changes; malloc'd. Unlike fs_full_path it keeps ".." on Linux,
