@@ -111,9 +111,9 @@ static const struct
 /* manual/buffers.md */
 static const struct
 {
-    char part0[3909];
-    char part1[3888];
-    char part2[119];
+    char part0[3942];
+    char part1[3993];
+    char part2[236];
 } text2 =
 {
     "# Buffers and files\n"
@@ -144,6 +144,9 @@ static const struct
     "- Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to\n"
     "  confirm with Enter.\n"
     "\n"
+    "After a wildcard pattern, such as `*.c` or `src/ma*`, Tab lists the files it matches, the ones Enter would open: with only one,\n"
+    "Tab completes its name. In the list, typing adds to the pattern, and Backspace takes it back until the pattern matches again.\n"
+    "\n"
     "A name without a folder, or one that starts below it (`notes.txt`, `../include/x.h`, `*.c`), is in the folder of the current\n"
     "buffer's file, wherever Blite was started, and Tab lists that folder: Alt+W of a marked block writes next to the file, and Alt+E\n"
     "`*` opens the files beside it. This holds at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and `del`, and Alt+O fills in the\n"
@@ -171,11 +174,11 @@ static const struct
     "| Key | What it does |\n"
     "| :-- | :-- |\n"
     "| Typing | Shows only the buffers whose name holds what you type, anywhere in it and ignoring case. |\n"
-    "| Backspace | Takes the last character typed back. |\n"
+    "| Backspace | Takes the last character typed back. |\n",
     "| Enter, Alt+E | Shows the selected buffer in the window. |\n"
     "| Alt+D, Del, Keypad \342\210\222 | Deletes the selected buffer. |\n"
     "| Alt+W | Writes the selected buffer to its file, if it was changed (\"Buffer not modified.\" if not). |\n"
-    "\n",
+    "\n"
     "Typing works as in the [routine list](cursor.md#go-to-a-line-or-a-routine): what you have typed is shown in the title (\"Buffer List\n"
     "(filter: d)\") and the bottom of the list's frame, and marked in the names. The buffers keep their numbers, so a buffer that seems\n"
     "to be missing is only filtered out (the status line's hint then says `Bksp=unfilter`). When no buffer is left, Enter and the other\n"
@@ -250,9 +253,9 @@ static const struct
     "| :-- | :-- |\n"
     "| Alt+X | Exits Blite, asking first about modified buffers. |\n"
     "| Ctrl+X | Writes all modified buffers and exits. |\n"
-    "\n"
-    "Alt+X asks `2 buffers have not been saved. Exit [ynw]\?`, where y exits without saving them and w writes them first.\n"
     "\n",
+    "Alt+X asks `2 buffers have not been saved. Exit [ynw]\?`, where y exits without saving them and w writes them first.\n"
+    "\n"
     "In a project, Blite keeps its buffers and windows in the session when it exits: see [Sessions](settings.md#sessions).\n",
 };
 

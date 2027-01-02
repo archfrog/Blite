@@ -8,6 +8,7 @@ void completion_list_init(CompletionList *self)
 {
     self->start = 0;
     self->ignores_case = false;
+    self->is_pattern = false;
     strlist_init(&self->names);
     strlist_init(&self->notes);
 }
@@ -22,6 +23,7 @@ void completion_list_fill(CompletionList *self, const Completer *completer, cons
 {
     self->start = 0;
     self->ignores_case = false;
+    self->is_pattern = false;
     strlist_clear(&self->names);
     strlist_clear(&self->notes);
     completer->complete(completer->context, answer, self);
@@ -56,6 +58,12 @@ void completion_list_add(CompletionList *self, const char *typed, const char *na
     }
 }
 
+void completion_list_add_match(CompletionList *self, const char *name)
+{
+    strlist_add(&self->names, name);
+    strlist_add(&self->notes, "");
+}
+
 static char *replace_name(const CompletionList *self, const char *answer, const char *name, size_t length)
 {
     StringBuilder completed;
@@ -67,7 +75,7 @@ static char *replace_name(const CompletionList *self, const char *answer, const 
 
 char *completion_list_common_answer(const CompletionList *self, const char *answer)
 {
-    if (self->names.length == 0)
+    if (self->names.length == 0 || (self->is_pattern && self->names.length > 1))
         return replace_name(self, answer, answer + self->start, strlen(answer + self->start));
     const char *first = self->names.data[0];
     size_t common = strlen(first);

@@ -260,24 +260,27 @@ static bool type_character(CompletionPopup *self, rune character)
 }
 
 /*
- * Deletes the last letter typed after the folder (or, without folders, after where the list began); returns false if there is
- * none.
+ * Deletes the last letter typed after the folder (or, without folders, after where the list began), and more if what is left
+ * matches nothing, as a pattern can (`*.c` to `*.` does, `*` doesn't); returns false if no letter is left to delete.
  */
 static bool delete_character(CompletionPopup *self)
 {
     size_t length = self->typed.length;
     size_t limit = self->completer->lists_folders ? self->list.start : self->minimum_length;
-    if (length <= limit)
-        return false;
-    do
+    while (length > limit)
     {
-        length--;
+        do
+        {
+            length--;
+        }
+        while (length > limit && (self->typed.data[length] & 0xC0) == 0x80);
+        char *answer = mem_strndup(sb_text(&self->typed), length);
+        bool is_taken = try_answer(self, answer);
+        free(answer);
+        if (is_taken)
+            return true;
     }
-    while (length > limit && (self->typed.data[length] & 0xC0) == 0x80);
-    char *answer = mem_strndup(sb_text(&self->typed), length);
-    bool is_taken = try_answer(self, answer);
-    free(answer);
-    return is_taken;
+    return false;
 }
 
 static void update_title(CompletionPopup *self)

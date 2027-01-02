@@ -11,6 +11,7 @@ typedef struct CompletionList
 {
     size_t start;     /* Where in the answer the name begins, in bytes: a name replaces the text from here on. */
     bool ignores_case; /* Names match what is typed in any case. */
+    bool is_pattern;   /* What is typed is a wildcard pattern that the names match, not the start they share. */
     StringList names; /* A name ends with a space if more can follow it. */
     StringList notes; /* what each name means, "" for nothing to say */
 } CompletionList;
@@ -40,7 +41,12 @@ void completion_list_fill(CompletionList *self, const Completer *completer, cons
 bool completion_list_matches(const char *name, const char *prefix, bool ignores_case);
 /* Adds the name if it matches `typed`, the part of the answer from `start`. */
 void completion_list_add(CompletionList *self, const char *typed, const char *name, const char *note);
-/* The answer with its name completed as far as all names agree (malloc'd); the answer itself if there are none. */
+/* Adds a name that matches the pattern typed (with is_pattern set). */
+void completion_list_add_match(CompletionList *self, const char *name);
+/*
+ * The answer with its name completed as far as all names agree (malloc'd); the answer itself if there are none. For a pattern,
+ * the one name it matches, or else the answer itself: the names need not begin alike.
+ */
 char *completion_list_common_answer(const CompletionList *self, const char *answer);
 /* The answer completed with one of the names; malloc'd. */
 char *completion_list_answer_with(const CompletionList *self, const char *answer, int index);

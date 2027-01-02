@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- Tab after a wildcard pattern at Alt+E and the other questions about files (`*.c`, `src/ma*`) lists the files it matches, to
+  choose from, or completes the only one; before, it said "No matches." although Enter opened them.
 - The status line always shows `Alt+H=Help` as its first field, so that new users find the help; the message at the start is now
   only Blite's version. A narrow screen leaves it out first, before the syntax.
 - Fixed on Linux: in rxvt-unicode (urxvt), which sends Alt with a function key or an arrow as Esc followed by the key's own

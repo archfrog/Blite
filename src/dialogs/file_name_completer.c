@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "core/file_names.h"
+#include "core/wildcards.h"
 #include "foundation/memory.h"
 #include "foundation/string_builder.h"
 #include "foundation/string_list.h"
@@ -70,6 +71,19 @@ static size_t length_of_folder(const char *path)
     return length;
 }
 
+/* Adds the files in `folder` that the pattern `partial` matches, as Enter would open them; names of folders are not patterns. */
+static void add_matches(const char *folder, const char *partial, CompletionList *list)
+{
+    char *pattern = fs_join(folder, partial);
+    StringList files;
+    strlist_init(&files);
+    wildcards_expand(pattern, &files);
+    for (int i = 0; i < files.length; i++)
+        completion_list_add_match(list, fs_file_name(files.data[i]));
+    strlist_free(&files);
+    free(pattern);
+}
+
 /* `base`: the folder a relative answer starts from, or NULL for the current folder. */
 static void complete(const char *answer, const char *base, int only_folders, CompletionList *list)
 {
@@ -84,6 +98,14 @@ static void complete(const char *answer, const char *base, int only_folders, Com
     const char *partial = answer + list->start;
     char *typed_folder = mem_strndup(answer, list->start);
     char *folder = file_names_from_answer(list->start == 0 ? "." : typed_folder, base);
+    if (!only_folders && wildcards_has_wildcards(partial) && !wildcards_has_wildcards(typed_folder))
+    {
+        list->is_pattern = true;
+        add_matches(folder, partial, list);
+        free(folder);
+        free(typed_folder);
+        return;
+    }
     StringList names;
     strlist_init(&names);
     add_entries(folder, partial, true, &names);

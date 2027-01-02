@@ -138,4 +138,10 @@ folder, Alt+O fills in: 'Enter new output file name: a.txt'
 folder, Alt+O new.txt: ~/sub/new.txt*
 folder, F10 del b.txt: File deleted. ['a.txt', 'c.txt', 'c2.txt']
 folder, F10 cd: H
+pattern m*: ('File: m*', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'my file.txt.bak']) ↑↓=select  
+pattern *.c: 'File: main.c' File: main.
+pattern source/*.c: ('File: source/*.c', ['one.c', 'two.c']) ↑↓=select  
+pattern z*: 'File: z*' File: z*
+pattern *.txt, Bksp: ('File: *', ['main.c', 'main.h', 'make.txt', 'my file.txt', 'my file.txt.bak', 'notes.txt', 'prog.o', 'tabbed.txt'])
+pattern ma*, Down, Enter: /tmp/blite-XXXXXX/t_complete/main.h
 folder, a buffer without a file: Write successful. ['top.txt', 'unnamed.txt']

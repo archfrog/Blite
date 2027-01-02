@@ -159,5 +159,13 @@ e.send(alt('o')); e.send(*['bksp'] * 5); e.type('new.txt'); e.send('enter'); pri
 e.send('f10'); e.type('del b.txt'); e.send('enter'); print('folder, F10 del b.txt:', message(), sorted(os.listdir(here + '/sub')))
 e.send('f10'); e.type('cd'); e.send('enter'); print('folder, F10 cd:', message().replace(here, 'H'))
 e.close()
+# OPEN-FILE-WILDCARDS: Tab after a pattern lists the files it matches, as Enter would open them, instead of "No matches.": one
+# is completed, several are chosen from; typing extends the pattern, and Backspace takes back as much as makes it match again.
+start()
+for typed in ('m*', '*.c', 'source/*.c', 'z*'):
+    e.send(alt('e')); e.type(typed); e.send('tab'); print('pattern', typed + ':', popup() or repr(prompt()), status()[:11]); e.send('esc', 'esc', 'esc')
+e.send(alt('e')); e.type('*.txt'); e.send('tab', 'bksp'); print('pattern *.txt, Bksp:', popup())
+e.send('esc', 'esc'); e.send(alt('e')); e.type('ma*'); e.send('tab', 'down', 'enter'); print('pattern ma*, Down, Enter:', title())
+e.close()
 e = Ed(['--no-restore', '--no-backups'], cwd=here, cols=90, rows=32); e.type('x'); e.send(alt('w')); e.type('unnamed.txt'); e.send('enter')
 print('folder, a buffer without a file:', message(), sorted(n for n in os.listdir(here) if n.endswith('.txt'))); e.close()

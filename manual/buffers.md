@@ -26,6 +26,9 @@ opens a list:
 - Choosing a file in Alt+E or Alt+R opens or reads it at once; in Alt+W and Alt+O the name only goes into the answer, for you to
   confirm with Enter.
 
+After a wildcard pattern, such as `*.c` or `src/ma*`, Tab lists the files it matches, the ones Enter would open: with only one,
+Tab completes its name. In the list, typing adds to the pattern, and Backspace takes it back until the pattern matches again.
+
 A name without a folder, or one that starts below it (`notes.txt`, `../include/x.h`, `*.c`), is in the folder of the current
 buffer's file, wherever Blite was started, and Tab lists that folder: Alt+W of a marked block writes next to the file, and Alt+E
 `*` opens the files beside it. This holds at Alt+E, Alt+R, Alt+W, Alt+O and F10 `edit_file` and `del`, and Alt+O fills in the
