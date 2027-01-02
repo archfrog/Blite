@@ -60,6 +60,11 @@ static bool has_borders(const EditorRenderer *self, TerminalSize size)
            size.height >= MINIMUM_WINDOW_HEIGHT + 2; /* the bottom border and the status line */
 }
 
+bool editor_renderer_has_borders(const EditorRenderer *self)
+{
+    return has_borders(self, terminal_get_size(self->editor->terminal));
+}
+
 /* Without borders, side-by-side windows still have a line between them. */
 static void draw_separators(EditorRenderer *self)
 {

@@ -79,7 +79,7 @@ write_buffer  Save the buffer, or write the marked block
 'indent o' ('Command: indent o', ['on', 'off'])
 'syntax c' Command: syntax C
 'syntax CSH' ('Command: syntax CSH', ['CSH  C shell', 'csharp  C#'])
-'syntax on' ('Command: syntax', ['on  color the text', 'off  no colors', '/etc/hosts  Hosts', 'Apacheconf  Apache', 'AsciiDoc  AsciiDoc', 'Beancount  Beancount', 'Brewfile  Brewfile', 'CSH  C shell', 'CSS  CSS', 'CSV  CSV', 'CoffeeScript  CoffeeScript', 'Conf  Conf', 'Conky  Conky', 'Creole  Creole', 'Cython  Cython', 'D  D', 'DOT  DOT', 'Dockerfile  Dockerfile', 'EXPECT  Expect', 'Ebuild  Ebuild', 'Elixir  Elixir', 'F#  F#', 'Fish  Fish', 'GLSL  GLSL', 'Groff  Groff', 'HTML  HTML', 'Haml  Haml', 'INI  INI', 'Inputrc  Inputrc', 'JSX  JSX', 'Jade  Jade', 'Keymap  Keymap', 'KickStart  Kickstart'])
+'syntax on' ('Command: syntax', ['on  color the text', 'off  no colors', '/etc/hosts  Hosts', 'Apacheconf  Apache', 'AsciiDoc  AsciiDoc', 'Beancount  Beancount', 'Brewfile  Brewfile', 'CSH  C shell', 'CSS  CSS', 'CSV  CSV', 'CoffeeScript  CoffeeScript', 'Conf  Conf', 'Conky  Conky', 'Creole  Creole', 'Cython  Cython', 'D  D', 'DOT  DOT', 'Dockerfile  Dockerfile', 'EXPECT  Expect', 'Ebuild  Ebuild', 'Elixir  Elixir', 'F#  F#', 'Fish  Fish', 'GLSL  GLSL', 'Groff  Groff', 'HTML  HTML', 'Haml  Haml', 'INI  INI', 'Inputrc  Inputrc', 'JSX  JSX', 'Jade  Jade', 'Keymap  Keymap', 'KickStart  Kickstart', 'Ledger  Ledger'])
 'syntax o' ('Command: syntax o', ['on  color the text', 'off  no colors', 'ocaml  OCaml'])
 '  so' Command:   sort
 'cd ' ('Command: cd', ['source/', 'æbler/'])

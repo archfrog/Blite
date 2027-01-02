@@ -198,14 +198,46 @@ static char *shown_hint(const PopupList *self, const char *hint)
     return sb_take(&shown);
 }
 
-/* The width of a list, frame included: what its widest item and its title need, at least MIN_WIDTH and at most the screen's. */
-static int width_of(const StringList *list, const char *title, int screen_w)
+/*
+ * Where a list can be, frame included: the part of the screen that the windows' text fills (below the top title row or border,
+ * inside the borders, above the status line), less one row or column on every side, so that the text shows all round it.
+ */
+typedef struct ListArea
+{
+    int x;
+    int y;
+    int width;
+    int height;
+} ListArea;
+
+static ListArea list_area_of(const Editor *editor)
+{
+    int screen_w = screen_width(editor->screen);
+    int screen_h = screen_height(editor->screen);
+    int border = editor_renderer_has_borders(editor->renderer) ? 1 : 0;
+    ListArea area;
+    area.x = border + 1;
+    area.y = 1 + 1;
+    area.width = screen_w - 2 * border - 2;
+    area.height = screen_h - 1 - 1 - border - 2; /* less the title row, the status line, the bottom border and the gaps */
+    /* On a screen too small for that, the gaps go first, so that three rows still fit (the rows above the status line). */
+    int small_screen_height = screen_h - 1 < 3 + 2 ? screen_h - 1 : 3 + 2;
+    if (area.height < small_screen_height)
+    {
+        area.y = (screen_h - 1 - small_screen_height) / 2;
+        area.height = small_screen_height;
+    }
+    return area;
+}
+
+/* The width of a list, frame included: what its widest item and its title need, at least MIN_WIDTH and at most `max_width`. */
+static int width_of(const StringList *list, const char *title, int max_width)
 {
     int wanted = widest_item(list) + 4;
     int title_width = display_width_of_text(title) + 6;
     wanted = title_width > wanted ? title_width : wanted;
     wanted = MIN_WIDTH > wanted ? MIN_WIDTH : wanted;
-    return wanted < screen_w - 4 ? wanted : screen_w - 4;
+    return wanted < max_width ? wanted : max_width;
 }
 
 void popup_list_show(PopupList *self, const char *title, PopupItems items, int selection, const char *hint,
@@ -230,34 +262,29 @@ void popup_list_show(PopupList *self, const char *title, PopupItems items, int s
         editor_renderer_draw_all(editor->renderer);
         int screen_w = screen_width(screen);
         int screen_h = screen_height(screen);
+        ListArea area = list_area_of(editor);
         char *title = shown_title(self);
-        int width = width_of(&list, title, screen_w);
+        int width = width_of(&list, title, area.width);
         int wanted_rows = list.length;
         if (is_filtered)
         {
             int filter_width = display_width_of_text(self->filter) + 6;
-            width = filter_width > width ? (filter_width < screen_w - 4 ? filter_width : screen_w - 4) : width;
+            width = filter_width > width ? (filter_width < area.width ? filter_width : area.width) : width;
             width = kept_width > width ? kept_width : width;
-            width = width < screen_w - 4 ? width : screen_w - 4; /* the screen can have become smaller */
+            width = width < area.width ? width : area.width; /* the screen can have become smaller */
             wanted_rows = kept_rows > wanted_rows ? kept_rows : wanted_rows;
             kept_width = width;
             kept_rows = wanted_rows;
         }
-        /*
-         * At most as tall as leaves two rows above it and two above the status line, as the sides leave two columns; on a screen
-         * too small for that, the gaps shrink so that three rows still fit.
-         */
-        int max_rows = screen_h - 1 - 4 - 2;
-        int small_screen_rows = screen_h - 1 - 2 < 3 ? screen_h - 1 - 2 : 3;
-        max_rows = max_rows > small_screen_rows ? max_rows : small_screen_rows;
+        int max_rows = area.height - 2;
         int height = (wanted_rows < max_rows ? wanted_rows : max_rows) + 2;
         if (height < 3 || width < 10)
         {
             free(title);
             break;
         }
-        int x = (screen_w - width) / 2;
-        int y = (screen_h - 1 - height) / 2;
+        int x = area.x + (area.width - width) / 2;
+        int y = area.y + (area.height - height) / 2;
         int rows = height - 2;
         if (selection < top)
             top = selection;

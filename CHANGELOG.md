@@ -1,7 +1,8 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
-- A list too long for the screen (Ctrl+G, Alt+B, the Tab lists, the help's menus) leaves two rows above it and two above the status
-  line, as it leaves two columns at the sides; before, it had only one row above it.
+- A list too long for the screen (Ctrl+G, Alt+B, the Tab lists, the help's menus) leaves one row or column of text on every side,
+  inside the title row, the borders and the status line; before, it had none above it and, without borders, two below and at the
+  sides.
 - A Tab with nothing more to complete opens the list anyway, with the name selected: in a folder with only one file, its list and
   `../` could not be reached before. Tab after `..` adds the separator, as after other folders.
 - Tab after a wildcard pattern at Alt+E and the other questions about files (`*.c`, `src/ma*`) lists the files it matches, to
