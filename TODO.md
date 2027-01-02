@@ -62,7 +62,7 @@ trying Alt+F4 as Alt+X (2027-01-02); not yet tried in a real urxvt. `ESC` follow
 key.
 
 ### VISIBLE-CONTROL-CHARACTERS: Add feature to show all non-printable characters.
-Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This should really be `show_all [on|off]`.  It is
+Currently, we have a cludge that Mikael requested: `show_tabs [on|off]`.  This should really be `show_controls [on|off]`.  It is
 very useful to be able to see embedded control characters and most importantly tabs, trailing spaces, and line endings.  Blite
 already supports enabling the display of tabs, but this should be generalized to all non-printable characters (ASCII? UTF-32?).
 
