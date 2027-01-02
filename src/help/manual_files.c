@@ -393,7 +393,7 @@ static const struct
 static const struct
 {
     char part0[3931];
-    char part1[2715];
+    char part1[3080];
 } text5 =
 {
     "# Editing\n"
@@ -490,6 +490,9 @@ static const struct
     "  they are.\n"
     "- Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.\n"
     "- Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.\n"
+    "- Between fences whose language is `md` or `markdown` (```` ```md ````), the text is reformatted as Markdown, keeping its\n"
+    "  headings, lists, tables and fences; `text` and `txt` as plain paragraphs. Every other fence, one without a language too, is\n"
+    "  code. A fence ends at the first fence line as long as its own, so one inside it needs a shorter one, as on GitHub.\n"
     "- Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).\n"
     "- Text without spaces between the words, such as Chinese, is not broken.\n"
     "\n"

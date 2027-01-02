@@ -149,6 +149,59 @@ text in HTML that is longer than the margin is
 > be broken
 # Not a comment sign here, but another heading
 Nothing to reformat at 36 columns.
+--- fences: Reformatted 10 paragraphs to 36 columns.
+Before the fences, a paragraph that
+is long enough to be broken
+````md
+# A heading in the fence that is longer than the margin
+A paragraph in the fence that is
+long enough to be broken here
+* An item in the fence that is long
+  enough to be broken
+```c
+code in a fence in the fence stays as it is, however long
+```
+| a table | in the fence | longer than the margin |
+|:--|:--|:--|
+````
+
+~~~ Text
+A plain paragraph in a text fence,
+long enough to be broken
+# not a heading here but a comment
+# that is long enough
+~~~
+
+```MarkDown
+A paragraph in a fence of three,
+long enough to be broken
+```
+after the first fence line of three,
+the text is outside again
+
+```
+A fence without a language stays as it is, however long it is
+```
+
+```python
+print("a fence of code stays as it is, however long it is")
+```
+
+* A list item that is long enough to
+  be broken
+  ```txt
+  text in the item that is long
+  enough to be broken
+  ```
+  more of the item after the fence,
+  long enough to be broken
+again: Nothing to reformat at 36 columns.
+--- a text fence in a text file: Reformatted 1 paragraph to 36 columns.
+Before it
+```text
+plain text in the fence that is long
+enough to be broken
+```
 Alt+L Reformatted 1 paragraph to 100 columns. (2, 3) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
 Alt+M Reformatted 1 paragraph to 100 columns. (2, 15) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
 Alt+A Reformatted 1 paragraph to 100 columns. (2, 15) True Reformatted 1 paragraph to 5 columns. (4, 3) 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'

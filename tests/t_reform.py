@@ -96,6 +96,49 @@ text in HTML that is longer than the margin is
 '''
 result = show('Markdown', markdown, name='r.md')
 start(result, alt('l'), 'cpgdn', name='r.md'); print(f10('reform 36')); e.close()
+# Fences whose language is md or markdown are reformed as Markdown, text and txt as plain paragraphs (Mikael's choice), each from
+# a fresh start and in any case, with ``` or ~~~; a fence inside them stays, and so does every other fence, one without a language
+# too. As on GitHub, a fence ends at the first fence line as long as its own, so one inside it needs a shorter one. After such a
+# fence the text around it goes on as before it: here the list item's paragraph.
+fenced = '''Before the fences, a paragraph that is long enough to be broken
+````md
+# A heading in the fence that is longer than the margin
+A paragraph in the fence that is long enough to be broken here
+* An item in the fence that is long enough to be broken
+```c
+code in a fence in the fence stays as it is, however long
+```
+| a table | in the fence | longer than the margin |
+|:--|:--|:--|
+````
+
+~~~ Text
+A plain paragraph in a text fence, long enough to be broken
+# not a heading here but a comment that is long enough
+~~~
+
+```MarkDown
+A paragraph in a fence of three, long enough to be broken
+```
+after the first fence line of three, the text is outside again
+
+```
+A fence without a language stays as it is, however long it is
+```
+
+```python
+print("a fence of code stays as it is, however long it is")
+```
+
+* A list item that is long enough to be broken
+  ```txt
+  text in the item that is long enough to be broken
+  ```
+  more of the item after the fence, long enough to be broken
+'''
+result = show('fences', fenced, name='r.md')
+start(result, alt('l'), 'cpgdn', name='r.md'); print('again:', f10('reform 36')); e.close()
+show('a text fence in a text file', 'Before it\n```text\nplain text in the fence that is long enough to be broken\n```\n')
 # Only the marked lines, in every kind of block; it stays marked, so that it can be reformatted again.
 lines = 'aa bb\ncc dd\nee ff\ngg hh\nii jj\n'
 for mark in 'l', 'm', 'a', 'c':

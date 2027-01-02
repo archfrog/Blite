@@ -1,5 +1,8 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- F10 `reform` reformats the text between fences whose language is `md` or `markdown` as Markdown, keeping its headings, lists,
+  tables and fences, and that of `text` and `txt` fences as plain paragraphs, so that a document quoting Markdown can be made
+  narrow enough for GitHub. Other fences, those without a language too, still hold code and stay as they are.
 - A path too long for the buffer list (Alt+B) or for the status line is shortened as in the window's title, with `…` for folders in
   the middle (`~/…/src/main.c`), so that its end, which tells files apart, stays in sight. Before, the buffer list cut it at the
   frame, and messages that show a path (Alt+F, F10 `cd`, Alt+R's "doesn't exist", "already exists. Overwrite it?") ran off the

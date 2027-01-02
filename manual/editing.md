@@ -92,6 +92,9 @@ fit. They end before the ruler if there is one, else at column 70, as in BRIEF; 
   they are.
 - Comment markers (`//`, `#`, ` * ` and others) and the `>` of quotations are put at the start of every line.
 - Tables, code between fences and, in Markdown, headings, HTML and indented code are left alone.
+- Between fences whose language is `md` or `markdown` (```` ```md ````), the text is reformatted as Markdown, keeping its
+  headings, lists, tables and fences; `text` and `txt` as plain paragraphs. Every other fence, one without a language too, is
+  code. A fence ends at the first fence line as long as its own, so one inside it needs a shorter one, as on GitHub.
 - Blite doesn't know what is code in a program: if you mark it, its lines are joined too (Alt+U takes it back).
 - Text without spaces between the words, such as Chinese, is not broken.
 

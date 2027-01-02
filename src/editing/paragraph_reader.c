@@ -78,7 +78,7 @@ static void find_leader(const ParagraphReader *self, const RuneList *line, Parag
     result->leader_end = start;
     if (start >= line->length)
         return;
-    if (self->is_in_comment)
+    if (self->state.is_in_comment)
     {
         if (line->data[start] == '*' && is_blank_or_end(line, start + 1))
         {
@@ -87,14 +87,14 @@ static void find_leader(const ParagraphReader *self, const RuneList *line, Parag
         }
         return;
     }
-    if (!self->is_markdown && is_text_at(line, start, '/', '*'))
+    if (!self->state.is_markdown && is_text_at(line, start, '/', '*'))
     {
         result->leader = LEADER_COMMENT_START;
         result->leader_end = comment_start_end(line, start);
         return;
     }
-    int end = quotation_end(line, start, self->is_markdown);
-    if (end == start && !self->is_markdown)
+    int end = quotation_end(line, start, self->state.is_markdown);
+    if (end == start && !self->state.is_markdown)
         end = line_comment_end(line, start);
     if (end > start)
     {
@@ -120,9 +120,9 @@ static ParagraphLine take_apart(const ParagraphReader *self, const RuneList *lin
         result.indentation = result.text_column > after ? result.text_column - after : 0;
     }
     result.marker_length = line_start_list_marker(line->data, result.text_start, result.text_end);
-    result.is_in_comment = self->is_in_comment || result.leader == LEADER_COMMENT_START;
+    result.is_in_comment = self->state.is_in_comment || result.leader == LEADER_COMMENT_START;
     bool is_comment = result.is_in_comment || result.leader != LEADER_NONE;
-    result.is_tag = !self->is_markdown && line_start_is_tag(line->data, result.text_start, result.text_end, is_comment);
+    result.is_tag = !self->state.is_markdown && line_start_is_tag(line->data, result.text_start, result.text_end, is_comment);
     int comment_end = result.is_in_comment ? find_pair(line, result.leader_end, '*', '/') : -1;
     result.ends_comment = comment_end >= 0;
     result.is_text = line_start_has_words(line->data, result.text_start, result.text_end) &&
@@ -168,47 +168,120 @@ static bool is_heading(const RuneList *line, const ParagraphLine *parts)
     return end - parts->text_start <= 6 && is_blank_or_end(line, end);
 }
 
+/* What the text between a fence and its end is reformed as (Mikael's choice): by the fence's language, nothing for code. */
+typedef enum EmbeddedText
+{
+    EMBEDDED_NONE,
+    EMBEDDED_MARKDOWN, /* md, markdown */
+    EMBEDDED_TEXT,     /* text, txt */
+} EmbeddedText;
+
+/* True if `line` holds `word` (ASCII, lowercase) from `start` on, in any case, followed by a blank or the end. */
+static bool holds_word(const RuneList *line, int start, const char *word)
+{
+    int i = start;
+    for (; *word != '\0'; word++, i++)
+    {
+        if (i >= line->length)
+            return false;
+        rune c = line->data[i];
+        if ((c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c) != (rune)(unsigned char)*word)
+            return false;
+    }
+    return is_blank_or_end(line, i);
+}
+
+/* What the fence that starts `line` (`length` signs) holds, by the word after its signs: ```md, ~~~ text. */
+static EmbeddedText embedded_text_of(const RuneList *line, const ParagraphLine *parts, int length)
+{
+    int start = parts->text_start + length;
+    while (start < parts->text_end && (line->data[start] == ' ' || line->data[start] == '\t'))
+        start++;
+    if (holds_word(line, start, "md") || holds_word(line, start, "markdown"))
+        return EMBEDDED_MARKDOWN;
+    if (holds_word(line, start, "text") || holds_word(line, start, "txt"))
+        return EMBEDDED_TEXT;
+    return EMBEDDED_NONE;
+}
+
+/*
+ * Starts reading the text of a fence that is reformed too, if `line` opens one (outside comments and quotations, and not inside
+ * another such fence or code): the state of the lines around it is kept until the fence ends. Returns true if it did.
+ */
+static bool open_embedding(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
+{
+    if (self->embedding_fence_character != 0 || self->state.fence_character != 0 || parts->leader != LEADER_NONE)
+        return false;
+    int length = line_start_fence(line->data, parts->text_start, parts->text_end);
+    EmbeddedText kind = length > 0 ? embedded_text_of(line, parts, length) : EMBEDDED_NONE;
+    if (kind == EMBEDDED_NONE)
+        return false;
+    self->embedding_fence_character = line->data[parts->text_start];
+    self->embedding_fence_length = length;
+    self->outer = self->state;
+    static const ParagraphState fresh;
+    self->state = fresh;
+    self->state.is_markdown = kind == EMBEDDED_MARKDOWN;
+    self->state.is_after_empty = true; /* as at the start of a file */
+    return true;
+}
+
+/* Ends the text of a fence that is reformed too at its closing fence, which then belongs to the lines around it again. */
+static bool close_embedding(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
+{
+    if (self->embedding_fence_character == 0)
+        return false;
+    int length = line_start_fence(line->data, parts->text_start, parts->text_end);
+    if (length < self->embedding_fence_length || line->data[parts->text_start] != self->embedding_fence_character ||
+        parts->text_start + length != parts->text_end)
+        return false;
+    self->embedding_fence_character = 0;
+    self->state = self->outer;
+    return true;
+}
+
 /* Follows blocks of code between fences; returns true if the line is in one, or is a fence. */
 static bool read_fence(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
 {
-    if (self->fence_character != 0 && self->fence_has_leader && parts->leader == LEADER_NONE)
-        self->fence_character = 0; /* The comment or the quotation has ended, and the code in it too. */
+    if (self->state.fence_character != 0 && self->state.fence_has_leader && parts->leader == LEADER_NONE)
+        self->state.fence_character = 0; /* The comment or the quotation has ended, and the code in it too. */
     int length = line_start_fence(line->data, parts->text_start, parts->text_end);
-    if (self->fence_character == 0)
+    if (self->state.fence_character == 0)
     {
         if (length == 0)
             return false;
-        self->fence_character = line->data[parts->text_start];
-        self->fence_length = length;
-        self->fence_has_leader = parts->leader != LEADER_NONE;
+        self->state.fence_character = line->data[parts->text_start];
+        self->state.fence_length = length;
+        self->state.fence_has_leader = parts->leader != LEADER_NONE;
         return true;
     }
-    if (length >= self->fence_length && line->data[parts->text_start] == self->fence_character &&
+    if (length >= self->state.fence_length && line->data[parts->text_start] == self->state.fence_character &&
         parts->text_start + length == parts->text_end)
-        self->fence_character = 0;
+        self->state.fence_character = 0;
     return true;
 }
 
 /* Follows HTML in Markdown, which goes on to the next empty line, and a comment in it to its end. */
 static bool read_html(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
 {
-    if (!self->is_in_html_comment)
+    if (!self->state.is_in_html_comment)
     {
         if (is_empty(parts))
         {
-            self->is_in_html = false;
+            self->state.is_in_html = false;
             return false;
         }
-        if (!self->is_in_html && !line_start_is_html_block(line->data, parts->text_start, parts->text_end, self->is_after_empty))
+        if (!self->state.is_in_html &&
+            !line_start_is_html_block(line->data, parts->text_start, parts->text_end, self->state.is_after_empty))
             return false;
-        self->is_in_html = true;
-        self->is_in_html_comment = is_text_at(line, parts->text_start, '<', '!') &&
-                                   is_text_at(line, parts->text_start + 2, '-', '-');
+        self->state.is_in_html = true;
+        self->state.is_in_html_comment = is_text_at(line, parts->text_start, '<', '!') &&
+                                         is_text_at(line, parts->text_start + 2, '-', '-');
     }
     for (int i = find_pair(line, 0, '-', '-'); i >= 0; i = find_pair(line, i + 1, '-', '-'))
     {
         if (i + 2 < line->length && line->data[i + 2] == '>')
-            self->is_in_html_comment = false;
+            self->state.is_in_html_comment = false;
     }
     return true;
 }
@@ -219,12 +292,12 @@ static bool read_front_matter(ParagraphReader *self, const RuneList *line, int n
     bool is_rule = line->length == 3 && line->data[0] == '-' && line->data[1] == '-' && line->data[2] == '-';
     if (number == 0)
     {
-        self->is_in_front_matter = is_rule && self->line_count > 1 && self->lines[1].length > 0;
-        return self->is_in_front_matter;
+        self->state.is_in_front_matter = is_rule && self->line_count > 1 && self->lines[1].length > 0;
+        return self->state.is_in_front_matter;
     }
-    if (!self->is_in_front_matter)
+    if (!self->state.is_in_front_matter)
         return false;
-    self->is_in_front_matter = !is_rule;
+    self->state.is_in_front_matter = !is_rule;
     return true;
 }
 
@@ -234,36 +307,36 @@ static bool read_indentation(ParagraphReader *self, const ParagraphLine *parts)
     if (is_empty(parts))
         return false;
     bool is_code;
-    if (self->is_markdown)
+    if (self->state.is_markdown)
     {
-        is_code = parts->indentation >= self->list_column + CODE_INDENTATION;
+        is_code = parts->indentation >= self->state.list_column + CODE_INDENTATION;
     }
     else
     {
         /* In a comment, code after a list is rarely indented more because of the list. */
         is_code = (parts->leader == LEADER_STAR || parts->leader == LEADER_SIGN) && parts->indentation >= CODE_INDENTATION &&
-                  parts->indentation != self->list_column && parts->marker_length == 0;
+                  parts->indentation != self->state.list_column && parts->marker_length == 0;
     }
-    if (is_code && (self->is_after_empty || self->is_in_code))
+    if (is_code && (self->state.is_after_empty || self->state.is_in_code))
     {
-        self->is_in_code = true;
+        self->state.is_in_code = true;
         return true;
     }
-    self->is_in_code = false;
+    self->state.is_in_code = false;
     if (parts->marker_length > 0)
-        self->list_column = parts->indentation + parts->marker_length + 1;
-    else if (self->is_after_empty && parts->indentation < self->list_column)
-        self->list_column = parts->indentation;
+        self->state.list_column = parts->indentation + parts->marker_length + 1;
+    else if (self->state.is_after_empty && parts->indentation < self->state.list_column)
+        self->state.list_column = parts->indentation;
     return false;
 }
 
 static bool read_table(ParagraphReader *self, const RuneList *line, const ParagraphLine *parts, int number)
 {
     if (is_empty(parts))
-        self->is_in_table = false;
-    else if (!self->is_in_table)
-        self->is_in_table = is_table_rule(line, parts) || is_table_heading(self, number);
-    return self->is_in_table;
+        self->state.is_in_table = false;
+    else if (!self->state.is_in_table)
+        self->state.is_in_table = is_table_rule(line, parts) || is_table_heading(self, number);
+    return self->state.is_in_table;
 }
 
 /* Reads the next line into `current`, and keeps what it means for the lines after it. */
@@ -273,11 +346,20 @@ static void read_line(ParagraphReader *self)
     const RuneList *line = &self->lines[number];
     ParagraphLine parts = take_apart(self, line);
     bool is_other = false;
-    if (self->is_markdown && read_front_matter(self, line, number))
+    bool is_opening = false;
+    if (close_embedding(self, line, &parts))
+    {
+        is_other = true; /* checked first: in Markdown, the fence ends even where a fence inside it is open */
+    }
+    else if ((is_opening = open_embedding(self, line, &parts)))
     {
         is_other = true;
     }
-    else if (self->is_in_html && read_html(self, line, &parts))
+    else if (self->state.is_markdown && read_front_matter(self, line, number))
+    {
+        is_other = true;
+    }
+    else if (self->state.is_in_html && read_html(self, line, &parts))
     {
         is_other = true; /* before the fences, as one in HTML means nothing */
     }
@@ -285,7 +367,7 @@ static void read_line(ParagraphReader *self)
     {
         is_other = true;
     }
-    else if (self->is_markdown && read_html(self, line, &parts))
+    else if (self->state.is_markdown && read_html(self, line, &parts))
     {
         is_other = true;
     }
@@ -293,15 +375,18 @@ static void read_line(ParagraphReader *self)
     {
         is_other = true;
     }
-    else if (self->is_markdown)
+    else if (self->state.is_markdown)
     {
         is_other = read_table(self, line, &parts, number) || is_heading(line, &parts) ||
                    line_start_is_link_definition(line->data, parts.text_start, parts.text_end);
     }
     if (is_other)
         parts.is_text = false;
-    self->is_in_comment = parts.is_in_comment && !parts.ends_comment;
-    self->is_after_empty = is_empty(&parts);
+    if (!is_opening) /* the fence's text starts afresh */
+    {
+        self->state.is_in_comment = parts.is_in_comment && !parts.ends_comment;
+        self->state.is_after_empty = is_empty(&parts);
+    }
     self->current = parts;
 }
 
@@ -313,9 +398,9 @@ void paragraph_reader_init(ParagraphReader *self, const RuneList *lines, int lin
     self->lines = lines;
     self->line_count = line_count;
     self->tabs = tabs;
-    self->is_markdown = is_markdown;
+    self->state.is_markdown = is_markdown;
     self->split_line = split_line;
-    self->is_after_empty = true;
+    self->state.is_after_empty = true;
     if (line_count > 0)
         read_line(self);
 }
@@ -339,7 +424,7 @@ static bool has_same_sign(const RuneList *a, const ParagraphLine *a_parts, const
 /* Markdown: a line that ends with a "\" or with two spaces stays the end of a line. */
 static bool has_hard_break(const ParagraphReader *self, const RuneList *line, const ParagraphLine *parts)
 {
-    return self->is_markdown && (line->length - parts->text_end >= 2 || line->data[parts->text_end - 1] == '\\');
+    return self->state.is_markdown && (line->length - parts->text_end >= 2 || line->data[parts->text_end - 1] == '\\');
 }
 
 /* Whether the current line belongs to the paragraph whose latest line is `previous`, with `line_count` lines so far. */
@@ -357,7 +442,7 @@ static bool continues(const ParagraphReader *self, int number, const ParagraphLi
         !has_same_sign(previous_line, previous, line, current))
         return false;
     /* The second line may be indented in another way than the first; after that, another indentation is a new paragraph. */
-    return self->is_markdown || line_count < 2 || current->text_column == previous->text_column;
+    return self->state.is_markdown || line_count < 2 || current->text_column == previous->text_column;
 }
 
 /* Whether the comment that `number` starts has lines without a "*" at their start. */
@@ -416,7 +501,7 @@ bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
     int start = line_start_skip_blanks(line->data, first.text_start + first.marker_length, first.text_end);
     paragraph->first_line = number;
     paragraph->last_line = number;
-    paragraph->is_markdown = self->is_markdown;
+    paragraph->is_markdown = self->state.is_markdown;
     intlist_clear(&paragraph->text_starts);
     runelist_clear(&paragraph->first_prefix);
     runelist_clear(&paragraph->rest_prefix);
@@ -442,6 +527,6 @@ bool paragraph_reader_next(ParagraphReader *self, Paragraph *paragraph)
         self->next_line = self->line_count + 1; /* The last line is in this paragraph. */
     if (paragraph->last_line == paragraph->first_line)
         make_rest_prefix(self, paragraph->first_line, &first, &paragraph->rest_prefix);
-    paragraph->has_hard_break = self->is_markdown && self->lines[paragraph->last_line].length - previous.text_end >= 2;
+    paragraph->has_hard_break = self->state.is_markdown && self->lines[paragraph->last_line].length - previous.text_end >= 2;
     return true;
 }

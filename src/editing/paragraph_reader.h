@@ -32,21 +32,10 @@ typedef struct ParagraphLine
     bool is_text;        /* Can be part of a paragraph; else it is left as it is. */
 } ParagraphLine;
 
-/*
- * Goes through lines from the first one and finds the paragraphs in them. Empty lines, tables, rules, code between fences and
- * indented code are not in any paragraph, and in Markdown neither are headings and HTML. Comments are found by their signs, not
- * by the language, so `#` starts a comment everywhere but in Markdown.
- */
-typedef struct ParagraphReader
+/* What the lines read so far mean for the next one. */
+typedef struct ParagraphState
 {
-    const RuneList *lines; /* borrowed; must not change while reading */
-    int line_count;
-    const TabStops *tabs;  /* borrowed */
     bool is_markdown;
-    int split_line;       /* A paragraph never goes on from the line before this one into it. */
-    int next_line;
-    ParagraphLine current;
-    /* What the lines read so far mean for the next one. */
     bool is_after_empty;
     bool is_in_comment;
     rune fence_character; /* 0: not in a fenced block of code */
@@ -58,6 +47,29 @@ typedef struct ParagraphReader
     bool is_in_code;      /* indented code */
     bool is_in_front_matter;
     int list_column;      /* the indentation of the text of the latest list item, 0 outside lists */
+} ParagraphState;
+
+/*
+ * Goes through lines from the first one and finds the paragraphs in them. Empty lines, tables, rules, code between fences and
+ * indented code are not in any paragraph, and in Markdown neither are headings and HTML. Comments are found by their signs, not
+ * by the language, so `#` starts a comment everywhere but in Markdown.
+ */
+typedef struct ParagraphReader
+{
+    const RuneList *lines; /* borrowed; must not change while reading */
+    int line_count;
+    const TabStops *tabs;  /* borrowed */
+    int split_line;       /* A paragraph never goes on from the line before this one into it. */
+    int next_line;
+    ParagraphLine current;
+    ParagraphState state;
+    /*
+     * Inside a fence whose text is reformed too (md, markdown, text, txt): its own fence, and `outer`, the state of the lines
+     * around it, which comes back after its closing fence. `state` is then the fence's text's own, from a fresh start.
+     */
+    rune embedding_fence_character; /* 0: not in such a fence */
+    int embedding_fence_length;
+    ParagraphState outer;
 } ParagraphReader;
 
 /* Reads lines[0..line_count). To reformat only some lines, end with the last of them and give the first as `split_line`. */

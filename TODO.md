@@ -51,14 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### MARKDOWN-FENCE-REFORM: Markdown fences can't be reformed
-Mikael (2026-12-27): F10 `reform` to 80 or 100 columns leaves the lines between fences alone, so a document with wide lines there
-(EXPERIENCE.md has 24 lines over 100 columns, all in ```` ```md ```` fences) still gets a horizontal scroll bar on GitHub. Reform
-keeps code between fences as it is on purpose (manual/editing.md), as rewrapping code changes it. Mikael's choice: fences whose
-language is `md` or `markdown` are reformed as Markdown, keeping their headings, lists, tables and nested fences; `text` and `txt`
-as plain paragraphs. Every other fence, one without a language too (often a shell transcript), stays as it is. The manual's Reform
-section must say so.
-
 ### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
 Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
 come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
