@@ -78,8 +78,8 @@
 | Ctrl+F5 | Toggles case sensitivity |
 | Ctrl+F6 | Toggles regular expressions |
 
-With a marked block, search and translate stay inside it, and the block stays as it is until you press Esc. Regular expressions: `?
-* @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`, and `\0` to `\9` in the replacement.
+With a marked block, search and translate stay inside it, and the block stays as it is until you press Esc. Regular expressions:
+`? * @ + | < % > $ { } [ ] [~ ] \c \t \n \xHH`, and `\0` to `\9` in the replacement.
 
 ### Buffers and files
 | Key | What it does |
