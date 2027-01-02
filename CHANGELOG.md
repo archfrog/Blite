@@ -1,5 +1,7 @@
 # Changelog
 ## Blite 2.3.0 (not released yet) C99
+- The buffer list (Alt+B) has two spaces between a buffer's number and its name, and a modified buffer's `*` right before the name
+  (`3) *notes.txt`), where it is easy to see in a long list. Before, there were three, with the `*` in the middle one.
 - F10 `reform` reformats the text between fences whose language is `md` or `markdown` as Markdown, keeping its headings, lists,
   tables and fences, and that of `text` and `txt` fences as plain paragraphs, so that a document quoting Markdown can be made
   narrow enough for GitHub. Other fences, those without a language too, still hold code and stay as they are.

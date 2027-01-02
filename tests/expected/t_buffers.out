@@ -38,7 +38,7 @@ unchanged name: 'UTF-8  LF  RW  Line: 1  Char: 1' /tmp/blite-XXXXXX/t_buffers/o.
 a file that exists: File already exists.
 new name: Output file changed. /tmp/blite-XXXXXX/t_buffers/new.txt*
 title in the home folder: ~/notes/todo.txt | outside: D/outside.txt
-buffer list: ['1)   outside.txt D/outside.txt', '2)   todo.txt    ~/notes/todo.txt']
+buffer list: ['1)  outside.txt D/outside.txt', '2)  todo.txt    ~/notes/todo.txt']
 Alt+F: File: ~/notes/todo.txt  (1 lin
 modified: ~/notes/todo.txt*
 missing folder at the start: nosuch/a.txt can't be opened: the folder nosuch doesn't exist.
@@ -72,3 +72,4 @@ Alt+R, missing: /left_side/missing.txt doesn't exist. | fits: True
 Alt+R, missing folder: ["/missing.txt can't be read", "/nowhere doesn't exist."] | fits: True
 Write as an existing file: /left_side/same.txt already exists.  Overwrite it [yn]? | fits: True
 ok long paths shortened
+modified marked: ['1) *changed.txt', '2)  plain.txt  ']

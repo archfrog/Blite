@@ -929,7 +929,7 @@ static char *list_path_of(const Document *document)
 static int list_path_column(const FileCommands *self, const Document *document)
 {
     int name_width = display_width_of_text(list_name_of(document));
-    return self->number_width + 4 + (name_width > self->name_width ? name_width : self->name_width) + 1; /* "12) * name " */
+    return self->number_width + 3 + (name_width > self->name_width ? name_width : self->name_width) + 1; /* "12) *name " */
 }
 
 /*
@@ -992,7 +992,8 @@ static void buffer_list_items(void *context, StringList *items)
         const char *name = list_name_of(document);
         StringBuilder item;
         sb_init(&item);
-        sb_append_format(&item, "%*d) %s %s", self->number_width, number + 1, document_is_modified(document) ? "*" : " ", name);
+        /* A modified buffer's "*" is right before its name (Mikael's choice), where it is easy to see in a long list. */
+        sb_append_format(&item, "%*d) %s%s", self->number_width, number + 1, document_is_modified(document) ? "*" : " ", name);
         int padding = self->name_width - display_width_of_text(name);
         sb_append_repeat(&item, ' ', padding > 0 ? padding : 0);
         sb_append_char(&item, ' ');
@@ -1048,7 +1049,7 @@ static void buffer_list_colors_of(void *context, int index, const unsigned char 
         return;
     }
     const char *name = list_name_of(document);
-    int name_start = self->number_width + 4; /* "12) * " */
+    int name_start = self->number_width + 3; /* "12) *" */
     int padding = self->name_width - display_width_of_text(name);
     int path_start = name_start + utf8_length(name) + (padding > 0 ? padding : 0) + 1;
     char *shown = list_shown_path_of(self, document);

@@ -51,13 +51,6 @@ folder) and stopped only its own Blite, by its process id, instead of every `bli
 together, a few at a time, while the console tests run one after the other; a third to a half less time is a guess. The output
 must stay readable: each test's kept together, as `tests/run_suites.sh` does for the Linux suites.
 
-### BUFFER-LIST-SPACES: Too many spaces between the buffer's number and its name
-Mikael (2026-12-27): the buffer list (Alt+B) has three spaces between a buffer's number and its file name (`1)   apple.c`). They
-come from `buffer_list_items` in `file_commands.c`, which writes `"%*d) %s %s"`: the middle is the mark of a modified buffer,
-`*` or a space, so an unchanged buffer gets three spaces and a changed one `1) * apple.c`. Decide how a modified buffer is shown
-with fewer spaces (the window's title marks it with a `*` after the name), and keep the names lined up; the routine list has two
-spaces after its line numbers.
-
 ### BLITE-CUT-MESSAGE: Cutting says "cut to scrap", not "deleted to scrap"
 Mikael (2026-12-27): cutting (Keypad −, Shift+Del) says "Line deleted to scrap." or "Block deleted to scrap."
 (`block_commands.c`), and "deleted" rings an alarm bell: it sounds as if the text were gone. Make them "Line cut to scrap." and

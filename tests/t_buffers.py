@@ -10,7 +10,7 @@ for n in ('1', '2', '3', '4'):
     open(d+'/b'+n,'w').write('file '+n+'\n')
 def buffers():
     """The names in the open buffer list."""
-    return [m.group(1) for line in e.screen.display for m in [re.search(r'\d\) [ *] (\[No file\]|\S+) ', line)] if m]
+    return [m.group(1) for line in e.screen.display for m in [re.search(r'\d\) [ *](\[No file\]|\S+) ', line)] if m]
 def title_of(row=0): return e.screen.display[row].strip('═─ ')
 e = Ed(['--no-backups','b1','b2','b3','b4'], cwd=d)
 e.send(alt('n'), alt('n'), alt('b')); assert buffers() == ['b3', 'b1', 'b2', 'b4'], buffers()  # the current one first
@@ -55,10 +55,10 @@ def selected():
     """The names on rows whose background is not the popup's (its frame's): the selection."""
     top = next(y for y, line in enumerate(e.screen.display) if '╔' in line)
     popup = e.screen.buffer[top][e.screen.display[top].index('╔')].bg
-    return [m.group(1) for y, line in enumerate(e.screen.display) for m in [re.search(r'\d\) [ *] (\S+) ', line)]
+    return [m.group(1) for y, line in enumerate(e.screen.display) for m in [re.search(r'\d\) [ *](\S+) ', line)]
             if m and e.screen.buffer[y][m.start()].bg != popup]
 def numbered():
-    return [m.group(1) + ' ' + m.group(2) for line in e.screen.display for m in [re.search(r'(\d+)\) [ *] (\S+) ', line)] if m]
+    return [m.group(1) + ' ' + m.group(2) for line in e.screen.display for m in [re.search(r'(\d+)\) [ *](\S+) ', line)] if m]
 def frame_bottom(): return next(l for l in e.screen.display if '╚' in l).strip(' ═╚╝')
 def frame_top(): return next(l for l in e.screen.display if '╔' in l).strip(' ═╔╗')
 e = Ed(['--colors', '256', '--no-backups', 'apple.txt', 'avocado.txt', 'Banana.txt', 'deleted.txt', 'my-notes.txt'], cwd=d)
@@ -258,3 +258,11 @@ question = e.status().strip()
 print('Write as an existing file:', shown_end(question), '| fits:', question.endswith('[yn]?') and len(question) <= 68)
 e.send('n'); e.close()
 print('ok long paths shortened')
+
+# A modified buffer's "*" is right before its name (Mikael's choice: easy to see in a long list), and the names stay lined up.
+for name in 'plain.txt', 'changed.txt':
+    open(d + '/' + name, 'w').write(name + '\n')
+e = Ed(['--no-restore', 'plain.txt', 'changed.txt'], cwd=d)
+e.send(alt('n')); e.type('x'); e.send(alt('b'))
+print('modified marked:', [line.strip(' ║')[:len('2) *changed.txt')] for line in e.screen.display if ') ' in line and '║' in line])
+e.send('esc'); e.close()

@@ -43,7 +43,8 @@ matches. Alt+O ends too when you leave the name as it is.
 
 ## The buffer list
 <!-- keys: M-b -->
-Alt+B lists the buffers, with the current one selected.
+Alt+B lists the buffers, with the current one selected: their numbers, names and paths. A modified buffer has a `*` right
+before its name, as in `3) *notes.txt`.
 
 | Key | What it does |
 | :-- | :-- |
