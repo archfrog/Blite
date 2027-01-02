@@ -11,7 +11,8 @@ plans to add BRIEF's macro language because Mikael didn't use that after 1993 an
 ![Blite with two windows on its own C source code, in the brief theme](images/blite.png)
 
 Blite is written in C99. It needs no runtime and no libraries beyond the C library, and everything is in one executable of about
-700 KB, including the manual and the syntax coloring for all its languages.
+750 KB, including the manual and the syntax coloring for all its languages: about the size of BRIEF 3.1 itself, whose 71 files take
+742 KB.
 
 Blite supports a growing number of features from BRIEF v3.1:
 
